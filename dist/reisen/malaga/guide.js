@@ -14,17 +14,16 @@ function startAt(seconds) {
   pendingSeek = seconds;
   screen.classList.add('playing');
   statusMessage.hidden = true;
-  if (!player.canPlayType('application/vnd.apple.mpegurl') && !stream) {
-    if (!window.Hls?.isSupported()) {
-      playbackError();
-      return;
-    }
+  if (window.Hls?.isSupported() && !stream) {
     stream = new Hls({startPosition: seconds});
     stream.on(Hls.Events.ERROR, (_event, data) => {
       if (data.fatal) playbackError();
     });
     stream.loadSource(playlist);
     stream.attachMedia(player);
+  } else if (!stream && !player.canPlayType('application/vnd.apple.mpegurl')) {
+    playbackError();
+    return;
   }
   if (player.readyState >= HTMLMediaElement.HAVE_METADATA) {
     player.currentTime = seconds;
