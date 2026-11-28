@@ -20,7 +20,7 @@
 .kosten-resultat{border-top:1px solid #cad5ed;padding-top:20px;display:grid;gap:4px}
 #kosten-preis{color:#143dff;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.2}.kosten-hinweis{max-width:70ch;font-size:.9rem}
 </style><style>.larger-projects{margin:3rem 0 1rem}.larger-projects>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem}.larger-projects article{border:1px solid #d8e1fb;border-radius:16px;padding:clamp(18px,3vw,32px)}.larger-projects h4{font-size:1.4rem;margin:0 0 .5rem}.larger-projects article strong{color:#143dff}.larger-projects a{font-weight:650}</style><style>#kostenrechner [hidden]{display:none!important}#kosten-fortschritt{color:#34518a;font-size:.9rem}#kosten-umfang label,#kosten-funktionen h4{display:block;font-size:1.3rem;font-weight:700;margin:1.2rem 0}#kosten-zahl{display:block;text-align:center;font-weight:750;font-size:2.1rem}#kosten-tasten{display:block;text-align:center}#kosten-seiten{width:100%;height:44px;accent-color:#143dff;cursor:pointer}.kosten-skala,.kosten-karten{display:flex;gap:10px;justify-content:space-between}.kosten-karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.kosten-karten button{min-height:64px;text-align:left;background:white;color:#152644;border:1px solid #b6c7ea;border-radius:12px;padding:14px;font:inherit;font-weight:600;cursor:pointer}.kosten-karten button:hover,.kosten-karten button:focus-visible{border-color:#143dff;background:#edf2ff}#kosten-zurueck{margin-top:16px;background:transparent;border:0;padding:8px;color:#2349b4;cursor:pointer}</style>
-<link rel="stylesheet" href="/360/experience.css?v=1"><script src="/360/experience.js?v=2" defer></script>
+<link rel="stylesheet" href="/360/experience.css?v=1">
 <link rel="stylesheet" href="/studio-lab/studio.css?v=1">
 <script src="/studio-lab/market.js?v=2" defer></script>
 <link rel="alternate" hreflang="de" href="https://www.salisepp.ch/"><link rel="alternate" hreflang="en" href="https://www.salisepp.ch/en/"><link rel="alternate" hreflang="fr" href="https://www.salisepp.ch/fr/"><link rel="alternate" hreflang="it" href="https://www.salisepp.ch/it/"><link rel="alternate" hreflang="es" href="https://www.salisepp.ch/es/"><link rel="alternate" hreflang="ar" href="https://www.salisepp.ch/ar/"><link rel="alternate" hreflang="pt" href="https://www.salisepp.ch/pt/"><link rel="alternate" hreflang="tr" href="https://www.salisepp.ch/tr/"><link rel="alternate" hreflang="x-default" href="https://www.salisepp.ch/">
@@ -143,27 +143,9 @@
 
 
 <section class="wrap" id="rundgang360" aria-labelledby="s360-title">
-<div class="s360-shell"><div class="s360-intro"><div><p class="s360-kicker">SALISEPP 360 · STUDIO-EDITION</p><h2 id="s360-title">Eine Aufnahme.<br>Mehr als ein Film.</h2></div><p>Eine 360°-Kamera nimmt in alle Richtungen auf. Lass Besucher selbst entdecken, führe sie filmisch durch den Raum oder wähle später den Bildausschnitt für deine Reels.</p></div>
-<div class="s360-stage" id="s360-stage">
-<canvas id="s360-canvas" tabindex="0" aria-label="Interaktiver Rundumblick. Pfeiltasten zum Drehen, Plus und Minus zum Zoomen." hidden></canvas>
-<div class="s360-cover" id="s360-cover"><button class="s360-start" id="s360-start" type="button">360°-Rundgang starten</button></div>
-<div class="s360-top"><span class="s360-tag">3D-STUDIODEMO · 360°</span><div class="s360-hud" id="s360-hud" hidden>
-<button type="button" id="s360-minus" aria-label="Herauszoomen">−</button><button type="button" id="s360-plus" aria-label="Hineinzoomen">+</button><button type="button" id="s360-find">Detail</button><button type="button" id="s360-full">Vollbild</button>
-</div></div>
-<button type="button" id="s360-point" class="s360-point" hidden>+ Detail</button>
-<div id="s360-note" class="s360-note" hidden aria-live="polite"><strong id="s360-detail-name"></strong><p id="s360-detail-copy"></p><button class="s360-plain" id="s360-detail-close" type="button">Schliessen</button></div>
-<div class="s360-bottom"><div class="s360-stations" id="s360-stations" aria-label="Kamerastandorte" hidden><button type="button" data-station="0" aria-pressed="true">Atelier</button><button type="button" data-station="1" aria-pressed="false">Materialwand</button><button type="button" data-station="2" aria-pressed="false">Lounge</button></div><span class="s360-hint" id="s360-hint" role="status">Drei Kamerastandorte in einer 3D-gerenderten Galerie</span></div>
-</div>
-<div class="s360-info"><noscript><p>Der interaktive Rundgang braucht JavaScript. Du kannst den <a href="/360/studiofilm.mp4?v=2">geführten Film</a> und den <a href="/360/studio-reel.mp4?v=2">Hochformat-Clip</a> auch direkt öffnen.</p></noscript>
-<div class="s360-modes" role="tablist" aria-label="Formate aus einer 360-Grad-Aufnahme">
-<button class="s360-mode" type="button" role="tab" id="s360-tab-tour" aria-selected="true" aria-controls="s360-modepanel" data-mode="tour">Interaktiver Rundgang</button>
-<button class="s360-mode" type="button" role="tab" id="s360-tab-guide" aria-selected="false" aria-controls="s360-modepanel" data-mode="guide" tabindex="-1">Geführtes Video</button>
-<button class="s360-mode" type="button" role="tab" id="s360-tab-reel" aria-selected="false" aria-controls="s360-modepanel" data-mode="reel" tabindex="-1">Hochformat-Clip</button>
-</div>
-<div id="s360-modepanel" role="tabpanel" aria-labelledby="s360-tab-tour"><h3>Der Besucher führt selbst Regie.</h3><p>Wisch oder zieh durch den Raum, spring zum nächsten Kamerastandort und öffne Details direkt in der Szene. Für Ausstellungen, Immobilien, Hotels und Hofläden.</p></div>
-<p class="s360-fine">Diese Galerie wurde in 3D modelliert. Sie zeigt, was sich aus echten 360°-Aufnahmen gestalten lässt. Drehung und Zoom sind an jedem Kamerastandort frei; die Bewegung zwischen Standorten erfolgt per Sprung.</p>
-<div class="s360-actions"><a class="s360-cta" href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Eigenen%20Rundgang%20besprechen">Eigenen Rundgang besprechen</a><a class="s360-plain" href="/showroom/">Showroom-Beispiel ansehen</a></div>
-</div></div></section>
+<div class="s360-shell"><div class="s360-intro"><div><p class="s360-kicker">SALISEPP 360 · ECHTE AUFNAHME</p><h2 id="s360-title">Ein Raum in Nador.<br>Schau dich selbst um.</h2></div><p>Eine einzige Aufnahme zeigt, wie Licht, Einrichtung und Raum zusammenwirken. Dreh den Blick selbst oder zoome auf die Details, die dich interessieren.</p></div>
+<div style="overflow:hidden;border-radius:14px;background:#202825"><iframe src="/360/nador.html?embed" title="Interaktiver 360°-Rundumblick durch einen Raum in Nador" loading="lazy" style="display:block;border:0;width:100%;height:clamp(340px,65vh,600px)"></iframe></div>
+<div class="s360-info"><p class="s360-fine">Echte Panoramaaufnahme aus Nador, Marokko. Der Blick lässt sich von einem einzigen Kamerastandpunkt aus frei drehen.</p><div class="s360-actions"><a class="s360-cta" href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Eigenen%20Rundgang%20besprechen">Eigenen Rundgang besprechen</a><a class="s360-plain" href="/360/nador.html" target="_blank" rel="noopener">Rundumblick separat öffnen</a></div></div></div></section>
 
 <section class="cms-monitor-section" id="cms-erleben" aria-labelledby="cms-heading">
   <div class="wrap cms-monitor-wrap">
