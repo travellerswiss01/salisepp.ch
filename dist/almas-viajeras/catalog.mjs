@@ -1,0 +1,10 @@
+const ig=(path)=>'https://www.instagram.com/'+path+'/';
+const rows=[
+['merida','Mérida: Ruta Maya y Cenotes','México','Yucatán','5 días · 4 noches','Descubre la Ruta Maya y los cenotes de Yucatán en un viaje en grupo de cinco días, con hospedaje en habitación doble.','12,900 MXN por persona','11–15 de noviembre (año sin confirmar)','reel/DYh4x8TxS13','water'],
+['holbox','Playa del Carmen, Cenotes y Holbox','México','Quintana Roo','4 noches','Escápate al Caribe mexicano: Playa del Carmen, Xpu-Ha y Holbox. El paquete anunciado incluye vuelo desde CDMX, hotel y traslados. El ferry y las entradas a los cenotes se pagan aparte.','$8,500 por persona · moneda sin confirmar','4–8 de mayo (año sin confirmar)','p/CYwt3_SlQ3Q','water'],
+['zipolite','Zipolite y costa de Oaxaca','México','Oaxaca','4 noches','Pasa cuatro noches en la costa de Oaxaca y disfruta la playa de Zipolite. El paquete anunciado incluye vuelo a Huatulco, traslados y hospedaje. Las excursiones son opcionales.','$6,800 por persona · moneda sin confirmar','6–10 de julio (año sin confirmar)','p/CcRKtOhuOIO','water'],
+['isla','Isla Mujeres','México','Quintana Roo','4 noches','Date una escapada de cuatro noches a Isla Mujeres. El paquete anunciado incluye vuelo redondo de CDMX a Cancún, traslados y hotel en la isla.','$5,800 por persona · moneda sin confirmar','','p/CSIDmVRlaoB','water'],
+['taxco','Taxco y Grutas de Cacahuamilpa','Escapadas','Guerrero','Excursión','Explora las Grutas de Cacahuamilpa y recorre Taxco. El programa anunciado incluye una visita a la platería y una degustación de mezcal.','$780 por persona · moneda sin confirmar','5 de marzo (año sin confirmar)','p/CZpQD2LlUTB','land'],
+];
+export const operator={id:'almas-viajeras',name:'Almas Viajeras',profile:'https://www.instagram.com/almasviajerasalmundo/'};
+export const tours=rows.map(([id,title,category,location,duration,description,referencePrice,referenceDate,source,theme])=>({operatorId:operator.id,id,title,category,location,duration,description,referencePrice,referenceDate,source:ig(source),theme}));

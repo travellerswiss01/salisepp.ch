@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Propuesta de Salisepp para un catálogo y flujo de solicitudes de viaje de Almas Viajeras.">
+<title>Almas Viajeras | Propuesta de reservas</title>
+<link rel="stylesheet" href="./styles.css?v=8">
+<script type="module" src="./app.mjs?v=7"></script>
+</head>
+<body>
+<a class="skip" href="#catalog">Ir a los viajes</a>
+<header class="top"><div class="shell nav">
+  <a class="brand" href="#inicio" aria-label="Almas Viajeras, inicio">Almas Viajeras</a>
+  <div class="switch" role="group" aria-label="Cambiar de vista"><button id="guest" aria-pressed="true">Viajeros</button><button id="operator" aria-pressed="false">Panel operador</button></div>
+</div></header>
+<main id="inicio">
+<section id="guest-view">
+  <section class="shell portada" aria-labelledby="portada-titulo">
+    <div class="portada-copy">
+      <p class="eyebrow">CATÁLOGO DE VIAJES</p>
+      <h1 id="portada-titulo">Escápate unos días.</h1>
+      <p class="intro">Playas, rutas por Yucatán y escapadas de fin de semana. Elige un viaje y pregunta por las próximas salidas.</p>
+      <a class="primary main-link" href="#catalog">Ver los viajes</a>
+    </div>
+    <figure class="portada-photo">
+      <img src="./media/tour-holbox.webp" width="960" height="720" alt="Playa de arena clara con palmeras en Holbox, Quintana Roo" fetchpriority="high">
+      <figcaption>Holbox, Quintana Roo <a href="#creditos">Créditos de la foto</a></figcaption>
+    </figure>
+  </section>
+  <section class="shell catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="section-head catalog-head"><div><p class="eyebrow">ELIGE TU DESTINO</p><h2 id="catalog-title">Viajes y escapadas</h2></div>
+      <div class="finder"><label for="search">Buscar un viaje</label><input type="search" id="search" placeholder="Ej. Mérida o Isla Mujeres" autocomplete="off"></div>
+    </div>
+    <div class="filterbar"><div class="chips" id="filters" role="group" aria-label="Categoría"></div><span id="count" aria-live="polite"></span></div>
+    <div id="cards" class="cards"></div><button class="secondary more" id="more" hidden>Ver más viajes</button>
+    <p class="notice"><strong>Demo de Salisepp.</strong> Las fotos muestran los destinos. Confirma itinerario, fecha y precio con la agencia. Aquí no se hacen pagos ni reservas reales.</p>
+  </section>
+  <section class="shell payments" id="pagos" aria-labelledby="pagos-title">
+    <div class="section-head"><div><p class="eyebrow">PROPUESTA DE PAGO EN PESOS MEXICANOS</p><h2 id="pagos-title">Métodos de pago</h2></div><span class="payment-demo">Solo demostración</span></div>
+    <ul class="payment-grid">
+      <li><div class="payment-marks"><img src="./media/payment/visa.png" alt="Visa"><img src="./media/payment/mastercard.png" alt="Mastercard"></div><div><strong>Tarjeta</strong><span>Crédito o débito.</span></div></li>
+      <li><div class="payment-marks"><img src="./media/payment/spei.png" alt="" class="mark-spei"></div><div><strong>Transferencia SPEI</strong><span>Desde tu banca en línea.</span></div></li>
+      <li><div class="payment-marks"><img src="./media/payment/oxxo.svg" alt="" class="mark-oxxo"></div><div><strong>Efectivo en OXXO</strong><span>Con una referencia de pago.</span></div></li>
+    </ul>
+    <p class="payment-note">En una reserva real, primero la agencia confirmaría el cupo y el monto. Los logotipos son ilustrativos: esta demo no acepta pagos ni solicita datos bancarios.</p>
+  </section>
+  <section class="shell films" aria-labelledby="films-title">
+    <div class="section-head"><div><p class="eyebrow">DESDE EL DESTINO</p><h2 id="films-title">México en imágenes</h2></div><p class="film-note">Pulsa reproducir para escuchar la música.</p></div>
+    <div class="films-grid">
+      <figure><video controls playsinline preload="none" width="960" height="540" poster="./media/yucatan-poster.webp" aria-label="Video documental de cuevas de Yucatán con música instrumental"><source src="./media/yucatan-bajo-el-agua-musica.mp4" type="video/mp4"></video><figcaption><strong>Bajo el agua en Yucatán</strong><span>Imágenes documentales de cuevas sumergidas.</span></figcaption></figure>
+      <figure><video controls playsinline preload="none" width="960" height="540" poster="./media/tour-holbox.webp" aria-label="Montaje de fotos de tres playas mexicanas con música instrumental"><source src="./media/costas-de-mexico-musica.mp4" type="video/mp4"></video><figcaption><strong>De Holbox a Zipolite</strong><span>Montaje de fotos reales de tres playas mexicanas.</span></figcaption></figure>
+    </div>
+    <p class="film-note">Material de referencia, no producido por la agencia ni parte de un itinerario confirmado. <a href="https://www.instagram.com/reel/DYh4x8TxS13/" target="_blank" rel="noopener noreferrer">Ver el reel de Mérida de la agencia</a>.</p>
+    <details class="credits" id="creditos"><summary>Créditos y licencias</summary><ul>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Submerged_caves_of_Yucatan.webm">Submerged caves of Yucatan</a>, H2OWE · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Extracto editado, fotograma y música instrumental original añadida.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:A_beach_of_Holbox_Island,_Mexico.jpg">A beach of Holbox Island, Mexico</a>, Bruno Rijsman · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Cielo_azul_en_isla_mujeres.jpg">Cielo azul en isla mujeres</a>, Ithamalfonso,melog · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Zipolite_View.jpg">Zipolite View</a>, Saharalyn · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+      <li>Fotos de costa reducidas y encuadradas. El montaje de costa se distribuye con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+    </ul></details>
+  </section>
+</section>
+<section class="shell panel" id="operator-view" hidden>
+<p class="eyebrow">PANEL DE PRUEBA</p><h1>Salidas y solicitudes</h1>
+<p>Prueba el flujo con cupos ficticios. Los cambios solo se guardan en este navegador. No llegan solicitudes de WhatsApp al panel.</p>
+<div class="panel-grid"><div class="panel-box"><h2>Crear una salida de prueba</h2>
+<form id="slot-form">
+<label for="slot-tour">Viaje</label><select id="slot-tour" required></select>
+<div class="split"><div><label for="slot-date">Fecha</label><input type="date" id="slot-date" required></div><div><label for="slot-capacity">Cupo total</label><input id="slot-capacity" type="number" min="1" max="500" value="8" required></div></div>
+<button class="primary" type="submit" id="slot-submit" disabled>Guardar salida</button></form>
+</div><div class="panel-box"><h2>Cupo de prueba</h2><div id="slots"></div></div></div>
+<div class="panel-box inbox"><div class="section-head"><h2>Solicitudes de prueba</h2><label class="inline" for="status-filter">Estado <select id="status-filter"><option value="">Todas</option><option value="pending">Pendientes</option><option value="confirmed">Confirmadas</option><option value="cancelled">Canceladas</option></select></label></div><div id="requests"></div></div>
+<output id="feedback" class="feedback" role="status"></output>
+</section>
+</main>
+<footer class="shell footer">
+  <section aria-label="Diseño web de Salisepp.ch" class="studio-signature">
+    <a class="studio-link" href="https://www.salisepp.ch/es/" target="_blank" rel="noopener noreferrer">
+      <span class="studio-copy"><span class="studio-kicker">DISEÑO DE ESTA DEMO</span><strong>¿Cómo se vería tu negocio en internet?</strong><span class="studio-cta">Conoce el trabajo de Salisepp</span></span>
+      <span class="studio-wordmark">sali<span>sepp</span><b>.</b>ch</span>
+    </a>
+  </section>
+  <div class="footer-meta"><span>Propuesta de Salisepp · No es un sitio oficial de la agencia.</span><a id="profile" target="_blank" rel="noopener noreferrer">Instagram de la agencia</a></div>
+</footer>
+<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-inner">
+<div class="dialog-top"><span class="eyebrow" id="detail-meta"></span><button id="close" class="secondary icon" type="button" aria-label="Cerrar">×</button></div>
+<h2 id="detail-title"></h2><p id="detail-desc"></p>
+<figure class="detail-photo"><div id="detail-image"></div><figcaption id="detail-credit"></figcaption></figure>
+<div class="reference"><strong>Datos de una publicación anterior</strong><span id="detail-price"></span><span id="detail-date"></span><a id="detail-source" target="_blank" rel="noopener noreferrer">Ver anuncio original</a></div>
+<form id="request-form"><div class="split"><div><label for="trip-date">Fecha deseada</label><input id="trip-date" type="date" required></div><div><label for="people">Personas</label><input id="people" type="number" min="1" max="30" value="2" required></div></div>
+<span id="availability" class="muted"></span>
+<div class="payment-mini" aria-label="Métodos de pago de muestra"><strong>Pago en MXN · solo demostración</strong><p>Tarjeta de crédito o débito · Transferencia SPEI · Efectivo en OXXO</p><p>Esta demo no cobra.</p></div>
+<div class="actions"><button class="primary" value="test" type="submit">Probar solicitud</button><button id="real" class="secondary" value="whatsapp" type="submit">Ver mensaje de WhatsApp</button></div>
+<div id="message-preview" hidden><label for="sample-message">Mensaje de ejemplo</label><textarea id="sample-message" rows="4" readonly></textarea></div>
+<output id="request-feedback" class="feedback" role="status"></output>
+<p class="muted small">Aquí puedes ver cómo quedaría el mensaje de WhatsApp. La demo no envía mensajes ni confirma lugares.</p>
+</form></div></dialog>
+</body></html>
