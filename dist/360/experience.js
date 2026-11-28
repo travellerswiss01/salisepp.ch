@@ -108,8 +108,8 @@ if('ResizeObserver'in window)new ResizeObserver(schedule).observe(stage);window.
 const panel=el('modepanel'), tabs=[...document.querySelectorAll('#rundgang360 [data-mode]')];
 const formats={
  tour:['Der Besucher führt selbst Regie.','Wisch oder zieh durch den Raum, spring zum nächsten Kamerastandort und öffne Details direkt in der Szene. Für Ausstellungen, Immobilien, Hotels und Hofläden.'],
- guide:['Du bestimmst, was zuerst ins Auge fällt.','Ein kurzer geführter Film mit gesetzten Blickwinkeln und Schnitten. Ideal als Erklärung auf deiner Website, im Verkaufsgespräch oder auf einem Bildschirm vor Ort.','studiofilm.mp4','16:9'],
- reel:['Ein neuer Ausschnitt, kein neuer Dreh.','Ein Hochformat-Ausschnitt aus derselben gerenderten Rundumansicht. Das Prinzip funktioniert auch für Reels, Stories, Standbilder und quadratische Kampagnenmotive.','studio-reel.mp4','9:16']
+ guide:['Du bestimmst, was zuerst ins Auge fällt.','Ein kurzer geführter Film mit gesetzten Blickwinkeln und Schnitten. Ideal als Erklärung auf deiner Website, im Verkaufsgespräch oder auf einem Bildschirm vor Ort.','studiofilm.mp4?v=2','16:9'],
+ reel:['Ein neuer Ausschnitt, kein neuer Dreh.','Ein Hochformat-Ausschnitt aus derselben gerenderten Rundumansicht. Das Prinzip funktioniert auch für Reels, Stories, Standbilder und quadratische Kampagnenmotive.','studio-reel.mp4?v=2','9:16']
 };
 function selectTab(tab){
  for(const t of tabs){t.tabIndex=t===tab?0:-1;t.setAttribute('aria-selected',String(t===tab))}
@@ -117,7 +117,7 @@ function selectTab(tab){
  const [title,desc,src,aspect]=formats[tab.dataset.mode];
  const heading=document.createElement('h3'),copy=document.createElement('p');heading.textContent=title;copy.textContent=desc;panel.replaceChildren(heading,copy);
  if(src){
-  const video=document.createElement('video');video.className='s360-video'+(aspect==='9:16'?' s360-portrait':'');video.controls=true;video.playsInline=true;video.preload='metadata';video.src='/360/'+src;video.setAttribute('aria-label',title+' Stummes Beispielvideo.');
+  const video=document.createElement('video');video.className='s360-video'+(aspect==='9:16'?' s360-portrait':'');video.controls=true;video.playsInline=true;video.preload='metadata';video.src='/360/'+src;video.setAttribute('aria-label',title+' Beispielvideo mit Instrumentalmusik.');
   const link=document.createElement('a');link.href=video.src;link.download=src;link.textContent='Beispielvideo herunterladen ('+aspect+')';
   panel.append(video,link);
  }
