@@ -128,3 +128,12 @@ dialog::backdrop{background:rgba(27,27,21,.61)}
 @media(max-width:43rem){.payment-grid li{grid-template-columns:minmax(0,6.7rem) minmax(0,1fr);align-items:center;gap:.65rem}.payment-marks img{max-width:calc(50% - .15rem)}.payment-marks .mark-oxxo,.payment-marks .mark-spei{max-width:100%}}
 
 #message-preview{margin-top:.85rem}#sample-message{display:block;box-sizing:border-box;width:100%;font:inherit;color:inherit;border:1px solid var(--line);background:var(--paper);padding:.6rem;resize:vertical}
+
+.brand-with-mark{display:inline-flex;align-items:center;gap:.55rem;min-width:0}
+.brand-with-mark img{width:clamp(2.6rem,6vw,3.65rem);height:auto;aspect-ratio:1;object-fit:contain;flex:none;border-radius:.2rem}
+.brand-label{display:grid;gap:.25rem}
+.brand-preview{font:650 .75rem/1.1 var(--sans);letter-spacing:.07em;color:var(--accent)}
+.studio-mark{flex:0 1 24rem;width:min(100%,24rem);height:clamp(3.8rem,9vw,5.55rem);overflow:hidden;background:#fff;display:grid;place-items:center;position:relative}
+.studio-mark img{width:100%;height:auto;position:absolute;inset-block-start:50%;transform:translateY(-50%)}
+@media(max-width:38rem){.studio-mark{grid-row:1}.nav{padding-block:.48rem}}
+@media(max-width:31rem){.nav{flex-wrap:wrap;gap:.25rem .8rem}.brand-with-mark{font-size:1.22rem}.switch{flex-wrap:wrap}}
