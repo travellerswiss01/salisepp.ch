@@ -29,7 +29,7 @@ function init(){try{
  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,photo);if(gl.getError()!==gl.NO_ERROR)throw Error('Texture');
  cam=gl.getUniformLocation(p,'cam');scale=gl.getUniformLocation(p,'scale');gl.uniform1i(gl.getUniformLocation(p,'tex'),0);
- photo.hidden=true;canvas.hidden=false;el('controls').hidden=false;status.textContent="Wash with the finger or look around with the mouse and pilt.";schedule();
+ photo.hidden=true;canvas.hidden=false;el('controls').hidden=false;status.textContent="Swipe to look around, or use your mouse or arrow keys.";schedule();
  }catch{fallback()}}
 photo.onload=init;photo.onerror=()=>status.textContent="Image file could not be uploaded.";if(photo.complete&&photo.naturalWidth)init();else if(!photo.getAttribute('src'))photo.src=source;
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});
