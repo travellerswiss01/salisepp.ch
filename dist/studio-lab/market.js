@@ -9,7 +9,7 @@ const allowed=new Set(Object.keys(regionGroups));
 const chosenRegion=langs.map(s=>{try{return new Intl.Locale(s).region}catch{return ''}}).find(s=>s&&regionToCurrency[s]);
 function stored(){try{return localStorage.getItem('salisepp-display-currency')}catch{return null}}
 let currency=allowed.has(stored())?stored():regionToCurrency[chosenRegion]||'CHF', generation=0, activeRate=null;
-const cc=[...doc.querySelectorAll('[data-currency]')], quote=[...doc.querySelectorAll('[data-quote-currency]')];
+const cc=[...doc.querySelectorAll('[data-currency]')];
 const statuses=[...doc.querySelectorAll('[data-fx-status]')];
 const diction=({
 de:['CHF ist die Preisbasis.','Nur Richtwert. Referenzkurs vom','Kein aktueller Kurs verfügbar. Preise bleiben in CHF.'],
@@ -45,7 +45,7 @@ function draw(){
 if(calc&&typeof MutationObserver==='function')new MutationObserver(draw).observe(calc,{childList:true,characterData:true,subtree:true});
 const displayCodes=[...allowed].sort();
 let names;try{names=new Intl.DisplayNames([doc.documentElement.lang],{type:'currency',fallback:'code'})}catch{}
-for(const el of [...cc,...quote]){
+for(const el of cc){
  for(const c of displayCodes)if(c!=='CHF')el.add(new Option(c+' · '+(names?.of(c)||c),c));
  el.value=currency;
 }
@@ -77,36 +77,8 @@ async function refresh(){
 cc.forEach(e=>e.addEventListener('change',()=>{
  if(!allowed.has(e.value))return;
  currency=e.value;for(const f of cc)f.value=currency;
- for(const q of quote)if(!q.dataset.independent)q.value=currency;
  try{localStorage.setItem('salisepp-display-currency',currency)}catch{}
  refresh();
 }));
-quote.forEach(e=>e.addEventListener('change',()=>{e.dataset.independent='yes'}));
-function referenceCap(value,c){
- const digits=new Intl.NumberFormat('en',{style:'currency',currency:c}).resolvedOptions().maximumFractionDigits;
- const unit=10**digits;
- const scaled=value*unit;
- if(!(scaled>=1&&Number.isFinite(scaled)&&value<=1e9))return null;
- return Math.floor((scaled+1e-7)*9/10)/unit;
-}
-for(const box of doc.querySelectorAll('[data-guarantee]')){
- const form=box.querySelector('form'), result=box.querySelector('[role=status]'), link=box.querySelector('.ss-quote-mail');
- const base=link.href;
- function reset(){result.hidden=true;result.textContent='';link.href=base}
- form.addEventListener('input',reset);
- form.addEventListener('change',reset);
- for(const e of cc)e.addEventListener('change',reset);
- form.addEventListener('submit',e=>{
-  e.preventDefault();reset();
-  const n=Number(form.elements.namedItem('amount').value), c=form.elements.namedItem('quoteCurrency').value;
-  const cap=allowed.has(c)?referenceCap(n,c):null;
-  result.hidden=false;
-  if(cap===null||!form.elements.namedItem('comparable').checked){result.textContent=box.dataset.error;return}
-  const formatted=fmt(cap,c);
-  result.textContent=box.dataset.result+' '+formatted;
-  const body=box.dataset.email+' '+fmt(n,c)+'\n'+box.dataset.email2+' '+formatted+'\n\n'+box.dataset.email3+'\n';
-  link.href=base+'&body='+encodeURIComponent(body);
- });
-}
 refresh();
 })();
