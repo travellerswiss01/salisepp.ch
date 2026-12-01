@@ -76,3 +76,25 @@
   range.addEventListener('input', update);
   update();
 })();
+
+(() => {
+  const stage = document.querySelector('.b2b-explain-stage');
+  if (!stage) return;
+  const texts = [
+    'Interessenten sehen Ihre Räume schon vor dem Besuch. So können sie besser einschätzen, ob Ihr Standort zu ihren Vorstellungen passt.',
+    'Informationen erscheinen dort, wo sie relevant sind: direkt im Raum. Das kann wiederkehrende Fragen zur Ausstattung oder Nutzung vorab beantworten.',
+    'Ein passender Link führt zur bestehenden Anfrage oder Buchung. Interessenten müssen den nächsten Schritt nicht erst auf Ihrer Website suchen.'
+  ];
+  const labels = ['Ein erster Eindruck – jederzeit online', 'Die passende Information am passenden Ort', 'Weiter zu Ihrem bestehenden System'];
+  let current = 0;
+  function show(step) {
+    current = step;
+    stage.dataset.step = String(step);
+    document.querySelector('#b2b-explain-copy').textContent = texts[step];
+    document.querySelector('.b2b-explain-stage-label').textContent = labels[step];
+    document.querySelectorAll('[data-explain]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.explain) === step)));
+    document.querySelector('.b2b-explain-next').textContent = step === 2 ? 'Noch einmal ansehen →' : 'Nächsten Schritt zeigen →';
+  }
+  document.querySelectorAll('[data-explain]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.explain))));
+  document.querySelector('.b2b-explain-next').addEventListener('click', () => show((current + 1) % 3));
+})();
