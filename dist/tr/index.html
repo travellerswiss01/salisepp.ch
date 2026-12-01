@@ -43,6 +43,22 @@
 .s360-offer a:focus-visible,.s360-offers-example:focus-visible{outline:2px solid #553b19;outline-offset:3px}
 .s360-offers-example{display:inline-flex;align-items:center;min-height:44px;color:#254b3a;text-decoration:underline}
 @media(max-width:680px){.s360-offers-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact offer cards: native disclosures work without JavaScript. */
+.s360-offers .s360-intro{margin-block:8px 4px;max-width:60ch}
+.s360-offers .s360-offers-example{margin-block:8px 4px;padding-inline:14px;border:1px solid #8a9b8a;border-radius:8px;gap:8px;font-weight:650;text-decoration:none}
+.s360-offers-example::before{content:"▷"}
+.s360-offers .s360-offers-example:hover{background:#e8eee6}
+.s360-offers .s360-offer{gap:6px}
+.s360-offer p{margin-block:2px 6px}
+.s360-offer .s360-first{margin-block:2px 4px;font-size:.92em;color:#405448}
+.s360-offer .s360-card-details{margin-block:1px 5px}
+.s360-offers summary{min-height:44px;padding-block:11px;cursor:pointer;color:#254b3a;font-weight:650;text-align:start}
+.s360-offers summary:focus-visible{outline:2px solid #553b19;outline-offset:3px;border-radius:4px}
+.s360-offer .s360-card-details summary{border-block-start:1px solid #ded5c3}
+.s360-offers .s360-terms{padding-block:0}
+.s360-offer .s360-price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.s360-offer .s360-price-row span{font-size:.82em;color:#405448}
 </style>
 </head>
 
@@ -154,7 +170,8 @@
 
 <section class="wrap" id="rundgang360" aria-labelledby="s360-title">
 <div class="s360-shell"><div class="s360-intro"><div><p class="s360-kicker">SALISEPP 360 · GERÇEK ÇEKİM</p><h2 id="s360-title">Nador’da bir oda.<br>Kendinize bakın.</h2></div><p>Bir tek kayıt, ışık, düzen ve alanın nasıl bir araya geldiğini gösterir. kendinize bakın veya ilginizi çeken ayrıntıları zoom edin.</p></div>
-<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title"><h3 id="salisepp-360-offers-title">Showroom’unuz için 360° turlar</h3><p>Müşteriler telefonlarından alanı gezebilir ve ilgilendikleri ürün için doğrudan bilgi isteyebilir.</p><div class="s360-offers-grid"><article class="s360-offer"><h4>Showroom Pilot</h4><strong class="s360-offer-price">990 CHF</strong><ul><li>Bir sergi alanında 3–5 gerçek 360° fotoğraf noktası</li><li>Doğrudan bilgi talebi bağlantısı olan iki tıklanabilir ürün</li><li>Sitenize yerleştirme, bir revizyon turu ve 12 ay barındırma</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">Pilot hakkında bilgi al</a></article><article class="s360-offer"><h4>Showroom Plus</h4><strong class="s360-offer-price">1.950 CHF’den başlayan fiyatlarla</strong><ul><li>Birden fazla sergi alanı veya mevcut e-ticaret sitenizle entegrasyon</li><li>Kapsam ve toplam fiyat siparişten önce kararlaştırılır.</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">Plus hakkında bilgi al</a></article></div><a class="s360-offers-example" href="/showroom/">Showroom demosunu gör</a></section>
+<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title"><h3 id="salisepp-360-offers-title">Showroom’unuz için 360° turlar</h3><p>Müşteriler telefonlarından alanı gezebilir ve ilgilendikleri ürün için doğrudan bilgi isteyebilir.</p><a class="s360-offers-example" href="/showroom/">Showroom demosunu gör</a>
+<div class="s360-offers-grid"><article class="s360-offer"><h4>Showroom Pilot</h4><div class="s360-price-row"><strong class="s360-offer-price">990 CHF</strong></div><p class="s360-first">Bir sergi alanında 3–5 gerçek 360° fotoğraf noktası</p><details class="s360-card-details"><summary>Pakete neler dahil?</summary><ul><li>Doğrudan bilgi talebi bağlantısı olan iki tıklanabilir ürün</li><li>Sitenize yerleştirme, bir revizyon turu ve 12 ay barındırma</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">Pilot hakkında bilgi al</a></article><article class="s360-offer"><h4>Showroom Plus</h4><div class="s360-price-row"><strong class="s360-offer-price">1.950 CHF’den başlayan fiyatlarla</strong></div><p class="s360-first">Birden fazla sergi alanı veya mevcut e-ticaret sitenizle entegrasyon</p><details class="s360-card-details"><summary>Pakete neler dahil?</summary><ul><li>Kapsam ve toplam fiyat siparişten önce kararlaştırılır.</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">Plus hakkında bilgi al</a></article></div></section>
 <div style="overflow:hidden;border-radius:14px;background:#202825"><iframe src="/tr/nador.html?embed" title="Nador'daki bir odadan 360 derece çevre manzarası" loading="lazy" style="display:block;border:0;width:100%;height:clamp(340px,65vh,600px)"></iframe></div>
 <div class="s360-info"><p class="s360-fine">Fas’ın Nador şehrinden gerçek bir panorama. Tek bir kamera konumundan etrafa özgürce bakabilirsin.</p><div class="s360-actions"><a class="s360-cta" href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Eigenen%20Rundgang%20besprechen">Kendi gezisi tartışmak</a><a class="s360-plain" href="/tr/nador.html" target="_blank" rel="noopener">Çevre açılımı ayrı ayrı</a></div></div></div></section>
 

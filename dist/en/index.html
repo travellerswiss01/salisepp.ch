@@ -43,6 +43,22 @@
 .s360-offer a:focus-visible,.s360-offers-example:focus-visible{outline:2px solid #553b19;outline-offset:3px}
 .s360-offers-example{display:inline-flex;align-items:center;min-height:44px;color:#254b3a;text-decoration:underline}
 @media(max-width:680px){.s360-offers-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact offer cards: native disclosures work without JavaScript. */
+.s360-offers .s360-intro{margin-block:8px 4px;max-width:60ch}
+.s360-offers .s360-offers-example{margin-block:8px 4px;padding-inline:14px;border:1px solid #8a9b8a;border-radius:8px;gap:8px;font-weight:650;text-decoration:none}
+.s360-offers-example::before{content:"▷"}
+.s360-offers .s360-offers-example:hover{background:#e8eee6}
+.s360-offers .s360-offer{gap:6px}
+.s360-offer p{margin-block:2px 6px}
+.s360-offer .s360-first{margin-block:2px 4px;font-size:.92em;color:#405448}
+.s360-offer .s360-card-details{margin-block:1px 5px}
+.s360-offers summary{min-height:44px;padding-block:11px;cursor:pointer;color:#254b3a;font-weight:650;text-align:start}
+.s360-offers summary:focus-visible{outline:2px solid #553b19;outline-offset:3px;border-radius:4px}
+.s360-offer .s360-card-details summary{border-block-start:1px solid #ded5c3}
+.s360-offers .s360-terms{padding-block:0}
+.s360-offer .s360-price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.s360-offer .s360-price-row span{font-size:.82em;color:#405448}
 </style>
 </head>
 
@@ -154,7 +170,8 @@
 
 <section class="wrap" id="rundgang360" aria-labelledby="s360-title">
 <div class="s360-shell"><div class="s360-intro"><div><p class="s360-kicker">SALISEPP 360 · REAL FOOTAGE</p><h2 id="s360-title">A room in Nador.<br>Look around yourself.</h2></div><p>One single recording shows how light, setting and space work together. Look around or zoom in on the details.</p></div>
-<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title"><h3 id="salisepp-360-offers-title">360° tours for your showroom</h3><p>Customers explore on their phone and enquire about the exact item they want.</p><div class="s360-offers-grid"><article class="s360-offer"><h4>Showroom Pilot</h4><strong class="s360-offer-price">CHF 990</strong><ul><li>One area with 3–5 real 360° photo viewpoints</li><li>Two clickable products with a direct enquiry link</li><li>Website embed, one round of revisions and 12 months of hosting</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">Enquire about Pilot</a></article><article class="s360-offer"><h4>Showroom Plus</h4><strong class="s360-offer-price">from CHF 1,950</strong><ul><li>Multiple areas or integration with your existing online shop</li><li>Scope and total price are agreed before you order.</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">Enquire about Plus</a></article></div><a class="s360-offers-example" href="/showroom/">View the showroom demo</a></section>
+<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title"><h3 id="salisepp-360-offers-title">360° tours for your showroom</h3><p>Customers explore on their phone and enquire about the exact item they want.</p><a class="s360-offers-example" href="/showroom/">View the showroom demo</a>
+<div class="s360-offers-grid"><article class="s360-offer"><h4>Showroom Pilot</h4><div class="s360-price-row"><strong class="s360-offer-price">CHF 990</strong></div><p class="s360-first">One area with 3–5 real 360° photo viewpoints</p><details class="s360-card-details"><summary>What’s included?</summary><ul><li>Two clickable products with a direct enquiry link</li><li>Website embed, one round of revisions and 12 months of hosting</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">Enquire about Pilot</a></article><article class="s360-offer"><h4>Showroom Plus</h4><div class="s360-price-row"><strong class="s360-offer-price">from CHF 1,950</strong></div><p class="s360-first">Multiple areas or integration with your existing online shop</p><details class="s360-card-details"><summary>What’s included?</summary><ul><li>Scope and total price are agreed before you order.</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">Enquire about Plus</a></article></div></section>
 <div style="overflow:hidden;border-radius:14px;background:#202825"><iframe src="/en/nador.html?embed" title="360° interactive view through a room in Nador" loading="lazy" style="display:block;border:0;width:100%;height:clamp(340px,65vh,600px)"></iframe></div>
 <div class="s360-info"><p class="s360-fine">A real panorama from Nador, Morocco. Look freely around the room from a single camera position.</p><div class="s360-actions"><a class="s360-cta" href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Eigenen%20Rundgang%20besprechen">Discussing your own tour</a><a class="s360-plain" href="/en/nador.html" target="_blank" rel="noopener">Opening the view separately</a></div></div></div></section>
 

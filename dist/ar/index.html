@@ -43,6 +43,22 @@
 .s360-offer a:focus-visible,.s360-offers-example:focus-visible{outline:2px solid #553b19;outline-offset:3px}
 .s360-offers-example{display:inline-flex;align-items:center;min-height:44px;color:#254b3a;text-decoration:underline}
 @media(max-width:680px){.s360-offers-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact offer cards: native disclosures work without JavaScript. */
+.s360-offers .s360-intro{margin-block:8px 4px;max-width:60ch}
+.s360-offers .s360-offers-example{margin-block:8px 4px;padding-inline:14px;border:1px solid #8a9b8a;border-radius:8px;gap:8px;font-weight:650;text-decoration:none}
+.s360-offers-example::before{content:"▷"}
+.s360-offers .s360-offers-example:hover{background:#e8eee6}
+.s360-offers .s360-offer{gap:6px}
+.s360-offer p{margin-block:2px 6px}
+.s360-offer .s360-first{margin-block:2px 4px;font-size:.92em;color:#405448}
+.s360-offer .s360-card-details{margin-block:1px 5px}
+.s360-offers summary{min-height:44px;padding-block:11px;cursor:pointer;color:#254b3a;font-weight:650;text-align:start}
+.s360-offers summary:focus-visible{outline:2px solid #553b19;outline-offset:3px;border-radius:4px}
+.s360-offer .s360-card-details summary{border-block-start:1px solid #ded5c3}
+.s360-offers .s360-terms{padding-block:0}
+.s360-offer .s360-price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.s360-offer .s360-price-row span{font-size:.82em;color:#405448}
 </style>
 </head>
 
@@ -154,7 +170,8 @@
 
 <section class="wrap" id="rundgang360" aria-labelledby="s360-title">
 <div class="s360-shell"><div class="s360-intro"><div><p class="s360-kicker" dir="auto">ساليسيب 360 · تصوير حقيقي</p><h2 id="s360-title" dir="auto">غرفة في نادور<br>انظر إلى نفسك.</h2></div><p dir="auto">يظهر تسجيل واحد كيف يعمل الضوء والترتيب والمساحة معاً. تحويل نظرة نفسك أو زوم على التفاصيل التي تهمك.</p></div>
-<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title" dir="rtl"><h3 id="salisepp-360-offers-title">جولات بزاوية 360° لصالة العرض</h3><p>يمكن لعملائك التجول عبر هواتفهم والاستفسار مباشرة عن المنتج الذي يهمهم.</p><div class="s360-offers-grid"><article class="s360-offer"><h4>الباقة التجريبية</h4><strong class="s360-offer-price">990 فرنكاً سويسرياً</strong><ul><li>منطقة عرض واحدة تضم من 3 إلى 5 نقاط تصوير حقيقية بزاوية 360°</li><li>منتجان يمكن النقر عليهما لإرسال استفسار مباشر</li><li>إدراج الجولة في موقعك، وجولة مراجعة واحدة، واستضافة لمدة 12 شهراً</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">استفسر عن الباقة التجريبية</a></article><article class="s360-offer"><h4>باقة بلس</h4><strong class="s360-offer-price">ابتداءً من 1950 فرنكاً سويسرياً</strong><ul><li>عدة مناطق عرض أو ربط الجولة بمتجرك الإلكتروني الحالي</li><li>يُتفق على نطاق العمل والسعر الإجمالي قبل الطلب.</li></ul><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">استفسر عن باقة بلس</a></article></div><a class="s360-offers-example" href="/showroom/">شاهد الجولة التجريبية</a></section>
+<section class="s360-offers" id="salisepp-360-angebote" aria-labelledby="salisepp-360-offers-title" dir="rtl"><h3 id="salisepp-360-offers-title">جولات بزاوية 360° لصالة العرض</h3><p>يمكن لعملائك التجول عبر هواتفهم والاستفسار مباشرة عن المنتج الذي يهمهم.</p><a class="s360-offers-example" href="/showroom/">شاهد الجولة التجريبية</a>
+<div class="s360-offers-grid"><article class="s360-offer"><h4>الباقة التجريبية</h4><div class="s360-price-row"><strong class="s360-offer-price">990 فرنكاً سويسرياً</strong></div><p class="s360-first">منطقة عرض واحدة تضم من 3 إلى 5 نقاط تصوير حقيقية بزاوية 360°</p><details class="s360-card-details"><summary>ماذا تشمل الباقة؟</summary><ul><li>منتجان يمكن النقر عليهما لإرسال استفسار مباشر</li><li>إدراج الجولة في موقعك، وجولة مراجعة واحدة، واستضافة لمدة 12 شهراً</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom-Pilot">استفسر عن الباقة التجريبية</a></article><article class="s360-offer"><h4>باقة بلس</h4><div class="s360-price-row"><strong class="s360-offer-price">ابتداءً من 1950 فرنكاً سويسرياً</strong></div><p class="s360-first">عدة مناطق عرض أو ربط الجولة بمتجرك الإلكتروني الحالي</p><details class="s360-card-details"><summary>ماذا تشمل الباقة؟</summary><ul><li>يُتفق على نطاق العمل والسعر الإجمالي قبل الطلب.</li></ul></details><a href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Showroom%20Plus">استفسر عن باقة بلس</a></article></div></section>
 <div style="overflow:hidden;border-radius:14px;background:#202825"><iframe src="/ar/nador.html?embed" title="نظرة 360 درجة تفاعلية من خلال غرفة في نادور" loading="lazy" style="display:block;border:0;width:100%;height:clamp(340px,65vh,600px)"></iframe></div>
 <div class="s360-info"><p class="s360-fine" dir="auto">صورة بانورامية حقيقية من الناظور، المغرب. يمكنك النظر في جميع الاتجاهات من نقطة تصوير واحدة.</p><div class="s360-actions"><a class="s360-cta" href="mailto:sepp@salisepp.ch?subject=Salisepp%20360%20%7C%20Eigenen%20Rundgang%20besprechen">مناقشة رحلة خاصة</a><a class="s360-plain" href="/ar/nador.html" target="_blank" rel="noopener">فتح المنظر بشكل منفصل</a></div></div></div></section>
 
