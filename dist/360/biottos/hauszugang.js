@@ -41,7 +41,7 @@
     tearDownImage(); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
   }
   function activateHouse(content,aes){
-    const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^[a-z0-9]{6,24}$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
+    const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
     if(!scenes.length)return;
     houseIndex=0;title.textContent=sceneCopy()[5];
     roomView.hidden=false;roomStops.hidden=false;roomStops.setAttribute('aria-label',sceneCopy()[5]);dlg.classList.add('has-rooms');
