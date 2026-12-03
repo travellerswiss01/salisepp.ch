@@ -286,3 +286,12 @@ body[data-tour-started] #tour-first-photo{display:none}
  #bottle-line,#bottle-gloss,.product-bottle button,.product-bottle>span,#product .solid{transition:none}
  #bottle-trace.is-tracing #bottle-line,#bottle-trace.is-tracing #bottle-spark,#bottle-trace.is-tracing #bottle-gloss,#product[open],#product[open] .product-photo img,#product::backdrop{animation:none}
 }
+
+/* Keep the photograph unchanged inside the contour. Only its edge reacts. */
+#bottle-line{stroke:#fff;stroke-width:1.45px;filter:drop-shadow(0 0 2px #18261d99)}
+#bottle-spark{stroke:#fff;stroke-width:1.9px}
+#bottle-gloss{display:none}
+#bottle-trace.is-preview #bottle-line{opacity:.96}
+#product::backdrop{background:#10231c48;backdrop-filter:none;animation:none}
+#product .product-photo{background:#f3eee4}
+#product .product-photo img{object-fit:contain;object-position:center;animation:none}
