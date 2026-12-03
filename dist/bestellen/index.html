@@ -8,7 +8,7 @@
   <title>Immobilienrundgang bestellen · Salisepp 360</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./checkout.css?v=1">
-  <script type="module" src="./checkout.js?v=2"></script>
+  <script type="module" src="./checkout.js?v=3-orders"></script>
 </head>
 <body>
   <a class="skip-link" href="#checkout">Zum Bestellformular</a>
@@ -32,6 +32,7 @@
 
     <noscript><div class="notice">Für die Onlinebestellung muss JavaScript aktiviert sein. Bei Fragen erreichen Sie uns unter <a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a>.</div></noscript>
     <p class="notice" id="restore-notice" hidden></p>
+    <p class="notice" id="availability-notice" role="status">Bestellmöglichkeit wird geprüft …</p>
 
     <div class="checkout-layout" id="checkout-layout">
       <section id="details-panel" aria-labelledby="details-title">
@@ -91,7 +92,7 @@
 
           <div class="honeypot" aria-hidden="true"><label>Dieses Feld leer lassen<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
           <p class="form-error" id="details-error" role="alert" hidden></p>
-          <button class="button primary continue-button" type="submit">Bestellung prüfen</button>
+          <button class="button primary continue-button" type="submit" disabled>Bestellung prüfen</button>
           <p class="fine">Im nächsten Schritt sehen Sie alle Angaben und den Gesamtpreis. Erst dort bestellen Sie kostenpflichtig.</p>
         </form>
       </section>
@@ -103,8 +104,8 @@
         <button class="text-button" id="edit-order" type="button">Angaben bearbeiten</button>
         <form id="review-form" class="review-submit">
           <label class="check-label"><input type="checkbox" id="accept-terms" required><span>Ich habe die <a href="./bedingungen.html" target="_blank" rel="noopener">Bestellbedingungen</a> gelesen und bestelle das angezeigte Paket zum Gesamtpreis von <strong id="terms-total">CHF 590</strong>. *</span></label>
-          <p class="fine">Die Angaben werden über FormSubmit an Salisepp übermittelt. <a href="/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
-          <button class="button primary order-button" type="submit" id="place-order">Kostenpflichtig bestellen</button>
+          <p class="fine">Ihre Bestellung wird in der geschützten Auftragsverwaltung von Salisepp gespeichert. <a href="/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+          <button class="button primary order-button" type="submit" id="place-order" disabled>Kostenpflichtig bestellen</button>
           <p class="submit-status" id="submit-status" role="status" aria-live="polite"></p>
           <div class="notice error-notice" id="submission-error" role="alert" hidden></div>
         </form>

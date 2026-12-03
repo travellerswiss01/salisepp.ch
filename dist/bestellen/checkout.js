@@ -148,6 +148,7 @@ function initialiseCheckout() {
   let state = { version: 1, phase: 'details', delivery: 'not_sent', attempts: 0, reference: '', draft: null, order: null, savedAt: Date.now() };
   let qrSvg = '', slipSvg = '', qrPromise = Promise.resolve();
   let storageAvailable = true;
+  let acceptingOrders = false;
 
   function persist() {
     state.savedAt = Date.now();
@@ -236,6 +237,7 @@ function initialiseCheckout() {
     $('accept-terms').checked = state.order.termsAccepted === true;
     $('edit-order').disabled = state.attempts > 0;
     $('place-order').textContent = state.delivery === 'unconfirmed' ? 'Bestellung mit gleicher Nummer erneut senden' : 'Kostenpflichtig bestellen';
+    $('place-order').disabled = !acceptingOrders;
     $('submit-status').textContent = state.delivery === 'unconfirmed' ? 'Zahlung weiterhin offen. Bestellnummer: ' + state.reference : '';
     $('submission-error').hidden = state.delivery !== 'unconfirmed';
     if (state.delivery === 'unconfirmed') renderUnconfirmed();
@@ -320,6 +322,7 @@ function initialiseCheckout() {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!acceptingOrders) return;
     if (state.attempts > 0 || controls._honey.value) return;
     syncFields();
     for (const input of form.querySelectorAll('input[required]')) {
@@ -348,6 +351,7 @@ function initialiseCheckout() {
 
   reviewForm.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!acceptingOrders) return;
     if (state.phase === 'submitting' || state.delivery === 'confirmed' || controls._honey.value) return;
     if (!reviewForm.reportValidity() || !state.order) return;
     state.order.termsAccepted = $('accept-terms').checked;
@@ -429,6 +433,28 @@ function initialiseCheckout() {
     $('restore-notice').textContent = 'Ihr Browser erlaubt keine Zwischenspeicherung. Lassen Sie diesen Tab bis zum Abschluss geöffnet und speichern Sie anschliessend die Bestellbestätigung.';
     $('restore-notice').hidden = false;
   }
+  // A deployed page is not proof that the private order connection is ready.
+  // Keep the form unavailable until the same-origin server confirms readiness.
+  const availabilityNotice = $('availability-notice');
+  const continueButton = form.querySelector('button[type="submit"]');
+  for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = true;
+  $('place-order').disabled = true;
+  const readinessController = new AbortController();
+  const readinessTimeout = setTimeout(() => readinessController.abort(), 8000);
+  fetch(PAYMENT_CONFIG.orderEndpoint, { headers: {Accept:'application/json'}, cache:'no-store', signal:readinessController.signal })
+    .then(async response => {
+      const result = await response.json();
+      acceptingOrders = response.ok && result.acceptingOrders === true;
+    })
+    .catch(() => { acceptingOrders = false; })
+    .finally(() => {
+      clearTimeout(readinessTimeout);
+      availabilityNotice.hidden = acceptingOrders;
+      availabilityNotice.textContent = acceptingOrders ? '' : 'Onlinebestellungen sind vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut. Es wurde keine neue Bestellung aufgegeben und keine Zahlung ausgelöst.';
+      for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = !acceptingOrders;
+      continueButton.disabled = !acceptingOrders;
+      $('place-order').disabled = !acceptingOrders;
+    });
 }
 
 if (typeof document !== 'undefined') initialiseCheckout();
