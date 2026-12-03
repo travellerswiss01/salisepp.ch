@@ -31,12 +31,15 @@ function pin(el,args){const directShop=args.poster==='essig';const b=document.cr
 const hashStop=location.hash.match(/^#station-(\d+)$/);
 const initStop=hashStop?Math.min(last,Number(hashStop[1])):0;
 let current=initStop, busy=true;
+const pano=$('panorama');
+const touchScreen=matchMedia('(pointer: coarse)').matches;
+if(touchScreen)pano.setAttribute('data-tour-mobile-render','');
 const compact=new URL(location.href).searchParams.get('ansicht')==='kompakt';
 document.getElementById('feedback').textContent=t('loading');
 for(const option of document.getElementById('quantity').options)option.textContent=option.value+' '+t(option.value==='1'?'singular':'plural');
 languageSelect.onchange=()=>{const url=new URL(location.href);url.searchParams.set('lang',languageSelect.value);url.hash='station-'+current;try{localStorage.setItem('biottos-hof-sprache',languageSelect.value)}catch{};location.assign(url.href)};
 const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[2,-11]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:-3,pitch:-12,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:compact?1:4,cubeResolution:compact?512:4096},hotSpots}]}));
-const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:false,showControls:false,sceneFadeDuration:reduced?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
+const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:false,showControls:false,sceneFadeDuration:(reduced||touchScreen||compact)?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
 // Approximate panorama positions derived from each scene and a north-up SWISSIMAGE crop.
 const coordinates=[[51.3,19.5],[62.3,34.3],[57,51.8],[50.8,64.3],[45,77.5],[38.8,92.8]];
 const mapPoints=route.map(i=>coordinates[i]);
@@ -98,7 +101,7 @@ function smoothOutline(points){
 }
 let traceKey='';
 function updateTrace(yaw){
- const canvas=$('panorama');const w=canvas.clientWidth,h=canvas.clientHeight,p=viewer.getPitch(),vf=viewer.getHfov();
+ const w=viewWidth,h=viewHeight,p=viewer.getPitch(),vf=viewer.getHfov();
  const on=current===last&&!busy;
  const key=[on,yaw,p,vf,w,h].join('|');if(key===traceKey)return;traceKey=key;
  if(!on){setTracePath('');return}
@@ -128,7 +131,7 @@ const pricePlane=$('price-plane');
 const priceRays=screenRays([[608,708],[946,708],[1054,895],[557,895]]);
 const surfaceFrames=new WeakMap();
 function projectSurface(yaw,surface,rays,baseW,baseH,on){
- const canvas=$('panorama'),w=canvas.clientWidth,h=canvas.clientHeight,p=viewer.getPitch(),fov=viewer.getHfov();
+ const w=viewWidth,h=viewHeight,p=viewer.getPitch(),fov=viewer.getHfov();
  const key=[on,yaw,p,fov,w,h].join('|');if(key===surfaceFrames.get(surface))return;surfaceFrames.set(surface,key);
  if(!on){surface.hidden=true;return}
  const len=w/2/Math.tan(fov*radians/2),cp=Math.cos(p*radians),sp=Math.sin(p*radians);
@@ -175,7 +178,7 @@ const floorRows=route.map(i=>floorMarks[i].flatMap(([dest,yaw,tail,tip])=>{
 }));
 let floorFrame='';
 function updateFloor(yaw){
- const canvas=$('panorama'),w=canvas.clientWidth,h=canvas.clientHeight,p=viewer.getPitch(),fov=viewer.getHfov();
+ const w=viewWidth,h=viewHeight,p=viewer.getPitch(),fov=viewer.getHfov();
  const key=[current,busy,yaw,p,fov,w,h].join('|');
  if(key===floorFrame)return;floorFrame=key;
  const f=w/2/Math.tan(fov*radians/2),cp=Math.cos(p*radians),sp=Math.sin(p*radians);
@@ -194,8 +197,15 @@ function updateFloor(yaw){
  }
  projectSurface(yaw,floorLogo,floorLogoRays,100,100,p < -47&&!busy);
 }
-function alignArrows(){const yaw=viewer.getYaw();if(!Number.isFinite(yaw))return;if(!matchMedia('(max-width: 620px)').matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
-let frame=0;function keepAligned(){frame=requestAnimationFrame(keepAligned);alignArrows()}function watchArrows(){if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0}else if(!document.hidden&&!frame)keepAligned()}document.addEventListener('visibilitychange',watchArrows);watchArrows();
+let viewWidth=pano.clientWidth,viewHeight=pano.clientHeight,aligned='';
+const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
+function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
+// Update overlays after the panorama has rendered, not in a separate permanent loop.
+viewer.on('viewrender',alignArrows);
+function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;alignArrows()}
+if(typeof ResizeObserver==='function')new ResizeObserver(measureView).observe(pano);
+else window.addEventListener('resize',measureView);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)measureView()});
 function go(i,fromFloor=false){if(i<0||i>=names.length||busy)return;if(current===i){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return}const [yaw,pitch]=starts[i];const backward=fromFloor&&i<current;const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov)}
 const controls = initTourControls({
   viewer, names, assetIndex, currentScene: () => current, navigate: go,
@@ -214,9 +224,9 @@ function update(i) {
 update(initStop);
 const feedback=$('feedback');
 function tourState(state,text=''){feedback.dataset.state=state;feedback.textContent=text;if(state==='ready')document.body.dataset.tourStarted='1'}
-viewer.on('scenechange',id=>{busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)))});
-viewer.on('load',()=>{busy=false;tourState('ready')});
-viewer.on('error',()=>{busy=false;tourState('failed',t('error'))});
+viewer.on('scenechange',id=>{busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
+viewer.on('load',()=>{busy=false;tourState('ready');alignArrows()});
+viewer.on('error',()=>{busy=true;tourState('failed',t('error'));alignArrows()});
 $('panorama').addEventListener('webglcontextlost',()=>{busy=true;tourState('failed',t('error'))},true);
 $('cart').onclick=()=>{setMenu(false);showCart()};
 const max=3, storage='biottos-hof-500ml';let n=0;try{n=Math.max(0,Math.min(max,parseInt(localStorage.getItem(storage),10)||0))}catch{};function sync(){try{localStorage.setItem(storage,String(n))}catch{};$('count').textContent=String(n)}
@@ -269,4 +279,4 @@ function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('t
 $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());sync();
 // Start only after all listeners and controls have been registered.
 viewer.loadScene('s'+initStop,starts[initStop][1],starts[initStop][0],fov);
-if(viewer.isLoaded()){busy=false;tourState('ready')}
+if(viewer.isLoaded()){busy=false;tourState('ready');alignArrows()}
