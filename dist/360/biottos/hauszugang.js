@@ -15,10 +15,77 @@
   if(!dlg||!form)return;
   const lang=()=>document.documentElement.lang.split('-')[0], copy=()=>labels[lang()]||labels.de;
   const field=document.getElementById('private-door-password'), title=document.getElementById('private-door-title'), helper=document.getElementById('private-door-help'), error=document.getElementById('private-door-error'), panel=document.getElementById('private-door-panel'), submit=document.getElementById('private-door-submit'), close=document.getElementById('private-door-close'), lock=document.getElementById('private-door-lock'), note=document.getElementById('private-door-note');
-  const url=new URL('haus-inhalt-v1.json',document.currentScript.src);
+  const url=new URL('haus-inhalt-v2.json',document.currentScript.src);
   const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
+
+  const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
+  const sceneWords={
+    de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
+    en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
+    fr:['Visiter la maison','Chargement de la vue intérieure …','Cette vue n’a pas pu être chargée.','Précédent','Suivant','Visite intérieure'],
+    it:['Visita la casa','Caricamento della vista interna …','Impossibile caricare questa vista.','Indietro','Avanti','Visita interna'],
+    es:['Visitar la casa','Cargando la vista interior…','No se pudo cargar esta vista.','Anterior','Siguiente','Visita interior'],
+    pt:['Visitar a casa','A carregar a vista interior …','Não foi possível carregar esta vista.','Anterior','Seguinte','Visita interior'],
+    tr:['Evi gez','İç görünüm yükleniyor …','Bu görünüm yüklenemedi.','Önceki','Sonraki','İç mekân turu'],
+    ar:['تجوّل في المنزل','يجري تحميل المنظر الداخلي…','تعذّر تحميل هذا المنظر.','السابق','التالي','جولة داخل المنزل']
+  };
+  let mediaViewer, localUrl, mediaAbort, mediaTimer, houseIndex=0;
+  const sceneCopy=()=>sceneWords[lang()]||sceneWords.de;
+  function tearDownImage(){
+    mediaAbort?.abort();mediaAbort=null;clearTimeout(mediaTimer);
+    mediaViewer?.destroy();mediaViewer=null;
+    if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;
+    roomView.replaceChildren();
+  }
+  function discardHouse(){
+    tearDownImage(); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
+  }
+  function activateHouse(content,aes){
+    const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^[a-z0-9]{6,24}$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
+    if(!scenes.length)return;
+    houseIndex=0;title.textContent=sceneCopy()[5];
+    roomView.hidden=false;roomStops.hidden=false;roomStops.setAttribute('aria-label',sceneCopy()[5]);dlg.classList.add('has-rooms');
+    const choose=(label,i,isScene)=>{
+      const btn=document.createElement('button');btn.type='button';btn.textContent=label;
+      if(isScene)btn.dataset.idx=String(i);
+      btn.addEventListener('click',()=>showScene(isScene?i:houseIndex+i)); roomStops.append(btn);return btn;
+    };
+    const prev=choose('‹ '+sceneCopy()[3],-1,false);
+    for(const [i,s] of scenes.entries())choose(s.names[lang()]||s.names.de,i,true);
+    const next=choose(sceneCopy()[4]+' ›',1,false);
+    async function showScene(i){
+      if(i<0||i>=scenes.length||!dlg.open)return;
+      tearDownImage();houseIndex=i;
+      prev.disabled=i===0;next.disabled=i===scenes.length-1;
+      for(const btn of roomStops.querySelectorAll('[data-idx]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.idx)===i));
+      const stage=document.createElement('div');stage.className='private-room-canvas';
+      const feedback=document.createElement('div');feedback.className='private-room-feedback';feedback.setAttribute('role','status');
+      feedback.textContent=sceneCopy()[1];roomView.append(stage,feedback);
+      const controller=new AbortController();mediaAbort=controller;
+      const fail=()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];}};
+      try{
+        const s=scenes[i];
+        const h=new URL('privat/'+s.id+'.bin',url);
+        mediaTimer=setTimeout(()=>{fail();controller.abort();},20000);
+        const res=await fetch(h,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!res.ok)throw Error();
+        const raw=await res.arrayBuffer();
+        if(raw.byteLength<30||raw.byteLength>14*1024*1024)throw Error();
+        const jpg=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:bytes('biottos:private-room:'+s.id)},aes,raw.slice(12));
+        if(mediaAbort!==controller||controller.signal.aborted||!dlg.open){new Uint8Array(jpg).fill(0);return;}
+        const binary=new Uint8Array(jpg);if(binary[0]!==255||binary[1]!==216)throw Error();
+        localUrl=URL.createObjectURL(new Blob([binary],{type:'image/jpeg'}));binary.fill(0);
+        stage.setAttribute('aria-label',s.names[lang()]||s.names.de);
+        mediaViewer=pannellum.viewer(stage,{type:'equirectangular',panorama:localUrl,ignoreGPanoXMP:true,autoLoad:true,showControls:true,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-58,maxPitch:85,friction:.17,escapeHTML:true});
+        mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;}});
+        mediaViewer.on('error',fail);
+      }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
+    }
+    showScene(0);
+  }
+
   let activeButton, attempt;
-  function reset(){attempt?.abort();attempt=null;field.value=''; note.textContent=''; error.textContent='';field.removeAttribute('aria-invalid');form.hidden=false;panel.hidden=true;submit.disabled=false;submit.removeAttribute('aria-busy');title.textContent=copy()[1];}
+  function reset(){discardHouse();attempt?.abort();attempt=null;field.value=''; note.textContent=''; error.textContent='';field.removeAttribute('aria-invalid');form.hidden=false;panel.hidden=true;submit.disabled=false;submit.removeAttribute('aria-busy');title.textContent=copy()[1];}
   function shut(){dlg.close();}
   close.addEventListener('click',shut);
   lock.addEventListener('click',shut);
@@ -54,7 +121,7 @@
       const content=JSON.parse(new TextDecoder().decode(raw));new Uint8Array(raw).fill(0);
       if(content.kind!=='private-house' || typeof content.messages?.de!=='string')throw Error();
       field.value='';form.hidden=true;panel.hidden=false;title.textContent=copy()[8];
-      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;lock.focus();
+      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;activateHouse(content,aes);lock.focus();
     }catch{if(attempt===controller&&!controller.signal.aborted)error.textContent=copy()[7];}
     finally{if(attempt===controller){attempt=null;submit.disabled=false;submit.removeAttribute('aria-busy');if(!authenticated)field.focus();}}
   });

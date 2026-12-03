@@ -21,3 +21,13 @@
 #private-house-stops button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f3ce9a}
 #private-door:has(#private-house-view:not([hidden])){width:min(960px,94vw)}
 #private-door :focus-visible{outline:2px solid #6f5130;outline-offset:3px}
+
+#private-door.has-rooms{width:min(1000px,calc(100vw - 28px));max-height:94dvh}
+#private-door.has-rooms .house-lock-shell{padding:18px clamp(10px,2vw,24px) 14px}
+#private-door.has-rooms #private-door-note{font-size:14px;margin:0 0 10px;color:#4e6053}
+#private-house-view{height:min(60dvh,580px)}
+.private-room-canvas{position:absolute;inset:0}
+.private-room-canvas.pnlm-container{background:#18271e}
+.private-room-feedback{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:80%;background:#17291dea;color:#fff;border-radius:12px;padding:10px 14px}
+#private-house-stops button:disabled{opacity:.4;cursor:default}
+@media(max-width:560px){#private-door.has-rooms{width:calc(100vw - 10px);max-width:none}#private-house-view{height:min(62dvh,560px)}#private-house-stops button{padding-inline:9px}}
