@@ -15,7 +15,7 @@
   if(!dlg||!form)return;
   const lang=()=>document.documentElement.lang.split('-')[0], copy=()=>labels[lang()]||labels.de;
   const field=document.getElementById('private-door-password'), title=document.getElementById('private-door-title'), helper=document.getElementById('private-door-help'), error=document.getElementById('private-door-error'), panel=document.getElementById('private-door-panel'), submit=document.getElementById('private-door-submit'), close=document.getElementById('private-door-close'), lock=document.getElementById('private-door-lock'), note=document.getElementById('private-door-note');
-  const url=new URL('haus-inhalt-v2.json',document.currentScript.src);
+  const url=new URL('haus-inhalt-v3.json',document.currentScript.src);
   const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
 
   const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
@@ -29,12 +29,12 @@
     tr:['Evi gez','İç görünüm yükleniyor …','Bu görünüm yüklenemedi.','Önceki','Sonraki','İç mekân turu'],
     ar:['تجوّل في المنزل','يجري تحميل المنظر الداخلي…','تعذّر تحميل هذا المنظر.','السابق','التالي','جولة داخل المنزل']
   };
-  let mediaViewer, localUrl, mediaAbort, mediaTimer, houseIndex=0;
+  let mediaViewer, localUrls=[], mediaAbort, mediaTimer, houseIndex=0;
   const sceneCopy=()=>sceneWords[lang()]||sceneWords.de;
   function tearDownImage(){
     mediaAbort?.abort();mediaAbort=null;clearTimeout(mediaTimer);
     mediaViewer?.destroy();mediaViewer=null;
-    if(localUrl)URL.revokeObjectURL(localUrl);localUrl=null;
+    for(const url of localUrls)URL.revokeObjectURL(url);localUrls=[];
     roomView.replaceChildren();
   }
   function discardHouse(){
@@ -73,12 +73,29 @@
         if(raw.byteLength<30||raw.byteLength>14*1024*1024)throw Error();
         const jpg=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:bytes('biottos:private-room:'+s.id)},aes,raw.slice(12));
         if(mediaAbort!==controller||controller.signal.aborted||!dlg.open){new Uint8Array(jpg).fill(0);return;}
-        const binary=new Uint8Array(jpg);if(binary[0]!==255||binary[1]!==216)throw Error();
-        localUrl=URL.createObjectURL(new Blob([binary],{type:'image/jpeg'}));binary.fill(0);
+        const view=new DataView(jpg), order=['f','r','b','l','u','d','poster'];
+        if(view.byteLength<28)throw Error();
+        let offset=28;
+        for(const [k,face] of order.entries()){
+          const len=view.getUint32(k*4,false);
+          if(len<100||offset+len>view.byteLength||view.getUint16(offset)!==0xffd8)throw Error();
+          localUrls.push(URL.createObjectURL(new Blob([new Uint8Array(jpg,offset,len)],{type:'image/jpeg'})));offset+=len;
+        }
+        new Uint8Array(jpg).fill(0);
         stage.setAttribute('aria-label',s.names[lang()]||s.names.de);
-        mediaViewer=pannellum.viewer(stage,{type:'equirectangular',panorama:localUrl,ignoreGPanoXMP:true,autoLoad:true,showControls:true,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-58,maxPitch:85,friction:.17,escapeHTML:true});
-        mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;}});
-        mediaViewer.on('error',fail);
+        const showPhoto=()=>{
+          if(mediaAbort!==controller||controller.signal.aborted)return;
+          clearTimeout(mediaTimer);
+          mediaViewer?.destroy();mediaViewer=null;stage.replaceChildren();
+          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;img.src=localUrls[6];stage.append(img);stage.dataset.still='1';
+          if(lang()==='de'){feedback.className='private-room-feedback private-room-caption';feedback.textContent='Fotoansicht · 360° wird auf diesem Gerät nicht unterstützt.';feedback.hidden=false;}
+          else feedback.hidden=true;
+        };
+        try {
+          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-58,maxPitch:85,friction:.17,escapeHTML:true});
+          mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';}});
+          mediaViewer.on('error',showPhoto);
+        } catch {showPhoto();}
       }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
     }
     showScene(0);

@@ -31,3 +31,7 @@
 .private-room-feedback{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:max-content;max-width:80%;background:#17291dea;color:#fff;border-radius:12px;padding:10px 14px}
 #private-house-stops button:disabled{opacity:.4;cursor:default}
 @media(max-width:560px){#private-door.has-rooms{width:calc(100vw - 10px);max-width:none}#private-house-view{height:min(62dvh,560px)}#private-house-stops button{padding-inline:9px}}
+
+#private-door .private-room-still{height:100%;width:100%;object-fit:contain;background:#14211b}
+.private-room-caption{top:auto;bottom:8px;transform:translateX(-50%);font-size:12px}
+.private-room-canvas .pnlm-load-box,.private-room-canvas .pnlm-error-msg{display:none!important}
