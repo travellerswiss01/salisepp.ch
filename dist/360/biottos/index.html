@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=20"></head>
-<body><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=21-safe"></head>
+<body><img id="tour-first-photo" src="startbilder/0/f.jpg" width="512" height="512" alt="" fetchpriority="high"><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
 <div id="floor-arrows"><svg id="floor-ink" aria-hidden="true"></svg></div>
 <a id="floor-brand" class="floor-brand" href="https://biottoslaedeli.ch/" aria-label="Biottoslädeli.ch öffnen" hidden></a>
 <header><div class="brand"><span>GUNTERSHAUSEN · THURGAU</span><a class="brand-link" href="https://biottoslaedeli.ch/" aria-label="Biottoslädeli.ch öffnen"><img src="logo-biottos.png" class="brand-logo" alt="Biottoslädeli.ch"></a></div><div class="top-actions"><button type="button" id="tour-menu" aria-expanded="false" aria-controls="tour-options" data-i18n="menu">Menü</button><div id="tour-options"><select id="tour-language" data-i18n-label="lang" aria-label="Sprache"></select><button id="view-version" type="button" aria-pressed="false">Geschenkplakat zeigen</button><button id="cart" type="button"><span data-i18n="cart">Warenkorb</span> <span id="count">0</span></button></div></div></header>
@@ -18,7 +18,7 @@
 </div>
 <div id="price-plane" class="price-plane" hidden></div>
 <svg id="bottle-trace" aria-hidden="true"><path id="bottle-edge"/><path id="bottle-line" pathLength="1"/><path id="bottle-spark" pathLength="1"/></svg>
-<div id="feedback" role="status">Der Hof wird geladen …</div>
+<div id="feedback" data-state="loading" role="status">Der Hof wird geladen …</div><a id="tour-rescue" href="bilder.html">Fotos ansehen</a>
 <footer><div class="caption"><div><div class="counter" id="counter">01 / 05</div><h1 id="scene">Biottos Lädeli</h1></div><div class="actions"><button id="previous" aria-label="Vorherige Station" data-i18n-label="prev">‹</button><button id="next" type="button">Weiter ›</button></div></div><button id="buy-fast" class="solid buy-fast" type="button" data-i18n="buyApple">Öpfelbalsamico kaufen</button><nav id="stops" aria-label="Begehbare Stationen" data-i18n-label="stations"></nav></footer>
 <dialog id="quick-buy" aria-labelledby="quick-title">
 <button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button>
@@ -37,4 +37,4 @@
     <a href="https://biottoslaedeli.ch/sortiment" target="_blank" rel="noopener noreferrer" class="solid" data-i18n="full">Zum ganzen Sortiment ↗</a>
   </div>
 </dialog>
-<script src="sprachen.js?v=18"></script><script src="preise.js"></script><script src="packed-tiles.js?v=1"></script><script src="../pannellum.js?v=biottos-1"></script><script src="hof.js?v=20-public"></script></body></html>
+<script src="sprachen.js?v=18"></script><script src="preise.js"></script><script src="tour-recovery.js?v=1"></script><script src="packed-tiles.js?v=2"></script><script src="../pannellum.js?v=biottos-1"></script><script src="hof.js?v=21-safe"></script></body></html>

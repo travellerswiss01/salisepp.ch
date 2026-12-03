@@ -31,11 +31,12 @@ function pin(el,args){const directShop=args.poster==='essig';const b=document.cr
 const hashStop=location.hash.match(/^#station-(\d+)$/);
 const initStop=hashStop?Math.min(last,Number(hashStop[1])):0;
 let current=initStop, busy=true;
+const compact=new URL(location.href).searchParams.get('ansicht')==='kompakt';
 document.getElementById('feedback').textContent=t('loading');
 for(const option of document.getElementById('quantity').options)option.textContent=option.value+' '+t(option.value==='1'?'singular':'plural');
 languageSelect.onchange=()=>{const url=new URL(location.href);url.searchParams.set('lang',languageSelect.value);url.hash='station-'+current;try{localStorage.setItem('biottos-hof-sprache',languageSelect.value)}catch{};location.assign(url.href)};
-const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[2,-11]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:-3,pitch:-12,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:'sz/'+assetIndex[i],path:'/%l/%s%y_%x',fallbackPath:'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:4,cubeResolution:4096},hotSpots}]}));
-const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:true,showControls:false,sceneFadeDuration:reduced?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
+const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[2,-11]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:-3,pitch:-12,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:compact?1:4,cubeResolution:compact?512:4096},hotSpots}]}));
+const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:false,showControls:false,sceneFadeDuration:reduced?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
 // Approximate panorama positions derived from each scene and a north-up SWISSIMAGE crop.
 const coordinates=[[51.3,19.5],[62.3,34.3],[57,51.8],[50.8,64.3],[45,77.5],[38.8,92.8]];
 const mapPoints=route.map(i=>coordinates[i]);
@@ -198,7 +199,12 @@ let frame=0;function keepAligned(){frame=requestAnimationFrame(keepAligned);alig
 function go(i,fromFloor=false){if(i<0||i>=names.length||busy)return;if(current===i){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return}const [yaw,pitch]=starts[i];const backward=fromFloor&&i<current;const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov)}
 function update(i){current=i;const url=new URL(location.href);url.hash=i?'station-'+i:'';if(location.hash!==url.hash)history.replaceState(null,'',url.href);updateMap(i);$('scene').textContent=names[i];$('counter').textContent=String(i+1).padStart(2,'0')+' / '+String(names.length).padStart(2,'0');$('previous').disabled=i===0;$('next').textContent=i===last?t('shop'):t('next')+(TOUR_LANG==='ar'?' ‹':' ›');$('next').setAttribute('aria-label',i===last?t('shop'):t('next')+': '+names[i+1]);Array.from($('stops').children).forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));const b=$('stops').children[i];$('stops').scrollLeft=b.offsetLeft-$('stops').children[0].offsetLeft-10;}
 names.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>go(i);$('stops').append(b)});update(initStop);
-viewer.on('scenechange',id=>{busy=true;$('feedback').textContent=t('loading');update(Number(id.slice(1)))});viewer.on('load',()=>{busy=false;$('feedback').textContent=''});viewer.on('error',()=>{busy=false;$('feedback').textContent=t('error')});
+const feedback=$('feedback');
+function tourState(state,text=''){feedback.dataset.state=state;feedback.textContent=text;if(state==='ready')document.body.dataset.tourStarted='1'}
+viewer.on('scenechange',id=>{busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)))});
+viewer.on('load',()=>{busy=false;tourState('ready')});
+viewer.on('error',()=>{busy=false;tourState('failed',t('error'))});
+$('panorama').addEventListener('webglcontextlost',()=>{busy=true;tourState('failed',t('error'))},true);
 $('previous').onclick=()=>go(current-1);$('next').onclick=()=>current===last?window.open('https://biottoslaedeli.ch/sortiment','_blank','noopener,noreferrer'):go(current+1);$('cart').onclick=()=>{setMenu(false);showCart()};
 const max=3, storage='biottos-hof-500ml';let n=0;try{n=Math.max(0,Math.min(max,parseInt(localStorage.getItem(storage),10)||0))}catch{};function sync(){try{localStorage.setItem(storage,String(n))}catch{};$('count').textContent=String(n)}
 const posters={essig:{title:t('vinegar'),image:'plakat-029.jpg',button:t('viewVinegar'),href:'https://biottoslaedeli.ch/produkte/apfelessig'},geschenk:{title:t('gifts'),image:'plakat-030.jpg',button:t('viewGifts'),href:'https://biottoslaedeli.ch/geschenkkoerbe'}};
@@ -248,3 +254,6 @@ function openProduct(){for(const q of $('quantity').options)q.hidden=Number(q.va
 $('add').onclick=()=>{if(!$('product').open||n>=max)return;n=Math.min(max,n+(Number($('quantity').value)||1));sync();$('product').close();showCart()};
 function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('total').textContent=n?t('subtotal')+': CHF '+(n*36.90).toFixed(2):'';$('remove').hidden=$('checkout').hidden=!n;if(n)$('checkout').href='https://biottoslaedeli.myshopify.com/cart/53952274071818:'+n;if(!$('basket').open)$('basket').showModal()}
 $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());sync();
+// Start only after all listeners and controls have been registered.
+viewer.loadScene('s'+initStop,starts[initStop][1],starts[initStop][0],fov);
+if(viewer.isLoaded()){busy=false;tourState('ready')}
