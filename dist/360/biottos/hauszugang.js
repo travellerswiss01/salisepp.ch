@@ -92,7 +92,7 @@
           else feedback.hidden=true;
         };
         try {
-          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-90,maxPitch:90,friction:.17,escapeHTML:true});
+          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
           mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';}});
           mediaViewer.on('error',showPhoto);
         } catch {showPhoto();}
