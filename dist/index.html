@@ -173,6 +173,49 @@
 }
 @media(prefers-reduced-motion:reduce){#rundgang360 *{animation:none!important;transition:none!important}}
 </style>
+<style id="s360-symbols-brand-20261204">
+/* Original animated architectural miniatures in the Salisepp brand palette. */
+#rundgang360 .b2b-sectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#rundgang360 .b2b-sectors button{flex-direction:column;gap:5px;min-height:104px;padding:10px 6px 12px;background:#fff;border:1px solid #d6dce8;border-radius:10px;box-shadow:none;transform:none;transition:background .2s,border-color .2s}
+#rundgang360 .b2b-sectors button[aria-pressed=true]{background:#f0f3ff;border-color:var(--blue,#103dff);color:var(--blue,#103dff);box-shadow:inset 0 0 0 1px var(--blue,#103dff)}
+#rundgang360 .b2b-sectors .motion-icon{width:64px;height:64px;flex:none;overflow:visible;stroke:none;fill:none}
+#rundgang360 .motion-icon .mi-shadow{fill:#07112d16}
+#rundgang360 .motion-icon .mi-face{fill:#f0f3ff;stroke:#40558b;stroke-width:1.5}
+#rundgang360 .motion-icon .mi-side{fill:#a9baf4;stroke:#40558b;stroke-width:1.5}
+#rundgang360 .motion-icon .mi-roof{fill:#103dff;stroke:#103dff;stroke-width:1.5}
+#rundgang360 .motion-icon .mi-windows,#rundgang360 .motion-icon .mi-window{fill:#d5e0ff;stroke:#627ab8;stroke-width:1}
+#rundgang360 .motion-icon .mi-door{fill:#20346b}
+#rundgang360 .motion-icon .mi-detail{fill:none;stroke:#40558b}
+#rundgang360 .motion-icon .mi-glass{fill:#d4e4ff;stroke:#6681c2}
+#rundgang360 .motion-icon .mi-car-body{fill:#e8eeff;stroke:#103dff}
+#rundgang360 .motion-icon .mi-wheel{fill:#20346b;stroke:#f0f3ff}
+#rundgang360 .motion-icon .mi-product{fill:#b1c2ff;stroke:#40558b}
+#rundgang360 .mi-play .mi-windows{animation-name:s360-brand-light}
+@keyframes s360-brand-light{0%,20%{fill:#8399dd}55%,100%{fill:#d5e0ff}}
+#rundgang360 .b2b-explainer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:22px 36px;margin:0;padding:24px 0;border:0;border-bottom:1px solid var(--line,#dfe3eb);border-radius:0;background:none}
+#rundgang360 .b2b-explainer>div{min-width:0}
+#rundgang360 .b2b-explainer h4{font-size:clamp(1.3rem,2.5vw,1.8rem);letter-spacing:-.025em;line-height:1.2;margin:0 0 14px}
+#rundgang360 .b2b-explain-steps{gap:7px}
+#rundgang360 .b2b-explain-steps button{min-height:44px;border:1px solid #d6dce8;border-radius:7px;background:#fff;color:var(--ink,#07112d);font-weight:650;font-size:.875rem}
+#rundgang360 .b2b-explain-steps button[aria-pressed=true]{color:var(--blue,#103dff);background:#eef2ff;border-color:var(--blue,#103dff)}
+#rundgang360 #b2b-explain-copy{min-height:0;margin:14px 0 0;font-size:.9375rem}
+#rundgang360 .b2b-explain-next{color:var(--blue,#103dff);border:0;font-size:.9375rem;font-weight:700}
+#rundgang360 .b2b-explain-stage{min-height:280px;background:#f6f8ff;border:1px solid #d6dce8;border-radius:12px;color:var(--ink,#07112d)}
+#rundgang360 .b2b-explain-building .motion-icon{width:116px;height:116px}
+#rundgang360 .b2b-orbit{border-color:#103dff33}
+#rundgang360 .b2b-orbit:after{background:#103dff;box-shadow:0 0 0 9px #103dff13}
+#rundgang360 .b2b-explain-bubble{background:white;border:1px solid #d6dce8;color:var(--ink,#07112d);box-shadow:0 4px 14px #07112d0d;border-radius:8px;padding:13px 15px;top:20px}
+#rundgang360 .b2b-explain-action{background:var(--blue,#103dff);color:white;border-radius:7px;bottom:58px;padding:12px 16px}
+#rundgang360 .b2b-explain-stage-label{color:#4c5970;font-weight:600;bottom:17px}
+#rundgang360 .b2b-location-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+#rundgang360 .b2b-location{height:auto;aspect-ratio:1;border:1px solid #d6dce8;border-radius:5px;background:#fff;color:#7c89a3;opacity:.6;transform:none}
+#rundgang360 .b2b-location.is-active{background:#eef2ff;border-color:#a7b9ff;color:var(--blue,#103dff);opacity:1}
+#rundgang360 .b2b-location:first-child.is-active{background:var(--blue,#103dff);color:white;border-color:var(--blue,#103dff)}
+#rundgang360 .b2b-location svg{display:block;width:58%;height:58%;max-width:21px;max-height:21px}
+@media(min-width:1160px){#rundgang360 .b2b-sectors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#rundgang360 .b2b-explainer{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px 0}#rundgang360 .b2b-explain-stage{min-height:270px}#rundgang360 .b2b-sectors button{min-height:100px}#rundgang360 .b2b-sectors .motion-icon{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){#rundgang360 .mi-play .mi-windows{animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -322,12 +365,7 @@
   <div class="s360-sector-copy">
     <p class="s360-kicker">IHR EINSATZBEREICH</p>
     <h3>Was möchten Sie zeigen?</h3>
-    <div class="b2b-sectors" role="group" aria-label="Branche auswählen">
-      <button type="button" data-sector="Hotelgruppe" aria-pressed="true">Hotels</button>
-      <button type="button" data-sector="Immobilienunternehmen" aria-pressed="false">Immobilien</button>
-      <button type="button" data-sector="Autohausgruppe" aria-pressed="false">Autohäuser</button>
-      <button type="button" data-sector="Showroom / Detailhandel" aria-pressed="false">Showrooms</button>
-    </div>
+    <div class="b2b-sectors" role="group" aria-label="Branche auswählen"><button type="button" data-sector="Hotelgruppe" aria-pressed="true"><svg class="motion-icon motion-hotel" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="mi-shadow" cx="49" cy="83" rx="33" ry="6"/><g class="mi-build"><path class="mi-side" d="m63 22 17 10v47L63 88z"/><path class="mi-face" d="M22 22h41v66H22z"/><path class="mi-roof" d="m18 22 22-12 40 22H63L42 20z"/><g class="mi-windows"><path d="M30 33h9v10h-9zM47 33h9v10h-9zM30 50h9v10h-9zM47 50h9v10h-9z"/></g><path class="mi-door" d="M38 69h13v19H38z"/><path class="mi-detail" d="M71 41v9m0 9v9"/></g></svg><span>Hotels</span></button><button type="button" data-sector="Immobilienunternehmen" aria-pressed="false"><svg class="motion-icon motion-house" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="mi-shadow" cx="49" cy="83" rx="36" ry="6"/><g class="mi-build"><path class="mi-side" d="m60 43 23-10v42L60 87z"/><path class="mi-face" d="M18 43 39 22 60 43v44H18z"/><path class="mi-roof" d="m12 43 27-29 49 15-5 9-44-13-21 23z"/><path class="mi-window" d="M25 47h13v14H25z"/><path class="mi-detail" d="M31.5 47v14M25 54h13"/><path class="mi-door" d="M43 64h12v23H43z"/><path class="mi-window" d="m68 47 9-4v12l-9 4z"/></g></svg><span>Immobilien</span></button><button type="button" data-sector="Autohausgruppe" aria-pressed="false"><svg class="motion-icon motion-car" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="mi-shadow" cx="49" cy="83" rx="38" ry="6"/><g class="mi-build"><path class="mi-side" d="m67 28 20-9v57L67 87z"/><path class="mi-face" d="M11 28h56v59H11z"/><path class="mi-roof" d="m11 28 19-9h57l-20 9z"/><path class="mi-glass" d="M18 37h42v35H18z"/><path class="mi-detail" d="M39 37v35"/></g><g class="mi-car"><path class="mi-car-body" d="m20 70 7-11h23l11 11 8 3v10H13V73z"/><path class="mi-glass" d="m29 62-5 8h30l-7-8z"/><circle cx="25" cy="83" r="6" class="mi-wheel"/><circle cx="57" cy="83" r="6" class="mi-wheel"/><path class="mi-detail" d="M16 76h7m37 0h6"/></g></svg><span>Autohäuser</span></button><button type="button" data-sector="Showroom / Detailhandel" aria-pressed="false"><svg class="motion-icon motion-shop" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="mi-shadow" cx="49" cy="83" rx="35" ry="6"/><g class="mi-build"><path class="mi-side" d="m63 31 19-10v54L63 87z"/><path class="mi-face" d="M17 31h46v56H17z"/><path class="mi-glass" d="M23 47h18v31H23zM47 47h10v40H47z"/><g class="mi-awning"><path class="mi-roof" d="M17 31h46l7 13H10z"/><path class="mi-detail" d="m26 31-3 13m15-13v13m12-13 3 13"/></g><g class="mi-product"><path d="M27 67h10v11H27z"/><path class="mi-detail" d="M29 67v-4h6v4"/></g></g></svg><span>Showrooms</span></button></div>
     <h4 id="b2b-scene-name">Ihr Hotel. Schon vor der Anreise.</h4>
     <p id="b2b-usecase" role="status">Zeigen Sie Zimmer, Tagungsräume und Anlagen vor der Buchung. Verlinken Sie direkt zu Ihrem bestehenden Buchungssystem.</p>
     <div class="s360-demo-actions" role="group" aria-label="Beispielfunktionen entdecken">
@@ -337,6 +375,7 @@
     <p id="b2b-hotspot-copy" role="status">Entdecken Sie, wie Informationen und Links in einem Rundgang eingesetzt werden können.</p>
   </div>
 </div>
+<section class="b2b-explainer" aria-labelledby="b2b-explain-title"><div><p class="s360-kicker">WAS BRINGT DAS IHREN KUNDEN?</p><h4 id="b2b-explain-title">Vom ersten Blick zum nächsten Schritt.</h4><div class="b2b-explain-steps" role="group" aria-label="Kundenweg erklären"><button type="button" data-explain="0" aria-pressed="true"><span>01</span> Entdecken</button><button type="button" data-explain="1" aria-pressed="false"><span>02</span> Verstehen</button><button type="button" data-explain="2" aria-pressed="false"><span>03</span> Handeln</button></div><p id="b2b-explain-copy" role="status">Interessenten sehen Ihre Räume schon vor dem Besuch. So können sie besser einschätzen, ob Ihr Standort zu ihren Vorstellungen passt.</p><button class="b2b-explain-next" type="button">Nächsten Schritt zeigen →</button></div><div class="b2b-explain-stage" data-step="0" aria-hidden="true"><div class="b2b-orbit"></div><div class="b2b-explain-building"><svg class="motion-icon motion-hotel" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="mi-shadow" cx="49" cy="83" rx="33" ry="6"/><g class="mi-build"><path class="mi-side" d="m63 22 17 10v47L63 88z"/><path class="mi-face" d="M22 22h41v66H22z"/><path class="mi-roof" d="m18 22 22-12 40 22H63L42 20z"/><g class="mi-windows"><path d="M30 33h9v10h-9zM47 33h9v10h-9zM30 50h9v10h-9zM47 50h9v10h-9z"/></g><path class="mi-door" d="M38 69h13v19H38z"/><path class="mi-detail" d="M71 41v9m0 9v9"/></g></svg></div><div class="b2b-explain-bubble">Raumdetails<span>Ausstattung · Nutzung · Möglichkeiten</span></div><div class="b2b-explain-action">Anfrage / Buchung <svg viewBox="0 0 24 24"><path d="m5 12 14 0m-6-6 6 6-6 6"/></svg></div><span class="b2b-explain-stage-label">Ein erster Eindruck – jederzeit online</span></div></section>
 <div class="s360-integration-row">
   <div><h4>Auf Ihrer bestehenden Website.</h4><p>Ihr Rundgang wird eingebunden, ohne Ihre Website neu erstellen zu müssen.</p></div>
   <div><div class="b2b-integration" role="group" aria-label="Einbau wählen"><button type="button" data-install="direct" aria-pressed="true">Wir bauen es ein</button><button type="button" data-install="agency" aria-pressed="false">Ihre Webagentur</button></div><p id="b2b-install-copy">Mit dem passenden Websitezugang übernehmen wir die Einbindung auf Ihrer Standortseite.</p></div>
