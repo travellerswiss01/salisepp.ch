@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=26-history"><link rel="stylesheet" href="tour-controls.css?v=1"><link rel="stylesheet" href="house-history.css?v=1"></head>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=27-bottle-floor"><link rel="stylesheet" href="tour-controls.css?v=1"></head>
 <body><img id="tour-first-photo" src="startbilder/0/f.jpg" width="512" height="512" alt="" fetchpriority="high"><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
 <div id="floor-arrows"><svg id="floor-ink" aria-hidden="true"></svg></div>
-<a id="floor-brand" class="floor-brand" href="https://www.salisepp.ch/#rundgang360" target="_blank" rel="noopener noreferrer" aria-label="Created by salisepp.ch" hidden><span class="floor-credit">CREATED BY</span><span class="floor-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span></a>
+<a id="floor-brand" class="floor-brand" href="https://www.salisepp.ch/#rundgang360" target="_blank" rel="noopener noreferrer" aria-label="Salisepp.ch – 360°-Rundgänge entdecken" hidden><span class="floor-credit">360°-RUNDGÄNGE</span><span class="floor-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span><span class="floor-tagline">DEIN BETRIEB. ERLEBBAR.</span></a>
 <header><div class="brand"><span>GUNTERSHAUSEN · THURGAU</span><a class="brand-link" href="https://biottoslaedeli.ch/" aria-label="Biottoslädeli.ch öffnen"><img src="logo-biottos.png" class="brand-logo" alt="Biottoslädeli.ch"></a></div><div class="top-actions"><button type="button" id="tour-menu" aria-expanded="false" aria-controls="tour-options" data-i18n="menu">Menü</button><div id="tour-options"><select id="tour-language" data-i18n-label="lang" aria-label="Sprache"></select><button id="view-version" type="button" aria-pressed="false">Geschenkplakat zeigen</button><button id="buy-fast" type="button" data-i18n="buyApple">Öpfelbalsamico kaufen</button><a id="tour-shop" href="https://biottoslaedeli.ch/sortiment" target="_blank" rel="noopener noreferrer" data-i18n="shop" hidden>Zum Shop</a><button id="cart" type="button"><span data-i18n="cart">Warenkorb</span> <span id="count">0</span></button></div></div></header>
 <aside id="minimap" aria-label="Hofkarte" data-i18n-label="mapTitle">
  <details id="map-disclosure" open><summary class="map-head"><b data-i18n="mapTitle">Hofkarte</b><span id="map-index"></span></summary>
@@ -10,23 +10,6 @@
  <output id="map-label"></output>
  <div class="map-links"><a class="map-external" href="https://www.google.com/maps/search/?api=1&amp;query=Hauptstrasse%2090%2C%208357%20Guntershausen%2C%20Schweiz" target="_blank" rel="noopener noreferrer">Google Maps <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M6 3h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="map-credit" href="https://www.swisstopo.admin.ch/en/orthoimages-swissimage-10-cm" target="_blank" rel="noopener noreferrer">© swisstopo</a></div>
 </details></aside>
-<div id="house-history-layer" aria-hidden="true" hidden></div>
-<aside id="house-history-controls" aria-labelledby="house-history-heading" hidden>
- <h2 id="house-history-heading">Spezereien</h2>
- <div class="history-switch" role="group" aria-labelledby="house-history-heading">
-  <button type="button" id="house-history-today" aria-pressed="true">Heute</button>
-  <button type="button" id="house-history-then" aria-pressed="false">Früher</button>
- </div>
- <div id="house-history-details" hidden>
-  <p id="house-history-caption">Historische Fassade · Dach und Hof heute</p>
-  <details id="house-history-more"><summary id="house-history-more-label">Foto &amp; Quelle</summary>
-  <div class="history-opacity-caption"><label id="house-history-opacity-label" for="house-history-opacity">Foto einblenden</label><output id="house-history-value" for="house-history-opacity">100%</output></div>
-  <input id="house-history-opacity" type="range" min="0" max="100" value="100" step="1">
-  <div class="history-links"><a id="house-history-original" href="geschichte/spezereien-original.png" target="_blank" rel="noopener noreferrer">Originalfoto</a><a id="house-history-source" href="http://www.chronik-maischhausen.ch/download/Chronik_Maischhausen_2014_web.pdf#page=41" target="_blank" rel="noopener noreferrer">Chronik Maischhausen, S. 80</a></div>
-  </details>
- </div>
- <p id="house-history-status" role="status"></p>
-</aside>
 <div id="house-sign" class="house-sign" hidden>
  <button type="button" id="salisepp-sign-print" aria-label="Salisepp.ch: 360°-Rundgänge">
   <span class="paper-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span>
@@ -34,7 +17,7 @@
  </button>
 </div>
 <div id="price-plane" class="price-plane" hidden></div>
-<svg id="bottle-trace" aria-hidden="true"><path id="bottle-edge"/><path id="bottle-line" pathLength="1"/><path id="bottle-spark" pathLength="1"/></svg>
+<svg id="bottle-trace" aria-hidden="true"><defs><linearGradient id="bottle-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity="0"/><stop offset=".4" stop-color="#fff6dc" stop-opacity=".22"/><stop offset=".58" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient></defs><path id="bottle-edge"/><path id="bottle-gloss"/><path id="bottle-line" pathLength="1"/><path id="bottle-spark" pathLength="1"/></svg>
 <div id="feedback" data-state="loading" role="status">Der Hof wird geladen …</div><a id="tour-rescue" href="bilder.html">Fotos ansehen</a>
 <footer id="tour-controls">
  <div class="tour-scene-status" role="status"><span id="counter">01 / 05</span> <span id="scene">Biottos Lädeli</span></div>
@@ -64,7 +47,18 @@
 <div class="sheet"><h2 id="quick-title" data-i18n="buyApple">Öpfelbalsamico kaufen</h2>
 <p data-i18n="chooseSize">Welche Flaschengrösse möchtest du?</p><div id="buy-sizes"></div></div></dialog>
 <dialog id="salisepp-poster" aria-labelledby="salisepp-title"><button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button><div class="sheet"><span class="counter">SALISEPP.CH · 360°</span><h2 id="salisepp-title" data-i18n="saliseppHook">Wie sieht dein Betrieb in 360° aus?</h2><p data-i18n="saliseppBody">Diesen Hof kannst du schon online betreten. So könnte es auch bei dir aussehen.</p><a class="solid" href="https://www.salisepp.ch/#rundgang360" target="_blank" rel="noopener noreferrer" data-i18n="saliseppLink">360°-Rundgänge entdecken</a></div></dialog>
-<dialog id="product" aria-labelledby="product-title"><button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button><img src="apfelbalsamico.jpg" alt="Originalfoto des Öpfelbalsamicos in der 500-ml-Flasche"><div class="sheet"><span class="counter">AUS DEM LÄDELI</span><h2 id="product-title">Öpfelbalsamico</h2><p>500 ml · CHF 36.90</p><p class="small" data-i18n="pickup">Abholung in Guntershausen.</p><label for="quantity" data-i18n="qty">Menge</label><select id="quantity"><option value="1">1 Flasche</option><option value="2">2 Flaschen</option><option value="3">3 Flaschen</option></select><button id="add" type="button" class="solid" data-i18n="add">In den Warenkorb</button><p id="limit" class="small" data-i18n="limit" hidden>Das Maximum dieser Vorschau ist erreicht.</p></div></dialog>
+<dialog id="product" aria-labelledby="product-title">
+ <button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button>
+ <div class="product-photo"><img src="apfelbalsamico.jpg" width="1000" height="1333" alt="Öpfelbalsamico in der 500-ml-Flasche auf dem Hof"></div>
+ <div class="sheet product-details">
+  <span class="counter" data-i18n="farm">DIREKT VOM HOF</span>
+  <h2 id="product-title">Öpfelbalsamico</h2>
+  <p class="product-volume">500 ml</p>
+  <p class="product-price"><span>CHF</span> 36.90</p>
+  <p class="small product-pickup" data-i18n="pickup">Abholung in Guntershausen.</p>
+  <div class="product-order"><label for="quantity" data-i18n="qty">Menge</label><select id="quantity"><option value="1">1 Flasche</option><option value="2">2 Flaschen</option><option value="3">3 Flaschen</option></select><button id="add" type="button" class="solid" data-i18n="add">In den Warenkorb</button><p id="limit" class="small" data-i18n="limit" hidden>Das Maximum dieser Vorschau ist erreicht.</p></div>
+ </div>
+</dialog>
 <dialog id="basket" aria-labelledby="basket-title"><button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button><div class="sheet"><span class="counter">BIOTTOS LÄDELI</span><h2 id="basket-title" data-i18n="basket">Dein Warenkorb</h2><p id="line"></p><p id="total"></p><button id="remove" type="button" class="quiet" data-i18n="remove">Entfernen</button><a id="checkout" class="solid" data-i18n="checkout" href="https://biottoslaedeli.myshopify.com/cart/53952274071818:1">Zur sicheren Kasse</a></div></dialog>
 <dialog id="poster" aria-labelledby="poster-title"><button class="close" type="button" aria-label="Schliessen" data-i18n-label="close">×</button><img id="poster-image" alt=""><div class="sheet"><span class="counter" data-i18n="farm">DIREKT VOM HOF</span><h2 id="poster-title"></h2><a id="poster-link" class="solid"></a></div></dialog>
 <dialog id="prices" class="price-panel" aria-labelledby="prices-title">
@@ -76,4 +70,4 @@
     <a href="https://biottoslaedeli.ch/sortiment" target="_blank" rel="noopener noreferrer" class="solid" data-i18n="full">Zum ganzen Sortiment ↗</a>
   </div>
 </dialog>
-<script src="sprachen.js?v=23"></script><script src="preise.js"></script><script src="tour-recovery.js?v=1"></script><script src="packed-tiles.js?v=2"></script><script src="../pannellum.js?v=biottos-2"></script><script src="tour-controls.js?v=1"></script><script src="house-history.js?v=1"></script><script src="hof.js?v=26-history"></script></body></html>
+<script src="sprachen.js?v=23"></script><script src="preise.js"></script><script src="tour-recovery.js?v=1"></script><script src="packed-tiles.js?v=2"></script><script src="../pannellum.js?v=biottos-2"></script><script src="tour-controls.js?v=1"></script><script src="hof.js?v=27-bottle-floor"></script></body></html>

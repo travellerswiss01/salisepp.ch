@@ -49,20 +49,31 @@ footer .actions button{min-height:48px}
 .map-beam{display:none;width:38px;height:38px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--facing));border-radius:50%;background:conic-gradient(from -30deg,#ffdb84bf 0deg,#ffe5a6a3 58deg,transparent 60deg)}
 #map-stops button[aria-current=location] .map-beam{display:block}
 #map-label{display:block;font-weight:650;padding:5px 3px 0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+/* The photograph stays untouched; light and contour follow its measured silhouette. */
 #bottle-trace{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-#bottle-edge{pointer-events:fill;cursor:pointer;fill:transparent;stroke:none;touch-action:manipulation}
-#bottle-line,#bottle-spark{pointer-events:none;fill:none;stroke:white;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;opacity:0}
-#bottle-line{filter:drop-shadow(0 1px 2px #35484aaa);stroke-dasharray:1;stroke-dashoffset:1}
-#bottle-spark{stroke-width:3.5px;stroke-dasharray:.105 .895;stroke-dashoffset:.105;filter:drop-shadow(0 0 3px #fff9)}
-#bottle-trace:is(.is-preview,.is-tracing) #bottle-line{animation:bottle-draw .48s cubic-bezier(.25,.65,.37,1) forwards}
-#bottle-trace:is(.is-preview,.is-tracing) #bottle-spark{animation:bottle-lift .56s cubic-bezier(.25,.65,.37,1) forwards}
-@keyframes bottle-draw{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
-@keyframes bottle-lift{0%{opacity:0;stroke-dashoffset:.105}12%{opacity:1}82%{opacity:1}100%{opacity:0;stroke-dashoffset:-1}}
-body:has(#bottle-trace.is-tracing) .product-bottle button,body:has(#bottle-trace.is-tracing) .product-bottle>span{opacity:0}
-.product-bottle button,.product-bottle>span{transition:opacity .18s}
+#bottle-edge{pointer-events:none;fill:transparent;stroke:none}
+#panorama.over-bottle .pnlm-dragfix{cursor:pointer}
+#bottle-line,#bottle-spark{pointer-events:none;fill:none;stroke:#fff3d6;stroke-width:1.35px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;opacity:0}
+#bottle-line{filter:drop-shadow(0 1px 1px #223327a6);stroke-dasharray:1;stroke-dashoffset:0;transition:opacity .18s ease}
+#bottle-gloss{fill:url(#bottle-light);stroke:none;opacity:0;transition:opacity .18s ease}
+#bottle-spark{stroke:#fffaf0;stroke-width:2.4px;stroke-dasharray:.09 .91;stroke-dashoffset:.09}
+#bottle-trace.is-preview #bottle-line{opacity:.8}
+#bottle-trace.is-preview #bottle-gloss{opacity:.35}
+#bottle-trace.is-tracing #bottle-line{animation:bottle-draw .48s cubic-bezier(.2,.7,.3,1) both}
+#bottle-trace.is-tracing #bottle-spark{animation:bottle-lift .54s cubic-bezier(.2,.7,.3,1) both}
+#bottle-trace.is-tracing #bottle-gloss{animation:bottle-glow .6s ease both}
+@keyframes bottle-draw{0%{opacity:0;stroke-dashoffset:1}18%{opacity:1}76%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes bottle-lift{0%{opacity:0;stroke-dashoffset:.09}18%{opacity:1}76%{opacity:.9}100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes bottle-glow{0%,100%{opacity:0}35%{opacity:1}}
+.product-bottle button{width:44px;min-width:44px;min-height:44px;background:#f8f1e3ed;color:#223b2e;border:1px solid #fff9e9b0;box-shadow:0 2px 14px #182a2b38;transition:background .18s,opacity .18s,box-shadow .18s}
+.product-bottle button:hover{background:#fffbf2;box-shadow:0 2px 18px #142c2a66}
+.product-bottle button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.product-bottle>span{top:0;left:31px;transform:translateY(-50%);padding:6px 10px;border:1px solid #fff7e326;border-radius:6px;background:#20392de6;color:#fff8e9;font-size:12px;letter-spacing:.015em;transition:opacity .18s}
+body:has(#bottle-trace.is-tracing) .product-bottle button,body:has(#bottle-trace.is-tracing) .product-bottle>span{opacity:0;pointer-events:none}
+@media(max-width:620px){.product-bottle>span{display:none}#bottle-line{filter:none}}
 @media(max-width:620px){#minimap{width:130px;top:max(175px,calc(env(safe-area-inset-top) + 160px));padding:6px;right:12px}#map-stops button{width:27px;height:27px}#map-stops button b{width:15px;height:15px}#map-label{font-size:11px}.map-beam{width:30px;height:30px}}
 @media(max-width:620px) and (max-height:630px){#minimap{width:108px;top:max(158px,calc(env(safe-area-inset-top) + 147px))}}
-@media(prefers-reduced-motion:reduce){#bottle-trace:is(.is-preview,.is-tracing) #bottle-line{animation:none;stroke-dashoffset:0;opacity:1}#bottle-trace:is(.is-preview,.is-tracing) #bottle-spark{animation:none}.product-bottle button,.product-bottle>span{transition:none}}
+
 
 #minimap{left:clamp(14px,4vw,56px);right:auto;background:#172822ed;border-color:#dbc9a26e;backdrop-filter:blur(7px)}
 #map-drawing{background-color:#23392f}
@@ -223,3 +234,55 @@ body[data-tour-started] #tour-first-photo{display:none}
 .floor-wordmark{font:900 15px/1 Arial,sans-serif;letter-spacing:-.8px;white-space:nowrap}
 .floor-wordmark span{color:#103dff}
 .floor-wordmark b{color:#ff6b59}
+
+/* A single matte disc covers the baked-in stamp, including clipped horizon views. */
+#floor-ink path.floor-cover{fill:#dce1de;stroke:#dce1de;stroke-width:.75;filter:none;pointer-events:none}
+.floor-brand{width:600px;height:600px;background:transparent;border:0;box-shadow:none;gap:30px}
+.floor-brand::before{content:"";position:absolute;inset:18px;border:6px solid #f8faf5b0;border-radius:50%;pointer-events:none}
+.floor-credit{font-size:38.4px;letter-spacing:4.2px;color:#405064}
+.floor-wordmark{font-size:99px;letter-spacing:-5.4px}
+.floor-tagline{font:700 26.4px/1.2 Arial,sans-serif;letter-spacing:3.3px;color:#4a5969}
+
+/* A generous product portrait and a quiet, readable purchase panel. */
+#product{width:min(820px,calc(100vw - 40px));max-height:calc(100dvh - 48px);border:1px solid #fff7e47a;border-radius:20px;background:#faf6ec;box-shadow:0 24px 100px #081c1c70;overflow:auto;isolation:isolate}
+#product[open]{display:grid;grid-template-columns:1fr 1fr;animation:product-reveal .42s cubic-bezier(.2,.75,.25,1) both}
+#product::backdrop{background:#0e211bac;backdrop-filter:blur(3px);animation:product-backdrop .36s ease both}
+#product .close{z-index:2;right:14px;top:14px;width:44px;height:44px;border:1px solid #304b3526;border-radius:50%;color:#203b2d;background:#fffaf0e8;font:300 27px/1 system-ui;box-shadow:0 2px 12px #15312715}
+#product .close:hover{background:#fff}
+.product-photo{position:relative;min-height:530px;overflow:hidden;background:#d5dfd6}
+#product .product-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 65%;background:transparent}
+#product[open] .product-photo img{animation:product-portrait .8s cubic-bezier(.2,.65,.25,1) both}
+#product .product-details{padding:58px 34px 36px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.product-details .counter{color:#637458;font-size:10px;letter-spacing:.19em;margin-bottom:14px}
+#product-title{font-size:clamp(28px,3.2vw,37px);line-height:1.08;overflow-wrap:anywhere;color:#203c2b}
+#product .product-volume{font-size:14px;letter-spacing:.05em;color:#677464;margin:11px 0 20px}
+#product .product-price{margin:0;font:400 32px/1.1 Georgia,serif;letter-spacing:-.025em;color:#1f3a2c;font-variant-numeric:tabular-nums}
+.product-price span{font:600 12px/1 system-ui;letter-spacing:.05em;vertical-align:middle;margin-right:4px}
+#product .product-pickup{margin:12px 0 25px;font-size:13px;color:#63715f;line-height:1.5}
+.product-order{border-top:1px solid #264b2924;padding-top:22px}
+.product-order label{display:block;font-size:12px;font-weight:600;color:#4b5e4d;margin-bottom:7px}
+#product .product-order select{min-height:48px;border:1px solid #344e353b;border-radius:7px;background:#fffdf7;font-size:15px}
+#product .solid{min-height:50px;margin-top:12px;border-radius:7px;background:#244532;color:#fff8e9;font-size:15px;font-weight:600;transition:background .18s}
+#product .solid:hover{background:#355d43}
+#product .solid:disabled{opacity:.5;cursor:default}
+@keyframes product-reveal{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes product-backdrop{from{opacity:0}to{opacity:1}}
+@keyframes product-portrait{from{transform:scale(1.055)}to{transform:scale(1)}}
+@media(max-width:620px){
+ #product{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:16px}
+ #product[open]{grid-template-columns:1fr}
+ .product-photo{min-height:0;height:clamp(190px,31dvh,280px)}
+ #product .product-photo img{object-fit:contain;object-position:center}
+ #product .product-details{padding:22px 24px 25px}
+ .product-details .counter{margin-bottom:9px;font-size:9px}
+ #product-title{font-size:32px}
+ #product .product-volume{margin:8px 0 14px;font-size:13px}
+ #product .product-price{font-size:29px}
+ #product .product-pickup{margin:9px 0 17px;font-size:12px}
+ .product-order{padding-top:16px}
+ #product::backdrop{backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #bottle-line,#bottle-gloss,.product-bottle button,.product-bottle>span,#product .solid{transition:none}
+ #bottle-trace.is-tracing #bottle-line,#bottle-trace.is-tracing #bottle-spark,#bottle-trace.is-tracing #bottle-gloss,#product[open],#product[open] .product-photo img,#product::backdrop{animation:none}
+}

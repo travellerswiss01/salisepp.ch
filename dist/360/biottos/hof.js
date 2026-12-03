@@ -27,7 +27,7 @@ versionBtn.textContent=t(giftsVisible?'hide':'show');
 versionBtn.setAttribute('aria-pressed',String(giftsVisible));
 versionBtn.onclick=()=>{const mode=giftsVisible?'0':'1';try{localStorage.setItem(modeKey,mode)}catch{};const url=new URL(location.href);url.searchParams.set('geschenkplakat',mode);const next=mode==='1'?[0,1,2,3,4,5]:[0,1,2,4,5];const physical=route[current];url.hash='station-'+next.indexOf(physical===3&&mode==='0'?4:physical);location.assign(url.href)};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, fov=matchMedia('(max-width:620px)').matches?70:97;
-function pin(el,args){const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;el.append(b,label)}
+function pin(el,args){const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','product');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;el.append(b,label)}
 const hashStop=location.hash.match(/^#station-(\d+)$/);
 const initStop=hashStop?Math.min(last,Number(hashStop[1])):0;
 let current=initStop, busy=true;
@@ -38,7 +38,7 @@ const compact=new URL(location.href).searchParams.get('ansicht')==='kompakt';
 document.getElementById('feedback').textContent=t('loading');
 for(const option of document.getElementById('quantity').options)option.textContent=option.value+' '+t(option.value==='1'?'singular':'plural');
 languageSelect.onchange=()=>{const url=new URL(location.href);url.searchParams.set('lang',languageSelect.value);url.hash='station-'+current;try{localStorage.setItem('biottos-hof-sprache',languageSelect.value)}catch{};location.assign(url.href)};
-const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[2,-11]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:-3,pitch:-12,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:compact?1:4,cubeResolution:compact?512:4096},hotSpots}]}));
+const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[2,-11]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:8,pitch:-16,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:compact?1:4,cubeResolution:compact?512:4096},hotSpots}]}));
 const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:false,showControls:false,sceneFadeDuration:(reduced||touchScreen||compact)?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
 // Approximate panorama positions derived from each scene and a north-up SWISSIMAGE crop.
 const coordinates=[[51.3,19.5],[62.3,34.3],[57,51.8],[50.8,64.3],[45,77.5],[38.8,92.8]];
@@ -75,22 +75,38 @@ function screenRays(points,yaw=-2,pitch=-12,hfov=97){
  return [Math.atan2(a,cos0-h*sin0)+yaw*radians,Math.atan2(sin0+h*cos0,Math.hypot(a,cos0-h*sin0))];
 })}
 const outline=screenRays(tracePx);
-const trace=$('bottle-trace'),edge=$('bottle-edge'),strokes=[$('bottle-line'),$('bottle-spark')];
+const trace=$('bottle-trace'),edge=$('bottle-edge'),strokes=[$('bottle-gloss'),$('bottle-line'),$('bottle-spark')];
 const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
-let bottleTimer=0;
+let bottleTimer=0,bottleFinish=0,bottleTapTimer=0,bottleRun=0,bottleFocusing=false,bottlePointer=null;
+function cancelBottle(){
+ const moving=bottleFocusing;
+ ++bottleRun;
+ clearTimeout(bottleTimer);clearTimeout(bottleFinish);clearTimeout(bottleTapTimer);
+ bottleTimer=bottleFinish=bottleTapTimer=0;bottleFocusing=false;bottlePointer=null;
+ trace.classList.remove('is-preview','is-tracing');
+ if(moving)viewer.stopMovement();
+}
 function activateBottle(){
- if(bottleTimer)return;
+ if(bottleFocusing||current!==last||busy||document.hidden||document.querySelector('dialog[open]'))return;
  if(reduced){openProduct();return}
- trace.classList.remove('is-preview');
- trace.classList.add('is-tracing');
+ const run=++bottleRun,scene=current;
+ trace.classList.remove('is-preview');trace.classList.add('is-tracing');
+ bottleFocusing=true;
+ viewer.stopMovement();
+ viewer.lookAt(-12,-2,Math.min(viewer.getHfov(),matchMedia('(max-width:620px)').matches?64:82),440);
+ // Overlap the detail entrance with the final part of the camera movement.
  bottleTimer=window.setTimeout(()=>{
-  bottleTimer=0;trace.classList.remove('is-tracing');
-  if(current===last&&!busy&&!document.querySelector('dialog[open]'))openProduct();
- },610);
+  bottleTimer=0;
+  if(run===bottleRun&&current===scene&&!busy&&!document.hidden&&!document.querySelector('dialog[open]'))openProduct();
+ },240);
+ bottleFinish=window.setTimeout(()=>{
+  if(run!==bottleRun)return;
+  bottleFinish=0;bottleFocusing=false;trace.classList.remove('is-tracing');
+ },620);
 }
 function setTracePath(path){
  for(const shape of [edge,...strokes])if(path)shape.setAttribute('d',path);else shape.removeAttribute('d');
- if(!path){trace.classList.remove('is-preview','is-tracing');if(bottleTimer){clearTimeout(bottleTimer);bottleTimer=0}}
+ if(!path&&(bottleFocusing||bottlePointer||bottleTapTimer||trace.classList.contains('is-preview')))cancelBottle();
 }
 function smoothOutline(points){
  const n=points.length, xy=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
@@ -111,14 +127,49 @@ function updateTrace(yaw){
  if(d<=.08)return null;
  return [w/2+len*q*Math.sin(a)/d,h/2-len*(k*cp-z*sp)/d];
  });
- if(projected.includes(null)){setTracePath('');return}
+ if(projected.includes(null)||projected.every(([x])=>x<0)||projected.every(([x])=>x>w)||projected.every(([,y])=>y<0)||projected.every(([,y])=>y>h)){setTracePath('');return}
  setTracePath(smoothOutline(projected));
 }
-edge.onclick=activateBottle;
-function previewBottle(e){if(e.type==='focus'||(finePointer.matches&&e.pointerType==='mouse'))trace.classList.add('is-preview')}
+function previewBottle(e){if(!bottleFocusing&&(e.type==='focus'||(finePointer.matches&&e.pointerType==='mouse')))trace.classList.add('is-preview')}
 function leaveBottle(){trace.classList.remove('is-preview')}
-edge.addEventListener('pointerenter',previewBottle);edge.addEventListener('pointerleave',leaveBottle);
-// Pannellum mounts hotspots per scene, so the button listeners are attached when it is built.
+function bottleHit(e){
+ if(current!==last||busy||!edge.hasAttribute('d')||document.querySelector('dialog[open]'))return false;
+ const matrix=edge.getScreenCTM();
+ if(!matrix)return false;
+ return edge.isPointInFill(new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()));
+}
+// Observe a short tap on the photograph without intercepting the panorama's drag gestures.
+// The separate, labelled hotspot remains the keyboard / screen-reader entry point.
+const panoSurface=e=>!e.target.closest('.pnlm-hotspot-base,button,a,select,input');
+document.addEventListener('pointerdown',e=>{
+ if(bottleFocusing||bottleTapTimer)cancelBottle();
+ if(bottlePointer&&bottlePointer.id!==e.pointerId)bottlePointer=null;
+},true);
+pano.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||!panoSurface(e)||!bottleHit(e)){bottlePointer=null;return}
+ bottlePointer={id:e.pointerId,x:e.clientX,y:e.clientY,scene:current};
+});
+document.addEventListener('pointermove',e=>{
+ if(bottlePointer&&e.pointerId===bottlePointer.id&&Math.hypot(e.clientX-bottlePointer.x,e.clientY-bottlePointer.y)>8)bottlePointer=null;
+ if(finePointer.matches&&e.pointerType==='mouse'&&!e.buttons&&!bottleFocusing){
+  const on=pano.contains(e.target)&&panoSurface(e)&&bottleHit(e);
+  const hotspot=e.target.closest('.product-bottle')||document.activeElement?.closest('.product-bottle');
+  trace.classList.toggle('is-preview',on||!!hotspot);pano.classList.toggle('over-bottle',on);
+ }
+}, {passive:true});
+document.addEventListener('pointerup',e=>{
+ const tap=bottlePointer;bottlePointer=null;
+ if(!tap||tap.id!==e.pointerId||tap.scene!==current||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8||!bottleHit(e))return;
+ const run=bottleRun;
+ // Let Pannellum finish its release handlers before starting the focus movement.
+ bottleTapTimer=window.setTimeout(()=>{bottleTapTimer=0;if(run===bottleRun&&tap.scene===current)activateBottle()},0);
+},true);
+document.addEventListener('pointercancel',()=>{bottlePointer=null});
+document.addEventListener('keydown',()=>{if(bottleFocusing||bottleTapTimer||bottlePointer)cancelBottle()},true);
+pano.addEventListener('wheel',()=>{if(bottleFocusing||bottleTapTimer||bottlePointer)cancelBottle()}, {capture:true,passive:true});
+pano.addEventListener('pointerleave',()=>{leaveBottle();pano.classList.remove('over-bottle')});
+window.addEventListener('blur',cancelBottle);
+$('product').addEventListener('close',cancelBottle);
 
 const houseSign=$('house-sign');
 // Measured on the side wall, above the canopy, in a 55° / 0° / 60° reference view.
@@ -151,8 +202,70 @@ function projectSurface(yaw,surface,rays,baseW,baseH,on){
 }
 const floorLayer=$('floor-arrows'), floorLogo=$('floor-brand');
 // Cover the existing panorama stamp with a signed disc in the same ground plane.
-const floorLogoRays=[[-.377,.377],[.377,.377],[.377,-.377],[-.377,-.377]].map(groundRay);
+// Face the lettering toward each station's arrival direction, then keep it fixed to the ground.
+const floorLogoRays=starts.map(([yaw])=>{
+ const a=yaw*radians,c=Math.cos(a),s=Math.sin(a);
+ return [[-.39,.39],[.39,.39],[.39,-.39],[-.39,-.39]].map(([x,z])=>groundRay([x*c+z*s,z*c-x*s]));
+});
 const ns='http://www.w3.org/2000/svg';
+const floorCover=document.createElementNS(ns,'path');
+floorCover.classList.add('floor-cover');$('floor-ink').prepend(floorCover);
+const NADIR_COVER_RADIUS = 0.39;
+const NADIR_COVER_WORLD = Array.from({ length: 96 }, (_, i) => {
+  const a = i * Math.PI * 2 / 96;
+  return [NADIR_COVER_RADIUS * Math.cos(a), -1,
+    NADIR_COVER_RADIUS * Math.sin(a)];
+});
+
+function clipConvexPolygon(polygon, signedDistance) {
+  if (polygon.length < 3) return [];
+  const output = [];
+  let a = polygon[polygon.length - 1], da = signedDistance(a);
+  for (const b of polygon) {
+    const db = signedDistance(b);
+    const aInside = da >= 0, bInside = db >= 0;
+    if (aInside !== bInside) {
+      const t = da / (da - db);
+      output.push(a.map((v, axis) => v + (b[axis] - v) * t));
+    }
+    if (bInside) output.push(b);
+    a = b; da = db;
+  }
+  return output;
+}
+
+function projectNadirCover(yaw, pitch, hfov, width, height) {
+  if (![yaw, pitch, hfov, width, height].every(Number.isFinite) ||
+      width <= 0 || height <= 0 || hfov <= 0 || hfov >= 180) return [];
+  const deg = Math.PI / 180;
+  const cy = Math.cos(yaw * deg), sy = Math.sin(yaw * deg);
+  const cp = Math.cos(pitch * deg), sp = Math.sin(pitch * deg);
+  const focal = width / (2 * Math.tan(hfov * deg / 2));
+  let polygon = NADIR_COVER_WORLD.map(([x, y, z]) => {
+    const forward = x * sy + z * cy;
+    return [x * cy - z * sy, y * cp - forward * sp,
+      y * sp + forward * cp];
+  });
+  // Clip in camera space before division. Do not discard the whole disc
+  // merely because one vertex lies behind the camera or near plane.
+  polygon = clipConvexPolygon(polygon, p => p[2] - 0.01);
+  polygon = polygon.map(([x, y, z]) =>
+    [width / 2 + focal * x / z, height / 2 - focal * y / z]);
+  // Clip the projected polygon to the actual portrait/landscape viewport.
+  for (const distance of [p => p[0], p => width - p[0],
+    p => p[1], p => height - p[1]]) {
+    polygon = clipConvexPolygon(polygon, distance);
+    if (polygon.length < 3) return [];
+  }
+  return polygon;
+}
+
+function nadirCoverPath(polygon) {
+  return polygon.length < 3 ? '' : 'M' + polygon.map(([x, y]) =>
+    x.toFixed(2) + ' ' + y.toFixed(2)).join('L') + 'Z';
+}
+
+
 function groundAt(yaw,[x,y]){
  const f=220/Math.tan(46*radians),a=(x-220)/f,h=(145-y)/f,p=-20*radians,y0=yaw*radians;
  const z=Math.cos(p)-h*Math.sin(p), py=Math.sin(p)+h*Math.cos(p);
@@ -194,19 +307,21 @@ function updateFloor(yaw){
   b.style.left=((x0+x1)/2)+'px';b.style.top=((y0+y1)/2)+'px';
   b.style.width=Math.max(48,x1-x0+12)+'px';b.style.height=Math.max(48,y1-y0+12)+'px';b.hidden=false;
  }
- projectSurface(yaw,floorLogo,floorLogoRays,100,100,p < -30&&!busy);
+ // Keep the disc opaque even when it is partly behind the camera or the scene is changing.
+ const cover=nadirCoverPath(projectNadirCover(yaw,p,fov,w,h));
+ if(cover)floorCover.setAttribute('d',cover);else floorCover.removeAttribute('d');
+ projectSurface(yaw,floorLogo,floorLogoRays[current],600,600,true);
 }
 let viewWidth=pano.clientWidth,viewHeight=pano.clientHeight,aligned='';
 const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
-const houseHistory=initHouseHistory({viewer,screenRays,projectSurface,language:TOUR_LANG,reducedMotion:reduced,invalidate:()=>{aligned='';alignArrows()}});
-function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);houseHistory.render(yaw,current===0&&!busy);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy&&!houseHistory.active);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
+function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
 // Update overlays after the panorama has rendered, not in a separate permanent loop.
 viewer.on('viewrender',alignArrows);
 function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;alignArrows()}
 if(typeof ResizeObserver==='function')new ResizeObserver(measureView).observe(pano);
 else window.addEventListener('resize',measureView);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)measureView()});
-function go(i,fromFloor=false){if(i<0||i>=names.length||busy)return;if(current===i){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return}const [yaw,pitch]=starts[i];const backward=fromFloor&&i<current;const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBottle();else measureView()});
+function go(i,fromFloor=false){cancelBottle();if(i<0||i>=names.length||busy)return;if(current===i){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return}const [yaw,pitch]=starts[i];const backward=fromFloor&&i<current;const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov)}
 const controls = initTourControls({
   viewer, names, assetIndex, currentScene: () => current, navigate: go,
   ready: () => !busy, reducedMotion: reduced
@@ -224,10 +339,10 @@ function update(i) {
 update(initStop);
 const feedback=$('feedback');
 function tourState(state,text=''){feedback.dataset.state=state;feedback.textContent=text;if(state==='ready')document.body.dataset.tourStarted='1'}
-viewer.on('scenechange',id=>{busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
-viewer.on('load',()=>{busy=false;tourState('ready');houseHistory.onLoad();alignArrows()});
-viewer.on('error',()=>{busy=true;tourState('failed',t('error'));alignArrows()});
-$('panorama').addEventListener('webglcontextlost',()=>{busy=true;tourState('failed',t('error'))},true);
+viewer.on('scenechange',id=>{cancelBottle();busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
+viewer.on('load',()=>{busy=false;tourState('ready');alignArrows()});
+viewer.on('error',()=>{cancelBottle();busy=true;tourState('failed',t('error'));alignArrows()});
+$('panorama').addEventListener('webglcontextlost',()=>{cancelBottle();busy=true;tourState('failed',t('error'))},true);
 $('cart').onclick=()=>{setMenu(false);showCart()};
 const max=3, storage='biottos-hof-500ml';let n=0;try{n=Math.max(0,Math.min(max,parseInt(localStorage.getItem(storage),10)||0))}catch{};function sync(){try{localStorage.setItem(storage,String(n))}catch{};$('count').textContent=String(n)}
 const posters={essig:{title:t('vinegar'),image:'plakat-029.jpg',button:t('viewVinegar'),href:'https://biottoslaedeli.ch/produkte/apfelessig'},geschenk:{title:t('gifts'),image:'plakat-030.jpg',button:t('viewGifts'),href:'https://biottoslaedeli.ch/geschenkkoerbe'}};
@@ -273,10 +388,10 @@ for(const [i,v] of BIOTTOS_BUY.entries()){
  const label=document.createElement('span');label.className='buy-go';label.textContent=t('buy')+' ↗';a.append(image,size,cost,label);$('buy-sizes').append(a);
 }
 $('buy-fast').onclick=()=>{setMenu(false);$('quick-buy').showModal()};
-function openProduct(){for(const q of $('quantity').options)q.hidden=Number(q.value)>max-n;$('quantity').value='1';$('add').disabled=n===max;$('limit').hidden=n!==max;$('product').showModal()}
+function openProduct(){if($('product').open)return;for(const q of $('quantity').options)q.hidden=Number(q.value)>max-n;$('quantity').value='1';$('add').disabled=n===max;$('limit').hidden=n!==max;$('product').showModal()}
 $('add').onclick=()=>{if(!$('product').open||n>=max)return;n=Math.min(max,n+(Number($('quantity').value)||1));sync();$('product').close();showCart()};
 function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('total').textContent=n?t('subtotal')+': CHF '+(n*36.90).toFixed(2):'';$('remove').hidden=$('checkout').hidden=!n;if(n)$('checkout').href='https://biottoslaedeli.myshopify.com/cart/53952274071818:'+n;if(!$('basket').open)$('basket').showModal()}
 $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());sync();
 // Start only after all listeners and controls have been registered.
 viewer.loadScene('s'+initStop,starts[initStop][1],starts[initStop][0],fov);
-if(viewer.isLoaded()){busy=false;tourState('ready');houseHistory.onLoad();alignArrows()}
+if(viewer.isLoaded()){busy=false;tourState('ready');alignArrows()}
