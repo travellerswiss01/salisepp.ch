@@ -1,0 +1,11 @@
+.callback-panel{max-width:38rem;background:#fff;border:1px solid #dce4df;border-radius:16px;padding:clamp(16px,3vw,26px);margin:18px 0 8px;color:#10221b}
+.callback-panel h3{margin:0 0 14px;font-size:clamp(20px,4vw,25px);line-height:1.23}
+.callback-panel [hidden]{display:none!important}
+.callback-choices,.callback-actions{display:flex;flex-wrap:wrap;gap:8px}
+.callback-choices button,.callback-back{min-height:46px;padding:9px 14px;background:#f0f6f1;color:#18382a;border:1px solid #b7c7bd;border-radius:9px;font:inherit;font-size:15px;cursor:pointer}
+.callback-choices button:hover,.callback-back:hover{background:#e1efe4}
+.callback-panel label{display:grid;gap:6px;font-weight:650}
+.callback-panel input[type=tel]{box-sizing:border-box;width:100%;max-width:23rem;font:inherit;font-size:16px;min-height:48px;border:1px solid #91a79b;border-radius:8px;padding:9px 10px;margin:0 0 13px;color:#13241c}
+.callback-panel .fine{margin:10px 0 0;font-size:13px}
+.callback-panel [role=status]:empty{display:none}
+.callback-panel :focus-visible{outline:2px solid #294e39;outline-offset:3px}
