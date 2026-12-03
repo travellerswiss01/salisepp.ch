@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Immobilienrundgang bei Salisepp 360 bestellen und mit einer Schweizer QR-Rechnung per E-Banking bezahlen.">
+  <title>Immobilienrundgang bestellen · Salisepp 360</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./checkout.css?v=1">
+  <script type="module" src="./checkout.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#checkout">Zum Bestellformular</a>
+  <header class="site-header">
+    <a class="logo" href="/" aria-label="Salisepp – Startseite">sali<span>sepp</span><b>.</b>ch</a>
+    <a class="header-back" href="/#immobilien-angebote">Zu den Angeboten</a>
+  </header>
+
+  <main class="page" id="checkout">
+    <div class="page-intro" id="page-intro">
+      <p class="eyebrow">SALISEPP 360 · IMMOBILIEN</p>
+      <h1>Ihr Rundgang.<br>In wenigen Schritten bestellt.</h1>
+      <p>Paket wählen, Angaben prüfen und per E-Banking bezahlen. Den Aufnahmetermin vereinbaren wir anschliessend persönlich.</p>
+    </div>
+
+    <ol class="steps" aria-label="Bestellschritte" id="steps">
+      <li data-step="details" aria-current="step"><span>1</span> Angaben</li>
+      <li data-step="review"><span>2</span> Prüfen</li>
+      <li data-step="confirmation"><span>3</span> Zahlung</li>
+    </ol>
+
+    <noscript><div class="notice">Für die Onlinebestellung muss JavaScript aktiviert sein. Bei Fragen erreichen Sie uns unter <a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a>.</div></noscript>
+    <p class="notice" id="restore-notice" hidden></p>
+
+    <div class="checkout-layout" id="checkout-layout">
+      <section id="details-panel" aria-labelledby="details-title">
+        <h2 class="visually-hidden" id="details-title" tabindex="-1">Angaben zur Bestellung</h2>
+        <form id="order-form">
+          <fieldset class="package-fieldset">
+            <legend>Welches Paket passt zu Ihrer Immobilie?</legend>
+            <div class="package-options">
+              <label class="package-option"><input type="radio" name="packageId" value="wohnung" checked><span><strong>Wohnung</strong><span>Bis 120 m² · 12 Standpunkte</span></span><b>CHF 590</b></label>
+              <label class="package-option"><input type="radio" name="packageId" value="haus"><span><strong>Einfamilienhaus</strong><span>Bis 200 m² · 20 Standpunkte</span></span><b>CHF 790</b></label>
+              <label class="package-option"><input type="radio" name="packageId" value="praesentation"><span><strong>Immobilienpräsentation</strong><span>Basispaket · bis 200 m²</span></span><b>CHF 1’490</b></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Ihre Kontaktdaten und Rechnungsadresse</legend>
+            <p class="section-note">Pflichtfelder sind mit * gekennzeichnet.</p>
+            <div class="field-grid">
+              <label class="wide">Vor- und Nachname *<input name="name" autocomplete="name" required maxlength="100"></label>
+              <label class="wide">Firma <span class="optional">(optional)</span><input name="company" autocomplete="organization" maxlength="120"></label>
+              <label>E-Mail *<input name="email" type="email" autocomplete="email" required maxlength="180" inputmode="email"></label>
+              <label>Telefon <span class="optional">(optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" inputmode="tel"></label>
+              <div class="street-fields wide">
+                <label>Strasse *<input name="street" autocomplete="address-line1" required maxlength="70"></label>
+                <label>Nr. *<input name="houseNumber" autocomplete="address-line2" required maxlength="16"></label>
+              </div>
+              <label>Postleitzahl *<input name="postalCode" autocomplete="postal-code" required maxlength="10" inputmode="numeric" pattern="[0-9]{4}"></label>
+              <label>Ort *<input name="city" autocomplete="address-level2" required maxlength="35"></label>
+            </div>
+            <p class="section-note">Rechnungsadresse in der Schweiz.</p>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>Die Immobilie</legend>
+            <label class="check-label"><input type="checkbox" name="sameAddress" checked><span>Die Immobilie befindet sich an der Rechnungsadresse.</span></label>
+            <div class="field-grid property-address" id="property-address" hidden>
+              <div class="street-fields wide">
+                <label>Strasse der Immobilie *<input name="propertyStreet" maxlength="70" disabled></label>
+                <label>Nr. *<input name="propertyHouseNumber" maxlength="16" disabled></label>
+              </div>
+              <label>Postleitzahl *<input name="propertyPostalCode" maxlength="10" inputmode="numeric" pattern="[0-9]{4}" disabled></label>
+              <label>Ort *<input name="propertyCity" maxlength="35" disabled></label>
+            </div>
+            <div class="field-grid space-top">
+              <label>Fläche in m² *<input name="area" type="number" min="1" max="120" step="1" required inputmode="numeric" aria-describedby="area-help"><span class="field-help" id="area-help">Wohnung: bis 120 m².</span></label>
+              <label>Gewünschter Zeitraum <span class="optional">(optional)</span><input name="preferredTiming" maxlength="120" placeholder="z. B. Anfang Januar"></label>
+              <label class="wide">Weitere Angaben <span class="optional">(optional)</span><textarea name="notes" maxlength="1200" rows="3" placeholder="Zugang, Etagen oder besondere Wünsche"></textarea></label>
+            </div>
+            <div class="scope-confirmations">
+              <label class="check-label"><input type="checkbox" name="withinRadius" required><span>Die Immobilie liegt höchstens 30 km ab Guntershausen TG. *</span></label>
+              <label class="check-label"><input type="checkbox" name="scopeConfirmed" required><span id="scope-label">Die Immobilie passt zum Paket: bis 120 m² und höchstens 12 Panoramastandpunkte. *</span></label>
+            </div>
+            <p class="section-note">Liegt das Objekt weiter entfernt oder ist der Umfang grösser? <a href="mailto:sepp@salisepp.ch?subject=Immobilienrundgang%20%E2%80%93%20individuelle%20Offerte">Individuelle Offerte anfragen</a>, bevor Sie bestellen.</p>
+          </fieldset>
+
+          <fieldset class="form-section payment-fieldset">
+            <legend>Wie möchten Sie bezahlen?</legend>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="bank" checked><span><strong>E-Banking</strong><span>Swiss QR-Rechnung mit Betrag und Bestellnummer.</span></span></label>
+            <label class="payment-option unavailable" id="twint-option"><input type="radio" name="paymentMethod" value="twint" disabled><span><strong>TWINT</strong><span id="twint-help">TWINT wird freigeschaltet.</span></span></label>
+          </fieldset>
+
+          <div class="honeypot" aria-hidden="true"><label>Dieses Feld leer lassen<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-error" id="details-error" role="alert" hidden></p>
+          <button class="button primary continue-button" type="submit">Bestellung prüfen</button>
+          <p class="fine">Im nächsten Schritt sehen Sie alle Angaben und den Gesamtpreis. Erst dort bestellen Sie kostenpflichtig.</p>
+        </form>
+      </section>
+
+      <section id="review-panel" class="review-panel" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" tabindex="-1">Alles richtig?</h2>
+        <p>Prüfen Sie Ihr Paket und Ihre Angaben, bevor Sie die Bestellung absenden.</p>
+        <div id="review-content"></div>
+        <button class="text-button" id="edit-order" type="button">Angaben bearbeiten</button>
+        <form id="review-form" class="review-submit">
+          <label class="check-label"><input type="checkbox" id="accept-terms" required><span>Ich habe die <a href="./bedingungen.html" target="_blank" rel="noopener">Bestellbedingungen</a> gelesen und bestelle das angezeigte Paket zum Gesamtpreis von <strong id="terms-total">CHF 590</strong>. *</span></label>
+          <p class="fine">Die Angaben werden über FormSubmit an Salisepp übermittelt. <a href="/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+          <button class="button primary order-button" type="submit" id="place-order">Kostenpflichtig bestellen</button>
+          <p class="submit-status" id="submit-status" role="status" aria-live="polite"></p>
+          <div class="notice error-notice" id="submission-error" role="alert" hidden></div>
+        </form>
+      </section>
+
+      <aside class="order-summary" id="order-summary" aria-labelledby="summary-title">
+        <p class="eyebrow">IHR PAKET</p>
+        <h2 id="summary-title">Wohnung</h2>
+        <p class="summary-price" id="summary-price">CHF 590</p>
+        <p class="summary-once">Einmalig · 12 Monate Hosting inklusive</p>
+        <ul class="feature-list" id="summary-features"></ul>
+        <div class="summary-included"><h3>Bei allen Paketen dabei</h3><p>Ein Aufnahmetermin, Bildbearbeitung mit Stativentfernung und eine gebündelte Korrekturrunde. Für Smartphone und Computer.</p></div>
+        <p class="fine">Anfahrt bis 30 km ab Guntershausen inklusive. Nach 12 Monaten Hosting-Verlängerung nur auf Wunsch: CHF 100 pro Jahr. Kein automatisch verlängertes Abo.</p>
+        <p class="fine">Zusatzleistungen werden vor der Ausführung separat vereinbart.</p>
+      </aside>
+    </div>
+
+    <section id="confirmation-panel" class="confirmation-panel" aria-labelledby="confirmation-title" hidden>
+      <p class="eyebrow">BESTELLUNG ÜBERMITTELT</p>
+      <h2 id="confirmation-title" tabindex="-1">Vielen Dank. Jetzt bezahlen.</h2>
+      <p id="confirmation-intro">Ihre Bestellung wurde übermittelt. Die Zahlung ist noch offen. Überweisen Sie den Betrag mit der QR-Rechnung oder den untenstehenden Angaben.</p>
+      <div class="confirmation-heading"><div><span class="small-label">Bestellnummer</span><strong id="confirmed-reference"></strong></div><div><span class="small-label">Gesamtbetrag</span><strong id="confirmed-total"></strong></div><span class="payment-pending">Zahlung offen</span></div>
+
+      <div class="bank-payment" id="bank-payment">
+        <div class="qr-panel"><h3>Mit Ihrer Banking-App scannen</h3><div id="swiss-qr" class="swiss-qr"></div><p class="fine">Der QR-Code enthält Betrag und Bestellnummer. Bitte bezahlen Sie nur einmal.</p><button class="text-button" type="button" id="download-qr">QR-Zahlteil herunterladen</button></div>
+        <div class="bank-details"><h3>Oder im E-Banking überweisen</h3><dl><div><dt>Empfänger</dt><dd>Josef Zehnder<br>Hauptstrasse 90<br>8357 Guntershausen, Schweiz</dd></div><div><dt>IBAN</dt><dd><span id="bank-iban">CH71 8301 9852 9786 0366 4</span><button class="copy-button" type="button" data-copy="iban">IBAN kopieren</button></dd></div><div><dt>Betrag</dt><dd><span id="bank-amount"></span><button class="copy-button" type="button" data-copy="amount">Betrag kopieren</button></dd></div><div><dt>Mitteilung</dt><dd><span id="bank-reference"></span><button class="copy-button" type="button" data-copy="reference">Bestellnummer kopieren</button></dd></div></dl><p id="copy-status" class="fine" role="status" aria-live="polite"></p></div>
+      </div>
+
+      <div id="twint-payment" class="twint-payment" hidden><p>Sie werden zur TWINT-Zahlung weitergeleitet. Falls sich die Zahlungsseite nicht öffnet:</p><a class="button primary" id="twint-pay-link">Mit TWINT bezahlen</a><p class="fine">Der Zahlungseingang wird separat abgeglichen. Die Anzeige dieser Seite bestätigt keine Zahlung.</p></div>
+      <div class="confirmation-next"><h3>Wie geht es weiter?</h3><p>Wir melden uns bei Ihnen, um den Aufnahmetermin zu vereinbaren. Bewahren Sie Ihre Bestellnummer und den Zahlungsbeleg auf.</p><p class="fine">Speichern oder drucken Sie die Bestellübersicht für Ihre Unterlagen.</p></div>
+      <details class="confirmed-details"><summary>Ihre Bestellung im Detail</summary><div id="confirmed-order-content"></div></details>
+      <div class="confirmation-actions"><button class="button primary" type="button" id="print-confirmation">Drucken / als PDF speichern</button><button class="button secondary" type="button" id="download-confirmation">Bestellbestätigung herunterladen</button><a class="text-button" href="/">Zur Startseite</a></div>
+      <div class="print-slip" id="print-slip"></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div><p>salisepp.ch · Josef Ignaz Zehnder · Guntershausen TG</p><button class="text-button clear-session" type="button" id="clear-session">Gespeicherte Angaben in diesem Tab löschen</button></div><nav aria-label="Rechtliches"><a href="./bedingungen.html">Bestellbedingungen</a><a href="/datenschutz.html">Datenschutz</a><a href="/impressum.html">Impressum</a></nav></footer>
+</body>
+</html>
