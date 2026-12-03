@@ -82,7 +82,9 @@
   }
   buttons.forEach(button => {
     button.addEventListener('click', () => {
-      building.innerHTML = icons[keys[button.dataset.sector]];
+      const selectedIcon = button.querySelector('svg.motion-icon');
+      if (selectedIcon) building.replaceChildren(selectedIcon.cloneNode(true));
+      else building.innerHTML = icons[keys[button.dataset.sector]];
       play(button); play(building);
     });
     button.addEventListener('pointerenter', () => play(button));
