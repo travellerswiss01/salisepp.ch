@@ -344,6 +344,8 @@ viewer.on('load',()=>{busy=false;tourState('ready');alignArrows()});
 viewer.on('error',()=>{cancelBottle();busy=true;tourState('failed',t('error'));alignArrows()});
 $('panorama').addEventListener('webglcontextlost',()=>{cancelBottle();busy=true;tourState('failed',t('error'))},true);
 $('cart').onclick=()=>{setMenu(false);showCart()};
+// Shopify disallows framing. Keep checkout usable when this tour is embedded.
+$('checkout').target='_blank';$('checkout').rel='noopener noreferrer';
 const max=3, storage='biottos-hof-500ml';let n=0;try{n=Math.max(0,Math.min(max,parseInt(localStorage.getItem(storage),10)||0))}catch{};function sync(){try{localStorage.setItem(storage,String(n))}catch{};$('count').textContent=String(n)}
 const posters={essig:{title:t('vinegar'),image:'plakat-029.jpg',button:t('viewVinegar'),href:'https://biottoslaedeli.ch/produkte/apfelessig'},geschenk:{title:t('gifts'),image:'plakat-030.jpg',button:t('viewGifts'),href:'https://biottoslaedeli.ch/geschenkkoerbe'}};
 function openPoster(key){const p=posters[key];$('poster-title').textContent=p.title;$('poster-image').src=p.image;$('poster-image').alt='Detail des Originalplakats: '+p.title;$('poster-link').textContent=p.button;$('poster-link').href=p.href;$('poster').showModal()}

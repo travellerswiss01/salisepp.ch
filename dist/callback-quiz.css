@@ -9,3 +9,20 @@
 .callback-panel .fine{margin:10px 0 0;font-size:13px}
 .callback-panel [role=status]:empty{display:none}
 .callback-panel :focus-visible{outline:2px solid #294e39;outline-offset:3px}
+.pilot-inquiry{max-width:none;margin-top:0}
+.pilot-inquiry .pilot-package{font-size:1rem;font-weight:700;color:#294e39;margin:0 0 12px}
+.pilot-inquiry .pilot-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pilot-inquiry .pilot-wide{grid-column:1/-1}
+.pilot-inquiry label{font-size:.9rem;min-width:0}
+.pilot-inquiry input,.pilot-inquiry textarea{box-sizing:border-box;width:100%;min-width:0;max-width:none;font:inherit;font-size:16px;line-height:1.4;min-height:48px;border:1px solid #91a79b;border-radius:8px;padding:9px 10px;margin:0;color:#13241c;background:#fff}
+.pilot-inquiry textarea{resize:vertical}
+.pilot-inquiry input[type=tel]{max-width:none;margin:0}
+.pilot-inquiry .pilot-more{margin:14px 0 18px;font-size:.9rem}
+.pilot-inquiry .pilot-more summary{font:inherit;min-height:44px;cursor:pointer}
+.pilot-inquiry .pilot-more label{margin-top:8px}
+.pilot-inquiry .fine,.pilot-inquiry .pilot-terms,.pilot-inquiry .pilot-email{font-size:.875rem;line-height:1.5;margin:14px 0 0}
+.pilot-inquiry .pilot-email a{text-underline-offset:.2em}
+.pilot-inquiry button:disabled{cursor:wait;opacity:.65}
+.tour-first .pilot-price{font-size:1rem;font-weight:650;margin:12px 0 0;color:#294e39}
+.tour-first .pilot-price a{text-underline-offset:.2em}
+@media(max-width:400px){.pilot-inquiry .pilot-fields{grid-template-columns:1fr}.pilot-inquiry .pilot-wide{grid-column:auto}}

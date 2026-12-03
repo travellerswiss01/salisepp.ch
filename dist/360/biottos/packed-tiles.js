@@ -51,6 +51,11 @@
    tile(key).then(url=>{
      const free=()=>{img.removeEventListener('load',free);img.removeEventListener('error',free);URL.revokeObjectURL(url);};
      img.addEventListener('load',free);img.addEventListener('error',free);img.src=url;
-   }).catch(()=>img.dispatchEvent(new Event('error')));
+   }).catch(()=>{
+     // Pannellum reuses Image objects and inspects their dimensions on error.
+     // A synthetic error leaves the previous tile decoded and can paint it in
+     // the failed tile's position. A real decode error clears those dimensions.
+     img.src='data:image/jpeg;base64,';
+   });
  };
 })();
