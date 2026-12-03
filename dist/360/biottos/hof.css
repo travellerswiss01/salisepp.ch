@@ -198,3 +198,28 @@ body:not([data-tour-started]) #panorama{visibility:hidden}
 body[data-tour-started] #tour-first-photo{display:none}
 #tour-rescue{position:fixed;z-index:8;top:calc(34% + 3.2rem);left:50%;transform:translateX(-50%);padding:.6rem .85rem;max-width:85vw;text-align:center;background:#fff;color:#20352d;border-radius:.45rem;font-weight:650}
 #tour-rescue[hidden]{display:none}
+
+/* Match the wall's cool open shade. The frame shares the facade's vanishing lines. */
+#salisepp-sign-print,#salisepp-sign-print:hover{
+ background:linear-gradient(112deg,#b6c2ce 0%,#c9d1d6 45%,#b9c5cf 100%);
+ border:1px solid #919faa;
+ box-shadow:1.1px 1.8px 1.1px #1c263951,2px 3px 4px #1d26332c;
+ padding:9px 12px 10px;gap:5px;overflow:visible;
+}
+#salisepp-sign-print .paper-wordmark{font-size:41px;letter-spacing:-2px}
+#salisepp-sign-print .paper-headline{font-size:13px;line-height:1.14;max-width:196px}
+#salisepp-sign-print:focus-visible{outline:2px solid #131d39;outline-offset:2px}
+#salisepp-sign-print::after,#salisepp-sign-print::before{
+ background:#657586;box-shadow:0 1px #dce1e6aa,0 88px #657586,0 89px #dae2e6a8;
+}
+.floor-brand{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ background:linear-gradient(140deg,#e5e7e4,#d4dadc);
+ color:#07112d;border:1px solid #b4b9b7;
+ box-shadow:inset 0 0 0 2px #f3f3e9ae;
+ text-decoration:none;direction:ltr;
+}
+.floor-credit{font:700 7.5px/1 Arial,sans-serif;letter-spacing:.95px;color:#424a56}
+.floor-wordmark{font:900 15px/1 Arial,sans-serif;letter-spacing:-.8px;white-space:nowrap}
+.floor-wordmark span{color:#103dff}
+.floor-wordmark b{color:#ff6b59}

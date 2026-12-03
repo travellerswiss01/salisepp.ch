@@ -122,7 +122,7 @@ edge.addEventListener('pointerenter',previewBottle);edge.addEventListener('point
 
 const houseSign=$('house-sign');
 // Measured on the side wall, above the canopy, in a 55° / 0° / 60° reference view.
-const signRays=screenRays([[354,295],[435,314],[435,337],[353,320]],55,0,60);
+const signRays=screenRays([[330.67,282.9],[460.03,314.15],[460.41,344.98],[328.84,318.14]],55,0,60);
 $('salisepp-sign-print').setAttribute('aria-label','salisepp.ch: '+t('saliseppHook'));
 $('salisepp-sign-print').onclick=()=>$('salisepp-poster').showModal();
 const pricePlane=$('price-plane');
@@ -150,9 +150,8 @@ function projectSurface(yaw,surface,rays,baseW,baseH,on){
  surface.hidden=false;
 }
 const floorLayer=$('floor-arrows'), floorLogo=$('floor-brand');
-// The circular stamp is already part of every panorama. Match its footprint
-// on the bottom cube tile; add a link, never a second copy of the artwork.
-const floorLogoRays=[[-.368,.368],[.368,.368],[.368,-.368],[-.368,-.368]].map(groundRay);
+// Cover the existing panorama stamp with a signed disc in the same ground plane.
+const floorLogoRays=[[-.377,.377],[.377,.377],[.377,-.377],[-.377,-.377]].map(groundRay);
 const ns='http://www.w3.org/2000/svg';
 function groundAt(yaw,[x,y]){
  const f=220/Math.tan(46*radians),a=(x-220)/f,h=(145-y)/f,p=-20*radians,y0=yaw*radians;
@@ -195,7 +194,7 @@ function updateFloor(yaw){
   b.style.left=((x0+x1)/2)+'px';b.style.top=((y0+y1)/2)+'px';
   b.style.width=Math.max(48,x1-x0+12)+'px';b.style.height=Math.max(48,y1-y0+12)+'px';b.hidden=false;
  }
- projectSurface(yaw,floorLogo,floorLogoRays,100,100,p < -47&&!busy);
+ projectSurface(yaw,floorLogo,floorLogoRays,100,100,p < -30&&!busy);
 }
 let viewWidth=pano.clientWidth,viewHeight=pano.clientHeight,aligned='';
 const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
