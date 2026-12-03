@@ -15,7 +15,7 @@
   if(!dlg||!form)return;
   const lang=()=>document.documentElement.lang.split('-')[0], copy=()=>labels[lang()]||labels.de;
   const field=document.getElementById('private-door-password'), title=document.getElementById('private-door-title'), helper=document.getElementById('private-door-help'), error=document.getElementById('private-door-error'), panel=document.getElementById('private-door-panel'), submit=document.getElementById('private-door-submit'), close=document.getElementById('private-door-close'), lock=document.getElementById('private-door-lock'), note=document.getElementById('private-door-note');
-  const url=new URL('haus-inhalt-v3.json',document.currentScript.src);
+  const url=new URL('haus-inhalt-v4.json',document.currentScript.src);
   const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
 
   const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
@@ -92,7 +92,7 @@
           else feedback.hidden=true;
         };
         try {
-          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-58,maxPitch:85,friction:.17,escapeHTML:true});
+          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,minPitch:-90,maxPitch:90,friction:.17,escapeHTML:true});
           mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';}});
           mediaViewer.on('error',showPhoto);
         } catch {showPhoto();}
