@@ -30,6 +30,65 @@ const TOUR_DICT=Object.fromEntries(TOUR_KEYS.map((k,i)=>[k,TOUR_TEXT[TOUR_LANG].
 extraKeys.forEach((k,i)=>TOUR_DICT[k]=TOUR_EXTRA[TOUR_LANG][i]);
 TOUR_DICT.mapTitle={de:'Hofkarte',en:'Farm map',fr:'Plan de la ferme',it:'Mappa della fattoria',es:'Mapa de la finca',ar:'خريطة المزرعة',pt:'Mapa da quinta',tr:'Çiftlik haritası'}[TOUR_LANG];
 TOUR_DICT.menu={de:'Menü',en:'Menu',fr:'Menu',it:'Menu',es:'Menú',ar:'القائمة',pt:'Menu',tr:'Menü'}[TOUR_LANG];
+const controlLabels = {
+  de: {
+    toolbar: 'Rundgang steuern', gallery: 'Stationsübersicht',
+    left: 'Nach links schauen', right: 'Nach rechts schauen', up: 'Nach oben schauen', down: 'Nach unten schauen',
+    zoomIn: 'Vergrössern', zoomOut: 'Verkleinern', fullEnter: 'Vollbild öffnen', fullExit: 'Vollbild beenden',
+    collapse: 'Steuerung ausblenden', expand: 'Steuerung einblenden',
+    eyeEnter: 'VR-Ansicht öffnen', eyeExit: 'VR-Ansicht schliessen', fullOpen: 'Rundgang in eigenem Tab öffnen'
+  },
+  en: {
+    toolbar: 'Tour controls', gallery: 'Scene gallery',
+    left: 'Look left', right: 'Look right', up: 'Look up', down: 'Look down',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', fullEnter: 'Enter fullscreen', fullExit: 'Exit fullscreen',
+    collapse: 'Hide controls', expand: 'Show controls',
+    eyeEnter: 'Open VR view', eyeExit: 'Exit VR view', fullOpen: 'Open the tour in a new tab'
+  },
+  fr: {
+    toolbar: 'Commandes de la visite', gallery: 'Aperçu des étapes',
+    left: 'Regarder à gauche', right: 'Regarder à droite', up: 'Regarder en haut', down: 'Regarder en bas',
+    zoomIn: 'Zoomer', zoomOut: 'Dézoomer', fullEnter: 'Passer en plein écran', fullExit: 'Quitter le plein écran',
+    collapse: 'Masquer les commandes', expand: 'Afficher les commandes',
+    eyeEnter: 'Ouvrir la vue VR', eyeExit: 'Quitter la vue VR', fullOpen: 'Ouvrir la visite dans un nouvel onglet'
+  },
+  it: {
+    toolbar: 'Comandi del tour', gallery: 'Panoramica delle tappe',
+    left: 'Guarda a sinistra', right: 'Guarda a destra', up: 'Guarda in alto', down: 'Guarda in basso',
+    zoomIn: 'Ingrandisci', zoomOut: 'Riduci', fullEnter: 'Apri a schermo intero', fullExit: 'Esci da schermo intero',
+    collapse: 'Nascondi i comandi', expand: 'Mostra i comandi',
+    eyeEnter: 'Apri la vista VR', eyeExit: 'Esci dalla vista VR', fullOpen: 'Apri il tour in una nuova scheda'
+  },
+  es: {
+    toolbar: 'Controles del recorrido', gallery: 'Galería de paradas',
+    left: 'Mirar a la izquierda', right: 'Mirar a la derecha', up: 'Mirar hacia arriba', down: 'Mirar hacia abajo',
+    zoomIn: 'Acercar', zoomOut: 'Alejar', fullEnter: 'Abrir en pantalla completa', fullExit: 'Salir de pantalla completa',
+    collapse: 'Ocultar los controles', expand: 'Mostrar los controles',
+    eyeEnter: 'Abrir la vista de realidad virtual', eyeExit: 'Salir de la vista de realidad virtual', fullOpen: 'Abrir el recorrido en una pestaña nueva'
+  },
+  ar: {
+    toolbar: 'أدوات التحكم في الجولة', gallery: 'معرض محطات الجولة',
+    left: 'انظر إلى اليسار', right: 'انظر إلى اليمين', up: 'انظر إلى الأعلى', down: 'انظر إلى الأسفل',
+    zoomIn: 'تكبير', zoomOut: 'تصغير', fullEnter: 'العرض بملء الشاشة', fullExit: 'الخروج من وضع ملء الشاشة',
+    collapse: 'إخفاء أدوات التحكم', expand: 'إظهار أدوات التحكم',
+    eyeEnter: 'فتح عرض الواقع الافتراضي', eyeExit: 'إغلاق عرض الواقع الافتراضي', fullOpen: 'فتح الجولة في علامة تبويب جديدة'
+  },
+  pt: {
+    toolbar: 'Controlos da visita', gallery: 'Galeria das paragens',
+    left: 'Olhar para a esquerda', right: 'Olhar para a direita', up: 'Olhar para cima', down: 'Olhar para baixo',
+    zoomIn: 'Aproximar', zoomOut: 'Afastar', fullEnter: 'Abrir em ecrã inteiro', fullExit: 'Sair do ecrã inteiro',
+    collapse: 'Ocultar os controlos', expand: 'Mostrar os controlos',
+    eyeEnter: 'Abrir a vista de realidade virtual', eyeExit: 'Sair da vista de realidade virtual', fullOpen: 'Abrir a visita num novo separador'
+  },
+  tr: {
+    toolbar: 'Tur kontrolleri', gallery: 'Durak galerisi',
+    left: 'Sola bak', right: 'Sağa bak', up: 'Yukarı bak', down: 'Aşağı bak',
+    zoomIn: 'Yakınlaştır', zoomOut: 'Uzaklaştır', fullEnter: 'Tam ekranı aç', fullExit: 'Tam ekrandan çık',
+    collapse: 'Kontrolleri gizle', expand: 'Kontrolleri göster',
+    eyeEnter: 'VR görünümünü aç', eyeExit: 'VR görünümünden çık', fullOpen: 'Turu yeni sekmede aç'
+  }
+};
+Object.assign(TOUR_DICT, controlLabels[TOUR_LANG]);
 const t=k=>TOUR_DICT[k]||k;
 document.documentElement.lang=TOUR_LANG;document.documentElement.dir=TOUR_LANG==='ar'?'rtl':'ltr';
 for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n);

@@ -93,8 +93,8 @@ body:has(#bottle-trace.is-tracing) .product-bottle button,body:has(#bottle-trace
 .paper-wordmark{font:900 42px/.98 Arial,Helvetica,sans-serif;letter-spacing:-2.4px;white-space:nowrap;color:#07112d}
 .paper-wordmark span{color:#103dff}.paper-wordmark b{color:#ff6b59}
 .paper-headline{font:800 16px/1.15 Arial,Helvetica,sans-serif;max-width:190px;text-wrap:balance}
-@media(max-width:620px){
- #minimap,#stops{display:none!important}
+@media (max-width:620px), (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+ #minimap{display:none!important}
  header{padding: max(10px,env(safe-area-inset-top)) 12px 0;gap:8px;background:linear-gradient(#101b179e,transparent)}
  header .brand>span{display:none}
  .brand-logo{width:clamp(122px,43vw,190px);margin-top:0}
