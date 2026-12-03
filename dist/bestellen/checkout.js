@@ -375,6 +375,7 @@ function initialiseCheckout() {
       const response = await fetch(PAYMENT_CONFIG.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...state.order, _honey: '' }), signal: controller.signal });
       const result = await response.json();
       confirmed = isConfirmedResponse(response, result, state.order);
+      if (!confirmed && typeof result.code === 'string') console.warn('Order delivery:', result.code);
       state.lastError = confirmed ? '' : typeof result.error === 'string' ? result.error.slice(0, 240) : '';
     } catch { confirmed = false; state.lastError = ''; }
     finally {

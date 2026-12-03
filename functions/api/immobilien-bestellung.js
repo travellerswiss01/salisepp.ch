@@ -78,6 +78,7 @@ export function buildMailPayload(order) {
   return {
     _subject: `${isTest ? 'TEST – KEINE ECHTE BESTELLUNG | ' : 'Neue Immobilienbestellung | '}${order.orderId} | ${product.name}`,
     _replyto: order.contact.email, _template: 'table', _honey: '',
+    _url: 'https://www.salisepp.ch/bestellen/',
     Bestellnummer: order.orderId,
     Art: isTest ? 'Interne technische Prüfung. Kein Auftrag, keine Leistung, kein Umsatz.' : 'Kostenpflichtige Onlinebestellung',
     Paket: product.name,
@@ -148,13 +149,16 @@ export async function handleOrder(request, send = fetch, cache = recentRequests)
   const run = async () => {
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(), 28000);
+    let deliveryCode = 'upstream_unavailable';
     try {
       const response = await send(ENDPOINT, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, signal:controller.signal, body:JSON.stringify(buildMailPayload(order))});
+      deliveryCode = response.ok ? 'upstream_invalid_response' : `upstream_http_${response.status}`;
       const data = await response.json();
+      if (response.ok) deliveryCode = 'upstream_rejected';
       if (!response.ok || !(data.success === true || data.success === 'true')) throw new Error('unconfirmed');
       return {status:200,body:{success:true,orderId:order.orderId,amountCents:order.amountCents,paymentStatus:'pending'}};
     } catch {
-      return {status:502,body:{success:false,orderId:order.orderId,error:'Die Übermittlung wurde nicht bestätigt. Bitte noch nicht bezahlen. Ihre Angaben und die Bestellnummer bleiben erhalten.'}};
+      return {status:502,body:{success:false,orderId:order.orderId,code:controller.signal.aborted ? 'upstream_timeout' : deliveryCode,error:'Die Übermittlung wurde nicht bestätigt. Bitte noch nicht bezahlen. Ihre Angaben und die Bestellnummer bleiben erhalten.'}};
     } finally { clearTimeout(timer); }
   };
   const promise = run();
