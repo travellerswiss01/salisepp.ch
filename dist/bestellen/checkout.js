@@ -139,6 +139,18 @@ export function restoreState(raw, now = Date.now()) {
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
+// Explicit package links take precedence only over an unsubmitted draft.
+export function selectPackageForDraft(state, urlPackage) {
+  if (!state || !Object.hasOwn(PACKAGES, urlPackage) || state.attempts > 0 || ['confirmed','unconfirmed','pending'].includes(state.delivery)) return state;
+  const selected = state.draft?.packageId || state.order?.packageId;
+  if (!selected || selected === urlPackage) return state;
+  return { ...state, draft: { ...state.draft, packageId: urlPackage }, reference: '', order: null, phase: 'details', delivery: 'not_sent', attempts: 0, lastError: '' };
+}
+// Do not unlock a reference if an earlier transmission might have succeeded.
+export function canEditAfterRejection(response, result, hadUnconfirmedAttempt) {
+  if (hadUnconfirmedAttempt || result?.success !== false) return false;
+  return [400, 403, 405, 415].includes(response?.status) || (response?.status === 503 && result.code === 'orders_unavailable');
+}
 function initialiseCheckout() {
   const $ = id => document.getElementById(id);
   const form = $('order-form');
@@ -148,7 +160,7 @@ function initialiseCheckout() {
   let state = { version: 1, phase: 'details', delivery: 'not_sent', attempts: 0, reference: '', draft: null, order: null, savedAt: Date.now() };
   let qrSvg = '', slipSvg = '', qrPromise = Promise.resolve();
   let storageAvailable = true;
-  let acceptingOrders = false;
+  let readiness = 'checking', checkingReadiness = false;
 
   function persist() {
     state.savedAt = Date.now();
@@ -184,6 +196,7 @@ function initialiseCheckout() {
     $('review-panel').hidden = actual !== 'review';
     $('checkout-layout').hidden = actual === 'confirmation';
     $('confirmation-panel').hidden = actual !== 'confirmation';
+    $('availability-notice').hidden = actual === 'confirmation' || readiness === 'ready';
     $('page-intro').hidden = actual === 'confirmation';
     const order = ['details', 'review', 'confirmation'];
     for (const step of document.querySelectorAll('[data-step]')) {
@@ -237,10 +250,11 @@ function initialiseCheckout() {
     $('accept-terms').checked = state.order.termsAccepted === true;
     $('edit-order').disabled = state.attempts > 0;
     $('place-order').textContent = state.delivery === 'unconfirmed' ? 'Bestellung mit gleicher Nummer erneut senden' : 'Kostenpflichtig bestellen';
-    $('place-order').disabled = !acceptingOrders;
+    $('place-order').disabled = state.phase === 'submitting';
     $('submit-status').textContent = state.delivery === 'unconfirmed' ? 'Zahlung weiterhin offen. Bestellnummer: ' + state.reference : '';
-    $('submission-error').hidden = state.delivery !== 'unconfirmed';
+    $('submission-error').hidden = !['unconfirmed','rejected'].includes(state.delivery);
     if (state.delivery === 'unconfirmed') renderUnconfirmed();
+    else if (state.delivery === 'rejected') $('submission-error').textContent = (state.lastError || 'Die Bestellung wurde nicht angenommen.') + ' Sie können Ihre Angaben bearbeiten oder erneut bestellen. Bitte noch nicht bezahlen.';
   }
 
   function renderUnconfirmed() {
@@ -322,7 +336,6 @@ function initialiseCheckout() {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!acceptingOrders) return;
     if (state.attempts > 0 || controls._honey.value) return;
     syncFields();
     for (const input of form.querySelectorAll('input[required]')) {
@@ -351,7 +364,6 @@ function initialiseCheckout() {
 
   reviewForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!acceptingOrders) return;
     if (state.phase === 'submitting' || state.delivery === 'confirmed' || controls._honey.value) return;
     if (!reviewForm.reportValidity() || !state.order) return;
     state.order.termsAccepted = $('accept-terms').checked;
@@ -359,6 +371,7 @@ function initialiseCheckout() {
       $('submit-status').textContent = 'TWINT ist momentan nicht verfügbar. Bitte wählen Sie E-Banking, bevor Sie bestellen.';
       return;
     }
+    const hadUnconfirmedAttempt = state.delivery === 'unconfirmed' || state.attempts > 0;
     const transition = beginSubmission(state);
     if (!transition.accepted) { $('submit-status').textContent = 'Bitte prüfen Sie die Angaben und bestätigen Sie die Bestellbedingungen.'; return; }
     state = transition.state; persist();
@@ -368,23 +381,26 @@ function initialiseCheckout() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), PAYMENT_CONFIG.submissionTimeoutMs);
     const slowNotice = setTimeout(() => { $('submit-status').textContent = 'Die Übermittlung dauert etwas länger. Ihre Bestellnummer ist ' + state.reference + '. Bitte warten Sie noch.'; }, 12000);
-    let confirmed = false;
+    let confirmed = false, rejected = false;
     try {
       const response = await fetch(PAYMENT_CONFIG.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...state.order, _honey: '' }), signal: controller.signal });
       const result = await response.json();
       confirmed = isConfirmedResponse(response, result, state.order);
-      if (!confirmed && typeof result.code === 'string') console.warn('Order delivery:', result.code);
-      state.lastError = confirmed ? '' : typeof result.error === 'string' ? result.error.slice(0, 240) : '';
+      rejected = !confirmed && canEditAfterRejection(response, result, hadUnconfirmedAttempt);
+      if (!confirmed && typeof result?.code === 'string') console.warn('Order delivery:', result.code);
+      state.lastError = confirmed ? '' : typeof result?.error === 'string' ? result.error.slice(0, 240) : '';
     } catch { confirmed = false; state.lastError = ''; }
     finally {
       clearTimeout(timeout); clearTimeout(slowNotice);
-      state = settleSubmission(state, confirmed); persist();
+      state = settleSubmission(state, confirmed);
+      if (rejected) state = { ...state, phase: 'review', delivery: 'rejected', attempts: 0 };
+      persist();
       $('place-order').disabled = false; $('accept-terms').disabled = false; $('clear-session').disabled = false; reviewForm.removeAttribute('aria-busy');
     }
     if (confirmed) {
       const twintUrl = await renderConfirmation(true);
       if (twintUrl) window.location.assign(twintUrl);
-    } else { renderReview(); setStep('review'); $('submission-error').scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
+    } else { renderReview(); setStep('review'); $('submission-error').scrollIntoView({ block: 'nearest', behavior: 'instant' }); void checkReadiness(); }
   });
 
   for (const button of document.querySelectorAll('[data-copy]')) button.addEventListener('click', async () => {
@@ -405,10 +421,12 @@ function initialiseCheckout() {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* The in-memory copy is still cleared below. */ }
     state = { version: 1, phase: 'details', delivery: 'not_sent', attempts: 0, reference: '', draft: null, order: null, savedAt: Date.now() };
     form.reset(); reviewForm.reset(); qrSvg = ''; slipSvg = '';
+    if (Object.hasOwn(PACKAGES, urlPackage)) controls.packageId.value = urlPackage;
     $('swiss-qr').replaceChildren(); $('print-slip').replaceChildren(); $('confirmed-order-content').replaceChildren();
     $('confirmed-reference').textContent = ''; $('confirmed-total').textContent = ''; $('bank-reference').textContent = ''; $('bank-amount').textContent = ''; $('twint-pay-link').removeAttribute('href');
     $('review-content').replaceChildren(); $('submission-error').hidden = true; $('details-error').hidden = true;
-    syncFields(); setStep('details', true);
+    syncFields(); state.draft = readDraft(); persist(); setStep('details', true);
+    void checkReadiness();
     $('restore-notice').textContent = 'Die gespeicherten Angaben in diesem Tab wurden gelöscht. Bereits übermittelte Bestellungen bleiben bestehen.';
     $('restore-notice').hidden = false;
   });
@@ -418,43 +436,70 @@ function initialiseCheckout() {
     if (restored) state = restored;
   } catch { storageAvailable = false; }
   const urlPackage = new URL(window.location.href).searchParams.get('paket');
+  state = selectPackageForDraft(state, urlPackage);
   if (state.draft) applyDraft(state.draft);
-  else if (PACKAGES[urlPackage]) controls.packageId.value = urlPackage;
+  else if (Object.hasOwn(PACKAGES, urlPackage)) controls.packageId.value = urlPackage;
+  const newOrderButton = document.createElement('button');
+  newOrderButton.type = 'button'; newOrderButton.className = 'text-button'; newOrderButton.textContent = 'Neue Bestellung beginnen';
+  newOrderButton.addEventListener('click', () => $('clear-session').click());
+  document.querySelector('.confirmation-actions')?.append(newOrderButton);
   syncFields();
   if (!state.draft) state.draft = readDraft();
   if (state.delivery === 'confirmed') {
     renderConfirmation(false);
   } else if (state.order && state.phase === 'review') {
     renderReview(); setStep('review');
-    $('restore-notice').textContent = 'Ihre bisherige Bestellung wurde in diesem Tab wiederhergestellt. Bestellnummer: ' + state.reference;
+    $('restore-notice').textContent = 'Ihre bisherige Bestellung wurde in diesem Tab wiederhergestellt. Bestellnummer: ' + state.reference + (state.attempts > 0 && Object.hasOwn(PACKAGES, urlPackage) && urlPackage !== state.order.packageId ? '. Vor einer neuen Paketbestellung muss der bisherige Bestellstatus geklärt werden.' : '');
     $('restore-notice').hidden = false;
   } else setStep('details');
   if (!storageAvailable) {
     $('restore-notice').textContent = 'Ihr Browser erlaubt keine Zwischenspeicherung. Lassen Sie diesen Tab bis zum Abschluss geöffnet und speichern Sie anschliessend die Bestellbestätigung.';
     $('restore-notice').hidden = false;
   }
-  // A deployed page is not proof that the private order connection is ready.
-  // Keep the form unavailable until the same-origin server confirms readiness.
+  // A status check is informative; the order POST is the authoritative result.
+  // Never show payment instructions without a matching durable order acknowledgement.
   const availabilityNotice = $('availability-notice');
   const continueButton = form.querySelector('button[type="submit"]');
-  for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = true;
-  $('place-order').disabled = true;
-  const readinessController = new AbortController();
-  const readinessTimeout = setTimeout(() => readinessController.abort(), 8000);
-  fetch(PAYMENT_CONFIG.orderEndpoint, { headers: {Accept:'application/json'}, cache:'no-store', signal:readinessController.signal })
-    .then(async response => {
+  const availabilityMessage = document.createElement('span');
+  availabilityMessage.setAttribute('role','status');
+  const retryAvailability = document.createElement('button');
+  retryAvailability.type = 'button'; retryAvailability.className = 'text-button';
+  retryAvailability.textContent = 'Verbindung erneut prüfen'; retryAvailability.hidden = true;
+  retryAvailability.style.display = 'block'; retryAvailability.style.minHeight = '44px';
+  availabilityNotice.removeAttribute('role');
+  availabilityNotice.replaceChildren(availabilityMessage, retryAvailability);
+  continueButton.disabled = false;
+  if (state.phase !== 'confirmation') $('place-order').disabled = false;
+  for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = false;
+  async function checkReadiness() {
+    if (checkingReadiness || state.phase === 'confirmation') return;
+    checkingReadiness = true;
+    readiness = 'checking';
+    availabilityNotice.hidden = false;
+    availabilityMessage.textContent = 'Verbindung zum Bestellserver wird geprüft …';
+    retryAvailability.disabled = true;
+    retryAvailability.hidden = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(PAYMENT_CONFIG.orderEndpoint, { headers:{Accept:'application/json'}, cache:'no-store', signal:controller.signal });
       const result = await response.json();
-      acceptingOrders = response.ok && result.acceptingOrders === true;
-    })
-    .catch(() => { acceptingOrders = false; })
-    .finally(() => {
-      clearTimeout(readinessTimeout);
-      availabilityNotice.hidden = acceptingOrders;
-      availabilityNotice.textContent = acceptingOrders ? '' : 'Onlinebestellungen sind vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut. Es wurde keine neue Bestellung aufgegeben und keine Zahlung ausgelöst.';
-      for (const fieldset of form.querySelectorAll('fieldset')) fieldset.disabled = !acceptingOrders;
-      continueButton.disabled = !acceptingOrders;
-      $('place-order').disabled = !acceptingOrders;
-    });
+      readiness = response.ok && result?.acceptingOrders === true ? 'ready' : response.ok && result?.acceptingOrders === false ? 'unavailable' : 'unknown';
+    } catch { readiness = 'unknown'; }
+    finally {
+      clearTimeout(timeout);
+      checkingReadiness = false;
+      availabilityNotice.hidden = state.phase === 'confirmation' || readiness === 'ready';
+      availabilityMessage.textContent = readiness === 'ready' ? '' : readiness === 'unavailable'
+        ? 'Der Bestellserver meldet eine vorübergehende Störung. Ihre Angaben können Sie ausfüllen und prüfen. Bezahlen Sie erst nach bestätigter Bestellung.'
+        : 'Die Serververbindung konnte nicht geprüft werden. Ihre Angaben bleiben erhalten. Prüfen Sie die Verbindung erneut oder versuchen Sie die Bestellung im letzten Schritt.';
+      retryAvailability.hidden = readiness === 'ready';
+      retryAvailability.disabled = false;
+    }
+  }
+  retryAvailability.addEventListener('click', () => void checkReadiness());
+  window.addEventListener('online', () => void checkReadiness());
+  window.addEventListener('pageshow', event => { if (event.persisted) void checkReadiness(); });
+  void checkReadiness();
 }
-
 if (typeof document !== 'undefined') initialiseCheckout();
