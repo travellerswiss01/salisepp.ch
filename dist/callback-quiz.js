@@ -30,6 +30,7 @@
       a.addEventListener('click',e=>{
         if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
         e.preventDefault();if(send.disabled)return;
+        const details=host.closest('details.tour-request');if(details)details.open=true;
         packageName=a.dataset.b2bPackage||a.dataset.package||'';first();h.focus();
       });
     }
