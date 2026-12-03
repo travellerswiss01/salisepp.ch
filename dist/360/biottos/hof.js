@@ -270,10 +270,3 @@ $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.clos
 // Start only after all listeners and controls have been registered.
 viewer.loadScene('s'+initStop,starts[initStop][1],starts[initStop][0],fov);
 if(viewer.isLoaded()){busy=false;tourState('ready')}
-
-// The primary tour remains usable if an optional viewing mode cannot be loaded.
-if (typeof initTourStereo === 'function') {
-  initTourStereo({viewer, names, route, assetIndex, currentScene: () => current, navigate: go});
-} else {
-  $('tour-eye').hidden = true;
-}
