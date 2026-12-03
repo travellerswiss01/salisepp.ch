@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=25-brand"><link rel="stylesheet" href="tour-controls.css?v=1"></head>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#20352d"><meta name="robots" content="noindex"><meta name="description" content="Virtuell über den Hof von Biottos Lädeli spazieren."><title>Biottos Lädeli · Ein Spaziergang über den Hof</title><link rel="stylesheet" href="../pannellum.css"><link rel="stylesheet" href="hof.css?v=26-history"><link rel="stylesheet" href="tour-controls.css?v=1"><link rel="stylesheet" href="house-history.css?v=1"></head>
 <body><img id="tour-first-photo" src="startbilder/0/f.jpg" width="512" height="512" alt="" fetchpriority="high"><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
 <div id="floor-arrows"><svg id="floor-ink" aria-hidden="true"></svg></div>
 <a id="floor-brand" class="floor-brand" href="https://www.salisepp.ch/#rundgang360" target="_blank" rel="noopener noreferrer" aria-label="Created by salisepp.ch" hidden><span class="floor-credit">CREATED BY</span><span class="floor-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span></a>
@@ -10,6 +10,23 @@
  <output id="map-label"></output>
  <div class="map-links"><a class="map-external" href="https://www.google.com/maps/search/?api=1&amp;query=Hauptstrasse%2090%2C%208357%20Guntershausen%2C%20Schweiz" target="_blank" rel="noopener noreferrer">Google Maps <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M6 3h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="map-credit" href="https://www.swisstopo.admin.ch/en/orthoimages-swissimage-10-cm" target="_blank" rel="noopener noreferrer">© swisstopo</a></div>
 </details></aside>
+<div id="house-history-layer" aria-hidden="true" hidden></div>
+<aside id="house-history-controls" aria-labelledby="house-history-heading" hidden>
+ <h2 id="house-history-heading">Spezereien</h2>
+ <div class="history-switch" role="group" aria-labelledby="house-history-heading">
+  <button type="button" id="house-history-today" aria-pressed="true">Heute</button>
+  <button type="button" id="house-history-then" aria-pressed="false">Früher</button>
+ </div>
+ <div id="house-history-details" hidden>
+  <p id="house-history-caption">Historische Fassade · Dach und Hof heute</p>
+  <details id="house-history-more"><summary id="house-history-more-label">Foto &amp; Quelle</summary>
+  <div class="history-opacity-caption"><label id="house-history-opacity-label" for="house-history-opacity">Foto einblenden</label><output id="house-history-value" for="house-history-opacity">100%</output></div>
+  <input id="house-history-opacity" type="range" min="0" max="100" value="100" step="1">
+  <div class="history-links"><a id="house-history-original" href="geschichte/spezereien-original.png" target="_blank" rel="noopener noreferrer">Originalfoto</a><a id="house-history-source" href="http://www.chronik-maischhausen.ch/download/Chronik_Maischhausen_2014_web.pdf#page=41" target="_blank" rel="noopener noreferrer">Chronik Maischhausen, S. 80</a></div>
+  </details>
+ </div>
+ <p id="house-history-status" role="status"></p>
+</aside>
 <div id="house-sign" class="house-sign" hidden>
  <button type="button" id="salisepp-sign-print" aria-label="Salisepp.ch: 360°-Rundgänge">
   <span class="paper-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span>
@@ -59,4 +76,4 @@
     <a href="https://biottoslaedeli.ch/sortiment" target="_blank" rel="noopener noreferrer" class="solid" data-i18n="full">Zum ganzen Sortiment ↗</a>
   </div>
 </dialog>
-<script src="sprachen.js?v=23"></script><script src="preise.js"></script><script src="tour-recovery.js?v=1"></script><script src="packed-tiles.js?v=2"></script><script src="../pannellum.js?v=biottos-2"></script><script src="tour-controls.js?v=1"></script><script src="hof.js?v=25-brand"></script></body></html>
+<script src="sprachen.js?v=23"></script><script src="preise.js"></script><script src="tour-recovery.js?v=1"></script><script src="packed-tiles.js?v=2"></script><script src="../pannellum.js?v=biottos-2"></script><script src="tour-controls.js?v=1"></script><script src="house-history.js?v=1"></script><script src="hof.js?v=26-history"></script></body></html>

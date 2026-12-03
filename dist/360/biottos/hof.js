@@ -198,7 +198,8 @@ function updateFloor(yaw){
 }
 let viewWidth=pano.clientWidth,viewHeight=pano.clientHeight,aligned='';
 const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
-function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
+const houseHistory=initHouseHistory({viewer,screenRays,projectSurface,language:TOUR_LANG,reducedMotion:reduced,invalidate:()=>{aligned='';alignArrows()}});
+function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);houseHistory.render(yaw,current===0&&!busy);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy&&!houseHistory.active);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
 // Update overlays after the panorama has rendered, not in a separate permanent loop.
 viewer.on('viewrender',alignArrows);
 function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;alignArrows()}
@@ -224,7 +225,7 @@ update(initStop);
 const feedback=$('feedback');
 function tourState(state,text=''){feedback.dataset.state=state;feedback.textContent=text;if(state==='ready')document.body.dataset.tourStarted='1'}
 viewer.on('scenechange',id=>{busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
-viewer.on('load',()=>{busy=false;tourState('ready');alignArrows()});
+viewer.on('load',()=>{busy=false;tourState('ready');houseHistory.onLoad();alignArrows()});
 viewer.on('error',()=>{busy=true;tourState('failed',t('error'));alignArrows()});
 $('panorama').addEventListener('webglcontextlost',()=>{busy=true;tourState('failed',t('error'))},true);
 $('cart').onclick=()=>{setMenu(false);showCart()};
@@ -278,4 +279,4 @@ function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('t
 $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());sync();
 // Start only after all listeners and controls have been registered.
 viewer.loadScene('s'+initStop,starts[initStop][1],starts[initStop][0],fov);
-if(viewer.isLoaded()){busy=false;tourState('ready');alignArrows()}
+if(viewer.isLoaded()){busy=false;tourState('ready');houseHistory.onLoad();alignArrows()}
