@@ -1,4 +1,4 @@
-import { PAYMENT_CONFIG } from './payment-config.mjs';
+import { PAYMENT_CONFIG } from './payment-config.mjs?v=2';
 
 export const PACKAGES = Object.freeze({
   wohnung: Object.freeze({ id: 'wohnung', name: 'Wohnung', amountCents: 59000, areaMax: 120, panoramas: 12, features: ['Bis 120 m² und 12 Panoramastandpunkte', 'Abgestimmte Innenräume', 'Navigation, Logo und Kontaktangaben', 'Teilbarer Link zu Ihrem Rundgang'] }),
@@ -8,8 +8,8 @@ export const PACKAGES = Object.freeze({
 
 const STORAGE_KEY = 'salisepp-property-order-v1';
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-const FORM_NAMES = ['packageId', 'name', 'company', 'email', 'phone', 'street', 'houseNumber', 'postalCode', 'city', 'sameAddress', 'propertyStreet', 'propertyHouseNumber', 'propertyPostalCode', 'propertyCity', 'area', 'preferredTiming', 'notes', 'withinRadius', 'scopeConfirmed', 'paymentMethod'];
-const CHECKBOX_NAMES = new Set(['sameAddress', 'withinRadius', 'scopeConfirmed']);
+const FORM_NAMES = ['packageId', 'name', 'company', 'email', 'phone', 'street', 'houseNumber', 'postalCode', 'city', 'sameAddress', 'propertyStreet', 'propertyHouseNumber', 'propertyPostalCode', 'propertyCity', 'area', 'preferredTiming', 'notes', 'paymentMethod'];
+const CHECKBOX_NAMES = new Set(['sameAddress']);
 const REFERENCE_PATTERN = /^S360-\d{8}-[A-F0-9]{12}$/;
 
 export function formatMoney(amountCents) {
@@ -38,8 +38,6 @@ export function makeOrder(draft, reference, now = new Date().toISOString()) {
     property: { ...(draft.sameAddress ? address('') : address('property')), area: Number(draft.area) },
     preferredTiming: clean(draft.preferredTiming, 120),
     notes: clean(draft.notes, 1200),
-    withinRadius: draft.withinRadius === true,
-    scopeConfirmed: draft.scopeConfirmed === true,
     paymentMethod: draft.paymentMethod === 'twint' ? 'twint' : 'bank',
     termsVersion: PAYMENT_CONFIG.termsVersion,
     termsAccepted: false
@@ -55,7 +53,6 @@ export function validateOrder(order) {
     if (!address.street || !address.houseNumber || !/^\d{4}$/.test(address.postalCode || '') || !address.city || address.country !== 'CH') return 'Bitte ergänzen Sie die vollständige Schweizer Adresse.';
   }
   if (!Number.isInteger(order.property.area) || order.property.area < 1 || order.property.area > pkg.areaMax) return 'Dieses Paket umfasst höchstens ' + pkg.areaMax + ' m². Bitte prüfen Sie die Fläche oder fragen Sie eine individuelle Offerte an.';
-  if (!order.withinRadius || !order.scopeConfirmed) return 'Bitte bestätigen Sie den Paketumfang und die Anfahrt bis 30 km ab Guntershausen.';
   if (order.customer.phone) {
     const digits = order.customer.phone.replace(/\D/g, '');
     if (!/^[+\d ()./-]+$/.test(order.customer.phone) || digits.length < 7 || digits.length > 15) return 'Bitte geben Sie eine gültige Telefonnummer an oder lassen Sie das Feld leer.';
@@ -117,7 +114,6 @@ export function orderPayload(order) {
     Flaeche: order.property.area + ' m²',
     Wunschtermin: order.preferredTiming || 'Wird persönlich vereinbart',
     Hinweise: order.notes || 'Keine weiteren Angaben',
-    Umfang_und_Anfahrt_bestaetigt: 'Ja',
     Bestellbedingungen: 'Akzeptiert, Stand ' + order.termsVersion,
     Erstellt_am: order.createdAt,
     _subject: 'Salisepp 360 | BESTELLUNG ' + order.reference + ' | ' + pkg.name,
@@ -205,7 +201,6 @@ function initialiseCheckout() {
     const pkg = PACKAGES[controls.packageId.value] || PACKAGES.wohnung;
     controls.area.max = String(pkg.areaMax);
     $('area-help').textContent = pkg.name + ': bis ' + pkg.areaMax + ' m².';
-    $('scope-label').textContent = 'Die Immobilie passt zum Paket: bis ' + pkg.areaMax + ' m² und höchstens ' + pkg.panoramas + ' Panoramastandpunkte. *';
     $('summary-title').textContent = pkg.name;
     $('summary-price').textContent = formatMoney(pkg.amountCents);
     $('summary-features').replaceChildren(...pkg.features.map(text => { const li = document.createElement('li'); li.textContent = text; return li; }));
@@ -229,7 +224,7 @@ function initialiseCheckout() {
     const part = (title, text) => '<section class="review-section"><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(text) + '</p></section>';
     return part('Ihr Paket', pkg.name + '\n' + pkg.features.join('\n')) +
       part('Kontakt und Rechnungsadresse', addressLines(order.customer, true) + '\n' + order.customer.email + (order.customer.phone ? '\n' + order.customer.phone : '')) +
-      part('Immobilie', addressLines(order.property) + '\nFläche: ' + order.property.area + ' m²\nAnfahrt bis 30 km ab Guntershausen bestätigt') +
+      part('Immobilie', addressLines(order.property) + '\nFläche: ' + order.property.area + ' m²\nSchweizweit buchbar. Allfällige Mehrkosten für längere Anfahrten werden separat vereinbart.') +
       part('Zeitraum und Hinweise', (order.preferredTiming || 'Aufnahmetermin wird persönlich vereinbart.') + (order.notes ? '\n' + order.notes : '')) +
       part('Zahlung und Hosting', (order.paymentMethod === 'twint' ? 'TWINT' : 'E-Banking / Swiss QR-Rechnung') + '\n12 Monate Hosting inklusive. Verlängerung nur auf Wunsch: CHF 100 pro Jahr.\nZusatzleistungen werden vor der Ausführung separat vereinbart.') +
       (includeTotal ? '<div class="review-total"><span>Gesamtpreis, einmalig</span><strong>' + escapeHtml(formatMoney(pkg.amountCents)) + '</strong></div>' : '');
@@ -316,7 +311,6 @@ function initialiseCheckout() {
 
   form.addEventListener('input', event => {
     if (state.attempts > 0 || state.phase === 'confirmation') return;
-    if (event.target.name === 'packageId') controls.scopeConfirmed.checked = false;
     for (const input of form.querySelectorAll('input,textarea')) input.setCustomValidity('');
     state.draft = readDraft(); state.phase = 'details';
     $('details-error').hidden = true;

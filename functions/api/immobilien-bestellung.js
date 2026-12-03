@@ -2,7 +2,8 @@
 // FormSubmit forwards the validated order to the owner's existing private mailbox.
 // An acknowledged submission is NOT a bank receipt or a paid/fulfilled order.
 const ENDPOINT = 'https://formsubmit.co/ajax/sepp@salisepp.ch';
-const TERMS_VERSION = '2026-12-03';
+const TERMS_VERSION = '2026-12-03-2';
+const PREVIOUS_TERMS = '2026-12-03';
 const MAX_BODY_BYTES = 16384;
 const recentRequests = new Map();
 const CACHE_MS = 60 * 60 * 1000;
@@ -46,8 +47,9 @@ export function normalizeOrder(value) {
   const product = Object.hasOwn(CATALOG, packageId) ? CATALOG[packageId] : null;
   if (!product) throw new InputError('Bitte eines der drei Immobilienpakete auswählen.');
   if (input.paymentMethod !== 'bank') throw new InputError('TWINT ist noch nicht verfügbar. Bitte wählen Sie E-Banking.');
-  if (input.withinRadius !== true || input.scopeConfirmed !== true || input.termsAccepted !== true || input.termsVersion !== TERMS_VERSION) {
-    throw new InputError('Bitte Umfang, Anfahrtsgebiet und aktuelle Bestellbedingungen bestätigen.');
+  const legacy = input.termsVersion === PREVIOUS_TERMS && input.withinRadius === true && input.scopeConfirmed === true;
+  if (input.termsAccepted !== true || (input.termsVersion !== TERMS_VERSION && !legacy)) {
+    throw new InputError('Bitte die Seite neu laden und die aktuellen Bestellbedingungen bestätigen.');
   }
   const c = group(input.customer, 'Kontakt');
   const contact = {
@@ -67,7 +69,7 @@ export function normalizeOrder(value) {
     contact, billing, property,
     preferredTiming: clean(input.preferredTiming, 'Terminwunsch', 120, false),
     notes: clean(input.notes, 'Weitere Angaben', 1200, false, true),
-    withinRadius: true, scopeConfirmed: true, termsAccepted: true, termsVersion: TERMS_VERSION
+    termsAccepted: true, termsVersion: input.termsVersion
   };
 }
 
@@ -91,10 +93,10 @@ export function buildMailPayload(order) {
     Rechnungsadresse: readableAddress(order.billing), Objektadresse: readableAddress(order.property),
     Wohnflaeche_m2: String(order.property.area),
     Leistungsumfang: product.scope,
-    Enthalten: 'Ein Aufnahmetermin; Bildbearbeitung mit Stativentfernung; eine gebündelte Korrekturrunde; 12 Monate Hosting ab Veröffentlichung; Anfahrt bis 30 km ab Guntershausen.',
+    Enthalten: 'Ein Aufnahmetermin; Bildbearbeitung mit Stativentfernung; eine gebündelte Korrekturrunde; 12 Monate Hosting ab Veröffentlichung; Schweizweit buchbar. Anfahrt bis 30 km ab Guntershausen inklusive; Mehrkosten für längere Anfahrten vor dem Termin separat vereinbaren.',
     Verlaengerung: 'Nur auf Wunsch CHF 100 pro Jahr; keine automatische Verlängerung.',
-    Bestaetigungen: 'Standardumfang und Anfahrtsgebiet bestätigt. Kostenpflichtige Bestellung bestätigt.',
-    Bestellbedingungen: `${TERMS_VERSION} | https://www.salisepp.ch/bestellen/bedingungen.html`,
+    Bestaetigungen: 'Bestellbedingungen akzeptiert. Kostenpflichtige Bestellung bestätigt.',
+    Bestellbedingungen: `${order.termsVersion} | https://www.salisepp.ch/bestellen/bedingungen.html`,
     Terminwunsch: order.preferredTiming || 'Termin gemeinsam vereinbaren',
     Weitere_Angaben: order.notes || 'Keine',
     Zuordnung: 'Bei mehrfacher Übermittlung derselben Bestellnummer denselben Auftrag prüfen. Keine doppelte Zahlung anfordern.',

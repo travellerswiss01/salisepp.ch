@@ -3,7 +3,7 @@
 export const PAYMENT_CONFIG = Object.freeze({
   orderEndpoint: '/api/immobilien-bestellung',
   submissionTimeoutMs: 35000,
-  termsVersion: '2026-12-03',
+  termsVersion: '2026-12-03-2',
   bank: Object.freeze({
     iban: 'CH7183019852978603664',
     creditor: Object.freeze({
