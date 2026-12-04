@@ -16,8 +16,34 @@
 .bottle.poster-shop-cta .shop-hotspot svg{width:17px;height:17px;flex:none}
 .bottle.poster-shop-cta .shop-hotspot span{position:static;transform:none;background:transparent;padding:0;color:#fff;font:inherit;white-space:normal}
 .bottle.poster-shop-cta .shop-hotspot:is(:hover,:focus-visible){background:#2e4937}
+</style><script>if(new URLSearchParams(location.search).get('demo')==='monika')document.documentElement.classList.add('monika-demo');</script>
+<style id="monika-entry-style">
+.monika-entry,.monika-door-cover{display:none}
+.monika-demo header .brand,.monika-demo #tour-options,.monika-demo #tour-menu,.monika-demo #minimap,.monika-demo #floor-arrows,.monika-demo #house-sign,.monika-demo #tour-first-photo,.monika-demo footer{display:none!important}
+.monika-demo header{justify-content:flex-end;background:linear-gradient(#10171391,transparent)}
+.monika-demo header .top-actions{display:block;pointer-events:none}
+.monika-demo header #hof-night-open:not([hidden]){display:inline-flex;pointer-events:auto}
+.monika-demo .poster-shop-cta{display:none!important}
+.monika-demo .monika-door-cover{display:block;position:fixed;z-index:3;inset:0;width:100%;height:100%;height:100dvh;object-fit:cover;object-position:61% 47%;pointer-events:none}
+.monika-demo body[data-tour-started] .monika-door-cover{display:none}
+.monika-demo #feedback[data-state="loading"]{inset:auto 14px max(12px,env(safe-area-inset-bottom)) auto;transform:none;background:#15251fe8;font:600 12px/1.25 system-ui;padding:7px 9px}
+.monika-demo #feedback[data-state="loading"]+#tour-rescue:not([hidden]){top:auto;bottom:max(45px,calc(env(safe-area-inset-bottom) + 38px));inset-inline-end:14px;left:auto;transform:none;font-size:12px}
+.monika-demo .monika-entry{display:block;position:fixed;z-index:6;inset-inline-start:clamp(14px,4vw,55px);bottom:max(32px,calc(env(safe-area-inset-bottom) + 18px));width:min(350px,calc(100vw - 28px));padding:clamp(17px,3vw,27px);border:1px solid #d3bd90a0;border-radius:17px;background:#102528f2;color:#fff8ea;box-shadow:0 8px 35px #0005}
+.monika-entry .monika-kicker{margin:0 0 6px;font:750 10px/1.3 system-ui;letter-spacing:.15em;color:#e1cda3}
+.monika-entry h1{font:500 clamp(25px,4vw,39px)/1.08 Georgia,serif;margin:0 0 12px}
+.monika-entry #monika-enter{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;padding:10px 13px;border:1px solid #eadab4;border-radius:8px;color:#152523;background:#f1e2c1;font:750 15px/1.25 system-ui;text-align:left}
+.monika-entry #monika-enter:disabled{opacity:.75;cursor:wait}
+.monika-entry #monika-enter:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(max-width:620px){.monika-demo .monika-entry{width:min(300px,calc(100vw - 28px));padding:15px 17px;bottom:max(35px,calc(env(safe-area-inset-bottom) + 21px))}}
 </style></head>
-<body><img id="tour-first-photo" src="startbilder/0/f.jpg" width="512" height="512" alt="" fetchpriority="high"><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
+<body><img class="monika-door-cover" id="monika-door-cover" width="512" height="512" alt="">
+<script>if(document.documentElement.classList.contains('monika-demo'))document.getElementById('monika-door-cover').src='startbilder/2/l.jpg';</script>
+<section class="monika-entry" aria-labelledby="monika-title">
+  <p class="monika-kicker">SALISEPP 360° · PRIVATE DEMO</p>
+  <h1 id="monika-title">Hausrundgang</h1>
+  <button id="monika-enter" type="button" aria-controls="private-door" aria-haspopup="dialog" disabled>Haus betreten <span aria-hidden="true">→</span></button>
+</section>
+<img id="tour-first-photo" src="startbilder/0/f.jpg" width="512" height="512" alt="" fetchpriority="high"><main id="panorama" aria-label="360-Grad-Rundgang über den Hof. Mit Finger, Maus oder Pfeiltasten umsehen."></main>
 <div id="floor-arrows"><svg id="floor-ink" aria-hidden="true"></svg></div>
 <a id="floor-brand" class="floor-brand" href="https://www.salisepp.ch/#rundgang360" target="_blank" rel="noopener noreferrer" aria-label="Salisepp.ch – 360°-Rundgänge entdecken" hidden><span class="floor-credit" aria-hidden="true">360° VON</span><span class="floor-wordmark" aria-hidden="true">sali<span>sepp</span><b>.</b>ch</span></a>
 <header><div class="brand"><span>GUNTERSHAUSEN · THURGAU</span><a class="brand-link" href="https://biottoslaedeli.ch/" aria-label="Biottoslädeli.ch öffnen"><img src="logo-biottos.png" class="brand-logo" alt="Biottoslädeli.ch"></a></div><div class="top-actions"><button id="hof-night-open" class="time-open" type="button" aria-haspopup="dialog" aria-controls="hof-night" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A9 9 0 1 1 10 3.5 7 7 0 0 0 20.5 14Z"/></svg><span>Nacht</span></button><button type="button" id="tour-menu" aria-expanded="false" aria-controls="tour-options" data-i18n="menu">Menü</button><div id="tour-options"><select id="tour-language" data-i18n-label="lang" aria-label="Sprache"></select><button id="private-door-guide" type="button" hidden>Zur Haustür</button><button id="view-version" type="button" aria-pressed="false">Geschenkplakat zeigen</button><button id="buy-fast" type="button" data-i18n="buyApple">Öpfelbalsamico kaufen</button><a id="tour-shop" href="https://biottoslaedeli.ch/sortiment" target="_blank" rel="noopener noreferrer" data-i18n="shop" hidden>Zum Shop</a><button id="cart" type="button"><span data-i18n="cart">Warenkorb</span> <span id="count">0</span></button></div></div></header>
@@ -111,4 +137,4 @@
 <div id="hof-night-bar"><h2 id="hof-night-title">Biottos Lädeli bei Nacht</h2><div class="night-actions"><button id="hof-night-hd" class="time-close" type="button" hidden aria-pressed="false">HD</button><button id="hof-night-back" class="time-close" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Tag</span></button></div></div>
 <p id="hof-night-status" role="status"></p>
 </dialog>
-<script src="hauszugang.js?v=16-fixed-detail"></script><script src="showroom-plakat.js?v=1"></script><script src="sprachen.js?v=27-essig-kaufen"></script><script src="preise.js"></script><script src="tour-recovery.js?v=3-stable"></script><script src="packed-tiles.js?v=3-pilot"></script><script src="../pannellum.js?v=biottos-3-detail"></script><script src="tour-controls.js?v=1"></script><script src="hof.js?v=33-plakat"></script><script src="tiny-world.js?v=1"></script><script src="tag-nacht.js?v=2"></script></body></html>
+<script src="hauszugang.js?v=17-expose"></script><script src="showroom-plakat.js?v=1"></script><script src="sprachen.js?v=27-essig-kaufen"></script><script src="preise.js"></script><script src="tour-recovery.js?v=3-stable"></script><script src="packed-tiles.js?v=3-pilot"></script><script src="../pannellum.js?v=biottos-3-detail"></script><script src="tour-controls.js?v=1"></script><script src="hof.js?v=34-monika"></script><script src="tiny-world.js?v=1"></script><script src="tag-nacht.js?v=2"></script></body></html>
