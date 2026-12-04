@@ -10,7 +10,7 @@ const floorMarks=[
  [[5,4,[212,282],[216,243]],[3,-175,[225,255],[232,209]]],
  [[4,-165,[215,259],[221,216]]]
 ];
-const allStarts=[[matchMedia('(max-width:620px)').matches?20:-6,-16],[98,-19],[-12,-18],[10,-18],[3,-21],[-2,-12]];
+const allStarts=[[matchMedia('(max-width:620px)').matches?22:8,-16],[98,-19],[-12,-18],[10,-18],[3,-21],[-2,-12]];
 const modeKey='biottos-geschenkplakat-v1';
 let saved=null;try{saved=localStorage.getItem(modeKey)}catch{}
 const flag=new URL(location.href).searchParams.get('geschenkplakat');
@@ -184,8 +184,9 @@ window.addEventListener('blur',cancelBottle);
 $('product').addEventListener('close',cancelBottle);
 
 const houseSign=$('house-sign');
-// Measured on the side wall, above the canopy, in a 55° / 0° / 60° reference view.
-const signRays=screenRays([[330.67,282.9],[460.03,314.15],[460.41,344.98],[328.84,318.14]],55,0,60);
+// Trace the actual wall plane in the 55° / 0° / 60° reference view.
+// The upper edge clears the wood trim and the lower edge clears the canopy and its light.
+const signRays=screenRays([[323.66,271.36],[486.83,312.46],[487.58,342.11],[321.70,306.51]],55,0,60);
 $('salisepp-sign-print').setAttribute('aria-label','salisepp.ch: '+t('saliseppHook'));
 $('salisepp-sign-print').onclick=()=>$('salisepp-poster').showModal();
 const pricePlane=$('price-plane');
@@ -326,7 +327,7 @@ function updateFloor(yaw){
 }
 let viewWidth=pano.clientWidth,viewHeight=pano.clientHeight,aligned='';
 const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orientation: landscape) and (max-height: 520px)');
-function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,224,110,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
+function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,420,99,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
 // Update overlays after the panorama has rendered, not in a separate permanent loop.
 viewer.on('viewrender',alignArrows);
 function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;alignArrows()}
