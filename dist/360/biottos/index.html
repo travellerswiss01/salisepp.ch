@@ -16,7 +16,7 @@
 .bottle.poster-shop-cta .shop-hotspot svg{width:17px;height:17px;flex:none}
 .bottle.poster-shop-cta .shop-hotspot span{position:static;transform:none;background:transparent;padding:0;color:#fff;font:inherit;white-space:normal}
 .bottle.poster-shop-cta .shop-hotspot:is(:hover,:focus-visible){background:#2e4937}
-</style><script>if(new URLSearchParams(location.search).get('demo')==='monika')document.documentElement.classList.add('monika-demo');</script>
+</style><script>if(new URLSearchParams(location.search).get('demo')==='monika'){document.documentElement.classList.add('monika-demo');document.title='Privater Hausrundgang · Salisepp 360°';}</script>
 <style id="monika-entry-style">
 .monika-entry,.monika-door-cover{display:none}
 .monika-demo header .brand,.monika-demo #tour-options,.monika-demo #tour-menu,.monika-demo #minimap,.monika-demo #floor-arrows,.monika-demo #house-sign,.monika-demo #tour-first-photo,.monika-demo footer{display:none!important}
@@ -37,7 +37,7 @@
 @media(max-width:620px){.monika-demo .monika-entry{width:min(300px,calc(100vw - 28px));padding:15px 17px;bottom:max(35px,calc(env(safe-area-inset-bottom) + 21px))}}
 </style></head>
 <body><img class="monika-door-cover" id="monika-door-cover" width="512" height="512" alt="">
-<script>if(document.documentElement.classList.contains('monika-demo'))document.getElementById('monika-door-cover').src='startbilder/2/l.jpg';</script>
+<script>if(document.documentElement.classList.contains('monika-demo')){const cover=document.getElementById('monika-door-cover');cover.fetchPriority='high';cover.src='startbilder/2/l.jpg';}</script>
 <section class="monika-entry" aria-labelledby="monika-title">
   <p class="monika-kicker">SALISEPP 360° · PRIVATE DEMO</p>
   <h1 id="monika-title">Hausrundgang</h1>
