@@ -28,7 +28,7 @@ tr:['Elma balzamiği satın al','Şişe boyutunu seç.','İş yerin 360° nasıl
 const extraKeys=['buyApple','chooseSize','saliseppHook','saliseppBody','saliseppLink','buy','group1'];
 const TOUR_DICT=Object.fromEntries(TOUR_KEYS.map((k,i)=>[k,TOUR_TEXT[TOUR_LANG].split('|')[i]]));
 extraKeys.forEach((k,i)=>TOUR_DICT[k]=TOUR_EXTRA[TOUR_LANG][i]);
-TOUR_DICT.mapTitle={de:'Hofkarte',en:'Farm map',fr:'Plan de la ferme',it:'Mappa della fattoria',es:'Mapa de la finca',ar:'خريطة المزرعة',pt:'Mapa da quinta',tr:'Çiftlik haritası'}[TOUR_LANG];
+TOUR_DICT.mapTitle={de:'Karte',en:'Farm map',fr:'Plan de la ferme',it:'Mappa della fattoria',es:'Mapa de la finca',ar:'خريطة المزرعة',pt:'Mapa da quinta',tr:'Çiftlik haritası'}[TOUR_LANG];
 TOUR_DICT.menu={de:'Menü',en:'Menu',fr:'Menu',it:'Menu',es:'Menú',ar:'القائمة',pt:'Menu',tr:'Menü'}[TOUR_LANG];
 const controlLabels = {
   de: {
