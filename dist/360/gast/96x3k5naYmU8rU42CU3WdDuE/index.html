@@ -17,8 +17,8 @@
       border:0;color:white;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent;perspective:600px}
     #key-link:focus-visible {outline:3px solid #f4d69c;border-radius:12px}
 
-    .key-set { position:relative;display:block;width:min(218px,57vw);aspect-ratio:700/317;isolation:isolate;
-      transform:rotate(8deg);transform-style:preserve-3d;transform-origin:30% 35%;transition:transform .49s cubic-bezier(.25,.65,.15,1) }
+    .key-set { position:relative;display:block;width:min(174px,43vw);aspect-ratio:700/317;isolation:isolate;
+      transform:rotate(8deg);transform-style:preserve-3d;transform-origin:62% 91%;transition:transform .49s cubic-bezier(.25,.65,.15,1) }
     [data-turned] .key-set {transform:rotateZ(-6deg) rotateY(180deg)}
     .metal {display:block;width:100%;height:100%;user-select:none;pointer-events:none;filter:drop-shadow(1px 3px 2px #15110c55)}
     .mark {position:absolute;left:64.0%;top:34.5%;width:40.0%;display:grid;place-items:center;
@@ -57,6 +57,7 @@
     const tour = document.getElementById('tour');
     const key = document.getElementById('key-link');
     const position = document.getElementById('key-position');
+    const metal = key.querySelector('.key-set');
     const notice = document.getElementById('notice');
     const fallback = document.getElementById('fallback');
     let lock;
@@ -93,8 +94,8 @@
           if (key.hidden) restoreLock();
           else if (lock.style.opacity !== '0') lock.style.opacity = '0';
           if (!key.hidden) {
-            const left = Math.max(4,Math.min(x - key.offsetWidth/2, innerWidth - key.offsetWidth - 4));
-            const top = Math.max(4,Math.min(y - key.offsetHeight*.48, innerHeight - key.offsetHeight - 4));
+            const left = Math.max(4,Math.min(x - metal.offsetLeft - metal.offsetWidth*.62, innerWidth - key.offsetWidth - 4));
+            const top = Math.max(4,Math.min(y - metal.offsetTop - metal.offsetHeight*.91, innerHeight - key.offsetHeight - 4));
             const transform = 'translate('+Math.round(left)+'px,'+Math.round(top)+'px)';
             if (transform !== lastPosition) { position.style.transform = transform; lastPosition = transform; }
           }

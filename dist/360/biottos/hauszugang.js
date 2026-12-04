@@ -142,6 +142,53 @@
   function discardHouse(){
     tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
   }
+  // The tablet demo draws fewer screen pixels during a gesture; the source faces
+  // are not resized. Restore native detail once motion and inertia have settled.
+  function installDemoDetail(stage, viewer, signal) {
+    const activePointers = new Set();
+    let idle = 0, lastView = '', detailed = false;
+    const listen = {passive:true,capture:true,signal};
+    function selectDetail(high) {
+      if (high === detailed || signal.aborted || !stage.isConnected ||
+          !stage.querySelector('canvas')) return;
+      detailed = high;
+      stage.toggleAttribute('data-tour-mobile-render', !high);
+      stage.dataset.demoDetail = high ? 'still' : 'motion';
+      const dpr = window.devicePixelRatio || 1;
+      const area = stage.clientWidth * stage.clientHeight;
+      if (area * dpr * dpr > 1000000 || dpr > 1.5) viewer.resize();
+    }
+    function settle() {
+      clearTimeout(idle);
+      if (activePointers.size || signal.aborted) return;
+      idle = setTimeout(() => {
+        const dpr = window.devicePixelRatio || 1;
+        if (!document.hidden && stage.clientWidth * stage.clientHeight * dpr * dpr <= 3200000) selectDetail(true);
+      }, 180);
+    }
+    function motion() { clearTimeout(idle); selectDetail(false); }
+    stage.addEventListener('pointerdown', e => { activePointers.add(e.pointerId); motion(); }, listen);
+    const release = e => { if (activePointers.delete(e.pointerId)) settle(); };
+    window.addEventListener('pointerup', release, listen);
+    window.addEventListener('pointercancel', release, listen);
+    window.addEventListener('blur', () => { activePointers.clear(); settle(); }, {signal});
+    window.addEventListener('resize', () => { motion(); settle(); }, listen);
+    document.addEventListener('visibilitychange', () => {
+      activePointers.clear(); if (document.hidden) clearTimeout(idle); else settle();
+    }, {signal});
+    stage.addEventListener('wheel', () => { motion(); settle(); }, listen);
+    stage.addEventListener('keydown', e => {
+      if (/^(Arrow(Left|Right|Up|Down)|[+=-])$/.test(e.key)) { motion(); settle(); }
+    }, {capture:true,signal});
+    viewer.on('viewrender', () => {
+      const current = [viewer.getYaw(), viewer.getPitch(), viewer.getHfov()].map(x=>x.toFixed(3)).join('|');
+      if (current !== lastView) { lastView = current; if (!detailed) settle(); }
+    });
+    viewer.on('animatefinished', settle);
+    signal.addEventListener('abort', () => clearTimeout(idle), {once:true});
+    stage.dataset.demoDetail = 'motion';
+    settle();
+  }
   function activateHouse(content,loadRoom){
     const poster = window.biottosShowroomPoster;
     const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
@@ -206,6 +253,7 @@
           mediaViewer.on('load',()=>{
             if (mediaAbort!==controller) return;
             clearTimeout(mediaTimer); feedback.hidden=true; stage.dataset.rendered='1';
+            if (stage.hasAttribute('data-tour-mobile-render')) installDemoDetail(stage, mediaViewer, controller.signal);
             if (isShowroom) poster.mount(stage,mediaViewer,controller.signal);
           });
           mediaViewer.on('error',showPhoto);
