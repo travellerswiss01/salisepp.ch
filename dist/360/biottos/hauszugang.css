@@ -1,5 +1,5 @@
 .house-lock-pin{pointer-events:auto;width:0;height:0;border:0;overflow:visible}
-.house-lock-button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;transform:translate(-24px,-50%);background:#17221fed;color:#fff;border:1px solid #f1d2a5ae;border-radius:999px;padding:0 12px;white-space:nowrap;font:650 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 22px #0005}
+.house-lock-button{box-sizing:border-box;min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:7px;transform:translate(-20px,-50%);background:#17221ff2;color:#fff;border:1px solid #ecd9bfa8;border-radius:999px;padding:0 12px 0 10px;white-space:nowrap;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0006;touch-action:manipulation}
 .house-lock-button svg{width:17px;height:17px;color:#f4d4a5;flex:none}
 .house-lock-button:is(:hover,:focus-visible){background:#314435;outline:2px solid #fff;outline-offset:2px}
 #private-door{background:#f8f3e9;color:#17241c;max-width:calc(100vw - 24px);width:min(540px,94vw);border-radius:20px;border:1px solid #fff8;max-height:90dvh}
