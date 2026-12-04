@@ -8,110 +8,55 @@
   <meta name="theme-color" content="#201d19">
   <title>Monikas Schlüssel · Salisepp 360°</title>
   <style>
-    * { box-sizing: border-box }
-    html { color-scheme: dark; background: #201d19 }
-    body {
-      margin: 0; min-height: 100vh; min-height: 100svh; display: grid;
-      place-items: center; padding: max(20px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom));
-      color: #f3eada; font: 1rem/1.45 system-ui, sans-serif;
-      background:
-        radial-gradient(ellipse at 40% 32%, #77624c4d, transparent 49%),
-        linear-gradient(115deg, #302b25, #211d19 57%, #181613);
-    }
-    main { text-align: center; width: min(100%, 26rem) }
-    .key-link {
-      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-      max-width: 100%; text-decoration: none; color: inherit;
-      padding: 14px 14px 10px; border-radius: 25px;
-      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-    }
-    .key-link:focus-visible { outline: 3px solid #ffde9c; outline-offset: 4px }
-    .key-set { width: min(280px, 73vw); position: relative; aspect-ratio: 1/1.03; perspective: 800px }
-    .ring {
-      position: absolute; width: 35%; aspect-ratio: 1;
-      left: 20%; top: 1%; border: 5px solid #b6a87e; border-radius: 50%;
-      box-shadow: inset 1px 1px 2px #312c20, 1px 2px 0 #3c3323, -1px -1px 0 #fff0c7, 6px 8px 7px #0009;
-      transform: rotate(-16deg);
-    }
-    .spare {
-      position: absolute; left: 23%; top: 23%; width: 17%; height: 61%;
-      transform-origin: 50% 8%; transform: rotate(23deg);
-      filter: drop-shadow(5px 9px 4px #100d0bb3);
-    }
-    .spare::before {
-      content: ""; display: block; height: 26%; border-radius: 43% 43% 33% 33%;
-      background: radial-gradient(circle at 50% 26%, #2b2721 0 11%, #9c947a 12% 14%, transparent 16%),
-        linear-gradient(110deg, #b1ac96, #d0cbb9 28%, #8c8673 62%, #cac6b2);
-    }
-    .spare::after {
-      content: ""; position: absolute; inset: 22% 17% 0 28%;
-      background: linear-gradient(90deg,#a49e85 0 24%,#655e50 26% 31%,#bab6a6 34%,#817964 81%,#c3beaa);
-      clip-path: polygon(0 0,88% 0,88% 45%,61% 49%,93% 55%,60% 63%,89% 68%,55% 75%,88% 81%,68% 91%,21% 100%,0 94%);
-    }
-    .tag {
-      position: absolute; top: 31%; left: 18%; width: 74%; height: 51%;
-      transform: rotate(-11deg); transform-style: preserve-3d;
-      transition: transform .65s cubic-bezier(.25,.75,.24,1);
-    }
-    [data-turned] .tag { transform: rotate(-4deg) rotateY(180deg) }
-    .face {
-      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; padding: 8% 4% 1%; border-radius: 15% / 23%;
-      background:
-        repeating-linear-gradient(2deg,#fff3 0,transparent .55px,transparent 2px),
-        linear-gradient(123deg,#a67c42 1%,#e4c586 28%,#c49e5a 56%,#b68d50 72%,#d6b676 98%);
-      box-shadow: inset 0 0 0 1px #efddab, inset 1px 2px 0 #f5d99d, inset -1px -2px 1px #825e2e,
-        0 2px 0 #705332,0 4px 0 #45351f,3px 11px 10px #0b090874;
-      color: #41311f; text-shadow: 0 1px 0 #f3dfb3;
-      backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    }
-    .face::before {
-      content: ""; position: absolute; width: 6%; aspect-ratio: 1; top: 7%; left: 24%;
-      border-radius: 50%; background: #28231a; box-shadow: inset 1px 1px 1px #120e09, 0 1px 0 #ebd4a1;
-    }
-    .face::after {
-      content: ""; position: absolute; inset: 5px; border: 1px solid #6d542d70; border-radius: inherit;
-    }
-    .brand { font: 500 clamp(2rem,8vw,2.7rem)/.95 Georgia,serif; letter-spacing: -.055em }
-    .trade { font: 600 .67rem/1.5 system-ui,sans-serif; letter-spacing: .2em; text-transform: uppercase; margin-top: .5rem }
-    .reverse { transform: rotateY(180deg); gap: .16rem }
-    .greeting { font: italic 500 clamp(1.4rem,6.4vw,1.95rem)/1.1 Georgia,serif }
-    .invitation { font: 500 1.07rem/1.4 Georgia,serif }
-    .caption { display: block; font-size: 1rem; font-weight: 550; min-height: 44px; padding: 10px 18px;
-      border-radius: 100px; border: 1px solid #b9a98a89; background: #29251f; letter-spacing: .01em }
-    .key-link:hover .caption { background: #373128; border-color: #cfb98b }
-    .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap }
-    @media(prefers-reduced-motion:reduce){ .tag {transition:none} }
-
-    html,body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#29231d }
-    #tour { position:fixed; inset:0; width:100%; height:100%; border:0 }
-    main { position: fixed; width:auto; top:0; left:0; z-index:2; pointer-events:none }
-    .key-link { border:0; font:inherit; background:transparent; color:white; padding:0 4px; pointer-events:auto }
-    .key-link[hidden],#notice[hidden] { display:none }
-    .key-set { width:128px; height:118px; display:block; filter:drop-shadow(0 3px 5px #0009) }
-    .spare { height:65% }
-    .tag { width:84%; left:11%; top:33%; height:55% }
-    .brand { font-size:1.45rem }
-    .trade { font-size:.49rem; letter-spacing:.12em; margin-top:.18rem }
-    .greeting { font-size:1.04rem }
-    .invitation { font-size:.77rem }
-    .caption { min-height:0; padding:4px 10px; font-size:.78rem; background:#28241def }
-    #notice { position:fixed; z-index:3; top:max(12px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-      width:max-content; max-width:calc(100vw - 32px); padding:9px 16px; border-radius:14px;
-      background:#25231ff2; color:#fff4de; text-align:center; font-size:.92rem; line-height:1.45 }
-    #notice a[hidden] { display:none }
-    #notice a { display:block; padding:.45rem; color:#ffdc92 }
+    :root { color-scheme:dark; --navy:#092e3a; font-family:system-ui,sans-serif }
+    * {box-sizing:border-box}
+    html,body {margin:0;height:100%;overflow:hidden;background:#25231e}
+    #tour {position:fixed;inset:0;width:100%;height:100%;border:0}
+    #key-position {position:fixed;top:0;left:0;z-index:2;pointer-events:none}
+    #key-link {appearance:none;cursor:pointer;pointer-events:auto;display:grid;justify-items:center;gap:8px;padding:4px;
+      border:0;color:white;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent;perspective:600px}
+    #key-link:focus-visible {outline:3px solid #f4d69c;border-radius:12px}
+    .key-set {display:block;position:relative;width:158px;height:104px;transform:rotate(-7deg);transform-origin:22% 13%;
+      filter:drop-shadow(3px 6px 3px #20160c88)}
+    .ring {position:absolute;left:16px;top:-1px;width:36px;height:38px;border-radius:50%;z-index:3;
+      border:3px solid #c9ae72;box-shadow:inset 1px 1px 1px #493416,0 0 0 1px #5d4628,1px -1px 0 1px #f6e2b3;
+      transform:rotate(-24deg);pointer-events:none}
+    .ring::after {content:'';position:absolute;inset:0;border:1px solid #f3ddb0;border-right-color:#83704f;border-radius:50%}
+    .spare {position:absolute;right:7px;top:13px;width:96px;height:26px;transform:rotate(21deg);transform-origin:0 60%;
+      background:linear-gradient(180deg,#675234,#e1cd97 24%,#b29662 43%,#f2e8c7 48%,#a08a5e 67%,#d7c189);
+      clip-path:polygon(0 20%,14% 0,31% 12%,38% 34%,94% 34%,100% 47%,97% 73%,91% 73%,87% 55%,82% 73%,77% 62%,72% 81%,66% 66%,34% 66%,29% 96%,10% 100%,0 79%)}
+    .tag {position:absolute;top:25px;left:3px;width:151px;height:75px;transform-style:preserve-3d;
+      transition:transform .43s cubic-bezier(.33,.65,.18,1)}
+    [data-turned] .tag {transform:rotateY(180deg) rotate(5deg)}
+    .face {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 12px 9px 20px;
+      border:2px solid #c6ac72;border-radius:15px 9px 15px 9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+      background:linear-gradient(125deg,#fffefa,#f3efe3 64%,#faf7ec);box-shadow:inset 0 0 0 1px #fffdf3,inset 0 0 0 3px #e2d4b4,1px 2px 0 #6c5937,2px 4px 0 #b49b68}
+    .face::before {content:'';position:absolute;top:5px;left:27px;width:6px;height:6px;border-radius:50%;background:#514831;box-shadow:0 0 0 1px #c4b084}
+    #brand-logo {display:block;width:100%;height:auto;max-height:51px;object-fit:contain}
+    .reverse {transform:rotateY(180deg);background:var(--navy);color:#f7e6c5;flex-direction:column;padding:6px;gap:3px;
+      box-shadow:inset 0 0 0 1px #526065,1px 2px 0 #89744d}
+    .greeting {font:italic 1.22rem Georgia,serif}
+    .invitation {font-size:.8rem}
+    .caption,#notice {color:white;border:1px solid #b6a077;border-radius:30px;background:#092e3af2;box-shadow:0 3px 11px #15120f45}
+    .caption {font:550 .88rem/1.25 system-ui,sans-serif;padding:8px 14px}
+    #notice {position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:9px 16px;text-align:center;font-size:.94rem}
+    #notice a {display:block;padding:.4rem;color:#f7e0ac}
+    .sr {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    [hidden],#key-link[hidden],#notice a[hidden] {display:none}
+    #key-position.depart {pointer-events:none;transition:opacity .18s ease .36s;opacity:0}
+    #key-position.depart #key-link {pointer-events:none}
+    @media(prefers-reduced-motion:reduce){.tag,#key-position.depart {transition:none}}
   </style>
 </head>
 <body>
   <iframe id="tour" title="360°-Hausrundgang" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1#station-2" allowfullscreen></iframe>
   <main id="key-position">
     <h1 class="sr">Monikas persönlicher Hausschlüssel</h1>
-    <button hidden class="key-link" id="key-link" type="button" aria-label="Schlüsselanhänger von Thurtal Immobilien umdrehen">
+    <button hidden class="key-link" id="key-link" type="button" aria-label="Thurtal-Schlüssel drehen und Haustür öffnen">
       <span class="key-set" aria-hidden="true">
         <span class="ring"></span><span class="spare"></span>
         <span class="tag">
-          <span class="face"><span class="brand">Thurtal</span><span class="trade">Immobilien</span></span>
+          <span class="face"><img id="brand-logo" alt="" width="243" height="104" src="data:image/png;base64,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"></span>
           <span class="face reverse"><span class="greeting">Grüezi Monika.</span><span class="invitation">Chum ine.</span></span>
         </span>
       </span>
@@ -170,20 +115,20 @@
       requestAnimationFrame(trackDoor);
     }
     key.addEventListener('click', () => {
-      if (!key.hasAttribute('data-turned')) {
-        key.setAttribute('data-turned', '');
-        key.setAttribute('aria-label', 'Haustür öffnen');
-        document.getElementById('caption').textContent = 'Haustür öffnen';
-        document.getElementById('message').textContent = 'Grüezi Monika. Chum ine. Zum Öffnen den Schlüssel erneut antippen.';
-        return;
-      }
+      if (finished) return;
+      finished = true;
+      key.setAttribute('data-turned','');
+      position.classList.add('depart');
       tour.contentWindow.focus();
       lock?.click();
       if (gate?.open) {
-        finished = true;
-        key.hidden = notice.hidden = true;
+        const doc = tour.contentDocument;
+        const field = doc.getElementById('private-door-password');
+        if (field?.labels?.[0]) field.labels[0].textContent = 'PIN vom Zettel';
+        doc.getElementById('private-door-help').textContent = 'Grüezi Monika. Gib den PIN vom Zettel ein, um die Wohnstube zu betreten.';
+        setTimeout(() => { key.hidden = true; }, 560);
+        notice.hidden = true;
       } else {
-        finished = true;
         key.hidden = true;
         showFallback('Bitte öffne die Haustür im Originalrundgang.');
       }
