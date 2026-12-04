@@ -25,7 +25,10 @@
   const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
 
   const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
-  const showroomEntry = new URL(location.href).searchParams.get('raum') === 'showroom';
+  const houseParams = new URLSearchParams(location.search);
+  const showroomEntry = houseParams.get('raum') === 'showroom';
+  // This branch customizes presentation only. It never grants access.
+  const personalDemo = houseParams.get('demo') === 'monika';
   const sceneWords={
     de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
     en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
@@ -48,7 +51,19 @@
   };
   const property=()=>propertyWords[lang()]||propertyWords.de;
   const brief=document.getElementById('private-property-brief'), request=document.getElementById('private-tour-request');
-  function setPropertyVisible(visible){
+  const exposeWords={
+    de:['Exposé öffnen','Wähle einen Raum, um ihn direkt im Rundgang anzusehen.'],
+    en:['Open property overview','Choose a room to see it in the tour.'],
+    fr:['Ouvrir la présentation','Choisissez une pièce pour la voir dans la visite.'],
+    it:['Apri la scheda immobile','Scegli una stanza per vederla nel tour.'],
+    es:['Abrir ficha de la propiedad','Elige una habitación para verla en el recorrido.'],
+    pt:['Abrir ficha do imóvel','Escolha uma divisão para a ver na visita.'],
+    tr:['Mülk tanıtımını aç','Turda görmek istediğin odayı seç.'],
+    ar:['افتح بطاقة العقار','اختر غرفة لعرضها في الجولة.']
+  };
+  const exposeLabels=()=>exposeWords[lang()]||exposeWords.de;
+  const livingRoomIndex=scenes=>scenes.findIndex(s=>/\b(?:wohnstube|wohnzimmer|s'\s*stübli)\b/iu.test(s.names.de));
+  function setPropertyVisible(visible, scenes=[], onRoom=null){
     if(!brief||!request)return;
     brief.hidden=request.hidden=!visible;
     if(!visible){
@@ -57,6 +72,23 @@
       return;
     }
     const [,heading,intro,...rest]=property();
+    if(personalDemo && onRoom && scenes.length){
+      const [summary,description]=exposeLabels();
+      document.getElementById('private-property-title').textContent=summary;
+      document.getElementById('private-property-intro').textContent=description;
+      const list=document.getElementById('private-property-points');
+      list.replaceChildren(...scenes.map((scene,i)=>{
+        const row=document.createElement('li');
+        row.style.cssText='list-style:none;margin-block:5px';
+        const button=document.createElement('button');
+        button.type='button';button.textContent=scene.names[lang()]||scene.names.de;
+        button.style.cssText='box-sizing:border-box;min-height:44px;width:100%;padding:8px 12px;text-align:start;border:1px solid #d4c9b7;border-radius:8px;color:#223729;background:#fffdf8;font:inherit;font-weight:650;cursor:pointer';
+        button.addEventListener('click',()=>{brief.open=false;onRoom(i);});
+        row.append(button);return row;
+      }));
+      request.textContent=rest[3];
+      return;
+    }
     document.getElementById('private-property-title').textContent=heading;
     document.getElementById('private-property-intro').textContent=intro;
     document.getElementById('private-property-points').replaceChildren(...rest.slice(0,3).map(text=>{
@@ -156,7 +188,6 @@
     const prev=choose('‹ '+sceneCopy()[3],-1,false);
     for(const [i,s] of scenes.entries())choose(s.names[lang()]||s.names.de,i,true);
     const next=choose(sceneCopy()[4]+' ›',1,false);
-    const personalDemo=new URLSearchParams(location.search).get('demo')==='monika';
     let roomState = 'idle', preferSafeRender=false;
     async function showScene(i){
       if(i<0||i>=scenes.length||!dlg.open)return;
@@ -253,9 +284,16 @@
         } catch {showPhoto();}
       }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
     }
-    const first = showroomEntry && poster ? scenes.findIndex(s => s.id === poster.scene) : 0;
-    showScene(Math.max(0, first));
-    setPropertyVisible(true);
+    const requestedShowroom=showroomEntry && poster ? scenes.findIndex(s=>s.id===poster.scene) : -1;
+    const livingRoom=personalDemo ? livingRoomIndex(scenes) : -1;
+    showScene(Math.max(0, requestedShowroom>=0 ? requestedShowroom : livingRoom));
+    if(personalDemo && brief)roomView.before(brief);
+    setPropertyVisible(true,scenes,i=>{
+      showScene(i);
+      const selected=roomStops.querySelector('[data-idx="'+i+'"]');
+      roomView.scrollIntoView({block:'nearest',behavior:'auto'});
+      selected?.focus({preventScroll:true});
+    });
   }
 
   let activeButton, attempt;
@@ -336,6 +374,13 @@
     btn.addEventListener('click',()=>start(btn));
     el.append(btn);
   };
+  if(personalDemo){
+    const enter=document.getElementById('monika-enter');
+    if(enter && typeof crypto!=='undefined' && crypto.subtle && dlg.showModal){
+      enter.addEventListener('click',()=>start(enter));
+      enter.disabled=false;
+    }
+  }
   if (showroomEntry || invitePage) {
     document.addEventListener('DOMContentLoaded', () => start(null), {once:true});
   }
