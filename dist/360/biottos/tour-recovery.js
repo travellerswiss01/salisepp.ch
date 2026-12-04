@@ -13,7 +13,11 @@
   // The personal demo must keep the actual house entry and PIN route.
   const personalDemo=original.searchParams.get('demo')==='monika';
   function target(){
-    if(personalDemo)return original.href;
+    if(personalDemo){
+      const dest=new URL(location.href);
+      dest.searchParams.set('qualitaet','stabil');
+      return dest.href;
+    }
     const dest=new URL(compact?'bilder.html':'./',location.href);
     if(!compact){
       dest.search=location.search;dest.searchParams.set('ansicht','kompakt');dest.hash=location.hash;
@@ -21,7 +25,7 @@
     return dest.href;
   }
   rescue.href=target();
-  rescue.textContent=personalDemo?(lang==='de'?'Rundgang neu laden':'Reload tour'):label;
+  rescue.textContent=personalDemo?(lang==='de'?'Stabile 360°-Ansicht laden':'Load stable 360° view'):label;
   let timer, leaving=false, sequence;
   function useFallback(){
     if(personalDemo||leaving||status.dataset.state==='ready')return;
