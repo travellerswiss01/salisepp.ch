@@ -36,7 +36,8 @@ const doorLocks={
   3:{yaw:-126.2,pitch:6.8},
   4:{yaw:-125.0,pitch:6.8}
 };
-const goToDoor=new URL(location.href).searchParams.get('haus')==='1';
+const entryParams=new URLSearchParams(location.search);
+const goToDoor=entryParams.get('haus')==='1'||entryParams.get('demo')==='monika';
 if(doorGuide&&window.biottosPrivateDoorPin){doorGuide.hidden=false;doorGuide.textContent=window.biottosPrivateDoorLabel();doorGuide.onclick=()=>{
   const u=new URL(location.href);u.searchParams.set('haus','1');u.hash='station-'+doorIndex;location.assign(u.href);
 };}
