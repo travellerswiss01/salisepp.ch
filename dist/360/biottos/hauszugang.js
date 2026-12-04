@@ -25,6 +25,7 @@
   const svg='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
 
   const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
+  const showroomEntry = new URL(location.href).searchParams.get('raum') === 'showroom';
   const sceneWords={
     de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
     en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
@@ -142,6 +143,7 @@
     tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
   }
   function activateHouse(content,loadRoom){
+    const poster = window.biottosShowroomPoster;
     const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
     if(!scenes.length)return;
     houseIndex=0;title.textContent=sceneCopy()[5];
@@ -166,6 +168,7 @@
       const fail=()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];}};
       try{
         const s=scenes[i];
+        const isShowroom = !!poster && s.id === poster.scene;
         mediaTimer=setTimeout(()=>{fail();controller.abort();},20000);
         const jpg=await loadRoom(s.id,controller.signal);
         if (invitePage) checkInviteExpiry();
@@ -184,18 +187,28 @@
           if(mediaAbort!==controller||controller.signal.aborted)return;
           clearTimeout(mediaTimer);
           mediaViewer?.destroy();mediaViewer=null;stage.replaceChildren();
-          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;img.src=localUrls[6];stage.append(img);stage.dataset.still='1';
+          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;img.src=localUrls[isShowroom ? 1 : 6];stage.append(img);stage.dataset.still='1';
+          if (isShowroom) poster.mount(stage, null, controller.signal);
           if(lang()==='de'){feedback.className='private-room-feedback private-room-caption';feedback.textContent='Fotoansicht · 360° wird auf diesem Gerät nicht unterstützt.';feedback.hidden=false;}
           else feedback.hidden=true;
         };
         try {
-          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,yaw:Number(s.yaw)||0,pitch:Number(s.pitch)||0,hfov:matchMedia('(max-width:620px)').matches?70:94,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
-          mediaViewer.on('load',()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';}});
+          const mobile = matchMedia('(max-width:620px)').matches;
+          const view = isShowroom
+            ? {yaw:42, pitch:20, hfov:mobile ? 64 : 78}
+            : {yaw:Number(s.yaw)||0, pitch:Number(s.pitch)||0, hfov:mobile ? 70 : 94};
+          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,...view,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
+          mediaViewer.on('load',()=>{
+            if (mediaAbort!==controller) return;
+            clearTimeout(mediaTimer); feedback.hidden=true; stage.dataset.rendered='1';
+            if (isShowroom) poster.mount(stage,mediaViewer,controller.signal);
+          });
           mediaViewer.on('error',showPhoto);
         } catch {showPhoto();}
       }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
     }
-    showScene(0);
+    const first = showroomEntry && poster ? scenes.findIndex(s => s.id === poster.scene) : 0;
+    showScene(Math.max(0, first));
     setPropertyVisible(true);
   }
 
@@ -277,8 +290,10 @@
     btn.addEventListener('click',()=>start(btn));
     el.append(btn);
   };
-  if (invitePage) {
+  if (showroomEntry || invitePage) {
     document.addEventListener('DOMContentLoaded', () => start(null), {once:true});
+  }
+  if (invitePage) {
     document.addEventListener('visibilitychange', checkInviteExpiry);
     addEventListener('pageshow', checkInviteExpiry);
   }

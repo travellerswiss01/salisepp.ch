@@ -48,3 +48,13 @@
 .private-property-content ul{margin:5px 0 0;padding-inline-start:20px}
 .private-door-actions{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
 #private-door .private-door-actions a{min-height:44px;display:inline-flex;align-items:center;font:650 14px/1.3 system-ui;color:#284132;text-decoration:underline;text-underline-offset:3px}
+
+#private-door .showroom-product-poster {
+  position:absolute; left:0; top:0; z-index:3; display:block; width:210px; height:297px;
+  transform-origin:0 0; background:white; box-shadow:1px 2px 4px #26262470;
+  filter:brightness(.94) saturate(.93);
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+}
+#private-door .showroom-product-poster[hidden] { display:none }
+#private-door .showroom-product-poster img { display:block; width:100%; height:100%; pointer-events:none }
+#private-door .showroom-product-poster:focus-visible { outline:4px solid #f7bf52; outline-offset:3px }
