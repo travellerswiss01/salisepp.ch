@@ -10,7 +10,10 @@
   };
   const lang=(document.documentElement.lang||'de').split('-')[0];
   const label=(texts[lang]||texts.de)[Number(compact)];
+  // The personal demo must keep the actual house entry and PIN route.
+  const personalDemo=original.searchParams.get('demo')==='monika';
   function target(){
+    if(personalDemo)return original.href;
     const dest=new URL(compact?'bilder.html':'./',location.href);
     if(!compact){
       dest.search=location.search;dest.searchParams.set('ansicht','kompakt');dest.hash=location.hash;
@@ -18,10 +21,10 @@
     return dest.href;
   }
   rescue.href=target();
-  rescue.textContent=label;
+  rescue.textContent=personalDemo?(lang==='de'?'Rundgang neu laden':'Reload tour'):label;
   let timer, leaving=false, sequence;
   function useFallback(){
-    if(leaving||status.dataset.state==='ready')return;
+    if(personalDemo||leaving||status.dataset.state==='ready')return;
     leaving=true;location.replace(target());
   }
   function update(){
@@ -32,6 +35,7 @@
     document.body.dataset.tourState=state;
     rescue.hidden=state==='ready';
     rescue.href=target();
+    if(personalDemo)return;
     if(state==='loading')timer=setTimeout(useFallback,compact?7500:5500);
     else if(state==='failed')timer=setTimeout(useFallback,200);
   }
