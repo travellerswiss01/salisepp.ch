@@ -69,13 +69,16 @@
       fallback.hidden = false;
       notice.hidden = false;
     }
+    function restoreLock() {
+      if (lock) lock.style.removeProperty('opacity');
+    }
     function trackDoor() {
       if (finished) return;
       try {
         const doc = tour.contentDocument;
         if (!lock?.isConnected) lock = doc?.querySelector('.house-lock-pin .house-lock-button');
         if (!gate?.isConnected) gate = doc?.getElementById('private-door');
-        if (gate?.open) { key.hidden = notice.hidden = true; finished = true; return; }
+        if (gate?.open) { restoreLock(); key.hidden = notice.hidden = true; finished = true; return; }
         if (doc?.getElementById('feedback')?.dataset.state === 'failed') {
           key.hidden = true;
           showFallback('Das Panorama konnte nicht geladen werden.');
@@ -84,6 +87,8 @@
           const x = Math.round(box.left + box.width/2);
           const y = Math.round(box.top + box.height/2);
           key.hidden = x < 0 || y < 0 || x > innerWidth || y > innerHeight;
+          if (key.hidden) restoreLock();
+          else if (lock.style.opacity !== '0') lock.style.opacity = '0';
           if (!key.hidden) {
             const left = Math.max(4,Math.min(x - key.offsetWidth/2, innerWidth - key.offsetWidth - 4));
             const top = Math.max(4,Math.min(y - key.offsetHeight*.48, innerHeight - key.offsetHeight - 4));
@@ -96,7 +101,7 @@
           if (!lastPosition && performance.now() > deadline) showFallback('Die Haustür ist noch nicht bereit.');
         }
       } catch {
-        key.hidden = true; showFallback('Der Rundgang lässt sich hier nicht einbetten.'); return;
+        restoreLock(); key.hidden = true; showFallback('Der Rundgang lässt sich hier nicht einbetten.'); return;
       }
       requestAnimationFrame(trackDoor);
     }
@@ -107,6 +112,7 @@
       position.classList.add('depart');
       tour.contentWindow.focus();
       lock?.click();
+      restoreLock();
       if (gate?.open) {
         const doc = tour.contentDocument;
         const field = doc.getElementById('private-door-password');
