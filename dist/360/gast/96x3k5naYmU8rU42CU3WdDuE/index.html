@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#201d19">
+  <title>Monikas Schlüssel · Salisepp 360°</title>
+  <style>
+    * { box-sizing: border-box }
+    html { color-scheme: dark; background: #201d19 }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: grid;
+      place-items: center; padding: max(20px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom));
+      color: #f3eada; font: 1rem/1.45 system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 40% 32%, #77624c4d, transparent 49%),
+        linear-gradient(115deg, #302b25, #211d19 57%, #181613);
+    }
+    main { text-align: center; width: min(100%, 26rem) }
+    .key-link {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      max-width: 100%; text-decoration: none; color: inherit;
+      padding: 14px 14px 10px; border-radius: 25px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .key-link:focus-visible { outline: 3px solid #ffde9c; outline-offset: 4px }
+    .key-set { width: min(280px, 73vw); position: relative; aspect-ratio: 1/1.03; perspective: 800px }
+    .ring {
+      position: absolute; width: 35%; aspect-ratio: 1;
+      left: 20%; top: 1%; border: 5px solid #b6a87e; border-radius: 50%;
+      box-shadow: inset 1px 1px 2px #312c20, 1px 2px 0 #3c3323, -1px -1px 0 #fff0c7, 6px 8px 7px #0009;
+      transform: rotate(-16deg);
+    }
+    .spare {
+      position: absolute; left: 23%; top: 23%; width: 17%; height: 61%;
+      transform-origin: 50% 8%; transform: rotate(23deg);
+      filter: drop-shadow(5px 9px 4px #100d0bb3);
+    }
+    .spare::before {
+      content: ""; display: block; height: 26%; border-radius: 43% 43% 33% 33%;
+      background: radial-gradient(circle at 50% 26%, #2b2721 0 11%, #9c947a 12% 14%, transparent 16%),
+        linear-gradient(110deg, #b1ac96, #d0cbb9 28%, #8c8673 62%, #cac6b2);
+    }
+    .spare::after {
+      content: ""; position: absolute; inset: 22% 17% 0 28%;
+      background: linear-gradient(90deg,#a49e85 0 24%,#655e50 26% 31%,#bab6a6 34%,#817964 81%,#c3beaa);
+      clip-path: polygon(0 0,88% 0,88% 45%,61% 49%,93% 55%,60% 63%,89% 68%,55% 75%,88% 81%,68% 91%,21% 100%,0 94%);
+    }
+    .tag {
+      position: absolute; top: 31%; left: 18%; width: 74%; height: 51%;
+      transform: rotate(-11deg); transform-style: preserve-3d;
+      transition: transform .65s cubic-bezier(.25,.75,.24,1);
+    }
+    [data-turned] .tag { transform: rotate(-4deg) rotateY(180deg) }
+    .face {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 8% 4% 1%; border-radius: 15% / 23%;
+      background:
+        repeating-linear-gradient(2deg,#fff3 0,transparent .55px,transparent 2px),
+        linear-gradient(123deg,#a67c42 1%,#e4c586 28%,#c49e5a 56%,#b68d50 72%,#d6b676 98%);
+      box-shadow: inset 0 0 0 1px #efddab, inset 1px 2px 0 #f5d99d, inset -1px -2px 1px #825e2e,
+        0 2px 0 #705332,0 4px 0 #45351f,3px 11px 10px #0b090874;
+      color: #41311f; text-shadow: 0 1px 0 #f3dfb3;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .face::before {
+      content: ""; position: absolute; width: 6%; aspect-ratio: 1; top: 7%; left: 24%;
+      border-radius: 50%; background: #28231a; box-shadow: inset 1px 1px 1px #120e09, 0 1px 0 #ebd4a1;
+    }
+    .face::after {
+      content: ""; position: absolute; inset: 5px; border: 1px solid #6d542d70; border-radius: inherit;
+    }
+    .brand { font: 500 clamp(2rem,8vw,2.7rem)/.95 Georgia,serif; letter-spacing: -.055em }
+    .trade { font: 600 .67rem/1.5 system-ui,sans-serif; letter-spacing: .2em; text-transform: uppercase; margin-top: .5rem }
+    .reverse { transform: rotateY(180deg); gap: .16rem }
+    .greeting { font: italic 500 clamp(1.4rem,6.4vw,1.95rem)/1.1 Georgia,serif }
+    .invitation { font: 500 1.07rem/1.4 Georgia,serif }
+    .caption { display: block; font-size: 1rem; font-weight: 550; min-height: 44px; padding: 10px 18px;
+      border-radius: 100px; border: 1px solid #b9a98a89; background: #29251f; letter-spacing: .01em }
+    .key-link:hover .caption { background: #373128; border-color: #cfb98b }
+    .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap }
+    @media(prefers-reduced-motion:reduce){ .tag {transition:none} }
+
+    html,body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#29231d }
+    #tour { position:fixed; inset:0; width:100%; height:100%; border:0 }
+    main { position: fixed; width:auto; top:0; left:0; z-index:2; pointer-events:none }
+    .key-link { border:0; font:inherit; background:transparent; color:white; padding:0 4px; pointer-events:auto }
+    .key-link[hidden],#notice[hidden] { display:none }
+    .key-set { width:128px; height:118px; display:block; filter:drop-shadow(0 3px 5px #0009) }
+    .spare { height:65% }
+    .tag { width:84%; left:11%; top:33%; height:55% }
+    .brand { font-size:1.45rem }
+    .trade { font-size:.49rem; letter-spacing:.12em; margin-top:.18rem }
+    .greeting { font-size:1.04rem }
+    .invitation { font-size:.77rem }
+    .caption { min-height:0; padding:4px 10px; font-size:.78rem; background:#28241def }
+    #notice { position:fixed; z-index:3; top:max(12px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+      width:max-content; max-width:calc(100vw - 32px); padding:9px 16px; border-radius:14px;
+      background:#25231ff2; color:#fff4de; text-align:center; font-size:.92rem; line-height:1.45 }
+    #notice a[hidden] { display:none }
+    #notice a { display:block; padding:.45rem; color:#ffdc92 }
+  </style>
+</head>
+<body>
+  <iframe id="tour" title="360°-Hausrundgang" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1#station-2" allowfullscreen></iframe>
+  <main id="key-position">
+    <h1 class="sr">Monikas persönlicher Hausschlüssel</h1>
+    <button hidden class="key-link" id="key-link" type="button" aria-label="Schlüsselanhänger von Thurtal Immobilien umdrehen">
+      <span class="key-set" aria-hidden="true">
+        <span class="ring"></span><span class="spare"></span>
+        <span class="tag">
+          <span class="face"><span class="brand">Thurtal</span><span class="trade">Immobilien</span></span>
+          <span class="face reverse"><span class="greeting">Grüezi Monika.</span><span class="invitation">Chum ine.</span></span>
+        </span>
+      </span>
+      <span class="caption" id="caption">Schlüssel umdrehen</span>
+    </button>
+    <span class="sr" id="message" role="status"></span>
+  </main>
+  <div id="notice" role="status"><span id="load-message">Die Haustür wird geladen …</span>
+    <a hidden id="fallback" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1#station-2">Originalrundgang öffnen</a>
+  </div>
+  <script>
+    const tour = document.getElementById('tour');
+    const key = document.getElementById('key-link');
+    const position = document.getElementById('key-position');
+    const notice = document.getElementById('notice');
+    const fallback = document.getElementById('fallback');
+    let lock;
+    let gate;
+    let finished = false;
+    let lastPosition = '';
+    const deadline = performance.now() + 16000;
+    function showFallback(text) {
+      document.getElementById('load-message').textContent = text;
+      fallback.hidden = false;
+      notice.hidden = false;
+    }
+    function trackDoor() {
+      if (finished) return;
+      try {
+        const doc = tour.contentDocument;
+        if (!lock?.isConnected) lock = doc?.querySelector('.house-lock-pin .house-lock-button');
+        if (!gate?.isConnected) gate = doc?.getElementById('private-door');
+        if (gate?.open) { key.hidden = notice.hidden = true; finished = true; return; }
+        if (doc?.getElementById('feedback')?.dataset.state === 'failed') {
+          key.hidden = true;
+          showFallback('Das Panorama konnte nicht geladen werden.');
+        } else if (lock && gate && lock.getBoundingClientRect().width && lock.checkVisibility?.({visibilityProperty:true}) !== false) {
+          const box = lock.getBoundingClientRect();
+          const x = Math.round(box.left + box.width/2);
+          const y = Math.round(box.top + box.height/2);
+          key.hidden = x < 0 || y < 0 || x > innerWidth || y > innerHeight;
+          if (!key.hidden) {
+            const left = Math.max(4,Math.min(x - key.offsetWidth/2, innerWidth - key.offsetWidth - 4));
+            const top = Math.max(4,Math.min(y - key.offsetHeight*.48, innerHeight - key.offsetHeight - 4));
+            const transform = 'translate('+Math.round(left)+'px,'+Math.round(top)+'px)';
+            if (transform !== lastPosition) { position.style.transform = transform; lastPosition = transform; }
+          }
+          notice.hidden = true;
+        } else {
+          key.hidden = true;
+          if (!lastPosition && performance.now() > deadline) showFallback('Die Haustür ist noch nicht bereit.');
+        }
+      } catch {
+        key.hidden = true; showFallback('Der Rundgang lässt sich hier nicht einbetten.'); return;
+      }
+      requestAnimationFrame(trackDoor);
+    }
+    key.addEventListener('click', () => {
+      if (!key.hasAttribute('data-turned')) {
+        key.setAttribute('data-turned', '');
+        key.setAttribute('aria-label', 'Haustür öffnen');
+        document.getElementById('caption').textContent = 'Haustür öffnen';
+        document.getElementById('message').textContent = 'Grüezi Monika. Chum ine. Zum Öffnen den Schlüssel erneut antippen.';
+        return;
+      }
+      tour.contentWindow.focus();
+      lock?.click();
+      if (gate?.open) {
+        finished = true;
+        key.hidden = notice.hidden = true;
+      } else {
+        finished = true;
+        key.hidden = true;
+        showFallback('Bitte öffne die Haustür im Originalrundgang.');
+      }
+    });
+    requestAnimationFrame(trackDoor);
+  </script>
+</body>
+</html>
