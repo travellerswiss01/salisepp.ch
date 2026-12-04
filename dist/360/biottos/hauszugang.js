@@ -162,6 +162,11 @@
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
       for(const btn of roomStops.querySelectorAll('[data-idx]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.idx)===i));
       const stage=document.createElement('div');stage.className='private-room-canvas';
+      // Use the existing mobile pixel budget for this guest demo, also on large touch tablets.
+      // Panorama sources, room access, and camera controls stay unchanged.
+      if (new URLSearchParams(location.search).get('demo') === 'monika') {
+        stage.setAttribute('data-tour-mobile-render', '');
+      }
       const feedback=document.createElement('div');feedback.className='private-room-feedback';feedback.setAttribute('role','status');
       feedback.textContent=sceneCopy()[1];roomView.append(stage,feedback);
       const controller=new AbortController();mediaAbort=controller;

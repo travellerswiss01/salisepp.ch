@@ -38,7 +38,7 @@
   </style>
 </head>
 <body>
-  <iframe id="tour" title="360°-Hausrundgang" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1#station-2" allowfullscreen></iframe>
+  <iframe id="tour" title="360°-Hausrundgang" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1&amp;ansicht=kompakt&amp;intro=0&amp;demo=monika#station-2" allowfullscreen></iframe>
   <main id="key-position">
     <h1 class="sr">Monikas persönlicher Hausschlüssel</h1>
     <button hidden class="key-link" id="key-link" type="button" aria-label="Thurtal-Schlüssel drehen und Haustür öffnen">
@@ -51,7 +51,7 @@
     <span class="sr" id="message" role="status"></span>
   </main>
   <div id="notice" role="status"><span id="load-message">Die Haustür wird geladen …</span>
-    <a hidden id="fallback" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1#station-2">Originalrundgang öffnen</a>
+    <a hidden id="fallback" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;haus=1&amp;ansicht=kompakt&amp;intro=0&amp;demo=monika#station-2">Originalrundgang öffnen</a>
   </div>
   <script>
     const tour = document.getElementById('tour');
@@ -64,6 +64,7 @@
     let finished = false;
     let lastPosition = '';
     const deadline = performance.now() + 16000;
+    let lastSample = -Infinity;
     function showFallback(text) {
       document.getElementById('load-message').textContent = text;
       fallback.hidden = false;
@@ -72,18 +73,20 @@
     function restoreLock() {
       if (lock) lock.style.removeProperty('opacity');
     }
-    function trackDoor() {
+    function trackDoor(now) {
       if (finished) return;
+      if (now - lastSample < 32) { requestAnimationFrame(trackDoor); return; }
+      lastSample = now;
       try {
         const doc = tour.contentDocument;
         if (!lock?.isConnected) lock = doc?.querySelector('.house-lock-pin .house-lock-button');
         if (!gate?.isConnected) gate = doc?.getElementById('private-door');
         if (gate?.open) { restoreLock(); key.hidden = notice.hidden = true; finished = true; return; }
+        const box = lock?.getBoundingClientRect();
         if (doc?.getElementById('feedback')?.dataset.state === 'failed') {
           key.hidden = true;
           showFallback('Das Panorama konnte nicht geladen werden.');
-        } else if (lock && gate && lock.getBoundingClientRect().width && lock.checkVisibility?.({visibilityProperty:true}) !== false) {
-          const box = lock.getBoundingClientRect();
+        } else if (lock && gate && box?.width && lock.checkVisibility?.({visibilityProperty:true}) !== false) {
           const x = Math.round(box.left + box.width/2);
           const y = Math.round(box.top + box.height/2);
           key.hidden = x < 0 || y < 0 || x > innerWidth || y > innerHeight;
@@ -98,7 +101,7 @@
           notice.hidden = true;
         } else {
           key.hidden = true;
-          if (!lastPosition && performance.now() > deadline) showFallback('Die Haustür ist noch nicht bereit.');
+          if (!lastPosition && now > deadline) showFallback('Die Haustür ist noch nicht bereit.');
         }
       } catch {
         restoreLock(); key.hidden = true; showFallback('Der Rundgang lässt sich hier nicht einbetten.'); return;
