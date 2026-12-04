@@ -29,8 +29,12 @@
   const showroomEntry = houseParams.get('raum') === 'showroom';
   // This branch customizes presentation only. It never grants access.
   const personalDemo = houseParams.get('demo') === 'monika';
-  const individualAccess=personalDemo&&houseParams.get('zugang')==='thurtal';
-  const individualKeyUrl=new URL('haus-schluessel-thurtal.json',url);
+  const accessType=houseParams.get('zugang');
+  const shortAccess=personalDemo&&accessType==='thurtal-kurz';
+  const individualAccess=personalDemo&&(accessType==='thurtal'||shortAccess);
+  const shortGrant=shortAccess?(/^#schluessel=([A-Za-z0-9_-]{43})$/.exec(location.hash)?.[1]||''):'';
+  if(shortAccess&&location.hash.startsWith('#schluessel'))history.replaceState(null,'',location.pathname+location.search);
+  const individualKeyUrl=new URL(shortAccess?'haus-schluessel-thurtal-kurz.json':'haus-schluessel-thurtal.json',url);
   const sceneWords={
     de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
     en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
@@ -331,6 +335,7 @@
     const [,heading,hint,label,send,dismiss,,,,lockText]=copy();
     activeButton=btn;title.textContent=heading;helper.textContent=hint;field.labels[0].textContent=label;submit.textContent=send;close.setAttribute('aria-label',dismiss);lock.textContent=lockText;
     if(individualAccess&&lang()==='de'){title.textContent='Dein privater Hausrundgang';helper.textContent='Gib den persönlichen Code von deiner Schlüsselkarte ein.';field.labels[0].textContent='Persönlicher Code';}
+    if(shortAccess&&lang()==='de')helper.textContent=shortGrant?'Gib den kurzen Code von deiner Schlüsselkarte ein.':'Bitte scanne den QR-Code auf deiner Schlüsselkarte.';
     if (invitePage) {
       form.hidden = true; panel.hidden = false;
       note.textContent = sceneCopy()[1]; lock.textContent = dismiss;
@@ -374,8 +379,9 @@
     if(data.v!==1||data.kdf!==600000)throw Error('Unsupported key');
     const salt=decode(data.salt), iv=decode(data.iv), wrapped=decode(data.wrapped);
     if(salt.length!==16||iv.length!==12||wrapped.length!==48)throw Error('Malformed key');
-    const wrappingKey=await deriveDoorKey(code,salt,data.kdf);
-    const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:bytes('biottos:monika-key:v1')},wrappingKey,wrapped));
+    const wrappingKey=await deriveDoorKey(shortAccess?shortGrant+':'+code:code,salt,data.kdf);
+    const version=shortAccess?'biottos:monika-shortkey:v1':'biottos:monika-key:v1';
+    const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:bytes(version)},wrappingKey,wrapped));
     try{return await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);}
     finally{raw.fill(0);}
   }
@@ -384,6 +390,8 @@
     if(invitePage||attempt||!dlg.open)return;
     const key=field.value.replace(/[\s-]+/g,'').toUpperCase();
     if(!key)return;
+    if(shortAccess&&!shortGrant){error.textContent=lang()==='de'?'Bitte scanne zuerst den QR-Code auf deiner Schlüsselkarte.':'Scan the QR code on your card first.';return;}
+    if(shortAccess&&!/^M[0-9]{5}$/.test(key)){error.textContent=lang()==='de'?'Der Kurzcode besteht aus M und fünf Ziffern.':'Enter M and five digits.';field.setAttribute('aria-invalid','true');field.focus();return;}
     const controller=new AbortController();
     attempt=controller;submit.disabled=true;submit.setAttribute('aria-busy','true');error.textContent='';field.removeAttribute('aria-invalid');
     let authenticated=false;
