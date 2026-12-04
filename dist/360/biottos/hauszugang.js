@@ -156,7 +156,8 @@
     const prev=choose('‹ '+sceneCopy()[3],-1,false);
     for(const [i,s] of scenes.entries())choose(s.names[lang()]||s.names.de,i,true);
     const next=choose(sceneCopy()[4]+' ›',1,false);
-    let roomState = 'idle';
+    const personalDemo=new URLSearchParams(location.search).get('demo')==='monika';
+    let roomState = 'idle', preferSafeRender=false;
     async function showScene(i){
       if(i<0||i>=scenes.length||!dlg.open)return;
       if(i===houseIndex && (roomState==='loading'||roomState==='photo-loading'||roomState==='ready')) return;
@@ -164,10 +165,10 @@
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
       for(const btn of roomStops.querySelectorAll('[data-idx]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.idx)===i));
       const stage=document.createElement('div');stage.className='private-room-canvas';stage.style.backgroundColor='#18271e';
-      // Use the existing mobile pixel budget for this guest demo, also on large touch tablets.
-      // Panorama sources, room access, and camera controls stay unchanged.
-      if (new URLSearchParams(location.search).get('demo') === 'monika') {
+      // Set the budget once for this room. Never switch resolution during a gesture.
+      if (personalDemo) {
         stage.setAttribute('data-tour-mobile-render', '');
+        if(preferSafeRender)stage.setAttribute('data-tour-safe-render','');
       }
       const feedback=document.createElement('div');feedback.className='private-room-feedback';feedback.setAttribute('role','status');
       feedback.textContent=sceneCopy()[1];roomView.append(stage,feedback);
@@ -202,6 +203,7 @@
         const showPhoto=()=>{
           if(mediaAbort!==controller||controller.signal.aborted||!dlg.open||photoOnly)return;
           photoOnly=true;roomState='photo-loading';
+          if(personalDemo)preferSafeRender=true;
           delete stage.dataset.rendered;
           clearTimeout(mediaTimer);
           mediaViewer?.destroy();mediaViewer=null;stage.replaceChildren();
@@ -216,8 +218,16 @@
             if(!photoPending())return;
             clearTimeout(mediaTimer);roomState='photo';stage.dataset.still='1';stage.append(img);
             if (isShowroom) poster.mount(stage, null, controller.signal);
-            if(lang()==='de'){feedback.className='private-room-feedback private-room-caption';feedback.textContent='Fotoansicht · 360° konnte nicht geladen werden.';feedback.hidden=false;}
-            else feedback.hidden=true;
+            if(lang()==='de'||personalDemo){
+              feedback.className='private-room-feedback private-room-caption';
+              feedback.textContent=lang()==='de'?'Fotoansicht · 360° konnte nicht geladen werden.':'Photo view · 360° could not load.';feedback.hidden=false;
+              if(personalDemo){
+                const retry=document.createElement('button');retry.type='button';
+                retry.textContent=lang()==='de'?'360° erneut laden':'Retry 360°';
+                retry.style.cssText='display:block;margin:4px auto 0;min-height:44px;padding:4px 12px;border-radius:8px;pointer-events:auto';
+                retry.addEventListener('click',()=>showScene(i),{once:true});feedback.append(retry);
+              }
+            }else feedback.hidden=true;
           },{once:true,signal:controller.signal});
           img.addEventListener('error',photoFailed,{once:true,signal:controller.signal});
           mediaTimer=setTimeout(photoFailed,8500);
