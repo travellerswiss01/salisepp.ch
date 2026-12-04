@@ -29,6 +29,34 @@
     tr:['Evi gez','İç görünüm yükleniyor …','Bu görünüm yüklenemedi.','Önceki','Sonraki','İç mekân turu'],
     ar:['تجوّل في المنزل','يجري تحميل المنظر الداخلي…','تعذّر تحميل هذا المنظر.','السابق','التالي','جولة داخل المنزل']
   };
+  const propertyWords={
+    de:['Seitentür','Was Interessenten vorab wissen wollen','Das kannst du in dieser Demo bereits erkunden:','Wie Wohnstube und Küche wirken','Wie die Räume vom Boden bis zur Decke aussehen','Wie der Showroom mit dem Flaschentisch eingerichtet ist','Rundgang für mein Objekt anfragen'],
+    en:['Side door','What buyers want to know before a viewing','Explore these details in this demo:','The feel of the living room and kitchen','What the rooms look like from floor to ceiling','How the showroom and its bottle display are laid out','Request a tour for my property'],
+    fr:['Porte latérale','À découvrir avant une visite','Cette démo permet déjà de voir :','L’ambiance du salon et de la cuisine','Les pièces du sol au plafond','Le showroom et sa table de bouteilles','Demander une visite virtuelle pour mon bien'],
+    it:['Porta laterale','Prima della visita','Questa demo permette già di vedere:','L’atmosfera del soggiorno e della cucina','Le stanze dal pavimento al soffitto','Lo showroom con il tavolo delle bottiglie','Richiedi un tour per il mio immobile'],
+    es:['Puerta lateral','Qué puedes ver antes de una visita','En esta demostración puedes ver:','El ambiente del salón y la cocina','Las habitaciones del suelo al techo','La sala de exposición y la mesa de botellas','Solicitar un recorrido para mi propiedad'],
+    pt:['Porta lateral','O que pode ver antes de uma visita','Nesta demonstração pode ver:','O ambiente da sala e da cozinha','Os espaços do chão ao teto','O showroom e a mesa de garrafas','Pedir uma visita virtual para o meu imóvel'],
+    tr:['Yan kapı','Ziyaretten önce neler görülebilir?','Bu demoda görebileceklerin:','Oturma odası ve mutfağın atmosferi','Odaların zeminden tavana görünümü','Showroom ve şişe sergisi','Mülküm için sanal tur iste'],
+    ar:['الباب الجانبي','ما يمكنك رؤيته قبل الزيارة','يمكنك استكشاف ما يلي في هذه الجولة:','أجواء غرفة المعيشة والمطبخ','الغرف من الأرض إلى السقف','صالة العرض وطاولة الزجاجات','اطلب جولة افتراضية لعقارك']
+  };
+  const property=()=>propertyWords[lang()]||propertyWords.de;
+  const brief=document.getElementById('private-property-brief'), request=document.getElementById('private-tour-request');
+  function setPropertyVisible(visible){
+    if(!brief||!request)return;
+    brief.hidden=request.hidden=!visible;
+    if(!visible){
+      brief.open=false;
+      document.getElementById('private-property-points').replaceChildren();
+      return;
+    }
+    const [,heading,intro,...rest]=property();
+    document.getElementById('private-property-title').textContent=heading;
+    document.getElementById('private-property-intro').textContent=intro;
+    document.getElementById('private-property-points').replaceChildren(...rest.slice(0,3).map(text=>{
+      const li=document.createElement('li');li.textContent=text;return li;
+    }));
+    request.textContent=rest[3];
+  }
   let mediaViewer, localUrls=[], mediaAbort, mediaTimer, houseIndex=0;
   const sceneCopy=()=>sceneWords[lang()]||sceneWords.de;
   function tearDownImage(){
@@ -38,7 +66,7 @@
     roomView.replaceChildren();
   }
   function discardHouse(){
-    tearDownImage(); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
+    tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
   }
   function activateHouse(content,aes){
     const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
@@ -99,6 +127,7 @@
       }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
     }
     showScene(0);
+    setPropertyVisible(true);
   }
 
   let activeButton, attempt;
@@ -143,10 +172,10 @@
     finally{if(attempt===controller){attempt=null;submit.disabled=false;submit.removeAttribute('aria-busy');if(!authenticated)field.focus();}}
   });
   window.biottosPrivateDoorLabel=()=>copy()[0];
-  window.biottosPrivateDoorPin=(el)=>{
+  window.biottosPrivateDoorPin=(el,{side=false}={})=>{
     if(typeof crypto==='undefined'||!crypto.subtle||!dlg.showModal)return;
     const btn=document.createElement('button');btn.type='button';btn.className='house-lock-button';
-    btn.innerHTML=svg;const label=document.createElement('span');label.textContent=copy()[0];btn.append(label);
+    btn.innerHTML=svg;const label=document.createElement('span');label.textContent=side?property()[0]:copy()[0];btn.append(label);
     btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-controls','private-door');
     btn.addEventListener('click',()=>start(btn));
     el.append(btn);

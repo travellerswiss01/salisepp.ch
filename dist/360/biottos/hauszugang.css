@@ -35,3 +35,16 @@
 #private-door .private-room-still{height:100%;width:100%;object-fit:contain;background:#14211b}
 .private-room-caption{top:auto;bottom:8px;transform:translateX(-50%);font-size:12px}
 .private-room-canvas .pnlm-load-box,.private-room-canvas .pnlm-error-msg{display:none!important}
+
+/* Optional property information never competes with the 360° view. */
+.private-property-brief[hidden], #private-tour-request[hidden]{display:none!important}
+.private-property-brief{box-sizing:border-box;margin-block:14px 9px;border:1px solid #d6d1c4;background:#fdfaf4;border-radius:12px;color:#223729}
+.private-property-brief summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;min-height:44px;font:650 14px/1.35 system-ui;cursor:pointer;list-style:none}
+.private-property-brief summary::-webkit-details-marker{display:none}
+.private-property-brief summary::after{content:"+";font:500 20px/1 system-ui}
+.private-property-brief[open] summary::after{content:"−"}
+.private-property-content{padding:0 14px 12px;font:400 14px/1.5 system-ui}
+.private-property-content p{margin:0}
+.private-property-content ul{margin:5px 0 0;padding-inline-start:20px}
+.private-door-actions{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+#private-door .private-door-actions a{min-height:44px;display:inline-flex;align-items:center;font:650 14px/1.3 system-ui;color:#284132;text-decoration:underline;text-underline-offset:3px}

@@ -295,3 +295,9 @@ body[data-tour-started] #tour-first-photo{display:none}
 #product::backdrop{background:#10231c48;backdrop-filter:none;animation:none}
 #product .product-photo{background:#f3eee4}
 #product .product-photo img{object-fit:contain;object-position:center;animation:none}
+
+/* The underlying nadir mask is retained; only the subtle signature is visible on it. */
+.floor-brand{gap:9px}
+.floor-brand::before{display:none}
+.floor-brand .floor-credit{font-size:29px;letter-spacing:5px}
+.floor-brand .floor-wordmark{font-size:61px;letter-spacing:-2.2px}
