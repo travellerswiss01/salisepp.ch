@@ -222,6 +222,26 @@
 @media(max-width:350px){#rundgang360 .b2b-explain-steps button{flex-direction:column;align-items:flex-start;gap:3px}#rundgang360 .b2b-sectors button{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){#rundgang360 *{animation:none!important;transition:none!important}}
 </style>
+<style id="s360-key-demo-style">
+#thurtal-schluessel{margin-top:clamp(16px,3vw,26px);overflow:hidden;color:#13233c;background:#f6f8fc;border:1px solid #d7e1eb;border-radius:16px;scroll-margin-top:100px}
+#thurtal-schluessel summary{display:grid;grid-template-columns:minmax(92px,164px) minmax(0,1fr) auto;align-items:center;gap:clamp(10px,3vw,24px);padding:clamp(12px,2vw,22px);list-style:none;cursor:pointer;perspective:480px;min-height:64px}
+#thurtal-schluessel summary::-webkit-details-marker{display:none}
+#thurtal-schluessel summary:focus-visible,#thurtal-schluessel a:focus-visible{outline:3px solid #1344c0;outline-offset:-3px}
+#thurtal-schluessel .s360-key{display:block;width:100%;height:auto;transform:rotate(8deg);transform-origin:64% 68%;filter:drop-shadow(0 4px 3px #16223334)}
+#thurtal-schluessel[open] .s360-key{animation:s360-turn-key .58s cubic-bezier(.24,.7,.18,1) both}
+@keyframes s360-turn-key{0%{transform:rotate(8deg) rotateY(0)}48%{transform:rotate(-10deg) rotateY(185deg)}100%{transform:rotate(-12deg) rotateY(360deg)}}
+#thurtal-schluessel .s360-key-type{display:block;color:#3e526b;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+#thurtal-schluessel .s360-key-cta{display:block;font-size:clamp(1rem,2.15vw,1.28rem);color:#102548;line-height:1.2;margin-top:4px}
+#thurtal-schluessel[open] .s360-key-closed,#thurtal-schluessel:not([open]) .s360-key-open{display:none}
+#thurtal-schluessel .s360-key-arrow{width:18px;height:18px;transition:transform .2s ease}
+#thurtal-schluessel[open] .s360-key-arrow{transform:rotate(180deg)}
+#thurtal-schluessel .s360-key-panel{border-top:1px solid #d7e1eb;padding:16px clamp(14px,3vw,26px) 22px}
+#thurtal-schluessel .s360-key-panel p{margin:0 0 12px;color:#293e57}
+#thurtal-schluessel .s360-key-panel .s360-key-note{margin:12px 0 0;font-size:.83rem}
+#thurtal-schluessel .s360-key-panel .button{display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal}
+@media(max-width:420px){#thurtal-schluessel summary{grid-template-columns:92px minmax(0,1fr) 14px}}
+@media(prefers-reduced-motion:reduce){#thurtal-schluessel[open] .s360-key{animation:none}#thurtal-schluessel .s360-key-arrow{transition:none}}
+</style>
 </head>
 
 <body>
@@ -240,6 +260,18 @@
 <details class="tour-request" id="standort-anfrage"><summary class="button">Rundgang fürs Unternehmen anfragen</summary><div data-callback-quiz="tour"><a class="button" href="mailto:sepp@salisepp.ch?subject=360%C2%B0-Rundgang%20anfragen&amp;body=Guten%20Tag%20Sepp%2C%0A%0Awir%20m%C3%B6chten%20einen%20360%C2%B0-Rundgang%20f%C3%BCr%20unseren%20Betrieb%20besprechen.%0A%0ABetrieb%20/%20Website%3A%0AOrt%3A%0A%0A">360°-Rundgang per E-Mail anfragen</a></div></details></div>
 <figure class="tour-view"><div class="tour-entry"><a class="tour-start" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23"><img src="/360/biottos/hof-start.jpg" alt="" width="512" height="512" fetchpriority="high" decoding="async"><span class="tour-start-label"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M20 7v5h-5M20 12a8 8 0 1 0-1.7 4.9"/></svg>360°-Rundgang starten</span></a><template class="tour-embed"><iframe class="tour-frame" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23" title="Biottos Lädeli: Virtueller Hofladen" allowfullscreen></iframe></template></div>
 <figcaption><span>Live-Beispiel Biottos Lädeli · 5 Stationen · Produkt anklicken und bestellen</span><a href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23" target="_blank" rel="noopener">Rundgang vergrössern</a></figcaption></figure>
+<details id="thurtal-schluessel" aria-label="Interaktive Schlüsseldemo">
+  <summary>
+    <img class="s360-key" src="/360/thurtal-demo-key.svg" alt="Schlüssel mit Thurtal-Logo" width="700" height="317" loading="lazy" decoding="async">
+    <span><span class="s360-key-type">Salisepp 360° · Gestaltungsdemo</span><strong class="s360-key-cta s360-key-closed">Schlüssel umdrehen</strong><strong class="s360-key-cta s360-key-open">Schlüsseldemo schliessen</strong></span>
+    <svg class="s360-key-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </summary>
+  <div class="s360-key-panel">
+    <p>So kann der Einstieg in einen virtuellen Immobilienrundgang aussehen. Testen Sie die Navigation im öffentlichen 360°-Rundgang von Biottos Lädeli.</p>
+    <a class="button" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23">Zum öffentlichen 360°-Rundgang</a>
+    <p class="s360-key-note">Das Thurtal-Logo dient hier als Gestaltungsbeispiel. Dies ist kein offizieller Rundgang von Thurtal Immobilien.</p>
+  </div>
+</details>
 </section>
 
 <section class="wrap" id="immobilien-angebote" aria-labelledby="immobilien-preise-titel">
