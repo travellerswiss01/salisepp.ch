@@ -29,6 +29,8 @@
   const showroomEntry = houseParams.get('raum') === 'showroom';
   // This branch customizes presentation only. It never grants access.
   const personalDemo = houseParams.get('demo') === 'monika';
+  const individualAccess=personalDemo&&houseParams.get('zugang')==='thurtal';
+  const individualKeyUrl=new URL('haus-schluessel-thurtal.json',url);
   const sceneWords={
     de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
     en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
@@ -328,6 +330,7 @@
     reset();
     const [,heading,hint,label,send,dismiss,,,,lockText]=copy();
     activeButton=btn;title.textContent=heading;helper.textContent=hint;field.labels[0].textContent=label;submit.textContent=send;close.setAttribute('aria-label',dismiss);lock.textContent=lockText;
+    if(individualAccess&&lang()==='de'){title.textContent='Dein privater Hausrundgang';helper.textContent='Gib den persönlichen Code von deiner Schlüsselkarte ein.';field.labels[0].textContent='Persönlicher Code';}
     if (invitePage) {
       form.hidden = true; panel.hidden = false;
       note.textContent = sceneCopy()[1]; lock.textContent = dismiss;
@@ -360,6 +363,22 @@
   }
   const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const bytes=s=>new TextEncoder().encode(s);
+  async function deriveDoorKey(code, salt, iterations){
+    const secret=await crypto.subtle.importKey('raw',bytes(code),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+  }
+  async function monikaRoomKey(code, options){
+    const response=await fetch(individualKeyUrl,options);
+    if(!response.ok)throw Error('Key unavailable');
+    const data=await response.json();
+    if(data.v!==1||data.kdf!==600000)throw Error('Unsupported key');
+    const salt=decode(data.salt), iv=decode(data.iv), wrapped=decode(data.wrapped);
+    if(salt.length!==16||iv.length!==12||wrapped.length!==48)throw Error('Malformed key');
+    const wrappingKey=await deriveDoorKey(code,salt,data.kdf);
+    const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:bytes('biottos:monika-key:v1')},wrappingKey,wrapped));
+    try{return await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);}
+    finally{raw.fill(0);}
+  }
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(invitePage||attempt||!dlg.open)return;
@@ -369,14 +388,16 @@
     attempt=controller;submit.disabled=true;submit.setAttribute('aria-busy','true');error.textContent='';field.removeAttribute('aria-invalid');
     let authenticated=false;
     try {
-      const res=await fetch(url,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+      const options={signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+      const res=await fetch(url,options);
       if(!res.ok)throw Error();
       const data=await res.json();
       if(data.v!==1||data.kdf!==600000)throw Error();
-      const secret=await crypto.subtle.importKey('raw',bytes(key),'PBKDF2',false,['deriveKey']);
-      const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(data.salt),iterations:data.kdf,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
-      let raw;
-      try{raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(data.iv),additionalData:bytes('biottos:private-house:v1')},aes,decode(data.payload));}
+      let raw,aes;
+      try{
+        aes=individualAccess?await monikaRoomKey(key,options):await deriveDoorKey(key,decode(data.salt),data.kdf);
+        raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(data.iv),additionalData:bytes('biottos:private-house:v1')},aes,decode(data.payload));
+      }
       catch(e){if(e.name==='OperationError'&&attempt===controller){error.textContent=copy()[6];field.setAttribute('aria-invalid','true');field.select();return;}throw e;}
       if(attempt!==controller||!dlg.open)return;
       const content=JSON.parse(new TextDecoder().decode(raw));new Uint8Array(raw).fill(0);
