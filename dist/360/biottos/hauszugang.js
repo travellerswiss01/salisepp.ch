@@ -51,6 +51,8 @@
   };
   const property=()=>propertyWords[lang()]||propertyWords.de;
   const brief=document.getElementById('private-property-brief'), request=document.getElementById('private-tour-request');
+  const requestHome=request?.parentElement;
+  let pilotOffer;
   const exposeWords={
     de:['Exposé öffnen','Wähle einen Raum, um ihn direkt im Rundgang anzusehen.'],
     en:['Open property overview','Choose a room to see it in the tour.'],
@@ -68,6 +70,7 @@
     brief.hidden=request.hidden=!visible;
     if(!visible){
       brief.open=false;
+      if(pilotOffer){requestHome?.append(request);pilotOffer.remove();pilotOffer=null;}
       document.getElementById('private-property-points').replaceChildren();
       return;
     }
@@ -87,6 +90,24 @@
         row.append(button);return row;
       }));
       request.textContent=rest[3];
+      if(lang()==='de' && requestHome){
+        if(pilotOffer){requestHome.append(request);pilotOffer.remove();}
+        pilotOffer=document.createElement('section');
+        pilotOffer.setAttribute('aria-label','Pilot für deine nächste Immobilie');
+        pilotOffer.style.cssText='margin-block:14px 5px;padding:15px;border:1px solid #ddcda7;border-radius:12px;background:#f5ecda;color:#182e30';
+        const heading=document.createElement('strong');
+        heading.textContent='Deine nächste Immobilie. Ein Pilot.';
+        heading.style.cssText='display:block;font:650 17px/1.25 system-ui';
+        const explanation=document.createElement('p');
+        explanation.textContent='Zeig Interessenten das Objekt schon vor der Besichtigung. Nenn mir ein Objekt, ich schlage dir den passenden Umfang vor.';
+        explanation.style.cssText='margin:7px 0 12px;font:450 14px/1.4 system-ui';
+        request.textContent='Pilot für ein Objekt anfragen';
+        request.href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('360°-Pilot für ein Objekt')+'&body='+encodeURIComponent('Hoi Josef\n\nIch möchte einen 360°-Pilot für dieses Objekt besprechen:\nOrt / Objekt: \n\nDanke und liebe Grüsse');
+        request.removeAttribute('target');
+        request.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border-radius:8px;background:#143238;color:#fff8e9;text-decoration:none;font:700 14px/1.2 system-ui';
+        pilotOffer.append(heading,explanation,request);
+        list.after(pilotOffer);
+      }
       return;
     }
     document.getElementById('private-property-title').textContent=heading;
