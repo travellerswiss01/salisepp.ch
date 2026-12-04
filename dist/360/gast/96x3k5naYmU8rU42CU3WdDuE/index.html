@@ -125,7 +125,7 @@
         const doc = tour.contentDocument;
         const field = doc.getElementById('private-door-password');
         if (field?.labels?.[0]) field.labels[0].textContent = 'PIN vom Zettel';
-        doc.getElementById('private-door-help').textContent = 'Grüezi Monika. Gib den PIN vom Zettel ein, um die Wohnstube zu betreten.';
+        doc.getElementById('private-door-help').textContent = 'Grüezi Monika. Gib den PIN vom Zettel ein, um das Haus zu öffnen.';
         setTimeout(() => { key.hidden = true; }, 560);
         notice.hidden = true;
       } else {
