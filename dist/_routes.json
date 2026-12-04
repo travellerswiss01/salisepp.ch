@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/immobilien-bestellung"],"exclude":[]}
+{"version":1,"include":["/api/immobilien-bestellung","/api/haus-einladung","/api/haus-freigabe"],"exclude":[]}

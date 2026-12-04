@@ -1,6 +1,12 @@
-/* The published payload is ciphertext only. No password or session is stored in the page. */
+/* Private access is held only in memory while the tour is open. */
 (() => {
   'use strict';
+  const invitePage = /^#einladung(?:=|$)/.test(location.hash);
+  let inviteToken = '', inviteExpires = 0, inviteTimer;
+  if (invitePage) {
+    inviteToken = /^#einladung=([a-zA-Z0-9_-]{43})$/.exec(location.hash)?.[1] || '';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   const labels={
     de:['Haustür','Privater Rundgang','Gib das Passwort ein, um die Haustür zu öffnen.','Passwort','Öffnen','Schliessen','Das Passwort stimmt nicht.','Zugang momentan nicht verfügbar.','Geöffnet','Tür schliessen'],
     en:['Front door','Private tour','Enter the password to open the front door.','Password','Open','Close','That password is incorrect.','Access is unavailable right now.','Unlocked','Lock the door'],
@@ -59,6 +65,73 @@
   }
   let mediaViewer, localUrls=[], mediaAbort, mediaTimer, houseIndex=0;
   const sceneCopy=()=>sceneWords[lang()]||sceneWords.de;
+  const inviteUnavailable = {
+    de: 'Diese Einladung ist nicht mehr verfügbar. Bitte wenden Sie sich an die Person, die Ihnen den Link geschickt hat.',
+    en: 'This invitation is unavailable. Please contact the person who sent you the link.',
+    fr: 'Cette invitation est indisponible. Veuillez contacter la personne qui vous a envoyé le lien.',
+    it: 'Questo invito non è disponibile. Contatta la persona che ti ha inviato il link.',
+    es: 'Esta invitación no está disponible. Contacta con la persona que te envió el enlace.',
+    pt: 'Este convite não está disponível. Contacte a pessoa que lhe enviou o link.',
+    tr: 'Bu davet kullanılamıyor. Lütfen bağlantıyı gönderen kişiyle iletişime geçin.',
+    ar: 'هذه الدعوة غير متاحة. يُرجى التواصل مع الشخص الذي أرسل لك الرابط.'
+  };
+  function clearInvitation() {
+    inviteToken = '';
+    inviteExpires = 0;
+    clearTimeout(inviteTimer);
+  }
+  function endInvitation() {
+    clearInvitation();
+    attempt?.abort();
+    attempt = null;
+    discardHouse();
+    form.hidden = true;
+    panel.hidden = false;
+    title.textContent = copy()[1];
+    note.textContent = inviteUnavailable[lang()] || inviteUnavailable.de;
+    lock.textContent = copy()[5];
+    if (dlg.open) lock.focus();
+  }
+  function checkInviteExpiry() {
+    clearTimeout(inviteTimer);
+    if (!inviteExpires) return;
+    const remaining = inviteExpires - Date.now();
+    if (remaining <= 0) endInvitation();
+    else inviteTimer = setTimeout(checkInviteExpiry, Math.min(remaining, 2147483647));
+  }
+  async function inviteRequest(payload, signal) {
+    if (!inviteToken || (inviteExpires && Date.now() >= inviteExpires)) {
+      endInvitation();
+      throw Error();
+    }
+    const res = await fetch('/api/haus-einladung', {
+      method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit',
+      cache: 'no-store', referrerPolicy: 'no-referrer', signal,
+      headers: { 'X-Salisepp-Haus': 'Bearer ' + inviteToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (signal.aborted || !dlg.open) throw Error();
+    const expires = Number(res.headers.get('X-Invite-Expires'));
+    if (!res.ok || !Number.isSafeInteger(expires) || expires <= Date.now()) {
+      endInvitation();
+      throw Error();
+    }
+    inviteExpires = inviteExpires ? Math.min(expires, inviteExpires) : expires;
+    checkInviteExpiry();
+    return res;
+  }
+  async function loadSealedRoom(id, aes, signal) {
+    const h = new URL('privat/' + id + '.bin', url);
+    const res = await fetch(h, {signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+    if (!res.ok) throw Error();
+    const raw = await res.arrayBuffer();
+    if (raw.byteLength < 30 || raw.byteLength > 14 * 1024 * 1024) throw Error();
+    return crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0,12), additionalData: bytes('biottos:private-room:' + id)}, aes, raw.slice(12));
+  }
+  async function loadInvitedRoom(id, signal) {
+    const res = await inviteRequest({scene: id}, signal);
+    return res.arrayBuffer();
+  }
   function tearDownImage(){
     mediaAbort?.abort();mediaAbort=null;clearTimeout(mediaTimer);
     mediaViewer?.destroy();mediaViewer=null;
@@ -68,7 +141,7 @@
   function discardHouse(){
     tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
   }
-  function activateHouse(content,aes){
+  function activateHouse(content,loadRoom){
     const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
     if(!scenes.length)return;
     houseIndex=0;title.textContent=sceneCopy()[5];
@@ -93,16 +166,12 @@
       const fail=()=>{if(mediaAbort===controller){clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];}};
       try{
         const s=scenes[i];
-        const h=new URL('privat/'+s.id+'.bin',url);
         mediaTimer=setTimeout(()=>{fail();controller.abort();},20000);
-        const res=await fetch(h,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-        if(!res.ok)throw Error();
-        const raw=await res.arrayBuffer();
-        if(raw.byteLength<30||raw.byteLength>14*1024*1024)throw Error();
-        const jpg=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12),additionalData:bytes('biottos:private-room:'+s.id)},aes,raw.slice(12));
+        const jpg=await loadRoom(s.id,controller.signal);
+        if (invitePage) checkInviteExpiry();
         if(mediaAbort!==controller||controller.signal.aborted||!dlg.open){new Uint8Array(jpg).fill(0);return;}
         const view=new DataView(jpg), order=['f','r','b','l','u','d','poster'];
-        if(view.byteLength<28)throw Error();
+        if(view.byteLength<28||view.byteLength>14*1024*1024)throw Error();
         let offset=28;
         for(const [k,face] of order.entries()){
           const len=view.getUint32(k*4,false);
@@ -135,19 +204,47 @@
   function shut(){dlg.close();}
   close.addEventListener('click',shut);
   lock.addEventListener('click',shut);
-  dlg.addEventListener('close',()=>{reset();if(activeButton?.isConnected)activeButton.focus({preventScroll:true});activeButton=null;});
+  dlg.addEventListener('close',()=>{clearInvitation();reset();if(activeButton?.isConnected)activeButton.focus({preventScroll:true});activeButton=null;});
   function start(btn){
     if(dlg.open||document.querySelector('dialog[open]'))return;
     reset();
     const [,heading,hint,label,send,dismiss,,,,lockText]=copy();
     activeButton=btn;title.textContent=heading;helper.textContent=hint;field.labels[0].textContent=label;submit.textContent=send;close.setAttribute('aria-label',dismiss);lock.textContent=lockText;
-    dlg.showModal();field.focus();
+    if (invitePage) {
+      form.hidden = true; panel.hidden = false;
+      note.textContent = sceneCopy()[1]; lock.textContent = dismiss;
+      dlg.showModal(); lock.focus();
+      openInvitation();
+    } else {
+      dlg.showModal();field.focus();
+    }
+  }
+  async function openInvitation() {
+    const controller = new AbortController();
+    attempt = controller;
+    const timeout = setTimeout(() => { if (attempt === controller) endInvitation(); }, 20000);
+    try {
+      const res = await inviteRequest({}, controller.signal);
+      const content = await res.json();
+      if (attempt !== controller || !dlg.open) return;
+      if (content.kind !== 'private-house' || typeof content.messages?.de !== 'string' ||
+          !content.scenes?.some(s => typeof s.names?.de === 'string' && /^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id))) throw Error();
+      checkInviteExpiry();
+      if (!inviteToken) return;
+      note.textContent = content.messages[lang()] || content.messages.de;
+      activateHouse(content, loadInvitedRoom);
+    } catch {
+      if (attempt === controller) endInvitation();
+    } finally {
+      clearTimeout(timeout);
+      if (attempt === controller) attempt = null;
+    }
   }
   const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const bytes=s=>new TextEncoder().encode(s);
   form.addEventListener('submit',async e=>{
     e.preventDefault();
-    if(attempt||!dlg.open)return;
+    if(invitePage||attempt||!dlg.open)return;
     const key=field.value.replace(/[\s-]+/g,'').toUpperCase();
     if(!key)return;
     const controller=new AbortController();
@@ -167,7 +264,7 @@
       const content=JSON.parse(new TextDecoder().decode(raw));new Uint8Array(raw).fill(0);
       if(content.kind!=='private-house' || typeof content.messages?.de!=='string')throw Error();
       field.value='';form.hidden=true;panel.hidden=false;title.textContent=copy()[8];
-      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;activateHouse(content,aes);lock.focus();
+      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;activateHouse(content,(id,signal)=>loadSealedRoom(id,aes,signal));lock.focus();
     }catch{if(attempt===controller&&!controller.signal.aborted)error.textContent=copy()[7];}
     finally{if(attempt===controller){attempt=null;submit.disabled=false;submit.removeAttribute('aria-busy');if(!authenticated)field.focus();}}
   });
@@ -180,5 +277,13 @@
     btn.addEventListener('click',()=>start(btn));
     el.append(btn);
   };
-  addEventListener('pagehide',()=>{if(dlg.open)shut();});
+  if (invitePage) {
+    document.addEventListener('DOMContentLoaded', () => start(null), {once:true});
+    document.addEventListener('visibilitychange', checkInviteExpiry);
+    addEventListener('pageshow', checkInviteExpiry);
+  }
+  addEventListener('pagehide',()=>{
+    clearInvitation();
+    if(dlg.open){reset();shut();}
+  });
 })();
