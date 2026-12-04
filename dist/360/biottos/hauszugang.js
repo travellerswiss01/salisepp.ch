@@ -159,7 +159,7 @@
     let roomState = 'idle';
     async function showScene(i){
       if(i<0||i>=scenes.length||!dlg.open)return;
-      if(i===houseIndex && (roomState==='loading'||roomState==='ready')) return;
+      if(i===houseIndex && (roomState==='loading'||roomState==='photo-loading'||roomState==='ready')) return;
       tearDownImage();houseIndex=i;roomState='loading';
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
       for(const btn of roomStops.querySelectorAll('[data-idx]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.idx)===i));
@@ -173,7 +173,7 @@
       feedback.textContent=sceneCopy()[1];roomView.append(stage,feedback);
       const controller=new AbortController();mediaAbort=controller;
       const fail=()=>{
-        if(mediaAbort!==controller||!dlg.open||roomState!=='loading')return;
+        if(mediaAbort!==controller||!dlg.open||!['loading','photo-loading'].includes(roomState))return;
         roomState='failed';clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
         const retry=document.createElement('button');retry.type='button';
         retry.textContent=lang()==='de'?'Raum erneut laden':'Try again';
@@ -201,14 +201,27 @@
         let photoOnly=false;
         const showPhoto=()=>{
           if(mediaAbort!==controller||controller.signal.aborted||!dlg.open||photoOnly)return;
-          photoOnly=true;roomState='photo';
+          photoOnly=true;roomState='photo-loading';
           delete stage.dataset.rendered;
           clearTimeout(mediaTimer);
           mediaViewer?.destroy();mediaViewer=null;stage.replaceChildren();
-          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;img.src=localUrls[isShowroom ? 1 : 6];stage.append(img);stage.dataset.still='1';
-          if (isShowroom) poster.mount(stage, null, controller.signal);
-          if(lang()==='de'){feedback.className='private-room-feedback private-room-caption';feedback.textContent='Fotoansicht · 360° wird auf diesem Gerät nicht unterstützt.';feedback.hidden=false;}
-          else feedback.hidden=true;
+          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;
+          feedback.className='private-room-feedback';feedback.textContent=sceneCopy()[1];feedback.hidden=false;
+          const photoPending=()=>mediaAbort===controller&&!controller.signal.aborted&&dlg.open&&roomState==='photo-loading';
+          const photoFailed=()=>{
+            if(!photoPending())return;
+            img.remove();fail();
+          };
+          img.addEventListener('load',()=>{
+            if(!photoPending())return;
+            clearTimeout(mediaTimer);roomState='photo';stage.dataset.still='1';stage.append(img);
+            if (isShowroom) poster.mount(stage, null, controller.signal);
+            if(lang()==='de'){feedback.className='private-room-feedback private-room-caption';feedback.textContent='Fotoansicht · 360° konnte nicht geladen werden.';feedback.hidden=false;}
+            else feedback.hidden=true;
+          },{once:true,signal:controller.signal});
+          img.addEventListener('error',photoFailed,{once:true,signal:controller.signal});
+          mediaTimer=setTimeout(photoFailed,8500);
+          img.src=localUrls[isShowroom ? 1 : 6];
         };
         clearTimeout(mediaTimer);
         mediaTimer=setTimeout(showPhoto,8500);
