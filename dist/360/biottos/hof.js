@@ -75,7 +75,7 @@ function mapFacing(yaw){
  const i=route[current];const next=Math.min(current+1,last),prev=Math.max(current-1,0);
  const x=mapPoints[next][0]-mapPoints[current][0],y=mapPoints[next][1]-mapPoints[current][1];
  const b=current===last?Math.atan2(mapPoints[prev][0]-mapPoints[current][0],mapPoints[current][1]-mapPoints[prev][1])*180/Math.PI:Math.atan2(x,-y)*180/Math.PI;
- const local=(floorRows[current].find(row=>row.to===(current===last?prev:next))?.rays[4][0]??mapGuide[i]*radians)/radians;
+ const local=(floorRows[current]?.find(row=>row.to===(current===last?prev:next))?.mark?.ink?.[0]?.[1]?.[0]??mapGuide[i]*radians)/radians;
  mapButtons[current].style.setProperty('--facing',(b+yaw-local).toFixed(1)+'deg');
 }
 // Outline traced against the actual #032 panorama, projected with its camera. No generated pixels.
