@@ -192,6 +192,50 @@
     const res = await inviteRequest({scene: id}, signal);
     return res.arrayBuffer();
   }
+  let directExpires = 0, directTimer, pendingLogout;
+  function directRequest(payload, signal, keepalive = false) {
+    return fetch('/api/haus-kurzcode', {
+      method: 'POST', mode: 'same-origin', credentials: 'same-origin', redirect: 'error',
+      cache: 'no-store', referrerPolicy: 'same-origin', signal, keepalive,
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+  }
+  function clearDirectAccess() {
+    clearTimeout(directTimer);
+    if (!directExpires) return;
+    directExpires = 0;
+    pendingLogout = directRequest({logout: true}, undefined, true).catch(() => {});
+  }
+  function checkDirectExpiry() {
+    clearTimeout(directTimer);
+    if (!directExpires) return;
+    const remaining = directExpires - Date.now();
+    if (remaining <= 0) {
+      reset();
+      error.textContent = copy()[7];
+      if (dlg.open) field.focus();
+      return;
+    }
+    directTimer = setTimeout(checkDirectExpiry, Math.min(remaining, 2147483647));
+  }
+  async function loadDirectRoom(id, signal) {
+    checkDirectExpiry();
+    if (!directExpires) throw Error();
+    const res = await directRequest({scene: id}, signal);
+    if (signal.aborted || !dlg.open) throw Error();
+    if ([401, 403, 410].includes(res.status)) {
+      reset();
+      error.textContent = copy()[7];
+      field.focus();
+      throw Error();
+    }
+    if (!res.ok || res.headers.get('Content-Type')?.split(';')[0] !== 'application/octet-stream') throw Error();
+    const expires = Number(res.headers.get('X-House-Expires'));
+    if (!Number.isSafeInteger(expires) || expires <= Date.now()) throw Error();
+    directExpires = Math.min(directExpires, expires);
+    checkDirectExpiry();
+    return res.arrayBuffer();
+  }
   function tearDownImage(){
     mediaAbort?.abort();mediaAbort=null;clearTimeout(mediaTimer);
     mediaViewer?.destroy();mediaViewer=null;
@@ -246,6 +290,7 @@
         mediaTimer=setTimeout(()=>{fail();controller.abort();},20000);
         const jpg=await loadRoom(s.id,controller.signal);
         if (invitePage) checkInviteExpiry();
+        if (directExpires) checkDirectExpiry();
         if(mediaAbort!==controller||controller.signal.aborted||!dlg.open){new Uint8Array(jpg).fill(0);return;}
         const view=new DataView(jpg), order=['f','r','b','l','u','d','poster'];
         if(view.byteLength<28||view.byteLength>14*1024*1024)throw Error();
@@ -323,17 +368,19 @@
     });
   }
 
-  let activeButton, attempt;
-  function reset(){discardHouse();attempt?.abort();attempt=null;field.value=''; note.textContent=''; error.textContent='';field.removeAttribute('aria-invalid');form.hidden=false;panel.hidden=true;submit.disabled=false;submit.removeAttribute('aria-busy');title.textContent=copy()[1];}
+  let activeButton, attempt, normalFrontDoor = false;
+  function reset(){clearDirectAccess();discardHouse();attempt?.abort();attempt=null;field.value=''; note.textContent=''; error.textContent='';field.removeAttribute('aria-invalid');form.hidden=false;panel.hidden=true;submit.disabled=false;submit.removeAttribute('aria-busy');title.textContent=copy()[1];}
   function shut(){dlg.close();}
   close.addEventListener('click',shut);
   lock.addEventListener('click',shut);
   dlg.addEventListener('close',()=>{clearInvitation();reset();if(activeButton?.isConnected)activeButton.focus({preventScroll:true});activeButton=null;});
-  function start(btn){
+  function start(btn, frontDoor = false){
     if(dlg.open||document.querySelector('dialog[open]'))return;
     reset();
+    normalFrontDoor = frontDoor && !personalDemo && !invitePage && !showroomEntry;
     const [,heading,hint,label,send,dismiss,,,,lockText]=copy();
     activeButton=btn;title.textContent=heading;helper.textContent=hint;field.labels[0].textContent=label;submit.textContent=send;close.setAttribute('aria-label',dismiss);lock.textContent=lockText;
+    if(normalFrontDoor && lang()==='de'){helper.textContent='Gib deinen Zugangscode oder dein Passwort ein.';field.labels[0].textContent='Zugangscode oder Passwort';}
     if(individualAccess&&lang()==='de'){title.textContent='Dein privater Hausrundgang';helper.textContent='Gib den persönlichen Code von deiner Schlüsselkarte ein.';field.labels[0].textContent='Persönlicher Code';}
     if(shortAccess&&lang()==='de')helper.textContent=shortGrant?'Gib den kurzen Code von deiner Schlüsselkarte ein.':'Bitte scanne den QR-Code auf deiner Schlüsselkarte.';
     if (invitePage) {
@@ -396,6 +443,40 @@
     attempt=controller;submit.disabled=true;submit.setAttribute('aria-busy','true');error.textContent='';field.removeAttribute('aria-invalid');
     let authenticated=false;
     try {
+      if (normalFrontDoor && /^M[0-9]{5}$/.test(key)) {
+        await pendingLogout;
+        if (attempt !== controller || !dlg.open) return;
+        const res = await directRequest({code: key}, controller.signal);
+        if (attempt !== controller || !dlg.open) return;
+        if (res.status === 403 || res.status === 401) {
+          error.textContent = lang() === 'de' ? 'Dieser Zugangscode ist ungültig.' : copy()[6];
+          field.setAttribute('aria-invalid', 'true');
+          field.select();
+          return;
+        }
+        if (res.status === 429 && lang() === 'de') {
+          error.textContent = 'Zu viele Fehlversuche. Bitte versuche es später erneut.';
+          return;
+        }
+        if (!res.ok || res.headers.get('Content-Type')?.split(';')[0] !== 'application/json') throw Error();
+        const expires = Number(res.headers.get('X-House-Expires'));
+        const content = await res.json();
+        if (attempt !== controller || !dlg.open) return;
+        if (!Number.isSafeInteger(expires) || expires <= Date.now() ||
+            content.kind !== 'private-house' || typeof content.messages?.de !== 'string' ||
+            !content.scenes?.some(s => typeof s.names?.de === 'string' && /^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id))) throw Error();
+        directExpires = expires;
+        checkDirectExpiry();
+        if (!directExpires) return;
+        field.value = '';
+        form.hidden = true;
+        panel.hidden = false;
+        note.textContent = content.messages[lang()] || content.messages.de;
+        authenticated = true;
+        activateHouse(content, loadDirectRoom);
+        lock.focus();
+        return;
+      }
       const options={signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
       const res=await fetch(url,options);
       if(!res.ok)throw Error();
@@ -421,7 +502,7 @@
     const btn=document.createElement('button');btn.type='button';btn.className='house-lock-button';
     btn.innerHTML=svg;const label=document.createElement('span');label.textContent=side?property()[0]:copy()[0];btn.append(label);
     btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-controls','private-door');
-    btn.addEventListener('click',()=>start(btn));
+    btn.addEventListener('click',()=>start(btn,!side));
     el.append(btn);
   };
   if(personalDemo){
@@ -434,6 +515,8 @@
   if (showroomEntry || invitePage) {
     document.addEventListener('DOMContentLoaded', () => start(null), {once:true});
   }
+  document.addEventListener('visibilitychange', checkDirectExpiry);
+  addEventListener('pageshow', checkDirectExpiry);
   if (invitePage) {
     document.addEventListener('visibilitychange', checkInviteExpiry);
     addEventListener('pageshow', checkInviteExpiry);
