@@ -6,9 +6,9 @@ const TERMS_VERSION = '2026-12-03-2';
 const PREVIOUS_TERMS = '2026-12-03';
 const MAX_BODY_BYTES = 16384;
 const CATALOG = Object.freeze({
-  wohnung: {name: 'Wohnung', amountCents: 59000, area: 120, panoramas: 12, scope: 'Eine Wohnung bis 120 m²; bis 12 Panorama-Standpunkte; Navigation, Logo/Kontakt und teilbarer Rundgang-Link.'},
-  haus: {name: 'Einfamilienhaus', amountCents: 79000, area: 200, panoramas: 20, scope: 'Ein Einfamilienhaus bis 200 m²; bis 20 Standpunkte einschliesslich Eingang und ausgewählter Aussenbereiche; Navigation, Logo/Kontakt und teilbarer Rundgang-Link.'},
-  praesentation: {name: 'Immobilienpräsentation · Basispaket', amountCents: 149000, area: 200, panoramas: 20, scope: 'Eine Immobilie bis 200 m²; bis 20 Standpunkte; eigene Objektseite mit geliefertem Logo; bis 10 Infopunkte aus gelieferten Informationen; Einbindung eines gelieferten Grundrisses. Zusätzliche Foto-/Videoleistungen nur nach separater Vereinbarung.'}
+  wohnung: {name: 'Wohnung', amountCents: 118000, area: 120, panoramas: 12, scope: 'Eine Wohnung bis 120 m²; bis 12 Panorama-Standpunkte; Navigation, Logo/Kontakt und teilbarer Rundgang-Link.'},
+  haus: {name: 'Einfamilienhaus', amountCents: 158000, area: 200, panoramas: 20, scope: 'Ein Einfamilienhaus bis 200 m²; bis 20 Standpunkte einschliesslich Eingang und ausgewählter Aussenbereiche; Navigation, Logo/Kontakt und teilbarer Rundgang-Link.'},
+  praesentation: {name: 'Immobilienpräsentation · Basispaket', amountCents: 298000, area: 200, panoramas: 20, scope: 'Eine Immobilie bis 200 m²; bis 20 Standpunkte; eigene Objektseite mit geliefertem Logo; bis 10 Infopunkte aus gelieferten Informationen; Einbindung eines gelieferten Grundrisses. Zusätzliche Foto-/Videoleistungen nur nach separater Vereinbarung.'}
 });
 
 class InputError extends Error {}

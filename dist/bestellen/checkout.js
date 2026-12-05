@@ -1,9 +1,9 @@
 import { PAYMENT_CONFIG } from './payment-config.mjs?v=2';
 
 export const PACKAGES = Object.freeze({
-  wohnung: Object.freeze({ id: 'wohnung', name: 'Wohnung', amountCents: 59000, areaMax: 120, panoramas: 12, features: ['Bis 120 m² und 12 Panoramastandpunkte', 'Abgestimmte Innenräume', 'Navigation, Logo und Kontaktangaben', 'Teilbarer Link zu Ihrem Rundgang'] }),
-  haus: Object.freeze({ id: 'haus', name: 'Einfamilienhaus', amountCents: 79000, areaMax: 200, panoramas: 20, features: ['Bis 200 m² und 20 Panoramastandpunkte', 'Mehrere Etagen sowie Eingang und ausgewählte Aussenbereiche', 'Navigation, Logo und Kontaktangaben', 'Teilbarer Link zu Ihrem Rundgang'] }),
-  praesentation: Object.freeze({ id: 'praesentation', name: 'Immobilienpräsentation · Basispaket', amountCents: 149000, areaMax: 200, panoramas: 20, features: ['Bis 200 m² und 20 Panoramastandpunkte', 'Hausrundgang mit Eingang und ausgewählten Aussenbereichen', 'Eigene Immobilienseite mit Ihrem Logo', 'Bis zu 10 anklickbare, von Ihnen gelieferte Informationen', 'Einbindung eines vorhandenen Grundrisses'] })
+  wohnung: Object.freeze({ id: 'wohnung', name: 'Wohnung', amountCents: 118000, areaMax: 120, panoramas: 12, features: ['Bis 120 m² und 12 Panoramastandpunkte', 'Abgestimmte Innenräume', 'Navigation, Logo und Kontaktangaben', 'Teilbarer Link zu Ihrem Rundgang'] }),
+  haus: Object.freeze({ id: 'haus', name: 'Einfamilienhaus', amountCents: 158000, areaMax: 200, panoramas: 20, features: ['Bis 200 m² und 20 Panoramastandpunkte', 'Mehrere Etagen sowie Eingang und ausgewählte Aussenbereiche', 'Navigation, Logo und Kontaktangaben', 'Teilbarer Link zu Ihrem Rundgang'] }),
+  praesentation: Object.freeze({ id: 'praesentation', name: 'Immobilienpräsentation · Basispaket', amountCents: 298000, areaMax: 200, panoramas: 20, features: ['Bis 200 m² und 20 Panoramastandpunkte', 'Hausrundgang mit Eingang und ausgewählten Aussenbereichen', 'Eigene Immobilienseite mit Ihrem Logo', 'Bis zu 10 anklickbare, von Ihnen gelieferte Informationen', 'Einbindung eines vorhandenen Grundrisses'] })
 });
 
 const STORAGE_KEY = 'salisepp-property-order-v1';
@@ -103,7 +103,7 @@ export function orderPayload(order) {
     Zahlungsart: order.paymentMethod === 'twint' ? 'TWINT' : 'E-Banking / Swiss QR-Rechnung',
     Leistungsumfang: pkg.features.join('; '),
     Inklusive: 'Ein Aufnahmetermin; Bildbearbeitung und Stativentfernung; eine gebündelte Korrekturrunde; 12 Monate Hosting; Anfahrt bis 30 km ab Guntershausen',
-    Hosting_danach: 'Nur auf Wunsch CHF 100 pro Jahr; keine automatische Verlängerung',
+    Hosting_danach: 'Nur auf Wunsch CHF 200 pro Jahr; keine automatische Verlängerung',
     Zusatzleistungen: 'Nicht bestellt. Vor der Ausführung separat zu vereinbaren.',
     Name: order.customer.name,
     Firma: order.customer.company || 'Nicht angegeben',
@@ -240,7 +240,7 @@ function initialiseCheckout() {
       part('Kontakt und Rechnungsadresse', addressLines(order.customer, true) + '\n' + order.customer.email + (order.customer.phone ? '\n' + order.customer.phone : '')) +
       part('Immobilie', addressLines(order.property) + '\nFläche: ' + order.property.area + ' m²\nSchweizweit buchbar. Allfällige Mehrkosten für längere Anfahrten werden separat vereinbart.') +
       part('Zeitraum und Hinweise', (order.preferredTiming || 'Aufnahmetermin wird persönlich vereinbart.') + (order.notes ? '\n' + order.notes : '')) +
-      part('Zahlung und Hosting', (order.paymentMethod === 'twint' ? 'TWINT' : 'E-Banking / Swiss QR-Rechnung') + '\n12 Monate Hosting inklusive. Verlängerung nur auf Wunsch: CHF 100 pro Jahr.\nZusatzleistungen werden vor der Ausführung separat vereinbart.') +
+      part('Zahlung und Hosting', (order.paymentMethod === 'twint' ? 'TWINT' : 'E-Banking / Swiss QR-Rechnung') + '\n12 Monate Hosting inklusive. Verlängerung nur auf Wunsch: CHF 200 pro Jahr.\nZusatzleistungen werden vor der Ausführung separat vereinbart.') +
       (includeTotal ? '<div class="review-total"><span>Gesamtpreis, einmalig</span><strong>' + escapeHtml(formatMoney(pkg.amountCents)) + '</strong></div>' : '');
   }
 

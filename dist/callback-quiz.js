@@ -46,7 +46,7 @@
     let choice='',packageName='Standort-Pilot',requestId='',sector='';
     const value=name=>form.elements.namedItem(name).value.trim();
     function setPackage() {
-      packageLine.textContent=packageName==='Laufende Betreuung'?'Laufende Betreuung · Offerte nach Umfang':packageName==='Standort-Ausbau'?'Weitere Standorte · Individuelle Offerte':'Standort-Pilot · ab CHF 1’950';
+      packageLine.textContent=packageName==='Laufende Betreuung'?'Laufende Betreuung · Offerte nach Umfang':packageName==='Standort-Ausbau'?'Weitere Standorte · Individuelle Offerte':'Standort-Pilot · ab CHF 3’900';
     }
     function emailFallback() {
       const body=['Guten Tag Sepp,','',packageLine.textContent,

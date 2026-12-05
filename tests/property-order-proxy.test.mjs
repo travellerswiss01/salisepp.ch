@@ -8,7 +8,7 @@ const env={SALISEPP_ORDERS_SERVICE_TOKEN:token};
 const fixture={reference:'S360-20261203-TEST00AB1234',createdAt:'2026-12-03T22:00:00Z',packageId:'wohnung',customer:{name:'TEST Kunde',company:'',email:'qa@example.com',phone:'',street:'Musterstrasse',houseNumber:'10',postalCode:'8500',city:'Frauenfeld',country:'CH'},property:{street:'Musterstrasse',houseNumber:'10',postalCode:'8500',city:'Frauenfeld',country:'CH',area:100},preferredTiming:'',notes:'',paymentMethod:'bank',termsVersion:'2026-12-03-2',termsAccepted:true,_honey:''};
 const copy=()=>structuredClone(fixture);
 function request(data=copy(),url=endpoint,headers={}){return new Request(url,{method:'POST',headers:{Origin:new URL(url).origin,'Content-Type':'application/json',...headers},body:typeof data==='string'?data:JSON.stringify(data)});}
-const ack=(extra={})=>({success:true,orderId:fixture.reference,amountCents:59000,paymentStatus:'pending',...extra});
+const ack=(extra={})=>({success:true,orderId:fixture.reference,amountCents:118000,paymentStatus:'pending',...extra});
 const response=(data=ack(),status=200)=>new Response(JSON.stringify(data),{status});
 function stub(make=()=>response()){
   const calls=[];
@@ -51,10 +51,10 @@ test('success and conflict responses never leak secret, upstream extras or custo
 test('customer amount overrides cannot change fixed catalog prices or pending acknowledgement',async()=>{
   const s=stub(),r=await handleOrder(request({...copy(),amountCents:1,amount:0.01,paymentStatus:'paid'}),env,s.send);
   assert.equal(r.status,200);assert.deepEqual(await r.json(),ack());
-  for(const [packageId,cents] of [['wohnung',59000],['haus',79000],['praesentation',149000]])assert.equal(normalizeOrder({...copy(),packageId,amountCents:1}).amountCents,cents);
+  for(const [packageId,cents] of [['wohnung',118000],['haus',158000],['praesentation',298000]])assert.equal(normalizeOrder({...copy(),packageId,amountCents:1}).amountCents,cents);
 });
 test('all three package acknowledgements require matching catalog centimes',async()=>{
-  for(const [packageId,amountCents] of [['wohnung',59000],['haus',79000],['praesentation',149000]]){
+  for(const [packageId,amountCents] of [['wohnung',118000],['haus',158000],['praesentation',298000]]){
     const s=stub(()=>response(ack({amountCents}))),r=await handleOrder(request({...copy(),packageId}),env,s.send);
     assert.equal(r.status,200);assert.equal((await r.json()).amountCents,amountCents);
   }
@@ -110,7 +110,7 @@ test('control injection, false consent and unsupported terms fail; legacy requir
   assert.deepEqual(s.calls[0].body,legacy);
 });
 test('wrong ID/amount/status/success type and incomplete acknowledgements fail closed',async()=>{
-  for(const body of [ack({orderId:'OTHER'}),ack({amountCents:1}),ack({amountCents:'59000'}),ack({paymentStatus:'paid'}),ack({paymentStatus:'unpaid'}),ack({success:'true'}),ack({success:false}),{success:true},null]){
+  for(const body of [ack({orderId:'OTHER'}),ack({amountCents:1}),ack({amountCents:'118000'}),ack({paymentStatus:'paid'}),ack({paymentStatus:'unpaid'}),ack({success:'true'}),ack({success:false}),{success:true},null]){
     const s=stub(()=>response(body)),r=await handleOrder(request(),env,s.send),result=await r.json();
     assert.equal(r.status,502);assert.equal(result.success,false);assert.equal(result.orderId,fixture.reference);assert.equal(result.code,'storage_unconfirmed');
     assert.equal(result.paymentStatus,undefined);assert.match(result.error,/noch nicht bezahlen/);
