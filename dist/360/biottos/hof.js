@@ -27,7 +27,7 @@ versionBtn.textContent=t(giftsVisible?'hide':'show');
 versionBtn.setAttribute('aria-pressed',String(giftsVisible));
 versionBtn.onclick=()=>{const mode=giftsVisible?'0':'1';try{localStorage.setItem(modeKey,mode)}catch{};const url=new URL(location.href);url.searchParams.set('geschenkplakat',mode);const next=mode==='1'?[0,1,2,3,4,5]:[0,1,2,4,5];const physical=route[current];url.hash='station-'+next.indexOf(physical===3&&mode==='0'?4:physical);location.assign(url.href)};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, fov=matchMedia('(max-width:620px)').matches?70:97;
-function pin(el,args){const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','product');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;if(directShop){el.classList.add('poster-shop-cta');b.append(label);el.append(b)}else el.append(b,label)}
+function pin(el,args){const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.addEventListener('focus',()=>posterTrace?.classList.add('is-preview'));b.addEventListener('blur',()=>posterTrace?.classList.remove('is-preview'));b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','product');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;if(directShop){el.classList.add('poster-shop-cta');b.append(label);el.append(b)}else el.append(b,label)}
 const doorGuide=$('private-door-guide'), doorView={yaw:-77.7,pitch:-1.4}, doorIndex=route.indexOf(2);
 // World-space anchors traced on the door photos, not screen offsets.
 // The side entrance is visible from both the path and the product table.
@@ -88,6 +88,13 @@ function screenRays(points,yaw=-2,pitch=-12,hfov=97){
  return [Math.atan2(a,cos0-h*sin0)+yaw*radians,Math.atan2(sin0+h*cos0,Math.hypot(a,cos0-h*sin0))];
 })}
 const outline=screenRays(tracePx);
+// Ink boundary and the lower unprinted margin, measured on the real vinegar placard.
+const posterOutline=screenRays([[590,348],[884,340],[868,535],[598,534]],-3,-11,97);
+const posterCaptionRay=screenRays([[748,519]],-3,-11,97)[0];
+const objectShopping=entryParams.get('demo')!=='monika';
+const posterTrace=$('poster-object-trace'),posterEdge=$('poster-object-edge'),posterLine=$('poster-object-line'),posterCaption=$('poster-object-caption'),posterText=$('poster-object-text');
+if(posterText)posterText.textContent=t('posterShop');
+let posterTap=null;
 const trace=$('bottle-trace'),edge=$('bottle-edge'),strokes=[$('bottle-gloss'),$('bottle-line'),$('bottle-spark')];
 const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
 let bottleTimer=0,bottleFinish=0,bottleTapTimer=0,bottleRun=0,bottleFocusing=false,bottlePointer=null;
@@ -128,59 +135,96 @@ function smoothOutline(points){
   return 'C'+xy(x+(bx-ax)*.115,y+(by-ay)*.115)+' '+xy(bx-(cx-x)*.115,by-(cy-y)*.115)+' '+xy(bx,by);
  }).join('')+'Z';
 }
+function projectObject(rays,yaw,p,vf,w,h){
+ const len=w/2/Math.tan(vf*radians/2),cp=Math.cos(p*radians),sp=Math.sin(p*radians);
+ const points=rays.map(([y,i])=>{
+  const a=y-yaw*radians,k=Math.sin(i),q=Math.cos(i),z=q*Math.cos(a),d=k*sp+z*cp;
+  return d<=.08?null:[w/2+len*q*Math.sin(a)/d,h/2-len*(k*cp-z*sp)/d];
+ });
+ if(points.includes(null))return null;
+ return points;
+}
+function crossViewport(points,w,h){
+ return points&&!points.every(([x])=>x<0)&&!points.every(([x])=>x>w)&&!points.every(([,y])=>y<0)&&!points.every(([,y])=>y>h);
+}
+function updatePoster(yaw,p,vf,w,h){
+ if(!posterEdge||!posterLine||!posterCaption)return;
+ const facing=objectShopping&&route[current]===2&&!busy;
+ const points=facing?projectObject(posterOutline,yaw,p,vf,w,h):null;
+ if(!crossViewport(points,w,h)){
+  posterEdge.removeAttribute('d');posterLine.removeAttribute('d');posterCaption.style.display='none';posterTrace?.classList.remove('is-preview');
+  return;
+ }
+ const xy=([x,y])=>x.toFixed(1)+' '+y.toFixed(1);
+ const path='M'+points.map(xy).join('L')+'Z';
+ posterEdge.setAttribute('d',path);posterLine.setAttribute('d',path);
+ const caption=projectObject([posterCaptionRay],yaw,p,vf,w,h)?.[0];
+ const width=Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1]);
+ const scale=Math.min(1.25,Math.max(.7,width/310));
+ if(!caption||width<138)posterCaption.style.display='none';
+ else {posterCaption.style.display='';posterCaption.setAttribute('transform','translate('+xy(caption)+') scale('+scale.toFixed(3)+')');}
+}
 let traceKey='';
 function updateTrace(yaw){
  const w=viewWidth,h=viewHeight,p=viewer.getPitch(),vf=viewer.getHfov();
- const on=current===last&&!busy;
- const key=[on,yaw,p,vf,w,h].join('|');if(key===traceKey)return;traceKey=key;
+ const on=objectShopping&&current===last&&!busy;
+ const key=[current,busy,on,yaw,p,vf,w,h].join('|');if(key===traceKey)return;traceKey=key;
+ updatePoster(yaw,p,vf,w,h);
  if(!on){setTracePath('');return}
- const len=w/2/Math.tan(vf*radians/2),cp=Math.cos(p*radians),sp=Math.sin(p*radians);
- const projected=outline.map(([y,i])=>{
- const a=y-yaw*radians,k=Math.sin(i),q=Math.cos(i),z=q*Math.cos(a),d=k*sp+z*cp;
- if(d<=.08)return null;
- return [w/2+len*q*Math.sin(a)/d,h/2-len*(k*cp-z*sp)/d];
- });
- if(projected.includes(null)||projected.every(([x])=>x<0)||projected.every(([x])=>x>w)||projected.every(([,y])=>y<0)||projected.every(([,y])=>y>h)){setTracePath('');return}
+ const projected=projectObject(outline,yaw,p,vf,w,h);
+ if(!crossViewport(projected,w,h)){setTracePath('');return}
  setTracePath(smoothOutline(projected));
 }
 function previewBottle(e){if(!bottleFocusing&&(e.type==='focus'||(finePointer.matches&&e.pointerType==='mouse')))trace.classList.add('is-preview')}
 function leaveBottle(){trace.classList.remove('is-preview')}
-function bottleHit(e){
- if(current!==last||busy||!edge.hasAttribute('d')||document.querySelector('dialog[open]'))return false;
- const matrix=edge.getScreenCTM();
+function hitPath(path,e){
+ if(!path.hasAttribute('d')||document.querySelector('dialog[open]'))return false;
+ const matrix=path.getScreenCTM();
  if(!matrix)return false;
- return edge.isPointInFill(new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()));
+ return path.isPointInFill(new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()));
 }
+const bottleHit=e=>objectShopping&&current===last&&!busy&&hitPath(edge,e);
+const posterHit=e=>objectShopping&&route[current]===2&&!busy&&!!posterEdge&&hitPath(posterEdge,e);
 // Observe a short tap on the photograph without intercepting the panorama's drag gestures.
 // The separate, labelled hotspot remains the keyboard / screen-reader entry point.
 const panoSurface=e=>!e.target.closest('.pnlm-hotspot-base,button,a,select,input');
 document.addEventListener('pointerdown',e=>{
  if(bottleFocusing||bottleTapTimer)cancelBottle();
  if(bottlePointer&&bottlePointer.id!==e.pointerId)bottlePointer=null;
+ if(posterTap&&posterTap.id!==e.pointerId)posterTap=null;
 },true);
 pano.addEventListener('pointerdown',e=>{
+ posterTap=e.isPrimary&&e.button===0&&panoSurface(e)&&posterHit(e)?{id:e.pointerId,x:e.clientX,y:e.clientY,scene:current}:null;
+ if(posterTap)posterTrace?.classList.add('is-preview');
  if(!e.isPrimary||e.button!==0||!panoSurface(e)||!bottleHit(e)){bottlePointer=null;return}
  bottlePointer={id:e.pointerId,x:e.clientX,y:e.clientY,scene:current};
 });
 document.addEventListener('pointermove',e=>{
  if(bottlePointer&&e.pointerId===bottlePointer.id&&Math.hypot(e.clientX-bottlePointer.x,e.clientY-bottlePointer.y)>8)bottlePointer=null;
+ if(posterTap&&e.pointerId===posterTap.id&&Math.hypot(e.clientX-posterTap.x,e.clientY-posterTap.y)>8){posterTap=null;posterTrace?.classList.remove('is-preview');}
  if(finePointer.matches&&e.pointerType==='mouse'&&!e.buttons&&!bottleFocusing){
   const on=pano.contains(e.target)&&panoSurface(e)&&bottleHit(e);
   const hotspot=e.target.closest('.product-bottle')||document.activeElement?.closest('.product-bottle');
-  trace.classList.toggle('is-preview',on||!!hotspot);pano.classList.toggle('over-bottle',on);
+  const onPoster=pano.contains(e.target)&&panoSurface(e)&&posterHit(e);
+  trace.classList.toggle('is-preview',on||!!hotspot);posterTrace?.classList.toggle('is-preview',onPoster||!!document.activeElement?.closest('.poster-shop-cta'));pano.classList.toggle('over-bottle',on||onPoster);
  }
 }, {passive:true});
 document.addEventListener('pointerup',e=>{
+ const posterAction=posterTap;posterTap=null;
+ if(posterAction&&posterAction.id===e.pointerId&&posterAction.scene===current&&Math.hypot(e.clientX-posterAction.x,e.clientY-posterAction.y)<=8&&posterHit(e)){
+   pano.querySelector('.poster-shop-cta .shop-hotspot')?.click();
+ }
+ if(e.pointerType!=='mouse')posterTrace?.classList.remove('is-preview');
  const tap=bottlePointer;bottlePointer=null;
  if(!tap||tap.id!==e.pointerId||tap.scene!==current||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8||!bottleHit(e))return;
  const run=bottleRun;
  // Let Pannellum finish its release handlers before starting the focus movement.
  bottleTapTimer=window.setTimeout(()=>{bottleTapTimer=0;if(run===bottleRun&&tap.scene===current)activateBottle()},0);
 },true);
-document.addEventListener('pointercancel',()=>{bottlePointer=null});
+document.addEventListener('pointercancel',()=>{bottlePointer=null;posterTap=null;posterTrace?.classList.remove('is-preview');});
 document.addEventListener('keydown',()=>{if(bottleFocusing||bottleTapTimer||bottlePointer)cancelBottle()},true);
 pano.addEventListener('wheel',()=>{if(bottleFocusing||bottleTapTimer||bottlePointer)cancelBottle()}, {capture:true,passive:true});
-pano.addEventListener('pointerleave',()=>{leaveBottle();pano.classList.remove('over-bottle')});
+pano.addEventListener('pointerleave',()=>{leaveBottle();posterTrace?.classList.remove('is-preview');pano.classList.remove('over-bottle')});
 window.addEventListener('blur',cancelBottle);
 $('product').addEventListener('close',cancelBottle);
 
