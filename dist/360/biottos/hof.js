@@ -332,19 +332,23 @@ function groundAt(yaw,[x,y]){
 function groundRay([x,z]){return [Math.atan2(x,z),Math.atan2(-1,Math.hypot(x,z))]}
 function floorShape(yaw,tail,tip){
  const [x,z]=groundAt(yaw,tail),[tx,tz]=groundAt(yaw,tip),dx=tx-x,dz=tz-z;
- return [[-.22,0],[.22,0],[.22,.53],[.48,.53],[0,1],[-.48,.53],[-.22,.53]].map(([u,v])=>
-  groundRay([x+dx*v+dz*u*.72,z+dz*v-dx*u*.72]));
+ // Two matte inlays follow the same measured ground bearing. Keep the hit region separate.
+ const toRay=([u,v])=>groundRay([x+dx*v+dz*u*.72,z+dz*v-dx*u*.72]);
+ const chevron=(half,tail,tip,depth)=>[[-half,tail],[0,tip],[half,tail],[half,tail-depth],[0,tip-depth],[-half,tail-depth]].map(toRay);
+ return {ink:[chevron(.34,.62,1,.13),chevron(.29,.34,.67,.11)],
+  hit:[[-.46,.08],[.46,.08],[.46,.56],[0,1],[-.46,.56]].map(toRay)};
 }
 const floorRows=route.map(i=>floorMarks[i].flatMap(([dest,yaw,tail,tip])=>{
  const to=route.indexOf(!giftsVisible&&dest===3?(i===2?4:2):dest);
  if(to<0)return [];
  const polygon=document.createElementNS(ns,'path');
+ polygon.classList.add('floor-route-mark');
  const b=document.createElement('button');
  b.type='button';b.className='floor-target';b.hidden=true;b.setAttribute('aria-label',names[to]);
  b.dataset.destination=String(to); b.onclick=()=>go(to,true);
  for(const [event,on] of [['pointerenter',true],['pointerleave',false],['focus',true],['blur',false]])b.addEventListener(event,()=>polygon.classList.toggle('floor-active',on));
  $('floor-ink').append(polygon);floorLayer.append(b);
- return [{rays:floorShape(yaw,tail,tip),to,b,polygon}];
+ return [{mark:floorShape(yaw,tail,tip),to,b,polygon}];
 }));
 let floorFrame='';
 function updateFloor(yaw){
@@ -356,14 +360,16 @@ function updateFloor(yaw){
   const a=y-yaw*radians,k=Math.sin(i),q=Math.cos(i),z=q*Math.cos(a),d=k*sp+z*cp;
   return d>.14?[w/2+f*q*Math.sin(a)/d,h/2-f*(k*cp-z*sp)/d]:null;
  };
- for(let i=0;i<floorRows.length;i++)for(const {polygon,b,rays} of floorRows[i]){
-  const c=i===current&&!busy?rays.map(project):[];
+ for(let i=0;i<floorRows.length;i++)for(const {polygon,b,mark} of floorRows[i]){
+  const c=i===current&&!busy?mark.hit.map(project):[];
   if(!c.length||c.includes(null)){b.hidden=true;polygon.removeAttribute('d');continue}
   const xx=c.map(p=>p[0]),yy=c.map(p=>p[1]),x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy);
   if(x0<7||x1>w-7||y0<7||y1>h-7){b.hidden=true;polygon.removeAttribute('d');continue}
-  polygon.setAttribute('d','M'+c.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z');
+  const strokes=mark.ink.map(stroke=>stroke.map(project));
+  if(strokes.some(stroke=>stroke.includes(null))){b.hidden=true;polygon.removeAttribute('d');continue}
+  polygon.setAttribute('d',strokes.map(stroke=>'M'+stroke.map(pt=>pt.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z').join(' '));
   b.style.left=((x0+x1)/2)+'px';b.style.top=((y0+y1)/2)+'px';
-  b.style.width=Math.max(48,x1-x0+12)+'px';b.style.height=Math.max(48,y1-y0+12)+'px';b.hidden=false;
+  b.style.width=Math.max(52,x1-x0+12)+'px';b.style.height=Math.max(52,y1-y0+12)+'px';b.hidden=false;
  }
  // Keep the disc opaque even when it is partly behind the camera or the scene is changing.
  const cover=nadirCoverPath(projectNadirCover(yaw,p,fov,w,h));
