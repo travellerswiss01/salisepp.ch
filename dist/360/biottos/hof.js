@@ -89,8 +89,8 @@ function screenRays(points,yaw=-2,pitch=-12,hfov=97){
 })}
 const outline=screenRays(tracePx);
 // Ink boundary and the lower unprinted margin, measured on the real vinegar placard.
-const posterOutline=screenRays([[590,348],[884,340],[868,535],[598,534]],-3,-11,97);
-const posterCaptionRay=screenRays([[748,519]],-3,-11,97)[0];
+const posterOutline=screenRays([[588,351],[879,345],[871,527],[597,531]],-3,-11,97);
+const posterCaptionRay=screenRays([[746,511]],-3,-11,97)[0];
 const objectShopping=entryParams.get('demo')!=='monika';
 const posterTrace=$('poster-object-trace'),posterEdge=$('poster-object-edge'),posterLine=$('poster-object-line'),posterCaption=$('poster-object-caption'),posterText=$('poster-object-text');
 if(posterText)posterText.textContent=t('posterShop');
@@ -160,8 +160,8 @@ function updatePoster(yaw,p,vf,w,h){
  posterEdge.setAttribute('d',path);posterLine.setAttribute('d',path);
  const caption=projectObject([posterCaptionRay],yaw,p,vf,w,h)?.[0];
  const width=Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1]);
- const scale=Math.min(1.25,Math.max(.7,width/310));
- if(!caption||width<138)posterCaption.style.display='none';
+ const scale=Math.min(1.25,Math.max(.77,width/310));
+ if(!caption||width<110)posterCaption.style.display='none';
  else {posterCaption.style.display='';posterCaption.setAttribute('transform','translate('+xy(caption)+') scale('+scale.toFixed(3)+')');}
 }
 let traceKey='';
