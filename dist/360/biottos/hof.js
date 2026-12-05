@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id), allNames=['Biottos Lädeli',t('path'),t
 const floorMarks=[
  [[1,0,[211,259],[227,214]]],
  [[2,103,[220,249],[240,200]],[0,-143,[166,252],[132,214]]],
- [[3,-8,[227,262],[245,220]],[1,126,[261,258],[281,207]]],
+ [[3,-8,[227,249],[245,207]],[1,126,[261,258],[281,207]]],
  [[4,2,[274,277],[287,237]],[2,-175,[117,265],[105,214]]],
  [[5,4,[212,282],[216,243]],[3,-175,[225,255],[232,209]]],
  [[4,-165,[215,259],[221,216]]]
@@ -363,10 +363,11 @@ function updateFloor(yaw){
  for(let i=0;i<floorRows.length;i++)for(const {polygon,b,mark} of floorRows[i]){
   const c=i===current&&!busy?mark.hit.map(project):[];
   if(!c.length||c.includes(null)){b.hidden=true;polygon.removeAttribute('d');continue}
-  const xx=c.map(p=>p[0]),yy=c.map(p=>p[1]),x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy);
-  if(x0<7||x1>w-7||y0<7||y1>h-7){b.hidden=true;polygon.removeAttribute('d');continue}
   const strokes=mark.ink.map(stroke=>stroke.map(project));
   if(strokes.some(stroke=>stroke.includes(null))){b.hidden=true;polygon.removeAttribute('d');continue}
+  const visible=strokes.flat(),px=visible.map(pt=>pt[0]),py=visible.map(pt=>pt[1]);
+  if(Math.min(...px)<5||Math.max(...px)>w-5||Math.min(...py)<5||Math.max(...py)>h-5){b.hidden=true;polygon.removeAttribute('d');continue}
+  const xx=c.map(pt=>pt[0]),yy=c.map(pt=>pt[1]),x0=Math.max(0,Math.min(...xx)),x1=Math.min(w,Math.max(...xx)),y0=Math.max(0,Math.min(...yy)),y1=Math.min(h,Math.max(...yy));
   polygon.setAttribute('d',strokes.map(stroke=>'M'+stroke.map(pt=>pt.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z').join(' '));
   b.style.left=((x0+x1)/2)+'px';b.style.top=((y0+y1)/2)+'px';
   b.style.width=Math.max(52,x1-x0+12)+'px';b.style.height=Math.max(52,y1-y0+12)+'px';b.hidden=false;
