@@ -59,7 +59,58 @@
 ];
   const channels = [
   "E-Mail",
-  "Teams-Gespräch"
+  "Teams-Gespräch",
+  "Treffen bei Salisepp"
+];
+  const projectFields = [
+  {
+    "key": "result",
+    "label": "Woran würden Sie merken, dass sich das Projekt lohnt?",
+    "limit": 200,
+    "hint": "Zum Beispiel zwei Stunden pro Woche sparen"
+  },
+  {
+    "key": "audience",
+    "label": "Welche Kundschaft oder welchen Standort möchten Sie erreichen?",
+    "limit": 160
+  },
+  {
+    "key": "volume",
+    "label": "Wie viele Anfragen oder Vorgänge betrifft das ungefähr pro Monat?",
+    "choices": [
+      "1–10",
+      "11–50",
+      "51–200",
+      "Über 200",
+      "Noch offen"
+    ]
+  },
+  {
+    "key": "budget",
+    "label": "Welchen Budgetrahmen planen Sie?",
+    "choices": [
+      "Unter CHF 1’000",
+      "CHF 1’000–3’000",
+      "CHF 3’000–10’000",
+      "Über CHF 10’000",
+      "Noch offen"
+    ]
+  },
+  {
+    "key": "payer",
+    "label": "Wer trägt die Projektkosten?",
+    "choices": [
+      "Mein Unternehmen",
+      "Gemeinsam mit einem Partner",
+      "Ein anderer Auftraggeber",
+      "Noch zu klären"
+    ]
+  },
+  {
+    "key": "location",
+    "label": "An welchem Ort hat Ihre Firma ihren Sitz?",
+    "limit": 100
+  }
 ];
   const mailbox = 'sepp@salisepp.ch';
   const endpoint = 'https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/anfragen';
@@ -95,14 +146,28 @@
     return group;
   }
 
-  function field(label, key, state, {type = 'text', limit, autocomplete, required = true}) {
+  function field(label, key, state, {type = 'text', limit, autocomplete, hint, required = true}) {
     const wrapper = node('label', '', 'field');
     const input = node(type === 'textarea' ? 'textarea' : 'input');
     if (type !== 'textarea') input.type = type;
-    Object.assign(input, {name: key, value: state[key], maxLength: limit, required});
+    Object.assign(input, {name: key, value: state[key] || '', maxLength: limit, required});
     if (autocomplete) input.autocomplete = autocomplete;
+    if (hint) input.placeholder = hint;
     input.addEventListener('input', () => { state[key] = input.value; input.setCustomValidity(''); });
     wrapper.append(node('span', label), input);
+    return wrapper;
+  }
+
+  function projectField(spec, state) {
+    if (!spec.choices) return field(spec.label, spec.key, state, {...spec, required:false});
+    const wrapper = node('label', '', 'field');
+    const select = node('select');
+    select.name = spec.key;
+    select.add(new Option('Bitte wählen (freiwillig)', ''));
+    for (const choice of spec.choices) select.add(new Option(choice, choice));
+    select.value = state[spec.key] || '';
+    select.addEventListener('change', () => { state[spec.key] = select.value; });
+    wrapper.append(node('span', spec.label), select);
     return wrapper;
   }
 
@@ -126,10 +191,11 @@
     connectedCallback() {
       if (this.shadowRoot) return;
       this.draft = {topic: '', detail: '', frequency: '', extra: '', channel: '', name: '', company: '', email: ''};
+      this.project = {};
       this.busy = false;
       this.root = this.attachShadow({mode: 'open'});
       const styles = document.createElement('link');
-      Object.assign(styles, {rel: 'stylesheet', href: '/bedarfscheck.css?v=1'});
+      Object.assign(styles, {rel: 'stylesheet', href: '/bedarfscheck.css?v=2'});
       this.body = node('div', '', 'panel');
       this.root.append(styles, this.body);
       this.chooseTopic(false);
@@ -198,12 +264,13 @@
         field('Firma', 'company', state, {limit: 140, autocomplete: 'organization'}),
         field('E-Mail-Adresse', 'email', state, {type: 'email', limit: 254, autocomplete: 'email'}));
       form.append(fields);
-      if (state.topic !== 'anderes') {
-        const more = node('details');
-        more.append(node('summary', 'Etwas ergänzen (optional)'), field('Ihre Ergänzung', 'extra', state, {type: 'textarea', limit: 500, required: false}));
-        more.open = Boolean(state.extra);
-        form.append(more);
-      }
+      const more = node('details');
+      const project = node('div', '', 'fields');
+      for (const spec of projectFields) project.append(projectField(spec, this.project));
+      if (state.topic !== 'anderes') project.append(field('Möchten Sie mir noch etwas mitgeben?', 'extra', state, {type:'textarea',limit:500,required:false}));
+      more.append(node('summary', 'Ziele, Budget und weitere Angaben (freiwillig)'), project);
+      more.open = Object.values(this.project).some(Boolean) || (state.topic !== 'anderes' && Boolean(state.extra));
+      form.append(more);
       const review = node('p', [topics[state.topic].title, state.detail, state.frequency].filter(Boolean).join(' · '), 'recap');
       const privacy = node('p', 'Ich nutze Ihre Angaben, um Ihre Anfrage in Close zu bearbeiten und Sie dazu zu kontaktieren. ', 'privacy');
       const privacyLink = node('a', 'Datenschutz');
@@ -234,6 +301,8 @@
         try {
           const data = {company: state.company.trim(), name: state.name.trim(), email: state.email.trim(),
             topic: state.topic, detail: state.detail, frequency: state.frequency, channel: state.channel, extra: state.extra.trim()};
+          const project = Object.fromEntries(projectFields.map(({key}) => [key, this.project[key]?.trim()]).filter(([,value]) => value));
+          if (Object.keys(project).length) data.project = project;
           this.receipt = await referenceFor(data, this.receipt);
           const response = await fetch(endpoint, {method: 'POST', credentials: 'omit',
             headers: {'Content-Type':'application/json', Accept:'application/json'}, signal:controller.signal,
@@ -241,7 +310,8 @@
           const result = await response.json();
           if (!response.ok || result.status !== 'received' || result.id !== this.receipt.id) throw new Error('Unconfirmed');
           this.screen(0, 'Danke für Ihre Anfrage.');
-          this.body.append(node('p', state.channel === 'Teams-Gespräch' ? 'Ich melde mich per E-Mail, um einen Teams-Termin mit Ihnen zu vereinbaren.' : 'Ich schaue mir Ihr Anliegen persönlich an und melde mich per E-Mail.'));
+          const confirmation = {'E-Mail':'Ich schaue mir Ihr Anliegen persönlich an und melde mich per E-Mail.', 'Teams-Gespräch':'Ich melde mich per E-Mail, um einen Teams-Termin mit Ihnen zu vereinbaren.', 'Treffen bei Salisepp':'Ich melde mich per E-Mail, um einen Besuch bei mir zu vereinbaren.'};
+          this.body.append(node('p', confirmation[state.channel]));
           this.body.append(node('p', `Ihre Referenz: ${this.receipt.id}`, 'reference'));
         } catch {
           status.textContent = 'Die Übermittlung wurde nicht bestätigt. Bitte versuchen Sie es erneut oder schreiben Sie mir an ' + mailbox + '.';
