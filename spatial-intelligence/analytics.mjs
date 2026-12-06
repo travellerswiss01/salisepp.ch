@@ -7,7 +7,7 @@
 const KEY="salisepp360.pilot.v1";
 const MAX_AGE=30*86400000, IDLE=30000, MAX_TICK=1500;
 const uuid=()=>crypto.randomUUID();
-const clean=(s)=>typeof s==="string"&&/^[a-z0-9_-]{1,64}$/i.test(s);
+const clean=(s)=>typeof s==="string"&&/^[a-z0-9_-]{1,64}$/i.test(s)&&!["__proto__","constructor","prototype"].includes(s.toLowerCase());
 const empty=()=>({consent:false,visitor:null,visits:[]});
 function read(){
   try {const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d||!Array.isArray(d.visits)||d.consent!==true||!d.visitor)return empty();
@@ -55,7 +55,7 @@ export function createSpatialAnalytics(tourId,{onChange=()=>{}}={}){
     if(!clean(roomId)||!state.consent||!visit)return false;
     if(room===roomId)return true;
     tick();room=roomId;activity=performance.now();
-    const r=visit.rooms[roomId]||{entries:0,ms:0};r.entries++;visit.rooms[roomId]=r;save();return true;
+    const r=Object.hasOwn(visit.rooms,roomId)?visit.rooms[roomId]:{entries:0,ms:0};r.entries++;visit.rooms[roomId]=r;save();return true;
   }
   function action(type){
     if(!state.consent||!visit||!["question","floorplan","appointment","favorite","product","checkout"].includes(type))return false;
@@ -71,7 +71,7 @@ export function createSpatialAnalytics(tourId,{onChange=()=>{}}={}){
 export function summarize(visits,tourId){
   const relevant=visits.filter(v=>v.tourId===tourId),rooms={};
   for(const v of relevant)for(const [id,r] of Object.entries(v.rooms)){
-    const a=rooms[id]||{entries:0,ms:0,visits:0};a.entries+=r.entries;a.ms+=r.ms;a.visits++;rooms[id]=a;
+    if(!clean(id))continue;const a=Object.hasOwn(rooms,id)?rooms[id]:{entries:0,ms:0,visits:0};a.entries+=r.entries;a.ms+=r.ms;a.visits++;rooms[id]=a;
   }
   const actions=relevant.flatMap(v=>v.actions), explicit=actions.filter(a=>a.type==="question"||a.type==="appointment");
   return {visits:relevant.length,repeatVisits:Math.max(0,relevant.length-1),rooms,actions:actions.length,explicit:explicit.length,
