@@ -150,7 +150,7 @@
     title.textContent = copy()[1];
     note.textContent = inviteUnavailable[lang()] || inviteUnavailable.de;
     lock.textContent = copy()[5];
-    if (dlg.open) lock.focus();
+    if (dlg.open) lock.focus({preventScroll:true});
   }
   function checkInviteExpiry() {
     clearTimeout(inviteTimer);
@@ -265,7 +265,19 @@
       if(i===houseIndex && (roomState==='loading'||roomState==='photo-loading'||roomState==='ready')) return;
       tearDownImage();houseIndex=i;roomState='loading';
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
-      for(const btn of roomStops.querySelectorAll('[data-idx]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.idx)===i));
+      let selectedStop;
+      for(const btn of roomStops.querySelectorAll('[data-idx]')){
+        const selected=Number(btn.dataset.idx)===i;
+        btn.setAttribute('aria-pressed',String(selected));
+        if(selected){btn.setAttribute('aria-current','location');selectedStop=btn;}
+        else btn.removeAttribute('aria-current');
+      }
+      // Reveal the selected room within its strip without moving the dialog.
+      if(selectedStop && roomStops.scrollWidth>roomStops.clientWidth){
+        const strip=roomStops.getBoundingClientRect(),stop=selectedStop.getBoundingClientRect();
+        const left=stop.left<strip.left?stop.left-strip.left:stop.right>strip.right?stop.right-strip.right:0;
+        if(left)roomStops.scrollBy({left,behavior:'auto'});
+      }
       const stage=document.createElement('div');stage.className='private-room-canvas';stage.style.backgroundColor='#18271e';
       // Set the budget once for this room. Never switch resolution during a gesture.
       if (personalDemo) {
@@ -386,7 +398,7 @@
     if (invitePage) {
       form.hidden = true; panel.hidden = false;
       note.textContent = sceneCopy()[1]; lock.textContent = dismiss;
-      dlg.showModal(); lock.focus();
+      dlg.showModal(); lock.focus({preventScroll:true});
       openInvitation();
     } else {
       dlg.showModal();field.focus();
@@ -474,7 +486,7 @@
         note.textContent = content.messages[lang()] || content.messages.de;
         authenticated = true;
         activateHouse(content, loadDirectRoom);
-        lock.focus();
+        lock.focus({preventScroll:true});
         return;
       }
       const options={signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
@@ -492,7 +504,7 @@
       const content=JSON.parse(new TextDecoder().decode(raw));new Uint8Array(raw).fill(0);
       if(content.kind!=='private-house' || typeof content.messages?.de!=='string')throw Error();
       field.value='';form.hidden=true;panel.hidden=false;title.textContent=copy()[8];
-      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;activateHouse(content,(id,signal)=>loadSealedRoom(id,aes,signal));lock.focus();
+      note.textContent=content.messages[lang()]||content.messages.de;authenticated=true;activateHouse(content,(id,signal)=>loadSealedRoom(id,aes,signal));lock.focus({preventScroll:true});
     }catch{if(attempt===controller&&!controller.signal.aborted)error.textContent=copy()[7];}
     finally{if(attempt===controller){attempt=null;submit.disabled=false;submit.removeAttribute('aria-busy');if(!authenticated)field.focus();}}
   });

@@ -15,7 +15,8 @@
   function target(){
     if(personalDemo){
       const dest=new URL(location.href);
-      dest.searchParams.set('qualitaet','stabil');
+      dest.searchParams.set('ansicht','kompakt');
+      dest.searchParams.delete('qualitaet');
       return dest.href;
     }
     const dest=new URL(compact?'bilder.html':'./',location.href);
