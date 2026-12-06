@@ -244,6 +244,13 @@
 @media(max-width:420px){#thurtal-schluessel summary{grid-template-columns:92px minmax(0,1fr) 14px}}
 @media(prefers-reduced-motion:reduce){#thurtal-schluessel[open] .s360-key{animation:none}#thurtal-schluessel .s360-key-arrow{transition:none}}
 </style>
+<style id="bedarf-einstieg">
+.bedarf-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(1.25rem,4vw,3.8rem);padding-block:clamp(1.75rem,4vw,3.5rem);scroll-margin-top:6rem}
+.bedarf-section h2{max-width:17ch;margin:0 0 .75rem;color:#191a19;font-size:clamp(1.85rem,3.8vw,3.3rem);line-height:1.04;letter-spacing:-.04em}
+.bedarf-intro p{max-width:39ch;margin:0;font-size:1.05rem;line-height:1.55}.bedarf-section salisepp-bedarf{display:block;min-width:0}
+@media(max-width:760px){.bedarf-section{grid-template-columns:1fr;gap:1rem}}
+</style>
+<script src="/bedarfscheck.js" defer></script>
 </head>
 
 <body>
@@ -251,7 +258,7 @@
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="wrap">
 <a class="logo" href="#">sali<span>sepp</span><b>.</b>ch</a>
-<nav aria-label="Hauptnavigation" id="nav"><a href="#immobilien-angebote">Immobilien &amp; Preise</a><a href="/fallstudien/">Projekte &amp; Ergebnisse</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a class="button" href="mailto:sepp@salisepp.ch?subject=360%C2%B0-Rundgang%20anfragen&amp;body=Guten%20Tag%20Sepp%2C%0A%0Awir%20m%C3%B6chten%20einen%20360%C2%B0-Rundgang%20f%C3%BCr%20unseren%20Betrieb%20besprechen.%0A%0ABetrieb%20/%20Website%3A%0AOrt%3A%0A%0A" data-quiz-start="tour">Rundgang fürs Unternehmen anfragen</a></nav>
+<nav aria-label="Hauptnavigation" id="nav"><a href="#immobilien-angebote">Immobilien &amp; Preise</a><a href="/fallstudien/">Projekte &amp; Ergebnisse</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a class="button" href="#bedarfscheck">Vorhaben kurz beschreiben</a></nav>
 <button aria-controls="nav" aria-expanded="false" id="menu">Menü</button>
 </header>
 
@@ -275,6 +282,13 @@
 </details>
 </section>
 
+<section class="wrap bedarf-section" id="bedarfscheck" aria-labelledby="bedarf-title">
+  <div class="bedarf-intro">
+    <h2 id="bedarf-title">Wo entsteht in Ihrem Betrieb unnötiger Aufwand?</h2>
+    <p>Mit ein paar Klicks zeigen Sie mir, was Sie vereinfachen möchten. Ich schaue mir Ihre Anfrage persönlich an.</p>
+  </div>
+  <salisepp-bedarf><a href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf>
+</section>
 <section class="wrap" id="immobilien-angebote" aria-labelledby="immobilien-preise-titel">
   <p class="immo-kicker">SALISEPP 360 · IMMOBILIEN &amp; PREISE</p>
   <h2 id="immobilien-preise-titel">360°-Rundgang oder eigene Objektseite?</h2>
