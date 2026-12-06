@@ -74,7 +74,7 @@ function resetRequest() {
   fallback.hidden = true;
   status.textContent = '';
   send.disabled = false;
-  send.textContent = "Solicitar um projeto gratuito";
+  send.textContent = "Conversar sobre o meu projeto";
   updateSelection();
   showStep(0);
 }
@@ -134,7 +134,7 @@ contactForm.addEventListener('submit', async event => {
         Stil: values.get('style'), Firma: values.get('company'),
         Branche: values.get('industry') || 'Keine angegeben', Paket: values.get('package'),
         Website: values.get('website') || 'Keine angegeben', Nachricht: values.get('message'),
-        _subject: 'Anfrage: kostenloser Startseiten-Entwurf', _template: 'table', _honey: ''
+        _subject: "Conversar sobre o meu projeto", _template: 'table', _honey: ''
       })
     });
     const result = await response.json();

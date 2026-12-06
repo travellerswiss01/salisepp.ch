@@ -1,0 +1,13 @@
+/* Localized first step on the international homepages. */
+.needs-entry {padding-block:clamp(2rem,5vw,4.5rem); background:#20211e;color:#f8f6f1}
+.needs-entry h1 {max-inline-size:21ch;margin:0;color:inherit;font-size:clamp(2rem,4.8vw,4.25rem);line-height:1.12;letter-spacing:-.035em;text-align:start}
+.needs-entry .needs-intro {max-inline-size:62ch;margin:.9rem 0 0;color:#e4e0d7;font-size:clamp(1rem,1.35vw,1.2rem);line-height:1.55}
+.needs-entry .needs-language {margin:1rem 0 .6rem;color:#d9c499;font-size:.95rem;line-height:1.5}
+.needs-options {display:flex;flex-wrap:wrap;gap:.55rem;margin:0;padding:0;list-style:none}
+.needs-options li {margin:0;display:flex}
+.needs-options a {display:flex;align-items:center;min-block-size:44px;padding:.65rem 1rem;border:1px solid #aa956e;border-radius:.5rem;color:#f8f6f1;background:#292b26;text-align:start;text-decoration:none;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.needs-options a:hover,.needs-options a:focus-visible {background:#f3e8ce;color:#25251e}
+.needs-options a:focus-visible {outline:3px solid #f3dcab;outline-offset:3px}
+[dir=rtl] .needs-entry h1 {letter-spacing:normal;line-height:1.35}
+@media (max-width:38rem) {.needs-entry {padding-block:1.65rem}.needs-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.needs-options a {width:100%;padding:.55rem .65rem}}
+@media (max-width:22rem) {.needs-options {grid-template-columns:1fr}}

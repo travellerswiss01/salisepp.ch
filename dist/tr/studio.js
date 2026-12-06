@@ -74,7 +74,7 @@ function resetRequest() {
   fallback.hidden = true;
   status.textContent = '';
   send.disabled = false;
-  send.textContent = "Ücretsiz Tasarım İsteği";
+  send.textContent = "Projemi görüşmek istiyorum";
   updateSelection();
   showStep(0);
 }
@@ -134,7 +134,7 @@ contactForm.addEventListener('submit', async event => {
         Stil: values.get('style'), Firma: values.get('company'),
         Branche: values.get('industry') || 'Keine angegeben', Paket: values.get('package'),
         Website: values.get('website') || 'Keine angegeben', Nachricht: values.get('message'),
-        _subject: 'Anfrage: kostenloser Startseiten-Entwurf', _template: 'table', _honey: ''
+        _subject: "Projemi görüşmek istiyorum", _template: 'table', _honey: ''
       })
     });
     const result = await response.json();

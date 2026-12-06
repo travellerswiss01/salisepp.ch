@@ -115,6 +115,43 @@
   const mailbox = 'sepp@salisepp.ch';
   const endpoint = 'https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/anfragen';
   const receiptKey = 'salisepp.bedarfscheck.receipt.v1';
+  const acquisitionQuestions = {
+    'Erste Kontakte gewinnen': {
+      label: 'Woher kommen Ihre besten Anfragen heute?', note: 'Bisherige Anfragequelle',
+      choices: ['Empfehlungen', 'Website', 'Persönliche Kontakte', 'Andere Wege', 'Noch offen']
+    },
+    'Passende Anfragen erkennen': {
+      label: 'Welche Information fehlt Ihnen bei neuen Anfragen am häufigsten?', note: 'Fehlende Angabe',
+      choices: ['Das konkrete Anliegen', 'Preisrahmen', 'Gewünschter Termin', 'Etwas anderes', 'Noch offen']
+    },
+    'Interessenten nachfassen': {
+      label: 'Wie behalten Sie offene Anfragen heute im Blick?', note: 'Bisheriger Überblick',
+      choices: ['Im Postfach', 'In einer Liste', 'In einem CRM', 'Anders', 'Noch offen']
+    }
+  };
+  const presentationQuestion = {
+    label: 'Wie zeigen Sie das heute?', note: 'Bisherige Präsentation',
+    choices: ['Auf der Website', 'Vor Ort', 'Per Nachricht oder PDF', 'Anders', 'Noch offen']
+  };
+  const frequencyQuestions = {
+    buero: 'Wie oft fällt diese Aufgabe an?',
+    termine: 'Wie häufig kommt dieser Buchungsschritt vor?',
+    anderes: 'Wie oft beschäftigt Sie das?'
+  };
+  const examples = {
+    'Produkte': {label:'Ein Produkt im Rundgang von Biottos Lädeli entdecken', href:'/360/biottos/?lang=de&geschenkplakat=0#station-4'},
+    'Räume oder Standorte': {label:'Rundgänge und Preise für Immobilien ansehen', href:'/#immobilien-angebote'}
+  };
+  const goal = projectFields.find(spec => spec.key === 'result');
+  // The intake API already includes extra in its validated, 500-character CRM
+  // note. Reserve enough space when a customer adds both a choice and free text.
+  const contextReserve = Math.max(...[...Object.values(acquisitionQuestions), presentationQuestion]
+    .map(q => q.note.length + Math.max(...q.choices.map(answer => answer.length)) + 4));
+
+  function contextQuestion(state) {
+    if (state.topic === 'kunden') return acquisitionQuestions[state.detail];
+    if (state.topic === 'angebot' && state.detail && state.detail !== 'Noch offen') return presentationQuestion;
+  }
 
   function node(tag, text, className) {
     const el = document.createElement(tag);
@@ -190,20 +227,27 @@
   class Bedarfscheck extends HTMLElement {
     connectedCallback() {
       if (this.shadowRoot) return;
-      this.draft = {topic: '', detail: '', frequency: '', extra: '', channel: '', name: '', company: '', email: ''};
+      this.draft = {topic: '', detail: '', context: '', frequency: '', extra: '', channel: '', name: '', company: '', email: ''};
       this.project = {};
       this.busy = false;
       this.root = this.attachShadow({mode: 'open'});
       const styles = document.createElement('link');
-      Object.assign(styles, {rel: 'stylesheet', href: '/bedarfscheck.css?v=2'});
+      Object.assign(styles, {rel: 'stylesheet', href: '/bedarfscheck.css?v=4'});
       this.body = node('div', '', 'panel');
       this.root.append(styles, this.body);
-      this.chooseTopic(false);
+      const requestedTopic = new URLSearchParams(location.search).get('anliegen');
+      if (this.hasAttribute('einstieg-im-hero') && location.hash === '#bedarfscheck' && Object.hasOwn(topics, requestedTopic)) {
+        this.draft.topic = requestedTopic;
+        this.details(false);
+      } else {
+        this.chooseTopic(false);
+      }
     }
 
     screen(step, title, focus = true) {
       const heading = node('h2', title);
       heading.tabIndex = -1;
+      if (step === 1 && this.hasAttribute('einstieg-im-hero')) heading.className = 'sr-only';
       this.body.replaceChildren();
       if (step) this.body.append(node('p', `Schritt ${step} von 3`, 'progress'));
       this.body.append(heading);
@@ -216,26 +260,52 @@
       const options = node('div', '', 'options');
       for (const [key, topic] of Object.entries(topics)) {
         options.append(button(topic.title, 'topic', () => {
-          if (this.draft.topic !== key) Object.assign(this.draft, {topic: key, detail: '', extra: ''});
+          if (this.draft.topic !== key) {
+            Object.assign(this.draft, {topic: key, detail: '', context: '', frequency: '', extra: ''});
+            delete this.project.result;
+          }
           this.details();
         }));
       }
       this.body.append(options);
     }
 
-    details() {
+    details(focus = true) {
       const state = this.draft;
       const topic = topics[state.topic];
-      this.screen(2, topic.question);
+      this.screen(2, topic.question, focus);
       const form = node('form');
+      const followUp = node('div', '', 'fields');
+      const refresh = () => {
+        followUp.replaceChildren();
+        const q = contextQuestion(state);
+        if (q) {
+          followUp.append(radioGroup(q.label, 'context', q.choices, state.context, v => { state.context = v; }, true));
+        } else if (frequencyQuestions[state.topic]) {
+          followUp.append(radioGroup(frequencyQuestions[state.topic], 'frequency', frequencies, state.frequency, v => { state.frequency = v; }, true));
+        }
+        const example = state.topic === 'angebot' && examples[state.detail];
+        if (example) {
+          const link = node('a', example.label + ' (neuer Tab)');
+          Object.assign(link, {href: example.href, target:'_blank', rel:'noopener noreferrer'});
+          followUp.append(link);
+        }
+        followUp.hidden = !followUp.childElementCount;
+        followUp.className = followUp.hidden ? '' : 'fields';
+      };
       if (topic.choices.length) {
-        const group = radioGroup('Schwerpunkt', 'detail', topic.choices, state.detail, v => { state.detail = v; });
+        const group = radioGroup('Schwerpunkt', 'detail', topic.choices, state.detail, v => {
+          state.detail = v;
+          state.context = '';
+          refresh();
+        });
         group.querySelector('legend').className = 'sr-only';
         form.append(group);
       } else {
         form.append(field('Ihr Anliegen in einem Satz', 'extra', state, {type: 'textarea', limit: 500}));
       }
-      form.append(radioGroup('Wie oft beschäftigt Sie das?', 'frequency', frequencies, state.frequency, v => { state.frequency = v; }, true));
+      refresh();
+      form.append(followUp, field(goal.label + ' (freiwillig)', goal.key, this.project, {...goal, required:false}));
       const actions = node('div', '', 'actions');
       const next = node('button', 'Weiter', 'primary');
       next.type = 'submit';
@@ -266,12 +336,16 @@
       form.append(fields);
       const more = node('details');
       const project = node('div', '', 'fields');
-      for (const spec of projectFields) project.append(projectField(spec, this.project));
-      if (state.topic !== 'anderes') project.append(field('Möchten Sie mir noch etwas mitgeben?', 'extra', state, {type:'textarea',limit:500,required:false}));
-      more.append(node('summary', 'Ziele, Budget und weitere Angaben (freiwillig)'), project);
-      more.open = Object.values(this.project).some(Boolean) || (state.topic !== 'anderes' && Boolean(state.extra));
+      for (const spec of projectFields) {
+        if (spec.key !== goal.key) project.append(projectField(spec, this.project));
+      }
+      if (state.topic !== 'anderes') project.append(field('Möchten Sie mir noch etwas mitgeben?', 'extra', state, {
+        type:'textarea', limit:['kunden','angebot'].includes(state.topic) ? 500 - contextReserve : 500, required:false
+      }));
+      more.append(node('summary', 'Budget und weitere Angaben (freiwillig)'), project);
+      more.open = projectFields.some(spec => spec.key !== goal.key && this.project[spec.key]) || (state.topic !== 'anderes' && Boolean(state.extra));
       form.append(more);
-      const review = node('p', [topics[state.topic].title, state.detail, state.frequency].filter(Boolean).join(' · '), 'recap');
+      const review = node('p', [topics[state.topic].title, state.detail, state.context, state.frequency, this.project.result].filter(Boolean).join(' · '), 'recap');
       const privacy = node('p', 'Ich nutze Ihre Angaben, um Ihre Anfrage in Close zu bearbeiten und Sie dazu zu kontaktieren. ', 'privacy');
       const privacyLink = node('a', 'Datenschutz');
       Object.assign(privacyLink, {href: 'https://www.salisepp.ch/datenschutz.html', target: '_blank', rel: 'noopener noreferrer'});
@@ -299,8 +373,10 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 25000);
         try {
+          const q = contextQuestion(state);
+          const extra = [q && state.context && q.note + ': ' + state.context, state.extra.trim()].filter(Boolean).join('\n\n');
           const data = {company: state.company.trim(), name: state.name.trim(), email: state.email.trim(),
-            topic: state.topic, detail: state.detail, frequency: state.frequency, channel: state.channel, extra: state.extra.trim()};
+            topic: state.topic, detail: state.detail, frequency: state.frequency || 'Noch offen', channel: state.channel, extra};
           const project = Object.fromEntries(projectFields.map(({key}) => [key, this.project[key]?.trim()]).filter(([,value]) => value));
           if (Object.keys(project).length) data.project = project;
           this.receipt = await referenceFor(data, this.receipt);

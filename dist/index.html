@@ -252,7 +252,8 @@
 #salisepp-positionierung .sp-copy{min-width:0}
 #salisepp-positionierung .sp-kicker{margin:0 0 16px;color:var(--sp-gold);font-size:.77rem;line-height:1.55;font-weight:700;letter-spacing:.11em}
 #salisepp-positionierung h1{margin:0;font-size:clamp(2.35rem,4.7vw,4.2rem);font-weight:750;line-height:1.04;letter-spacing:-.045em;color:var(--sp-paper);max-width:15ch;overflow-wrap:normal;hyphens:auto}
-#salisepp-positionierung .sp-intro{max-width:49ch;margin:20px 0 24px;color:var(--sp-muted);font-size:clamp(1rem,1.5vw,1.14rem);line-height:1.65}
+#salisepp-positionierung .sp-intro{max-width:49ch;margin:16px 0 0;color:var(--sp-muted);font-size:clamp(1rem,1.5vw,1.14rem);line-height:1.6}
+#salisepp-positionierung .sp-check-fallback{color:var(--sp-paper);text-decoration:underline;text-underline-offset:.2em}
 #salisepp-positionierung .sp-links{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 #salisepp-positionierung .sp-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;font-weight:650;font-size:.94rem;color:var(--sp-paper)}
 #salisepp-positionierung .sp-link-primary{color:var(--sp-gold)!important}
@@ -272,7 +273,7 @@
 .tour-first h2#biottos-360-title{margin:0;font-size:clamp(1.7rem,3.8vw,3rem);line-height:1.12;max-inline-size:100%;letter-spacing:-.035em}
 header.wrap #nav>.sp-nav-cta{background:#292a27;color:#fff;border-color:#292a27}
 header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
-@media(max-width:850px){#salisepp-positionierung{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:850px){#salisepp-positionierung{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(max-width:420px){#salisepp-positionierung{padding:18px}.sp-copy h1{font-size:2.35rem}}
 #sp-check h2{font-size:1.35rem;line-height:1.2;margin:0 0 14px;color:#191a19}
 #salisepp-positionierung #sp-check button{font:inherit;cursor:pointer}
@@ -291,7 +292,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="wrap">
 <a class="logo" href="#">sali<span>sepp</span><b>.</b>ch</a>
-<nav aria-label="Hauptnavigation" id="nav"><a href="#immobilien-angebote">Immobilien &amp; Preise</a><a href="/fallstudien/">Fallstudien</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a class="button sp-nav-cta" href="#salisepp-potenzial">Vorhaben kurz beschreiben</a></nav>
+<nav aria-label="Hauptnavigation" id="nav"><a href="#biottos-rundgang">360° &amp; Preise</a><a href="/fallstudien/">Fallstudien</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a class="button sp-nav-cta" href="#bedarfscheck">Bedarfscheck starten</a></nav>
 <button aria-controls="nav" aria-expanded="false" id="menu">Menü</button>
 </header>
 
@@ -299,14 +300,12 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <main id="main">
 <section class="wrap" id="salisepp-positionierung" aria-labelledby="sp-title">
   <div class="sp-copy">
-    <p class="sp-kicker">DIGITALE LÖSUNGEN FÜR SCHWEIZER UNTERNEHMEN</p>
-    <h1 id="sp-title">Was kostet Sie im Alltag zu viel Zeit?</h1>
-    <p class="sp-intro">Ich bin Sepp. Ich entwickle Websites und Software, die Ihnen wiederkehrende Arbeit abnehmen.</p>
-    <div class="sp-links"><a class="sp-link-primary" href="#salisepp-potenzial">Vorhaben kurz beschreiben</a></div>
+    <h1 id="sp-title">Was soll in Ihrem Betrieb einfacher werden?</h1>
+    <p class="sp-intro">Ich bin Sepp. Ich schaue mir an, wie Sie heute arbeiten, und zeige Ihnen, wo eine Website oder individuell entwickelte Software helfen kann.</p>
   </div>
-  <div id="bedarfscheck" style="min-width:0;scroll-margin-top:6rem"><salisepp-bedarf id="salisepp-potenzial"><a href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf></div>
+  <div id="bedarfscheck" style="min-width:0;scroll-margin-top:6rem"><salisepp-bedarf id="salisepp-potenzial" einstieg-im-hero><a class="sp-check-fallback" href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf></div>
 </section>
-<script src="/bedarfscheck.js?v=2" defer></script>
+<script src="/bedarfscheck.js?v=4" defer></script>
 <section class="wrap sp-services" aria-labelledby="sp-services-title">
   <div class="sp-services-heading"><p class="sp-kicker">WO ICH IHNEN HELFE</p><h2 id="sp-services-title">Weniger Reibung im Alltag.</h2><p>Ich setze dort an, wo eine digitale Lösung für Ihr Unternehmen etwas verändert.</p></div>
   <div class="sp-services-grid">
@@ -319,7 +318,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <div class="tour-lead"><div><p class="tour-kicker">SALISEPP 360 für Unternehmen, die virtuell erlebbar sein wollen</p><h2 id="biottos-360-title">Virtuelle 360°-Rundgänge</h2><p class="tour-intro">Lassen Sie Interessenten Ihre Räume vor dem Besuch erkunden – mit direkten Wegen zur Anfrage, Buchung oder Bestellung.</p><a class="tour-prices-link" href="#immobilien-angebote">Immobilienangebote ab CHF 1’180 ansehen</a><p class="pilot-price"><a href="#salisepp-360-angebote">Standort-Pilot ab CHF 3’900</a> · 12 Monate Hosting inklusive</p></div>
 <details class="tour-request" id="standort-anfrage"><summary class="button">Rundgang fürs Unternehmen anfragen</summary><div data-callback-quiz="tour"><a class="button" href="mailto:sepp@salisepp.ch?subject=360%C2%B0-Rundgang%20anfragen&amp;body=Guten%20Tag%20Sepp%2C%0A%0Awir%20m%C3%B6chten%20einen%20360%C2%B0-Rundgang%20f%C3%BCr%20unseren%20Betrieb%20besprechen.%0A%0ABetrieb%20/%20Website%3A%0AOrt%3A%0A%0A">360°-Rundgang per E-Mail anfragen</a></div></details></div>
 <figure class="tour-view"><div class="tour-entry"><a class="tour-start" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23"><img src="/360/biottos/hof-start.jpg" alt="" width="512" height="512" loading="lazy" decoding="async"><span class="tour-start-label"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M20 7v5h-5M20 12a8 8 0 1 0-1.7 4.9"/></svg>360°-Rundgang starten</span></a><template class="tour-embed"><iframe loading="lazy" class="tour-frame" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23" title="Biottos Lädeli: Virtueller Hofladen" allowfullscreen></iframe></template></div>
-<figcaption><span>Live-Beispiel Biottos Lädeli · 5 Stationen · Produkt anklicken und bestellen</span><a href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23" target="_blank" rel="noopener">Rundgang vergrössern</a></figcaption></figure>
+<figcaption><span>Im Familienprojekt Biottos Lädeli können Besucher den Apfelbalsamico im Rundgang entdecken und bestellen.</span><a id="biottos-produktbeispiel" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23#station-4" target="_blank" rel="noopener">Balsamico im Rundgang ansehen</a></figcaption></figure>
 <details id="thurtal-schluessel" aria-label="Interaktive Schlüsseldemo">
   <summary>
     <img class="s360-key" src="/360/thurtal-demo-key.svg" alt="Haustürschlüssel" width="700" height="317" loading="lazy" decoding="async">
@@ -337,6 +336,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
   <p class="immo-kicker">SALISEPP 360 · IMMOBILIEN &amp; PREISE</p>
   <h2 id="immobilien-preise-titel">360°-Rundgang oder eigene Objektseite?</h2>
   <p class="immo-intro">Mit einem Rundgang können Interessenten Ihre Immobilie online besichtigen. Mit der Objektseite finden sie dazu auch den Grundriss und wichtige Angaben an einem Ort.</p>
+  <p class="immo-intro" id="immo-freigabe"><strong>Sie geben den Rundgang frei.</strong> Sie prüfen alle Ansichten vor der Veröffentlichung. Erst mit Ihrer Freigabe geht der Rundgang online. Wer den Link erhält, kann ihn öffnen und weitergeben. Als Referenz zeige ich Ihre Immobilie nur mit Ihrer separaten Zustimmung.</p>
   <div class="immo-grid">
     <article class="immo-card" aria-labelledby="immo-wohnung-titel">
       <h3 id="immo-wohnung-titel">Wohnung</h3>
@@ -578,7 +578,9 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 </section>
 
 <section class="offers wrap" id="angebot">
-<h2>Die passende Website für Ihren Betrieb</h2><p class="offers-intro">Ihre Texte und Bilder können Sie bei jedem Paket selbst bearbeiten. Ich richte alles ein und zeige Ihnen, wie es geht. Sie erhalten zuerst einen kostenlosen Startseiten-Entwurf und eine verbindliche Offerte. Danach entscheiden Sie.</p>
+<h2>Die passende Website für Ihren Betrieb</h2><p class="offers-intro">Sie können Texte und Bilder bei jedem Paket selbst pflegen. Schildern Sie mir Ihr Vorhaben. Sie erhalten meine persönliche Einschätzung zum nächsten sinnvollen Schritt. Wenn Ziel, Umfang und Preisrahmen passen, vereinbaren wir den Entwurf.</p>
+
+<p id="kloster-praxisbeispiel">Im Kloster Seedorf pflegt die Gemeinschaft Termine und Neuigkeiten selbst. <a href="https://www.kloster-seedorf.ch/" target="_blank" rel="noopener">Website des Klosters ansehen</a></p>
 
 <section id="kostenrechner" aria-labelledby="kosten-titel">
 <h3 id="kosten-titel">Was kostet Ihre Website?</h3>
@@ -591,7 +593,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <div class="kosten-karten"><button type="button" data-funktion="kontakt">Informieren und Kontakt ermöglichen</button><button type="button" data-funktion="extra">Einfache Buchung oder Automatisierung</button><button type="button" data-funktion="shop">Onlineshop mit bis zu 20 Produkten</button><button type="button" data-funktion="gross">Grösserer Onlineshop</button><button type="button" data-funktion="zwei">Zwei einfache Zusatzfunktionen</button><button type="button" data-funktion="individuell">Individuelle Schnittstellen oder weitere Funktionen</button></div></div>
 <div id="kosten-ergebnis" hidden><div class="kosten-resultat" aria-live="polite" aria-atomic="true"><strong id="kosten-preis" tabindex="-1">CHF 1’800 einmalig</strong><span id="kosten-local" class="ss-local" hidden></span><span id="kosten-paket">Web Basic · Eine Seite mit bis zu sechs Inhaltsbereichen und Kontaktformular.</span></div>
 <p class="kosten-hinweis">Ihre Auswahl bestimmt den Richtpreis. Gleicher Umfang, gleicher Richtpreis. Richtpreis für die Umsetzung. Domain, Hosting und externe Dienste kommen bei Bedarf dazu. Den verbindlichen Preis erhalten Sie mit der Offerte.</p>
-<a id="kosten-anfrage" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Web%20Basic&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" class="button draft-request package-select" data-package="Web Basic · CHF 1’800.–" data-quiz-start="web">Kostenlosen Entwurf anfragen</a>
+<a id="kosten-anfrage" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Web%20Basic&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Web%20Basic.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" class="button draft-request package-select" data-package="Web Basic · CHF 1’800.–" data-quiz-start="web">Einschätzung anfragen</a>
 </div>
 <button hidden id="kosten-zurueck" type="button">← Zurück</button>
 </section>
@@ -605,7 +607,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
     stage = index;
     stages.forEach((id, i) => { byId(id).hidden = i !== index; });
     byId('kosten-zurueck').hidden = index === 0;
-    byId('kosten-fortschritt').textContent = ['Schritt 1 von 2', 'Schritt 2 von 2 · ' + pageLabel(), 'Dein Richtpreis · ' + pageLabel()][index];
+    byId('kosten-fortschritt').textContent = ['Schritt 1 von 2', 'Schritt 2 von 2 · ' + pageLabel(), 'Ihr Richtpreis · ' + pageLabel()][index];
     [pages, byId('kosten-funktionen').querySelector('h4'), byId('kosten-preis')][index].focus();
   }
   function pageLabel() {
@@ -643,7 +645,11 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
     const [price,name,scope] = offers[plan];
     byId('kosten-preis').textContent = price;
     byId('kosten-paket').textContent = name + ' · ' + scope;
-    byId('kosten-anfrage').dataset.package = [name, price, pageLabel(), choice.textContent].join(' · ');
+    const request = byId('kosten-anfrage');
+    request.dataset.package = [name, price, pageLabel(), choice.textContent].join(' · ');
+    const subject = 'Einschätzung zum Webprojekt · ' + name;
+    const body = 'Guten Tag Sepp\n\nIch wünsche eine Einschätzung zu meiner Auswahl.\n' + request.dataset.package + '\n\nMein Ziel im Betrieb ist …\n';
+    request.href = 'mailto:sepp@salisepp.ch?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     show(2);
   };
 })();
@@ -663,7 +669,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <li>Bis zu 12 vorhandene Bilder und 1’000 Wörter</li>
 <li>Kontaktformular und SEO-Grundlagen</li>
 <li>Eine gebündelte Korrekturrunde</li>
-</ul></details><a class="button draft-request package-select" data-package="Web Basic · CHF 1’800.–" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Web%20Basic&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" data-quiz-start="web">Basic-Entwurf anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
+</ul></details><a class="button draft-request package-select" data-package="Web Basic · CHF 1’800.–" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Web%20Basic&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Web%20Basic.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" data-quiz-start="web">Web Basic besprechen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
 <article data-reveal class="salisepp-package featured" data-plan="business" aria-labelledby="plan-business-heading">
 <div class="package-card-heading"><span class="eyebrow">MEHR RAUM FÜR IHR ANGEBOT</span><span class="package-match" hidden>Passt zu Ihrer Auswahl</span></div>
 <div class="package-illustration"><svg class="package-art" viewBox="0 0 260 138" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><ellipse cx="131" cy="124" rx="95" ry="7" fill="currentColor" opacity=".05"/><g class="package-art-back"><rect x="76" y="13" width="158" height="90" rx="8" fill="#e8edff" stroke="currentColor" stroke-opacity=".35"/><path d="M76 32H234" stroke="currentColor" stroke-opacity=".2"/></g><g class="package-art-main"><rect x="29" y="33" width="173" height="89" rx="8" fill="white" stroke="currentColor" stroke-width="1.5"/><path d="M29 52H202" stroke="currentColor" stroke-opacity=".18"/><circle cx="41" cy="43" r="2" fill="currentColor"/><circle cx="48" cy="43" r="2" fill="currentColor" opacity=".4"/><path d="M137 43H150M158 43H171M179 43H189" stroke="currentColor" stroke-width="2" stroke-opacity=".4" stroke-linecap="round"/><rect x="42" y="65" width="76" height="6" rx="3" fill="currentColor"/><path d="M42 81H109M42 88H92" stroke="currentColor" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/><rect x="42" y="99" width="42" height="11" rx="3" fill="currentColor"/><rect x="134" y="63" width="53" height="47" rx="5" fill="currentColor" opacity=".12"/><path d="m147 97 10-14 8 7 11-17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 73H176V81" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="package-art-accent"><rect x="193" y="70" width="43" height="38" rx="8" fill="currentColor"/><path d="M203 81H226V96H213L207 101V96H203V81Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><path d="M208 86H221M208 91H217" stroke="white" stroke-width="1.5" stroke-linecap="round"/></g></svg></div>
@@ -679,7 +685,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <li>SEO-Grundeinrichtung und Besucherstatistik</li>
 <li>Kontakt- oder Anfrageformular</li>
 <li>Zwei gebündelte Korrekturrunden</li>
-</ul></details><a class="button draft-request package-select" data-package="Web Business · CHF 3’980.–" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Web%20Business&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" data-quiz-start="web">Business-Entwurf anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
+</ul></details><a class="button draft-request package-select" data-package="Web Business · CHF 3’980.–" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Web%20Business&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Web%20Business.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" data-quiz-start="web">Web Business besprechen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
 <article data-reveal class="salisepp-package" data-plan="premium" aria-labelledby="plan-premium-heading">
 <div class="package-card-heading"><span class="eyebrow">EINEN SCHRITT WEITER</span><span class="package-match" hidden>Passt zu Ihrer Auswahl</span></div>
 <div class="package-illustration"><svg class="package-art" viewBox="0 0 260 138" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><ellipse cx="131" cy="124" rx="95" ry="7" fill="currentColor" opacity=".05"/><path class="package-art-route" d="M86 58H130V89H181" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/><g class="package-art-main"><rect x="30" y="23" width="90" height="87" rx="10" fill="white" stroke="currentColor" stroke-width="1.5"/><path d="M30 47H120M51 16V31M99 16V31" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M47 60H53M70 60H76M94 60H100M47 78H53M70 78H76M47 95H53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-opacity=".25"/><circle cx="97" cy="89" r="16" fill="currentColor"/><path d="m90 89 5 5 9-11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="package-art-accent"><rect x="166" y="36" width="62" height="38" rx="9" fill="#f1f4ff" stroke="currentColor" stroke-width="1.5"/><path d="m182 55 6 6 15-14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="87" width="62" height="28" rx="8" fill="currentColor"/><path d="M180 101H213M180 95V107M190 95V107M200 95V107" stroke="white" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/></g></svg></div>
@@ -694,12 +700,12 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <li>Eine zusätzliche Funktion nach Absprache, z. B. Terminbuchung oder einfache Automatisierung</li>
 <li>Individuelle technische Abstimmung</li>
 <li>Einführung und 30 Tage Unterstützung bei Bedienungsfragen</li>
-</ul></details><a class="button draft-request package-select" data-package="Web Premium · CHF 5’800.–" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Web%20Premium&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" data-quiz-start="web">Premium-Entwurf anfragen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
+</ul></details><a class="button draft-request package-select" data-package="Web Premium · CHF 5’800.–" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Web%20Premium&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Web%20Premium.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" data-quiz-start="web">Web Premium besprechen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
 </div>
 <section id="zahlung" class="ss-payment" aria-labelledby="ss-payment-title">
 <svg viewBox="0 0 96 96" class="ss-pay-logo" aria-hidden="true" focusable="false"><defs><linearGradient id="ss-bitcoin-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".37" stop-color="#ffca68"/><stop offset="1" stop-color="#b96c25"/></linearGradient></defs><circle cx="48" cy="48" r="43" fill="url(#ss-bitcoin-gold)" stroke="#ffeab5" stroke-width="1.5"/><circle cx="48" cy="48" r="36" fill="none" stroke="#5f401c" stroke-opacity=".45"/><g transform="rotate(12 48 48)" fill="none" stroke="#301e12" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"><path d="M37 29v39m-6-37h23a9 9 0 0 1 0 18H37m0 0h20a9 9 0 0 1 0 18H31M44 23v7m10-7v7M44 68v6m10-6v6"/></g></svg>
 <div><span class="ss-pay-status">ZAHLUNG · IN VORBEREITUNG</span><h3 id="ss-payment-title">5 % Rabatt bei Zahlung mit Bitcoin, Ethereum oder Solana.</h3><p>Der Rabatt gilt auf den vereinbarten Rechnungsbetrag, sobald die Zahlungsart für Ihren Markt freigeschaltet ist.</p><p><strong>Bitcoin (BTC)</strong> ist digitales Geld. <strong>Ethereum (ETH)</strong> und <strong>Solana (SOL)</strong> sind Netzwerke für digitale Zahlungen und Apps. ETH und SOL sind ihre jeweiligen Währungen.</p><p class="ss-pay-note">Bitcoin, Ethereum und Solana sind noch nicht freigeschaltet. Welche Zahlungsarten für Ihr Projekt verfügbar sind, bestätige ich Ihnen mit der Offerte.</p></div></section>
-<section class="larger-projects"><h3>Für grössere Projekte</h3><div><article><h4>Web Plus</h4><strong>ab CHF 9’800 einmalig</strong><p>Bis zu 15 Inhaltsseiten und bis zu zwei einfache Zusatzfunktionen, etwa Terminbuchung und automatisierte Anfragebestätigung.</p><a class="draft-request package-select" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Web%20Plus&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" data-package="Web Plus · ab CHF 9’800" data-quiz-start="web">Web Plus anfragen →</a></article><article><h4>Shopify-Shop</h4><strong>ab CHF 13’800 einmalig</strong><p>Shopify-Einrichtung mit bis zu 15 Inhaltsseiten und 20 bereitgestellten Produkten, einem Zahlungsanbieter und Schweizer Standardversand. Shopify-Abo und Transaktionsgebühren separat.</p><a class="draft-request package-select" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen%20%C2%B7%20Shopify-Shop&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A" data-package="Shopify-Shop · ab CHF 13’800" data-quiz-start="web">Shopify-Shop anfragen →</a></article></div></section>
+<section class="larger-projects"><h3>Für grössere Projekte</h3><div><article><h4>Web Plus</h4><strong>ab CHF 9’800 einmalig</strong><p>Bis zu 15 Inhaltsseiten und bis zu zwei einfache Zusatzfunktionen, etwa Terminbuchung und automatisierte Anfragebestätigung.</p><a class="draft-request package-select" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Web%20Plus&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Web%20Plus.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" data-package="Web Plus · ab CHF 9’800" data-quiz-start="web">Web Plus anfragen →</a></article><article><h4>Shopify-Shop</h4><strong>ab CHF 13’800 einmalig</strong><p>Shopify-Einrichtung mit bis zu 15 Inhaltsseiten und 20 bereitgestellten Produkten, einem Zahlungsanbieter und Schweizer Standardversand. Shopify-Abo und Transaktionsgebühren separat.</p><a class="draft-request package-select" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt%20%C2%B7%20Shopify-Shop&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20Shopify-Shop.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A" data-package="Shopify-Shop · ab CHF 13’800" data-quiz-start="web">Shopify-Shop anfragen →</a></article></div></section>
 <p class="offer-note">Alle Preise in CHF, einmalig, für den beschriebenen Standardumfang. Hosting, Domain, externe Dienste und grössere Sonderfunktionen werden bei Bedarf separat offeriert. Sie erhalten vor jedem Auftrag eine verbindliche Offerte.</p>
 
 <div class="questions-intro"><span class="eyebrow">KURZ ERKLÄRT</span><h3>Häufige Fragen, einfach beantwortet</h3></div>
@@ -709,8 +715,8 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <details class="scope-fineprint"><summary>Den genauen Umfang ansehen</summary><p>Bis zu 6 Inhaltsbereiche, 12 vorhandene Bilder und 1’000 Wörter in einer Sprache. Vorhandene Texte werden übernommen und leicht überarbeitet. Dazu kommen eine gebündelte Korrekturrunde und bis zu 60 Minuten Einführung.</p><p>Bei Bedarf leite ich bis zu 5 bestehende Seitenadressen weiter, sofern technisch möglich. Zusätzliche Seiten, neue Texte oder Fotos, Shops, Buchungssysteme, Sprachen und Schnittstellen werden separat offeriert. Nötige Änderungen an Domain und E-Mail kläre ich vorher mit Ihnen.</p><p>Umfang, Fixpreis und Zeitplan stehen in Ihrer Offerte. Mit Ihrer Zusage beauftragen Sie die Umsetzung. Mehrarbeiten vereinbare ich vorher mit Ihnen.</p></details></div>
 </details>
 <details class="package-details">
-<summary>Wie läuft der kostenlose Entwurf ab?<span class="faq-plus" aria-hidden="true">+</span></summary>
-<div class="faq-answer"><ol class="faq-steps"><li><strong>Sie erzählen mir von Ihrem Betrieb.</strong><span>Ein paar Angaben und, falls vorhanden, der Link zu Ihrer Website reichen.</span></li><li><strong>Ich zeige Ihnen einen ersten Entwurf.</strong><span>Dazu erhalten Sie eine Offerte mit dem Preis.</span></li><li><strong>Sie entscheiden in Ruhe.</strong><span>Der Entwurf ist kostenlos. Sie gehen keine Verpflichtung ein.</span></li></ol><p class="faq-small">Der Entwurf bleibt eine private Vorschau. Ihr vorhandenes Logo und Ihre Bilder verwende ich mit Ihrer Erlaubnis.</p></div>
+<summary>Was passiert nach meiner Anfrage?<span class="faq-plus" aria-hidden="true">+</span></summary>
+<div class="faq-answer"><ol class="faq-steps"><li><strong>Sie schildern Ihr Vorhaben.</strong><span>Was möchten Sie im Alltag verbessern? Wenn Sie schon eine Website haben, hilft mir ein Link.</span></li><li><strong>Ich gebe Ihnen eine persönliche Einschätzung.</strong><span>Wir klären, was die Website können soll und welcher Preisrahmen für Sie passt.</span></li><li><strong>Sie entscheiden über den Entwurf.</strong><span>Wenn mein Vorschlag passt, halten wir Umfang, Preis und nächsten Schritt in einer verbindlichen Offerte fest. Danach können Sie den Entwurf beauftragen.</span></li></ol><p class="faq-small">Einen vereinbarten Entwurf erhalten Sie als private Vorschau. Ihr Logo und Ihre Bilder verwende ich mit Ihrer Erlaubnis.</p></div>
 </details>
 <details class="package-details">
 <summary>Welche Hilfe bekomme ich nach dem Start?<span class="faq-plus" aria-hidden="true">+</span></summary>
@@ -738,7 +744,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 
 <section class="contact-section wrap" id="kontakt">
 
-<div data-callback-quiz="web"><a class="button" href="mailto:sepp@salisepp.ch?subject=Kostenlosen%20Entwurf%20per%20E-Mail%20anfragen&amp;body=Hallo%20Sepp%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20einen%20kostenlosen%20Startseiten-Entwurf.%0A%0A">Kostenlosen Entwurf per E-Mail anfragen</a></div>
+<div data-callback-quiz="web"><a class="button" href="mailto:sepp@salisepp.ch?subject=Einsch%C3%A4tzung%20zum%20Webprojekt&amp;body=Guten%20Tag%20Sepp%0A%0AIch%20w%C3%BCnsche%20eine%20Einsch%C3%A4tzung%20zu%20meinem%20Webprojekt.%0A%0AMein%20Ziel%20im%20Betrieb%20ist%20%E2%80%A6%0A">Projekt per E-Mail besprechen</a></div>
 
 </section>
 
