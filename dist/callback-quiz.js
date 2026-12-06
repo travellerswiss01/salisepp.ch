@@ -10,6 +10,35 @@
     tr:'Neye ihtiyacınız var?|Yeni site|Mevcut siteyi iyileştirme|Henüz emin değilim|Tek konum|Birden fazla konum|Belirsiz|Sizi hangi numaradan arayabiliriz?|Telefon numarası|Geri arama isteyin|Geri|Numaranız yalnızca bu talep için kullanılacaktır.|Talebiniz gönderildi.|Gönderim doğrulanamadı. Bize e-posta yazabilirsiniz.|Geçerli bir numara girin.|Gizlilik'
   };
   const lang=document.documentElement.lang.toLowerCase().split('-')[0],w=(data[lang]||data.de).split('|');
+  const endpoint='https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/anfragen';
+  const savedRequests=new Map();
+  function phoneNumber(value) {
+    if(!/^[+\d\s()./-]+$/.test(value))return '';
+    let number=value.trim().replace(/^(\+41|0041)\s*\(0\)/,'$1').replace(/[\s()./-]/g,'').replace(/^00/,'+');
+    if(/^0[1-9]\d{8}$/.test(number))number='+41'+number.slice(1);
+    if(/^41[1-9]\d{8}$/.test(number))number='+'+number;
+    return /^\+[1-9]\d{6,14}$/.test(number)?number:'';
+  }
+  async function sendInquiry(payload,onReference) {
+    const key='salisepp-inquiry:'+payload.kind+':'+(payload.service || '');
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)));
+    const signature=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+    let prior=savedRequests.get(key);
+    try {prior=JSON.parse(sessionStorage.getItem(key)) || prior;} catch {}
+    if(prior?.signature!==signature || !prior?.id || Date.now()-prior.time>3600000) {
+      prior={id:crypto.randomUUID(),signature,time:Date.now()};
+    }
+    savedRequests.set(key,prior);
+    try {sessionStorage.setItem(key,JSON.stringify(prior));} catch {}
+    if(onReference)onReference(prior.id);
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);
+    try {
+      const response=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:abort.signal,body:JSON.stringify({...payload,id:prior.id})});
+      const result=await response.json();
+      if(!response.ok || result.status!=='received' || result.id!==prior.id)throw Error('Anfrage nicht bestätigt');
+      return result.id;
+    } finally {clearTimeout(timer);}
+  }
   function pilotInquiry(host) {
     const panel=document.createElement('div');
     panel.className='callback-panel pilot-inquiry';
@@ -17,9 +46,9 @@
       <p class="pilot-package"></p>
       <h3 tabindex="-1">Für wie viele Standorte planen Sie?</h3>
       <div class="callback-choices">
-        <button type="button">Ein Standort</button>
-        <button type="button">Mehrere Standorte</button>
-        <button type="button">Noch offen</button>
+        <button type="button" data-scope="one">Ein Standort</button>
+        <button type="button" data-scope="several">Mehrere Standorte</button>
+        <button type="button" data-scope="open">Noch offen</button>
       </div>
       <form hidden>
         <div class="pilot-fields">
@@ -34,7 +63,7 @@
         </details>
         <input name="_honey" tabindex="-1" autocomplete="off" hidden>
         <div class="callback-actions"><button class="button" type="submit">Unverbindlich anfragen</button><button type="button" class="callback-back">Zurück</button></div>
-        <p class="fine">Wir antworten auf Ihre Anfrage per E-Mail. Ihre Angaben werden beim Absenden über FormSubmit übermittelt. <a href="/datenschutz.html">Datenschutz</a></p>
+        <p class="fine">Ich antworte Ihnen per E-Mail. <a href="/datenschutz.html#datenschutz-anfragen">Datenschutz</a></p>
       </form>
       <p class="pilot-terms">Umfang, Gesamtpreis und Termin bestätigen wir vor einer Beauftragung.</p>
       <p role="status" aria-live="polite"></p>
@@ -43,7 +72,7 @@
     const h=panel.querySelector('h3'),choices=panel.querySelector('.callback-choices'),form=panel.querySelector('form');
     const send=form.querySelector('[type=submit]'),back=form.querySelector('.callback-back'),status=panel.querySelector('[role=status]');
     const packageLine=panel.querySelector('.pilot-package'),emailLink=panel.querySelector('.pilot-email a');
-    let choice='',packageName='Standort-Pilot',requestId='',sector='';
+    let choice='',scope='',packageName='Standort-Pilot',requestId='',sector='';
     const value=name=>form.elements.namedItem(name).value.trim();
     function setPackage() {
       packageLine.textContent=packageName==='Laufende Betreuung'?'Laufende Betreuung · Offerte nach Umfang':packageName==='Standort-Ausbau'?'Weitere Standorte · Individuelle Offerte':'Standort-Pilot · ab CHF 3’900';
@@ -63,7 +92,7 @@
     first();
     for(const button of choices.querySelectorAll('button'))button.addEventListener('click',()=>{
       if(choice!==button.textContent)requestId='';
-      choice=button.textContent;h.textContent='Welchen Standort möchten Sie zeigen?';choices.hidden=true;form.hidden=false;
+      choice=button.textContent;scope=button.dataset.scope;h.textContent='Welchen Standort möchten Sie zeigen?';choices.hidden=true;form.hidden=false;
       form.elements.company.focus();emailFallback();
     });
     back.addEventListener('click',()=>first(true));
@@ -86,29 +115,22 @@
       for(const name of ['company','contact','location']){
         const field=form.elements.namedItem(name);field.setCustomValidity(value(name)?'':'Bitte füllen Sie dieses Feld aus.');
       }
-      const phone=value('phone'),digits=phone.replace(/\D/g,'');
-      form.elements.phone.setCustomValidity(phone&&(!/^[+\d ()./-]+$/.test(phone)||digits.length<7||digits.length>15)?'Bitte geben Sie eine gültige Telefonnummer ein oder lassen Sie das Feld leer.':'');
+      const phone=value('phone');
+      form.elements.phone.setCustomValidity(phone&&!phoneNumber(phone)?'Bitte geben Sie die Nummer mit Landesvorwahl ein oder lassen Sie das Feld leer.':'');
       if(!form.reportValidity())return;
-      if(!requestId)requestId='S360-'+Date.now().toString(36)+'-'+(crypto.randomUUID?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10));
-      const payload={Firma:value('company'),Kontaktperson:value('contact'),email:value('email'),Standort:value('location'),
-        Telefon:phone||'Nicht angegeben',Umfang:choice,Paket:packageName,Preisrahmen:packageLine.textContent,
-        Branchenbeispiel:sector||'Nicht ausgewählt',Angaben:value('details')||'Keine weiteren Angaben',
-        Anfrage_ID:requestId,Sprache:'de',Anfrageart:'Unverbindliche Standortanfrage',
-        _subject:'Salisepp 360 | '+packageName+' | '+value('company').replace(/[\r\n]/g,' ').slice(0,100),
-        _replyto:value('email'),_template:'table',_honey:''};
+      const payload={kind:'tour',company:value('company'),name:value('contact'),email:value('email'),location:value('location'),
+        phone:phoneNumber(phone),scope,offer:packageName,sector,extra:value('details'),locale:lang};
       emailFallback();send.disabled=true;back.disabled=true;choices.querySelectorAll('button').forEach(b=>b.disabled=true);
       form.querySelectorAll('input,textarea').forEach(el=>el.readOnly=true);form.setAttribute('aria-busy','true');
       status.textContent='Ihre Anfrage wird gesendet …';
-      const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);
       try{
-        const response=await fetch('https://formsubmit.co/ajax/sepp@salisepp.ch',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:abort.signal,body:JSON.stringify(payload)});
-        const result=await response.json();if(!response.ok||(result.success!==true&&result.success!=='true'))throw Error('unconfirmed');
+        await sendInquiry(payload,id=>{requestId=id;emailFallback();});
         form.reset();form.hidden=true;h.textContent='Danke. Ihre Anfrage wurde übermittelt.';h.focus();
-        status.textContent='Wir antworten Ihnen per E-Mail. Anfrage-ID: '+requestId;requestId='';choice='';emailFallback();
+        status.textContent='Ich antworte Ihnen per E-Mail. Anfrage-ID: '+requestId;requestId='';choice='';scope='';emailFallback();
       }catch{
         status.textContent='Das Senden wurde nicht bestätigt. Ihre Angaben bleiben erhalten. Sie können Ihre Anfrage über «Lieber direkt per E-Mail» senden.';
       }finally{
-        clearTimeout(timer);send.disabled=false;back.disabled=false;choices.querySelectorAll('button').forEach(b=>b.disabled=false);
+        send.disabled=false;back.disabled=false;choices.querySelectorAll('button').forEach(b=>b.disabled=false);
         form.querySelectorAll('input,textarea').forEach(el=>el.readOnly=false);form.removeAttribute('aria-busy');
       }
     });
@@ -125,9 +147,10 @@
     f.querySelector('label span').textContent=w[8];send.textContent=w[9];back.textContent=w[10];f.querySelector('.fine span').textContent=w[11];f.querySelector('.fine a').textContent=w[15];
     const first=()=>{h.textContent=w[0];choices.hidden=false;f.hidden=true;status.textContent='';phone.setCustomValidity('');};
     first();
-    for(const label of (tour?w.slice(4,7):w.slice(1,4))){
+    const reasons=tour?['one','several','open']:['new','improve','open'];
+    for(const [index,label] of (tour?w.slice(4,7):w.slice(1,4)).entries()){
       const b=document.createElement('button');b.type='button';b.textContent=label;choices.append(b);
-      b.onclick=()=>{choice=label;h.textContent=w[7];choices.hidden=true;f.hidden=false;phone.focus();};
+      b.onclick=()=>{choice=reasons[index];h.textContent=w[7];choices.hidden=true;f.hidden=false;phone.focus();};
     }
     back.onclick=()=>{first();h.focus();};
     for(const a of document.querySelectorAll('[data-quiz-start="'+kind+'"]')){
@@ -141,16 +164,14 @@
     phone.oninput=()=>phone.setCustomValidity('');
     f.onsubmit=async e=>{
       e.preventDefault();if(send.disabled||f.elements._honey.value)return;
-      const number=phone.value.trim(),digits=number.replace(/\D/g,'');
-      if(!/^[+\d ()./-]+$/.test(number)||digits.length<7||digits.length>15){phone.setCustomValidity(w[14]);phone.reportValidity();return;}
+      const number=phoneNumber(phone.value.trim());
+      if(!number){phone.setCustomValidity(w[14]+' (+41 …)');phone.reportValidity();return;}
       send.disabled=true;back.disabled=true;phone.readOnly=true;status.textContent='…';
-      const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000);
       try{
-        const r=await fetch('https://formsubmit.co/ajax/sepp@salisepp.ch',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:abort.signal,body:JSON.stringify({Telefon:number,Anliegen:choice,Paket:packageName||'–',Sprache:lang,_subject:tour?'Rückruf zu Salisepp 360':'Rückruf zum Website-Entwurf',_honey:''})});
-        const j=await r.json();if(!r.ok||(j.success!==true&&j.success!=='true'))throw Error('unconfirmed');
+        await sendInquiry({kind:'callback',phone:number,service:kind,reason:choice,offer:packageName,locale:lang});
         f.reset();f.hidden=true;h.textContent=w[12];h.focus();status.textContent='';
       }catch{status.replaceChildren(document.createTextNode(w[13]+' '),fallback.cloneNode(true));}
-      finally{clearTimeout(timer);send.disabled=false;back.disabled=false;phone.readOnly=false;}
+      finally{send.disabled=false;back.disabled=false;phone.readOnly=false;}
     };
   }
 })();

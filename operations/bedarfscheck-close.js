@@ -83,6 +83,13 @@ print(json.dumps(v,ensure_ascii=True))`;
     } while(cursor);
     return items;
   }
+  async function matchContact(filter) {
+    const matches=unwrap(await tools.mcp__codex_apps__close_find_contacts(filter));
+    const contacts=matches.preview || matches.results || [];
+    if(matches.next_cursor || matches.count>1 || contacts.length>1)throw Error('Kontaktdaten sind mehreren Einträgen in Close zugeordnet.');
+    if(matches.count && !contacts[0]?.id)throw Error('Kontaktsuche unvollständig.');
+    return contacts[0]?.id;
+  }
   async function process(id) {
     const claim=await ledger('claim',{id});
     if (claim.state==='complete') return {id,status:'already_complete',ids:claim.ids};
@@ -95,27 +102,34 @@ print(json.dumps(v,ensure_ascii=True))`;
       ids[key]=value;
     }
     if (!ids.contact_id) {
-      const matches=unwrap(await tools.mcp__codex_apps__close_find_contacts({email:f.email}));
-      const contacts=(matches.preview || []).map(x=>x.id);
-      if (contacts.length>1 || matches.next_cursor || matches.count>1) throw Error('Mehrere Kontakte mit derselben E-Mail-Adresse.');
-      if(contacts[0]){
-        const contact=await fetchObject(contacts[0]);
+      const emailMatch=f.email ? await matchContact({email:f.email}) : null;
+      const phoneMatch=f.phone ? await matchContact({phone:f.phone}) : null;
+      if(emailMatch && phoneMatch && emailMatch!==phoneMatch)throw Error('E-Mail und Telefonnummer gehören zu unterschiedlichen Kontakten.');
+      const contactId=emailMatch || phoneMatch;
+      if(contactId){
+        const contact=await fetchObject(contactId);
+        const addresses=contact.objects?.[0]?.emails || [];
+        if(f.email && !emailMatch && addresses.length)throw Error('Telefonnummer gehört zu einem Kontakt mit abweichender E-Mail-Adresse.');
         const lead=oneId(contact,'lead');
         if(ids.lead_id && ids.lead_id!==lead)throw Error('Widersprüchliche Kontaktzuordnung.');
-        await checkpoint('lead_id',lead);await checkpoint('contact_id',contacts[0]);
+        await checkpoint('lead_id',lead);await checkpoint('contact_id',contactId);
       }
     }
     if (!ids.lead_id) {
+      const marker=(f.kind?'Salisepp Website-Anfrage | ':'Salisepp Bedarfscheck | ')+id;
       const found=unwrap(await tools.mcp__codex_apps__close_lead_search({name:f.company}));
       const exact=(found.results?.results || []).filter(x=>x.lead_id && x.label?.trim().toLowerCase()===f.company.toLowerCase());
       let recovered;
-      for(const row of exact){const entry=await fetchObject(row.lead_id);if(textValues(entry).some(x=>x.includes('Salisepp Bedarfscheck | '+id))){recovered=row.lead_id;break;}}
+      for(const row of exact){const entry=await fetchObject(row.lead_id);if(textValues(entry).some(x=>x.includes(marker))){recovered=row.lead_id;break;}}
       if(!recovered && exact.length) throw Error('Gleichnamige Firma ohne eindeutigen Kontakt. Bitte Zuordnung prüfen.');
-      const lead=recovered || oneId(unwrap(await tools.mcp__codex_apps__close_create_lead({name:f.company,description:'Salisepp Bedarfscheck | '+id})),'lead');
+      const lead=recovered || oneId(unwrap(await tools.mcp__codex_apps__close_create_lead({name:f.company,description:marker})),'lead');
       await checkpoint('lead_id',lead);
     }
     if (!ids.contact_id) {
-      const contact=unwrap(await tools.mcp__codex_apps__close_create_contact({lead_id:ids.lead_id,name:f.name,emails:[{email:f.email,type:'office'}]}));
+      const details={lead_id:ids.lead_id,name:f.name};
+      if(f.email)details.emails=[{email:f.email,type:'office'}];
+      if(f.phone)details.phones=[{phone:f.phone,type:'direct'}];
+      const contact=unwrap(await tools.mcp__codex_apps__close_create_contact(details));
       await checkpoint('contact_id',oneId(contact,'cont'));
     }
     if (!ids.note_id) {
@@ -137,7 +151,8 @@ print(json.dumps(v,ensure_ascii=True))`;
     const strings=textValues(note);
     const foundNote=ownNotes.some(n=>n.activity_id===ids.note_id);
     const matching=ownTasks.filter(t=>t.text.includes(id));
-    if(!foundNote || !strings.some(v=>v.includes(id)) || !strings.some(v=>v.includes(f.email)) || matching.length!==1 || matching[0].id!==ids.task_id || matching[0].assigned_to!==user || matching[0].text!==f.task)throw Error('Close-Rückleseprüfung noch offen.');
+    const contactDetails=[f.email,f.phone].filter(Boolean);
+    if(!foundNote || !strings.some(v=>v.includes(id)) || !contactDetails.length || !contactDetails.every(detail=>strings.some(v=>v.includes(detail))) || matching.length!==1 || matching[0].id!==ids.task_id || matching[0].assigned_to!==user || matching[0].text!==f.task)throw Error('Close-Rückleseprüfung noch offen.');
     const done=await ledger('complete',{id,lease:claim.lease});
     if(done.state!=='complete')throw Error('Abschluss konnte nicht gespeichert werden.');
     return {id,status:'verified',ids};

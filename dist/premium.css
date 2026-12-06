@@ -1,0 +1,21 @@
+.sp-principle{font-size:clamp(1.05rem,2vw,1.3rem);font-weight:680;letter-spacing:-.02em;color:#f6f3ed;margin:0 0 .4rem}
+.sp-personal{color:#c8ae7d;margin:1.2rem 0 0;font-size:.95rem}
+#salisepp-positionierung #sp-review-btn{width:100%;cursor:pointer;font:inherit;font-weight:700}
+#salisepp-positionierung #sp-review[hidden]{display:none}
+.sp-review{margin-top:1rem}
+#sp-draft{width:100%;padding:.75rem;border:1px solid #70685a;border-radius:4px;background:white;color:#191a19;font:inherit;font-size:1rem;resize:vertical;min-height:10rem;margin-top:.4rem}
+.sp-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.5rem}
+#salisepp-positionierung .sp-actions .sp-mail{margin:0;flex:1}
+#sp-copy{padding:.55rem .8rem;border:1px solid #6f6654;background:transparent;color:#191a19;border-radius:5px;font:inherit;cursor:pointer;min-height:48px}
+#salisepp-positionierung :is(textarea,button):focus-visible{outline:3px solid #816120;outline-offset:3px}
+.sp-services{padding-block:clamp(1.7rem,4vw,3.8rem) clamp(2.2rem,4vw,3.5rem);color:#292a27}
+.sp-services-heading{max-width:48rem;margin-bottom:1.5rem}
+.sp-services .sp-kicker{color:#695435;font-weight:750;letter-spacing:.11em;font-size:.875rem}
+.sp-services h2{color:#191a19;font-size:clamp(1.7rem,3.6vw,2.7rem);letter-spacing:-.035em;margin:.35rem 0 .55rem;line-height:1.13}
+.sp-services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,2rem)}
+.sp-services-grid article{border-top:1px solid #c8ae7d;padding-top:1rem}
+.sp-services-grid h3{margin:0 0 .4rem;color:#191a19;font-size:1.2rem;line-height:1.25}
+.sp-services p{margin-block:0 .25rem;line-height:1.58;color:#43443f}
+@media(max-width:700px){.sp-services-grid{grid-template-columns:1fr}}
+@media(max-width:420px){#salisepp-positionierung #sp-title{font-size:clamp(1.95rem,9vw,2.4rem)} .sp-actions>*{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
