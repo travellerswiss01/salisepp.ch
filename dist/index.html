@@ -285,6 +285,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 #sp-check details{margin-top:8px}
 #sp-check summary{cursor:pointer;padding:12px 0}
 </style>
+<style>.sp-booking-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:1.5rem}.sp-booking-actions .button{background:#d4b574;color:#211b13;border:1px solid #d4b574;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:12px 18px;border-radius:10px;font-weight:700}.sp-booking-actions small{color:inherit;opacity:.85}.sp-booking-actions a:focus-visible{outline:3px solid currentColor;outline-offset:4px}#kennenlernen{scroll-margin-top:6rem}.sp-teams-note{margin:1rem 0;font-size:.9rem;line-height:1.6}.sp-teams-note a{text-decoration:underline;text-underline-offset:3px}#calendly-embed:not([hidden]){width:100%;min-height:700px}#calendly-embed iframe{width:100%;min-height:700px;border:0}@media(max-width:520px){.sp-booking-actions{display:grid;gap:8px}.sp-booking-actions .button{width:100%}#calendly-embed:not([hidden]),#calendly-embed iframe{min-height:820px}}</style>
 </head>
 
 <body>
@@ -292,7 +293,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 <a class="skip" href="#main">Zum Inhalt</a>
 <header class="wrap">
 <a class="logo" href="#">sali<span>sepp</span><b>.</b>ch</a>
-<nav aria-label="Hauptnavigation" id="nav"><a href="#biottos-rundgang">360° &amp; Preise</a><a href="/fallstudien/">Fallstudien</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a class="button sp-nav-cta" href="#bedarfscheck">Bedarfscheck starten</a></nav>
+<nav aria-label="Hauptnavigation" id="nav"><a href="#biottos-rundgang">360° &amp; Preise</a><a href="/fallstudien/">Fallstudien</a><a href="#angebot">Websites</a><a href="#sprachen">Sprachen</a><a href="#bedarfscheck">Bedarfscheck</a><a class="button sp-nav-cta" href="#kennenlernen" data-open-booking>Termin buchen</a></nav>
 <button aria-controls="nav" aria-expanded="false" id="menu">Menü</button>
 </header>
 
@@ -302,6 +303,7 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
   <div class="sp-copy">
     <h1 id="sp-title">Ich mache Kompliziertes einfach.</h1>
     <p class="sp-intro">Ich bin Sepp. Mit individuellen Websites, Software, Automatisierungen und virtuellen 360°-Rundgängen mache ich Ihren Arbeitsalltag einfacher. Wir klären gemeinsam, was Sie wirklich brauchen. Ich richte die passende Lösung ein und zeige Ihnen persönlich, wie sie funktioniert.</p>
+    <div class="sp-booking-actions"><a class="button" href="#kennenlernen" data-open-booking>Kostenloses Erstgespräch buchen</a><small>30 Minuten · unverbindlich</small></div>
   </div>
   <div id="bedarfscheck" style="min-width:0;scroll-margin-top:6rem"><salisepp-bedarf id="salisepp-potenzial" einstieg-im-hero><a class="sp-check-fallback" href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf></div>
 </section>
@@ -729,13 +731,14 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 
 <section class="booking-section wrap" id="kennenlernen">
 <details class="booking-details rendezvous" open>
-<summary><span><b>Erzählen Sie mir von Ihrer Idee</b><small>Ihr kostenloses Erstgespräch mit Sepp</small></span><span class="booking-toggle" aria-hidden="true">+</span></summary>
+<summary><span><b>Kostenloses Erstgespräch buchen</b><small>30 Minuten mit Sepp – einfach Wunschtermin auswählen</small></span><span class="booking-toggle" aria-hidden="true">+</span></summary>
 <div class="booking-shell">
 <div id="booking-start" class="meeting-scene">
 <div class="meeting-portrait"><div class="meeting-orbit" aria-hidden="true"></div><img src="assets/sepp-rotes-hemd.jpg" alt="Josef «Sepp» Zehnder" width="1536" height="1533" loading="lazy"/><div class="meeting-signature"><span>Persönlich mit</span><strong>Sepp</strong></div><span class="meeting-duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>30 Minuten für Ihre Idee</span></div>
-<div class="meeting-copy"><p class="meeting-eyebrow">EIN GUTER ANFANG</p><h3>Gute Ideen beginnen<br/>mit einem <em>Gespräch.</em></h3><p>Sie erzählen. Ich höre zu. Ich helfe Ihnen herauszufinden, was Ihre Website oder personalisierte Software können soll.</p><div class="meeting-facts"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c2 3 3 4 6 6l2-3 5 2v4c0 2-2 3-4 2C9 19 5 15 3 7c-1-2 0-4 2-4Z"/></svg>Ich rufe Sie an</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Kostenlos &amp; unverbindlich</span></div><button aria-controls="calendly-embed" aria-expanded="false" class="meeting-button" id="load-calendar" type="button"><span>Ihren Termin finden</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><p class="meeting-note">Sie wählen die Zeit und hinterlassen Ihre Telefonnummer. Beim Öffnen wird Calendly geladen.</p></div>
+<div class="meeting-copy"><p class="meeting-eyebrow">EIN GUTER ANFANG</p><h3>Ihr Termin in wenigen Klicks.</h3><p>Wählen Sie einen freien Termin, tragen Sie Ihre Kontaktdaten ein und bestätigen Sie die Buchung. Wir besprechen gemeinsam, was Ihren Arbeitsalltag einfacher macht.</p><div class="meeting-facts"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c2 3 3 4 6 6l2-3 5 2v4c0 2-2 3-4 2C9 19 5 15 3 7c-1-2 0-4 2-4Z"/></svg>30 Minuten persönlich</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Kostenlos &amp; unverbindlich</span></div><button aria-controls="calendly-embed" aria-expanded="false" class="meeting-button" id="load-calendar" type="button"><span>Freien Termin auswählen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><p class="meeting-note">Beim Öffnen wird der Calendly-Kalender geladen. Die Gesprächsart und Bestätigung finden Sie bei der Buchung.</p></div>
 </div>
-<div hidden id="calendly-embed"></div><p id="booking-status" role="status"></p><a class="booking-direct" href="https://calendly.com/sepp-salisepp/30min" rel="noopener" target="_blank">Kalender in neuem Tab öffnen <svg class="inline-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<div hidden id="calendly-embed"></div><p id="booking-status" role="status"></p><a class="booking-direct" href="https://calendly.com/sepp-salisepp/30min" rel="noopener" target="_blank">Direkt bei Calendly buchen <svg class="inline-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<p class="sp-teams-note">Sie möchten das Gespräch über Microsoft Teams führen? <a href="mailto:sepp@salisepp.ch?subject=Erstgespr%C3%A4ch%20via%20Microsoft%20Teams&amp;body=Guten%20Tag%20Sepp%2C%0Aich%20m%C3%B6chte%20unser%20Erstgespr%C3%A4ch%20%C3%BCber%20Microsoft%20Teams%20f%C3%BChren.%0AMein%20Wunschtermin%3A%20">Teams-Gespräch anfragen</a>. Ich bestätige Ihnen den Termin und sende Ihnen den Zugangslink separat.</p>
 </div>
 </details>
 </section>
@@ -762,9 +765,8 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 
 </footer>
 
-<script src="studio.js?v=20261203-callback">
-
-</script>
+<script src="studio.js?v=20261203-callback"></script>
+<script>(function(){document.querySelectorAll("[data-open-booking]").forEach(function(link){link.addEventListener("click",function(){var details=document.querySelector("#kennenlernen .booking-details");var button=document.getElementById("load-calendar");var host=document.getElementById("calendly-embed");if(details)details.open=true;if(button&&host&&host.hidden&&!button.disabled)button.click();});});})();</script>
 
 <script src="experience.js?v=20261116"></script>
 <script src="choice-experience.js?v=20261118"></script>
