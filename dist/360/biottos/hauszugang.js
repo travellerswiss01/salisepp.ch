@@ -243,7 +243,13 @@
     roomView.replaceChildren();
   }
   function discardHouse(){
-    tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
+    tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomView.removeAttribute('aria-busy');roomStops.hidden=true;title.removeAttribute('aria-live');title.removeAttribute('aria-atomic');dlg.classList.remove('has-rooms');
+  }
+  function describeRoomNavigation(scenes,index,language,words){
+    const name=i=>scenes[i] ? (scenes[i].names[language]||scenes[i].names.de) : '';
+    const current=name(index), previous=name(index-1), next=name(index+1);
+    return {heading:current+' · '+(index+1)+' / '+scenes.length,
+      previous:words[3]+(previous?': '+previous:''), next:words[4]+(next?': '+next:'')};
   }
   function activateHouse(content,loadRoom){
     const poster = window.biottosShowroomPoster;
@@ -251,20 +257,35 @@
     if(!scenes.length)return;
     houseIndex=0;title.textContent=sceneCopy()[5];
     roomView.hidden=false;roomStops.hidden=false;roomStops.setAttribute('aria-label',sceneCopy()[5]);dlg.classList.add('has-rooms');
+    title.setAttribute('aria-live','polite');title.setAttribute('aria-atomic','true');
+    const roomList=document.createElement('div');roomList.className='private-room-list';
     const choose=(label,i,isScene)=>{
-      const btn=document.createElement('button');btn.type='button';btn.textContent=label;
-      if(isScene)btn.dataset.idx=String(i);
-      btn.addEventListener('click',()=>showScene(isScene?i:houseIndex+i)); roomStops.append(btn);return btn;
+      const btn=document.createElement('button');btn.type='button';
+      if(isScene){btn.textContent=label;btn.dataset.idx=String(i);roomList.append(btn);}
+      else {
+        btn.className='private-room-step';
+        const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');
+        arrow.className='private-room-arrow';arrow.textContent=(i<0)!==(lang()==='ar')?'‹':'›';
+        const word=document.createElement('span');word.className='private-room-step-word';word.textContent=label;
+        btn.append(arrow,word);roomStops.append(btn);
+      }
+      btn.addEventListener('click',()=>showScene(isScene?i:houseIndex+i));return btn;
     };
-    const prev=choose('‹ '+sceneCopy()[3],-1,false);
+    const prev=choose(sceneCopy()[3],-1,false);
+    roomStops.append(roomList);
     for(const [i,s] of scenes.entries())choose(s.names[lang()]||s.names.de,i,true);
-    const next=choose(sceneCopy()[4]+' ›',1,false);
+    const next=choose(sceneCopy()[4],1,false);
     let roomState = 'idle', preferSafeRender=false;
     async function showScene(i){
       if(i<0||i>=scenes.length||!dlg.open)return;
       if(i===houseIndex && (roomState==='loading'||roomState==='photo-loading'||roomState==='ready')) return;
       tearDownImage();houseIndex=i;roomState='loading';
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
+      const nav=describeRoomNavigation(scenes,i,lang(),sceneCopy());
+      title.textContent=nav.heading;
+      prev.setAttribute('aria-label',nav.previous);prev.title=nav.previous;
+      next.setAttribute('aria-label',nav.next);next.title=nav.next;
+      roomView.setAttribute('aria-busy','true');
       let selectedStop;
       for(const btn of roomStops.querySelectorAll('[data-idx]')){
         const selected=Number(btn.dataset.idx)===i;
@@ -273,10 +294,10 @@
         else btn.removeAttribute('aria-current');
       }
       // Reveal the selected room within its strip without moving the dialog.
-      if(selectedStop && roomStops.scrollWidth>roomStops.clientWidth){
-        const strip=roomStops.getBoundingClientRect(),stop=selectedStop.getBoundingClientRect();
+      if(selectedStop && roomList.scrollWidth>roomList.clientWidth){
+        const strip=roomList.getBoundingClientRect(),stop=selectedStop.getBoundingClientRect();
         const left=stop.left<strip.left?stop.left-strip.left:stop.right>strip.right?stop.right-strip.right:0;
-        if(left)roomStops.scrollBy({left,behavior:'auto'});
+        if(left)roomList.scrollBy({left,behavior:'auto'});
       }
       const stage=document.createElement('div');stage.className='private-room-canvas';stage.style.backgroundColor='#18271e';
       // Set the budget once for this room. Never switch resolution during a gesture.
@@ -289,7 +310,7 @@
       const controller=new AbortController();mediaAbort=controller;
       const fail=()=>{
         if(mediaAbort!==controller||!dlg.open||!['loading','photo-loading'].includes(roomState))return;
-        roomState='failed';clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
+        roomState='failed';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
         const retry=document.createElement('button');retry.type='button';
         retry.textContent=lang()==='de'?'Raum erneut laden':'Try again';
         retry.style.cssText='display:block;margin:10px auto 0;min-height:44px;padding:4px 12px;border-radius:8px';
@@ -331,7 +352,7 @@
           };
           img.addEventListener('load',()=>{
             if(!photoPending())return;
-            clearTimeout(mediaTimer);roomState='photo';stage.dataset.still='1';stage.append(img);
+            clearTimeout(mediaTimer);roomState='photo';roomView.setAttribute('aria-busy','false');stage.dataset.still='1';stage.append(img);
             if (isShowroom) poster.mount(stage, null, controller.signal);
             if(lang()==='de'||personalDemo){
               feedback.className='private-room-feedback private-room-caption';
@@ -361,7 +382,7 @@
           mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,...view,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
           mediaViewer.on('load',()=>{
             if (mediaAbort!==controller||photoOnly||controller.signal.aborted) return;
-            roomState='ready';clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';
+            roomState='ready';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';
             if (isShowroom) poster.mount(stage,mediaViewer,controller.signal);
           });
           mediaViewer.on('error',showPhoto);
