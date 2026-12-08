@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../dist/360/biottos/freigabe/freigabe.js', import.meta.url), 'utf8');
 const week = 7 * 86400000;
 
-function testForm({ validLink = true, active = false, expired = false, rejectOwner = false, outcomes = [] } = {}) {
+function testForm({ validLink = true, active = false, expired = false, rejectOwner = false, outcomes = [], manage = false } = {}) {
   const token = randomBytes(32).toString('base64url');
   const fixturePin = randomBytes(8).toString('hex').toUpperCase();
   const salt = randomBytes(16), iv = randomBytes(12);
@@ -24,13 +24,15 @@ function testForm({ validLink = true, active = false, expired = false, rejectOwn
     active, startsAt: active || expired ? durationStart : null,
     expiresAt: active || expired ? durationStart + week : null,
   };
+  if (manage) state.revoked=[];
   const calls = [], handlers = {}, ui = {}, observations = [];
   let displayedFrames = 0, clock = Date.now();
   class TestDate extends Date { static now() { return clock; } }
   function control(id) {
     const events = {};
     return ui[id] ||= {
-      hidden: ['approval','retry','device-test'].includes(id), value: '', textContent: '', events, disabled: false,
+      hidden: ['approval','retry','device-test','guest-keys','revoke-confirmation'].includes(id),
+      value: id==='guest-slot'?'1':id==='guest-language'?'fr':'', textContent: '', events, disabled: false,
       addEventListener(kind, handler) { events[kind] = handler; },
       setAttribute() {}, removeAttribute() {}, focus() {},
       append(node) {
@@ -54,7 +56,10 @@ function testForm({ validLink = true, active = false, expired = false, rejectOwn
     };
   }
   const path = '/360/biottos/freigabe/';
-  const location = { pathname:path, protocol:'https:', hash:validLink ? '#aktivieren=' + token : '#invalid' };
+  let draft;
+  const location = { pathname:path, origin:'https://www.salisepp.ch',protocol:'https:', hash:validLink ? '#aktivieren=' + token : '#invalid',
+    assign(uri){draft=new URL(uri);}
+  };
   const fetch = async (url, options) => {
     calls.push(url);
     assert.equal(options.redirect, 'error');
@@ -70,6 +75,11 @@ function testForm({ validLink = true, active = false, expired = false, rejectOwn
     if (url === '/api/haus-freigabe?action=activate') {
       assert.deepEqual(JSON.parse(options.body), { contentKey:contentKey.toString('base64url') });
       state = { active:true, startsAt:durationStart, expiresAt:durationStart+week };
+    } else if (url === '/api/haus-freigabe?action=revoke') {
+      assert.ok(manage);
+      const {slot}=JSON.parse(options.body);
+      assert.ok(slot >= 1 && slot <= 5);
+      if (!state.revoked.includes(slot)) state.revoked.push(slot);
     } else {
       assert.equal(url, '/api/haus-freigabe?action=status');
       assert.deepEqual(JSON.parse(options.body), {});
@@ -80,7 +90,7 @@ function testForm({ validLink = true, active = false, expired = false, rejectOwn
     window: { isSecureContext:true }, location, document:{ getElementById:control, createElement:()=>({}) },
     history: { replaceState(_state, _title, newPath) { assert.equal(newPath,path); location.hash=''; } },
     addEventListener(name, handler) { handlers[name]=handler; },
-    fetch, TextEncoder, TextDecoder, Uint8Array, atob, btoa, AbortController, crypto:webcrypto, Intl, Date:TestDate,
+    fetch, URL, TextEncoder, TextDecoder, Uint8Array, atob, btoa, AbortController, crypto:webcrypto, Intl, Date:TestDate,
     matchMedia:()=>({matches:true}), navigator:{maxTouchPoints:5},
     setTimeout(resolve,delay){ clock+=delay; return setImmediate(resolve); },
   };
@@ -88,6 +98,7 @@ function testForm({ validLink = true, active = false, expired = false, rejectOwn
   handlers.DOMContentLoaded();
   return {
     ui, calls, location, fixturePin, observations, displayedFrames:()=>displayedFrames, close:handlers.pagehide,
+    draft:()=>draft, validToken(slot){return createHmac('sha256',token).update('salisepp-haus-20261204:person:'+slot).digest('base64url');},
     async submit(pin) {
       ui.pin.value = pin;
       await ui.approval.events.submit({preventDefault(){}});
@@ -106,6 +117,27 @@ test('access form scrubs the personal fragment before the first request and only
     else if (options.expired) assert.match(f.ui.status.textContent,/sind abgelaufen/);
     else assert.match(f.ui.status.textContent,/ungültig oder abgelaufen/);
   }
+});
+
+test('owner prepares a French invitation and revokes only the confirmed numbered link',async()=>{
+  const f=testForm({active:true,manage:true});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.ui['guest-keys'].hidden,false);
+  f.ui['guest-slot'].value='3';f.ui['guest-slot'].events.change();
+  await f.ui['prepare-email'].events.click();
+  assert.equal(f.draft().protocol,'mailto:');
+  assert.match(f.draft().searchParams.get('subject'),/invitation/);
+  assert.ok(f.draft().searchParams.get('body').includes('?lang=fr#einladung='+f.validToken(3)));
+  f.ui['revoke-key'].events.click();
+  assert.equal(f.ui['revoke-confirmation'].hidden,false);
+  f.ui['cancel-revoke'].events.click();
+  assert.ok(!f.calls.some(url=>url.endsWith('=revoke')));
+  f.ui['revoke-key'].events.click();await f.ui['confirm-revoke'].events.click();
+  assert.equal(f.ui['prepare-email'].disabled,true);
+  assert.match(f.ui['key-status'].textContent,/Link 3 ist widerrufen/);
+  f.ui['guest-slot'].value='2';f.ui['guest-slot'].events.change();
+  assert.equal(f.ui['prepare-email'].disabled,false);
+  assert.equal(f.calls.filter(url=>url.endsWith('=revoke')).length,1);
 });
 
 test('wrong PIN stays local; valid PIN releases correct derived key once and shows the expiry', async () => {

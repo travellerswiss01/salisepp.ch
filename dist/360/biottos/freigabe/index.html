@@ -23,6 +23,20 @@
       <button type="submit" id="submit">Hauslinks für sieben Tage freischalten</button>
     </form>
     <button type="button" id="retry" hidden>Freigabe erneut prüfen</button>
+    <section id="guest-keys" aria-labelledby="guest-keys-title" hidden>
+      <h2 id="guest-keys-title">Persönliche Gastlinks</h2>
+      <label for="guest-slot">Gastlink auswählen</label>
+      <select id="guest-slot"><option value="1">Link 1</option><option value="2">Link 2</option><option value="3">Link 3</option><option value="4">Link 4</option><option value="5">Link 5</option></select>
+      <label for="guest-language">Sprache der Einladung</label>
+      <select id="guest-language"><option value="fr">Français</option><option value="de">Deutsch</option><option value="en">English</option></select>
+      <p id="key-status" role="status"></p>
+      <button type="button" id="prepare-email">E-Mail für diesen Gast vorbereiten</button>
+      <button type="button" id="revoke-key">Diesen Gastlink widerrufen</button>
+      <p id="revoke-confirmation" hidden><span id="revoke-description"></span>
+        <button type="button" id="confirm-revoke">Gastlink endgültig sperren</button>
+        <button type="button" id="cancel-revoke">Abbrechen</button>
+      </p>
+    </section>
     <section id="device-test" aria-label="Test der fünf Zugänge" hidden>
       <button type="button" id="run-test">Die fünf Links auf diesem Gerät testen</button>
       <p id="test-status" role="status" aria-live="polite"></p>
