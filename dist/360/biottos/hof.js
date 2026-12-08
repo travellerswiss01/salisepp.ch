@@ -43,7 +43,7 @@ if(doorGuide&&window.biottosPrivateDoorPin){doorGuide.hidden=false;doorGuide.tex
 };}
 const hashStop=location.hash.match(/^#station-(\d+)$/);
 const initStop=goToDoor?doorIndex:hashStop?Math.min(last,Number(hashStop[1])):0;
-let current=initStop, busy=true;
+let current=initStop, busy=true, loadFailed=false;
 const pano=$('panorama');
 const touchScreen=matchMedia('(pointer: coarse)').matches;
 if(touchScreen)pano.setAttribute('data-tour-mobile-render','');
@@ -386,7 +386,19 @@ function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;a
 if(typeof ResizeObserver==='function')new ResizeObserver(measureView).observe(pano);
 else window.addEventListener('resize',measureView);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBottle();else measureView()});
-function go(i,fromFloor=false){cancelBottle();if(i<0||i>=names.length||busy)return;if(current===i){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return}const [yaw,pitch]=starts[i];const backward=fromFloor&&i<current;const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov)}
+function go(i,fromFloor=false){
+ cancelBottle();
+ if(i<0||i>=names.length||(busy&&!loadFailed))return;
+ if(current===i&&!loadFailed){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return;}
+ const [yaw,pitch]=starts[i];
+ const backward=fromFloor&&i<current;
+ const reverse=backward&&floorMarks[route[i]].find(([to])=>to<route[i]);
+ // Pannellum may wait for its fade image before emitting scenechange.
+ // Mark loading immediately so the controls cannot accept discarded clicks.
+ busy=true;loadFailed=false;tourState('loading',t('loading'));alignArrows();
+ try{viewer.loadScene('s'+i,reverse?-26:pitch,reverse?reverse[1]:yaw,fov);}
+ catch{failTour();}
+}
 const controls = initTourControls({
   viewer, names, assetIndex, currentScene: () => current, navigate: go,
   ready: () => !busy, reducedMotion: reduced
@@ -404,11 +416,18 @@ function update(i) {
 }
 update(initStop);
 const feedback=$('feedback');
-function tourState(state,text=''){feedback.dataset.state=state;feedback.textContent=text;if(state==='ready')document.body.dataset.tourStarted='1'}
-viewer.on('scenechange',id=>{cancelBottle();busy=true;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
-viewer.on('load',()=>{busy=false;tourState('ready');alignArrows()});
-viewer.on('error',()=>{cancelBottle();busy=true;tourState('failed',t('error'));alignArrows()});
-$('panorama').addEventListener('webglcontextlost',()=>{cancelBottle();busy=true;tourState('failed',t('error'))},true);
+function tourState(state,text=''){
+ feedback.dataset.state=state;feedback.textContent=text;
+ pano.setAttribute('aria-busy',String(state==='loading'));
+ controls.renderScene(current,state);
+ mapButtons.forEach(button=>{button.disabled=state==='loading';});
+ if(state==='ready')document.body.dataset.tourStarted='1';
+}
+viewer.on('scenechange',id=>{cancelBottle();busy=true;loadFailed=false;tourState('loading',t('loading'));update(Number(id.slice(1)));alignArrows()});
+viewer.on('load',()=>{busy=false;loadFailed=false;tourState('ready');alignArrows()});
+function failTour(){cancelBottle();busy=true;loadFailed=true;tourState('failed',t('error'));alignArrows();}
+viewer.on('error',failTour);
+$('panorama').addEventListener('webglcontextlost',failTour,true);
 $('cart').onclick=()=>{setMenu(false);showCart()};
 // Shopify disallows framing. Keep checkout usable when this tour is embedded.
 $('checkout').target='_blank';$('checkout').rel='noopener noreferrer';
@@ -461,5 +480,7 @@ $('add').onclick=()=>{if(!$('product').open||n>=max)return;n=Math.min(max,n+(Num
 function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('total').textContent=n?t('subtotal')+': CHF '+(n*36.90).toFixed(2):'';$('remove').hidden=$('checkout').hidden=!n;if(n)$('checkout').href='https://biottoslaedeli.myshopify.com/cart/53952274071818:'+n;if(!$('basket').open)$('basket').showModal()}
 $('remove').onclick=()=>{n=0;sync();showCart()};document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());sync();
 // Start only after all listeners and controls have been registered.
-viewer.loadScene('s'+initStop,goToDoor?doorView.pitch:starts[initStop][1],goToDoor?doorView.yaw:starts[initStop][0],goToDoor?Math.min(fov,65):fov);
+tourState('loading',t('loading'));
+try{viewer.loadScene('s'+initStop,goToDoor?doorView.pitch:starts[initStop][1],goToDoor?doorView.yaw:starts[initStop][0],goToDoor?Math.min(fov,65):fov);}
+catch{failTour();}
 if(viewer.isLoaded()){busy=false;tourState('ready');alignArrows()}

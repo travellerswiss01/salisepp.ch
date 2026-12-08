@@ -29,3 +29,8 @@ button:disabled { opacity: .65; cursor: wait; }
 #preview iframe { display: block; width: 100%; height: 22rem; height: min(60svh, 28rem); border: 0; }
 #test-results { padding-inline-start: 1.5rem; }
 #test-results li { margin: .4rem 0; }
+#guest-keys {margin-block:1.5rem;padding-block:1rem;border-block:1px solid #cfd6d0}
+#guest-keys select{display:block;width:100%;min-height:2.8rem;margin:.3rem 0 .7rem;padding:.35rem .65rem;font:inherit;color:inherit;background:#fff}
+#guest-keys button{margin-block:.2rem}
+#revoke-key,#cancel-revoke{color:#263f30;background:#eff3ed}
+#confirm-revoke{background:#852d27}

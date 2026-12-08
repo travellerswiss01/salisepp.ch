@@ -1,0 +1,9 @@
+#pilot-metrics{margin:1.5rem 0 0;padding:1rem;border:1px solid #c8d4cc;border-radius:.75rem;color:#172a23;background:#f7faf8}
+#pilot-metrics[hidden]{display:none}
+#pilot-metrics h2{font-size:1.2rem;margin:0 0 .35rem}
+#pilot-metrics p{margin:.25rem 0 .75rem}
+#pilot-metrics .pilot-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#pilot-metrics .pilot-actions button{min-width:44px;min-height:44px;padding:.4rem .75rem}
+#pilot-metrics table{width:100%;border-collapse:collapse;margin-top:.75rem;font-variant-numeric:tabular-nums}
+#pilot-metrics :is(th,td){padding:.45rem .35rem;text-align:left;border-bottom:1px solid #c8d4cc}
+#pilot-metrics :is(th,td):not(:first-child){text-align:right}

@@ -16,7 +16,7 @@ export async function forwardHouseRequest(request, action) {
   const fetchSite = request.headers.get('Sec-Fetch-Site');
   if (url.origin !== siteOrigin || (origin !== siteOrigin && !(origin === 'null' && fetchSite === 'same-origin')) ||
       (fetchSite && fetchSite !== 'same-origin')) return fail(403);
-  if (!['activate', 'status', 'redeem'].includes(action)) return fail(400);
+  if (!['activate', 'status', 'redeem', 'revoke', 'check'].includes(action)) return fail(400);
   const credential = request.headers.get('X-Salisepp-Haus') || '';
   if (!/^Bearer [A-Za-z0-9_-]{43}$/.test(credential)) return fail(403);
   if (request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json') return fail(415);
@@ -34,10 +34,11 @@ export async function forwardHouseRequest(request, action) {
   if (!(type.startsWith('application/json') || (action === 'redeem' && type === 'application/octet-stream'))) return fail(503);
   const outgoing = new Headers(safeHeaders);
   outgoing.set('Content-Type', type);
-  if (action === 'redeem') {
+  if (action === 'redeem' || action === 'check') {
     const expires = remote.headers.get('X-Invite-Expires') || '';
     if (!/^\d{13}$/.test(expires) || Number(expires) <= Date.now()) return fail(403);
     outgoing.set('X-Invite-Expires', expires);
+    if (action === 'redeem' && remote.headers.get('X-Invite-Recheck') === '1') outgoing.set('X-Invite-Recheck','1');
   }
   return new Response(remote.body, { status: 200, headers: outgoing });
 }

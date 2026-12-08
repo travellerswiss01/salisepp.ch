@@ -1,5 +1,6 @@
 import { forwardHouseRequest } from '../_lib/house-invitations.js';
 
 export function onRequest({ request }) {
-  return forwardHouseRequest(request, new URL(request.url).search ? null : 'redeem');
+  const query = new URL(request.url).search;
+  return forwardHouseRequest(request, query === '' ? 'redeem' : query === '?action=check' ? 'check' : null);
 }

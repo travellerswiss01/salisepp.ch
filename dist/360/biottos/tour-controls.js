@@ -66,13 +66,24 @@ function initTourControls({viewer, names, assetIndex, currentScene, navigate, re
     }
   });
 
-  function renderScene(index) {
-    element('previous').disabled = index === 0;
-    element('next').disabled = index === last;
+  let sceneState = 'loading';
+  function renderScene(index, state = sceneState) {
+    sceneState = state;
+    const loading = state === 'loading';
+    controls.setAttribute('aria-busy', String(loading));
+    element('previous').disabled = loading || index === 0;
+    element('next').disabled = loading || index === last;
     label(element('previous'), t('prev') + (index > 0 ? ': ' + names[index - 1] : ''));
     label(element('next'), t('next') + (index < last ? ': ' + names[index + 1] : ''));
     element('tour-shop').hidden = index !== last;
-    thumbnails.forEach((button, i) => button.setAttribute('aria-current', i === index ? 'location' : 'false'));
+    thumbnails.forEach((button, i) => {
+      button.disabled = loading;
+      button.setAttribute('aria-current', i === index ? 'location' : 'false');
+    });
+    for (const id of ['left', 'right', 'up', 'down', 'zoom-in', 'zoom-out']) {
+      element('tour-' + id).disabled = state !== 'ready';
+    }
+    if (state !== 'ready') stopHold();
     revealCurrent();
   }
   element('previous').addEventListener('click', () => navigate(currentScene() - 1));
