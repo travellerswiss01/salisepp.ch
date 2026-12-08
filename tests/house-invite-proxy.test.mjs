@@ -28,9 +28,11 @@ test('fixed-origin relay preserves expiry and does not forward browser cookies',
   assert.equal(r.headers.get('X-Invite-Expires'), exp);
   assert.match(r.headers.get('Cache-Control'), /no-store/);
   assert.equal((await owner({ request:req('/api/haus-freigabe?action=status') })).status, 200);
+  assert.equal((await owner({ request:req('/api/haus-freigabe?action=revoke') })).status, 200);
+  assert.equal((await guest({ request:req('/api/haus-einladung?action=revoke') })).status, 400);
   assert.equal((await owner({ request:req('/api/haus-freigabe?action=redeem') })).status, 400);
   assert.equal((await guest({request:req('/api/haus-einladung',{Origin:'https://unrelated.example'})})).status,403);
-  assert.deepEqual(calls.map(s=>new URL(s).pathname), ['/redeem','/status']);
+  assert.deepEqual(calls.map(s=>new URL(s).pathname), ['/redeem','/status','/revoke']);
 });
 
 test('upstream redirects, unknown expiry and expired access never expose a body', async t => {

@@ -2,15 +2,17 @@
 (() => {
   'use strict';
   const invitePage = /^#einladung(?:=|$)/.test(location.hash);
-  let inviteToken = '', inviteExpires = 0, inviteTimer;
+  let inviteToken = '', inviteExpires = 0, inviteTimer, recheckTimer, recheckController;
+  let supportsRecheck = false;
   if (invitePage) {
+    document.documentElement.dataset.privateInvite = 'true';
     inviteToken = /^#einladung=([a-zA-Z0-9_-]{43})$/.exec(location.hash)?.[1] || '';
     history.replaceState(null, '', location.pathname + location.search);
   }
   const labels={
     de:['Haustür','Privater Rundgang','Gib das Passwort ein, um die Haustür zu öffnen.','Passwort','Öffnen','Schliessen','Das Passwort stimmt nicht.','Zugang momentan nicht verfügbar.','Geöffnet','Tür schliessen'],
     en:['Front door','Private tour','Enter the password to open the front door.','Password','Open','Close','That password is incorrect.','Access is unavailable right now.','Unlocked','Lock the door'],
-    fr:['Porte d’entrée','Visite privée','Saisis le mot de passe pour ouvrir la porte.','Mot de passe','Ouvrir','Fermer','Le mot de passe est incorrect.','Accès indisponible pour le moment.','Ouvert','Verrouiller la porte'],
+    fr:['Porte d’entrée','Visite privée','Saisissez votre mot de passe pour accéder à la visite.','Mot de passe','Ouvrir','Fermer','Le mot de passe est incorrect.','L’accès est momentanément indisponible.','Visite ouverte','Fermer la visite'],
     it:['Porta d’ingresso','Visita privata','Inserisci la password per aprire la porta.','Password','Apri','Chiudi','La password non è corretta.','Accesso non disponibile al momento.','Aperto','Blocca la porta'],
     es:['Puerta principal','Visita privada','Introduce la contraseña para abrir la puerta.','Contraseña','Abrir','Cerrar','La contraseña no es correcta.','El acceso no está disponible ahora.','Abierta','Cerrar con llave'],
     pt:['Porta de entrada','Visita privada','Introduz a palavra-passe para abrir a porta.','Palavra-passe','Abrir','Fechar','A palavra-passe está incorreta.','O acesso não está disponível de momento.','Aberta','Trancar a porta'],
@@ -35,6 +37,12 @@
   const shortGrant=shortAccess?(/^#schluessel=([A-Za-z0-9_-]{43})$/.exec(location.hash)?.[1]||''):'';
   if(shortAccess&&location.hash.startsWith('#schluessel'))history.replaceState(null,'',location.pathname+location.search);
   const individualKeyUrl=new URL(shortAccess?'haus-schluessel-thurtal-kurz.json':'haus-schluessel-thurtal.json',url);
+  const accessWords = {
+    de: {roomRetry:'Raum erneut laden', retry:'Erneut versuchen', pano:'360°-Ansicht', photo:'Fotoansicht', fallback:'Die 360°-Ansicht ist nicht verfügbar. Das Foto zeigt den Raum.', keys:'Mit den Pfeiltasten umsehen.', code:'Zugangscode oder Passwort', codeHint:'Gib deinen Zugangscode oder dein Passwort ein.', card:'Persönlicher Code', cardHint:'Gib den persönlichen Code von deiner Schlüsselkarte ein.', scan:'Scanne den QR-Code auf deiner Schlüsselkarte.', short:'Gib M und die fünf Ziffern deiner Schlüsselkarte ein.', invalid:'Dieser Zugangscode ist ungültig.', limit:'Zu viele Fehlversuche. Bitte versuche es später erneut.'},
+    fr: {roomRetry:'Recharger la pièce', retry:'Réessayer', pano:'Vue à 360°', photo:'Vue photo', fallback:'La vue à 360° est indisponible. Une photo de la pièce est affichée.', keys:'Utilisez les flèches du clavier pour regarder autour de vous.', code:'Code d’accès ou mot de passe', codeHint:'Saisissez votre code d’accès ou votre mot de passe.', card:'Code personnel', cardHint:'Saisissez le code personnel figurant sur votre carte d’accès.', scan:'Scannez le QR code figurant sur votre carte d’accès.', short:'Saisissez la lettre M suivie des cinq chiffres de votre carte.', invalid:'Ce code d’accès n’est pas valide.', limit:'Trop de tentatives. Veuillez réessayer plus tard.'},
+    en: {roomRetry:'Reload room', retry:'Try again', pano:'360° view', photo:'Photo view', fallback:'The 360° view is unavailable. A photo of the room is displayed.', keys:'Use the arrow keys to look around.', code:'Access code or password', codeHint:'Enter your access code or password.', card:'Personal code', cardHint:'Enter the personal code on your key card.', scan:'Scan the QR code on your key card.', short:'Enter M followed by the five digits on your key card.', invalid:'This access code is invalid.', limit:'Too many attempts. Please try again later.'}
+  };
+  const accessCopy = () => accessWords[lang()] || accessWords.en;
   const sceneWords={
     de:['Haus besichtigen','Innenansicht wird geladen …','Diese Ansicht konnte nicht geladen werden.','Vorher','Weiter','Innenrundgang'],
     en:['Explore the house','Loading interior view …','Could not load this view.','Back','Next','Interior tour'],
@@ -123,7 +131,7 @@
     }));
     request.textContent=rest[3];
   }
-  let mediaViewer, localUrls=[], mediaAbort, mediaTimer, houseIndex=0;
+  let mediaViewer, localUrls=[], mediaAbort, mediaTimer, houseIndex=0, cover, coverUrl, coverTimer, roomPreview;
   const sceneCopy=()=>sceneWords[lang()]||sceneWords.de;
   const inviteUnavailable = {
     de: 'Diese Einladung ist nicht mehr verfügbar. Bitte wenden Sie sich an die Person, die Ihnen den Link geschickt hat.',
@@ -139,6 +147,8 @@
     inviteToken = '';
     inviteExpires = 0;
     clearTimeout(inviteTimer);
+    clearTimeout(recheckTimer);supportsRecheck=false;
+    recheckController?.abort();recheckController=null;
   }
   function endInvitation() {
     clearInvitation();
@@ -159,18 +169,35 @@
     if (remaining <= 0) endInvitation();
     else inviteTimer = setTimeout(checkInviteExpiry, Math.min(remaining, 2147483647));
   }
-  async function inviteRequest(payload, signal) {
+  function scheduleRecheck() {
+    clearTimeout(recheckTimer);
+    if (supportsRecheck && inviteToken && !document.hidden) recheckTimer=setTimeout(recheckInvitation,60000);
+  }
+  async function recheckInvitation() {
+    if (!supportsRecheck || !inviteToken || !dlg.open || document.hidden || recheckController) return;
+    const controller=new AbortController();recheckController=controller;
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    try { await inviteRequest({},controller.signal,true); }
+    catch { if (recheckController===controller) endInvitation(); }
+    finally {
+      clearTimeout(timeout);
+      if (recheckController===controller) recheckController=null;
+      scheduleRecheck();
+    }
+  }
+  async function inviteRequest(payload, signal, check = false) {
     if (!inviteToken || (inviteExpires && Date.now() >= inviteExpires)) {
       endInvitation();
       throw Error();
     }
-    const res = await fetch('/api/haus-einladung', {
+    const res = await fetch('/api/haus-einladung'+(check?'?action=check':''), {
       method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit',
       cache: 'no-store', referrerPolicy: 'no-referrer', signal,
       headers: { 'X-Salisepp-Haus': 'Bearer ' + inviteToken, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
     if (signal.aborted || !dlg.open) throw Error();
+    if (res.status >= 500 || res.status === 429) throw Error();
     const expires = Number(res.headers.get('X-Invite-Expires'));
     if (!res.ok || !Number.isSafeInteger(expires) || expires <= Date.now()) {
       endInvitation();
@@ -178,6 +205,9 @@
     }
     inviteExpires = inviteExpires ? Math.min(expires, inviteExpires) : expires;
     checkInviteExpiry();
+    if (!check && res.headers.get('X-Invite-Recheck') === '1') {
+      supportsRecheck=true;scheduleRecheck();
+    }
     return res;
   }
   async function loadSealedRoom(id, aes, signal) {
@@ -188,9 +218,49 @@
     if (raw.byteLength < 30 || raw.byteLength > 14 * 1024 * 1024) throw Error();
     return crypto.subtle.decrypt({name: 'AES-GCM', iv: raw.slice(0,12), additionalData: bytes('biottos:private-room:' + id)}, aes, raw.slice(12));
   }
-  async function loadInvitedRoom(id, signal) {
+  async function readRoomResponse(response, onFront) {
+    if(!onFront || !response.body?.getReader)return response.arrayBuffer();
+    const reader=response.body.getReader(), header=new Uint8Array(28);
+    let headerBytes=0, written=0, pack, frontEnd, shown=false;
+    try{
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        let bytes=value;
+        if(!pack){
+          const n=Math.min(header.length-headerBytes,bytes.length);
+          header.set(bytes.subarray(0,n),headerBytes);headerBytes+=n;
+          if(headerBytes<header.length)continue;
+          bytes=bytes.subarray(n);
+          const sizes=new DataView(header.buffer);
+          let total=header.length;
+          for(let side=0;side<7;side++){
+            const size=sizes.getUint32(side*4);
+            if(size<100 || total+size>14*1024*1024)throw Error('Invalid room size');
+            total+=size;
+          }
+          frontEnd=header.length+sizes.getUint32(0);
+          pack=new Uint8Array(total);pack.set(header);written=header.length;
+        }
+        if(written+bytes.length>pack.length)throw Error('Invalid room size');
+        pack.set(bytes,written);written+=bytes.length;
+        if(!shown && written>=frontEnd && written<pack.length && pack[28]===255 && pack[29]===216){
+          shown=true;
+          onFront(new Blob([pack.subarray(28,frontEnd)],{type:'image/jpeg'}));
+        }
+      }
+      if(!pack || written!==pack.length)throw Error('Incomplete room');
+      return pack.buffer;
+    }catch(err){
+      pack?.fill(0);
+      await reader.cancel().catch(()=>{});
+      throw err;
+    }finally{reader.releaseLock();}
+  }
+  async function loadInvitedRoom(id, signal, onFront) {
     const res = await inviteRequest({scene: id}, signal);
-    return res.arrayBuffer();
+    if(res.headers.get('Content-Type')?.split(';')[0]!=='application/octet-stream')throw Error();
+    return readRoomResponse(res,onFront);
   }
   let directExpires = 0, directTimer, pendingLogout;
   function directRequest(payload, signal, keepalive = false) {
@@ -218,7 +288,7 @@
     }
     directTimer = setTimeout(checkDirectExpiry, Math.min(remaining, 2147483647));
   }
-  async function loadDirectRoom(id, signal) {
+  async function loadDirectRoom(id, signal, onFront) {
     checkDirectExpiry();
     if (!directExpires) throw Error();
     const res = await directRequest({scene: id}, signal);
@@ -234,37 +304,121 @@
     if (!Number.isSafeInteger(expires) || expires <= Date.now()) throw Error();
     directExpires = Math.min(directExpires, expires);
     checkDirectExpiry();
-    return res.arrayBuffer();
+    return readRoomResponse(res,onFront);
   }
-  function tearDownImage(){
+  function removeCover(){
+    clearTimeout(coverTimer);
+    cover?.remove();
+    if(coverUrl&&!localUrls.includes(coverUrl))URL.revokeObjectURL(coverUrl);
+    cover=coverUrl=null;
+  }
+  function holdRoomFrame(){
+    const still=roomView.querySelector('.private-room-still');
+    if(still){
+      removeCover();
+      cover=still;coverUrl=still.src;still.alt='';
+    }else if(mediaViewer&&roomView.querySelector('[data-rendered]')){
+      try{
+        const renderer=mediaViewer.getRenderer(), source=renderer.getCanvas();
+        const frame=document.createElement('canvas'), radians=Math.PI/180;
+        frame.width=source.width;frame.height=source.height;
+        // Read the freshly drawn WebGL frame before its drawing buffer is cleared.
+        renderer.render(mediaViewer.getPitch()*radians,mediaViewer.getYaw()*radians,mediaViewer.getHfov()*radians,{});
+        frame.getContext('2d').drawImage(source,0,0);
+        removeCover();cover=frame;
+      }catch{/* The loading state also works when the renderer cannot provide a frame. */}
+    }
+    if(!cover&&roomPreview?.complete&&roomPreview.naturalWidth){
+      cover=roomPreview;coverUrl=roomPreview.src;
+    }
+    if(cover){
+      cover.setAttribute('aria-hidden','true');
+      cover.className='private-room-cover private-room-held';
+      if(cover instanceof HTMLCanvasElement)cover.classList.add('private-room-frame');
+      roomView.prepend(cover);
+    }
+  }
+  function tearDownImage(keepCover = false){
+    clearTimeout(coverTimer);
+    if(keepCover)holdRoomFrame();else removeCover();
     mediaAbort?.abort();mediaAbort=null;clearTimeout(mediaTimer);
     mediaViewer?.destroy();mediaViewer=null;
-    for(const url of localUrls)URL.revokeObjectURL(url);localUrls=[];
-    roomView.replaceChildren();
+    for(const url of localUrls)if(url!==coverUrl)URL.revokeObjectURL(url);
+    localUrls=[];roomPreview=null;
+    roomView.replaceChildren(...(cover?[cover]:[]));
   }
   function discardHouse(){
-    tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomStops.hidden=true;dlg.classList.remove('has-rooms');
+    dlg.querySelector('.private-visit-back')?.remove();
+    tearDownImage(); setPropertyVisible(false); roomStops.replaceChildren();roomView.hidden=true;roomView.removeAttribute('aria-busy');roomStops.hidden=true;title.removeAttribute('aria-live');title.removeAttribute('aria-atomic');dlg.classList.remove('has-rooms');
   }
+  function describeRoomNavigation(scenes,index,language,words){
+    const name=i=>scenes[i] ? (scenes[i].names[language]||scenes[i].names.de) : '';
+    const current=name(index), previous=name(index-1), next=name(index+1);
+    return {heading:current+' · '+(index+1)+' / '+scenes.length,
+      previous:words[3]+(previous?': '+previous:''), next:words[4]+(next?': '+next:'')};
+  }
+  // The older Biottos manifests appended these four connected stations after the rooms.
+  const entranceRoute=[
+    {name:'Haustür', view:{yaw:12,pitch:-8}, forward:{yaw:-172,pitch:3}},
+    {name:'Eingangstreppe', backward:{yaw:57,pitch:-12}, forward:{yaw:-155,pitch:2}},
+    {name:'Treppenabsatz', backward:{yaw:-115,pitch:-16}, forward:{yaw:-130,pitch:2}},
+    {name:'Oberer Flur', view:{yaw:10,pitch:-4}, backward:{yaw:104,pitch:-15}}
+  ];
   function activateHouse(content,loadRoom){
     const poster = window.biottosShowroomPoster;
     const scenes=content.scenes?.filter(s=>typeof s.id==='string'&&/^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id)&&typeof s.names?.de==='string').slice(0,8)||[];
     if(!scenes.length)return;
+    const entrance=scenes.findIndex((_,i)=>entranceRoute.every((step,j)=>scenes[i+j]?.names.de===step.name));
+    if(entrance>0)scenes.unshift(...scenes.splice(entrance,entranceRoute.length));
     houseIndex=0;title.textContent=sceneCopy()[5];
     roomView.hidden=false;roomStops.hidden=false;roomStops.setAttribute('aria-label',sceneCopy()[5]);dlg.classList.add('has-rooms');
+    title.setAttribute('aria-live','polite');title.setAttribute('aria-atomic','true');
+    const roomList=document.createElement('div');roomList.className='private-room-list';
     const choose=(label,i,isScene)=>{
-      const btn=document.createElement('button');btn.type='button';btn.textContent=label;
-      if(isScene)btn.dataset.idx=String(i);
-      btn.addEventListener('click',()=>showScene(isScene?i:houseIndex+i)); roomStops.append(btn);return btn;
+      const btn=document.createElement('button');btn.type='button';
+      if(isScene){btn.textContent=label;btn.dataset.idx=String(i);roomList.append(btn);}
+      else {
+        btn.className='private-room-step';
+        const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');
+        arrow.className='private-room-arrow';arrow.textContent=(i<0)!==(lang()==='ar')?'‹':'›';
+        const word=document.createElement('span');word.className='private-room-step-word';word.textContent=label;
+        btn.append(arrow,word);roomStops.append(btn);
+      }
+      btn.addEventListener('click',()=>showScene(isScene?i:houseIndex+i));return btn;
     };
-    const prev=choose('‹ '+sceneCopy()[3],-1,false);
+    const prev=choose(sceneCopy()[3],-1,false);
+    roomStops.append(roomList);
     for(const [i,s] of scenes.entries())choose(s.names[lang()]||s.names.de,i,true);
-    const next=choose(sceneCopy()[4]+' ›',1,false);
-    let roomState = 'idle', preferSafeRender=false;
-    async function showScene(i){
+    const next=choose(sceneCopy()[4],1,false);
+    const trail=[];
+    let departure;
+    const back=document.createElement('button');
+    back.type='button';back.hidden=true;back.className='private-visit-back';
+    lock.before(back);
+    back.addEventListener('click',()=>{
+      const visit=trail.at(-1);
+      if(visit)showScene(visit.index,false,visit);
+    });
+    let roomState = 'idle', preferSafeRender=false, preferPhoto=false, visibleRoom=-1;
+    async function showScene(i, retry = false, restore){
       if(i<0||i>=scenes.length||!dlg.open)return;
-      if(i===houseIndex && (roomState==='loading'||roomState==='photo-loading'||roomState==='ready')) return;
-      tearDownImage();houseIndex=i;roomState='loading';
+      if(!retry && i===houseIndex && ['loading','photo-loading','ready','photo'].includes(roomState)) return;
+      if(roomView.contains(document.activeElement))roomList.querySelector('[data-idx="'+i+'"]')?.focus({preventScroll:true});
+      const routeStep=entrance>=0?entranceRoute[i]:undefined;
+      const returning=visibleRoom===i+1&&visibleRoom<entranceRoute.length;
+      const arrival=(returning?routeStep?.backward:undefined)??routeStep?.view;
+      if(visibleRoom===houseIndex && (roomState==='ready'||roomState==='photo')){
+        departure={index:visibleRoom,view:mediaViewer ? {
+          yaw:mediaViewer.getYaw(),pitch:mediaViewer.getPitch(),hfov:mediaViewer.getHfov()
+        } : null};
+      }
+      tearDownImage(true);houseIndex=i;roomState='loading';
       prev.disabled=i===0;next.disabled=i===scenes.length-1;
+      const nav=describeRoomNavigation(scenes,i,lang(),sceneCopy());
+      title.textContent=nav.heading;
+      prev.setAttribute('aria-label',nav.previous);prev.title=nav.previous;
+      next.setAttribute('aria-label',nav.next);next.title=nav.next;
+      roomView.setAttribute('aria-busy','true');
       let selectedStop;
       for(const btn of roomStops.querySelectorAll('[data-idx]')){
         const selected=Number(btn.dataset.idx)===i;
@@ -273,56 +427,115 @@
         else btn.removeAttribute('aria-current');
       }
       // Reveal the selected room within its strip without moving the dialog.
-      if(selectedStop && roomStops.scrollWidth>roomStops.clientWidth){
-        const strip=roomStops.getBoundingClientRect(),stop=selectedStop.getBoundingClientRect();
+      if(selectedStop && roomList.scrollWidth>roomList.clientWidth){
+        const strip=roomList.getBoundingClientRect(),stop=selectedStop.getBoundingClientRect();
         const left=stop.left<strip.left?stop.left-strip.left:stop.right>strip.right?stop.right-strip.right:0;
-        if(left)roomStops.scrollBy({left,behavior:'auto'});
+        if(left)roomList.scrollBy({left,behavior:'auto'});
       }
       const stage=document.createElement('div');stage.className='private-room-canvas';stage.style.backgroundColor='#18271e';
       // Set the budget once for this room. Never switch resolution during a gesture.
-      if (personalDemo) {
+      if (personalDemo || matchMedia('(pointer: coarse)').matches) {
         stage.setAttribute('data-tour-mobile-render', '');
         if(preferSafeRender)stage.setAttribute('data-tour-safe-render','');
       }
       const feedback=document.createElement('div');feedback.className='private-room-feedback';feedback.setAttribute('role','status');
       feedback.textContent=sceneCopy()[1];roomView.append(stage,feedback);
+      const mode=document.createElement('button');
+      mode.type='button';mode.className='private-room-mode';mode.hidden=true;
+      roomView.append(mode);
       const controller=new AbortController();mediaAbort=controller;
+      const revealRoom=()=>{
+        if(visibleRoom!==i && departure){
+          if(restore===trail.at(-1) && restore)trail.pop();
+          else {
+            trail.push(departure);
+            if(trail.length>16)trail.shift();
+          }
+        }
+        const previous=trail.at(-1);
+        if(!previous && document.activeElement===back)roomList.querySelector('[aria-current=location]')?.focus({preventScroll:true});
+        back.hidden=!previous;
+        if(previous){
+          const label={de:'Zurück',fr:'Retour',en:'Back',it:'Indietro',es:'Volver',pt:'Voltar',tr:'Geri',ar:'رجوع'}[lang()]||'Back';
+          back.textContent='↶ '+label+' · '+(scenes[previous.index].names[lang()]||scenes[previous.index].names.de);
+        }
+        visibleRoom=i;
+        if(!cover?.classList.contains('private-room-held')||matchMedia('(prefers-reduced-motion: reduce)').matches){removeCover();return;}
+        stage.classList.add('private-room-entering');
+        const finish=()=>{
+          stage.classList.remove('private-room-entering');
+          removeCover();
+        };
+        stage.addEventListener('animationend',finish,{once:true,signal:controller.signal});
+        coverTimer=setTimeout(finish,240);
+      };
       const fail=()=>{
         if(mediaAbort!==controller||!dlg.open||!['loading','photo-loading'].includes(roomState))return;
-        roomState='failed';clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
+        roomState='failed';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
         const retry=document.createElement('button');retry.type='button';
-        retry.textContent=lang()==='de'?'Raum erneut laden':'Try again';
-        retry.style.cssText='display:block;margin:10px auto 0;min-height:44px;padding:4px 12px;border-radius:8px';
-        retry.addEventListener('click',()=>showScene(i),{once:true});
+        mode.hidden=true;
+        retry.textContent=accessCopy().roomRetry;
+        retry.addEventListener('click',()=>showScene(i,true),{once:true});
         feedback.append(retry);
       };
       try{
         const s=scenes[i];
         const isShowroom = !!poster && s.id === poster.scene;
         mediaTimer=setTimeout(()=>{fail();controller.abort();},20000);
-        const jpg=await loadRoom(s.id,controller.signal);
+        // While entering the first room, display its first complete face as the other
+        // six JPEGs arrive in the same authorized response. A previous view takes precedence.
+        const onFront=cover ? undefined : blob=>{
+          if(controller.signal.aborted || !dlg.open || cover)return;
+          const img=new Image(), url=URL.createObjectURL(blob);
+          const discard=()=>{if(coverUrl!==url)URL.revokeObjectURL(url);};
+          img.alt='';img.decoding='async';img.className='private-room-cover';
+          controller.signal.addEventListener('abort',discard,{once:true});
+          img.onerror=discard;
+          img.onload=()=>{
+            if(mediaAbort!==controller || controller.signal.aborted || !dlg.open || cover || roomState!=='loading'){discard();return;}
+            cover=img;coverUrl=url;roomView.prepend(img);
+          };
+          img.src=url;
+        };
+        const jpg=await loadRoom(s.id,controller.signal,onFront);
         if (invitePage) checkInviteExpiry();
         if (directExpires) checkDirectExpiry();
         if(mediaAbort!==controller||controller.signal.aborted||!dlg.open){new Uint8Array(jpg).fill(0);return;}
         const view=new DataView(jpg), order=['f','r','b','l','u','d','poster'];
-        if(view.byteLength<28||view.byteLength>14*1024*1024)throw Error();
-        let offset=28;
-        for(const [k,face] of order.entries()){
-          const len=view.getUint32(k*4,false);
-          if(len<100||offset+len>view.byteLength||view.getUint16(offset)!==0xffd8)throw Error();
-          localUrls.push(URL.createObjectURL(new Blob([new Uint8Array(jpg,offset,len)],{type:'image/jpeg'})));offset+=len;
-        }
-        new Uint8Array(jpg).fill(0);
-        stage.setAttribute('aria-label',s.names[lang()]||s.names.de);
+        try {
+          if(view.byteLength<28||view.byteLength>14*1024*1024)throw Error();
+          let offset=28;
+          for(let k=0;k<order.length;k++){
+            const len=view.getUint32(k*4,false);
+            if(len<100||offset+len>view.byteLength||view.getUint16(offset)!==0xffd8)throw Error();
+            localUrls.push(URL.createObjectURL(new Blob([new Uint8Array(jpg,offset,len)],{type:'image/jpeg'})));offset+=len;
+          }
+        } finally { new Uint8Array(jpg).fill(0); }
+        const name=s.names[lang()]||s.names.de;
+        stage.setAttribute('role','group');
+        stage.setAttribute('aria-label',name+' · '+accessCopy().keys);
+        const preview=document.createElement('img'), previewUrl=localUrls[isShowroom ? 1 : 6];
+        roomPreview=preview;
+        preview.alt='';preview.decoding='async';preview.className='private-room-cover';
+        const attachPreview=()=>{
+          if(mediaAbort!==controller||controller.signal.aborted||cover||!['loading','photo-loading'].includes(roomState))return;
+          cover=preview;coverUrl=previewUrl;
+          roomView.prepend(cover);
+        };
+        preview.addEventListener('load',attachPreview,{once:true,signal:controller.signal});
+        preview.src=previewUrl;
         let photoOnly=false;
-        const showPhoto=()=>{
+        const showPhoto=(fallback=true)=>{
           if(mediaAbort!==controller||controller.signal.aborted||!dlg.open||photoOnly)return;
           photoOnly=true;roomState='photo-loading';
-          if(personalDemo)preferSafeRender=true;
+          if(fallback)preferSafeRender=true;
+          if(!fallback||!cover)holdRoomFrame();
+          if(preview.complete&&preview.naturalWidth)attachPreview();
           delete stage.dataset.rendered;
           clearTimeout(mediaTimer);
           mediaViewer?.destroy();mediaViewer=null;stage.replaceChildren();
-          const img=document.createElement('img');img.className='private-room-still';img.alt=s.names[lang()]||s.names.de;
+          stage.removeAttribute('tabindex');stage.removeAttribute('aria-label');stage.removeAttribute('role');
+          const img=document.createElement('img');img.className='private-room-still';img.alt=name;img.decoding='async';
           feedback.className='private-room-feedback';feedback.textContent=sceneCopy()[1];feedback.hidden=false;
           const photoPending=()=>mediaAbort===controller&&!controller.signal.aborted&&dlg.open&&roomState==='photo-loading';
           const photoFailed=()=>{
@@ -331,25 +544,27 @@
           };
           img.addEventListener('load',()=>{
             if(!photoPending())return;
-            clearTimeout(mediaTimer);roomState='photo';stage.dataset.still='1';stage.append(img);
+            clearTimeout(mediaTimer);roomState='photo';roomView.setAttribute('aria-busy','false');stage.dataset.still='1';stage.append(img);
+            revealRoom();
             if (isShowroom) poster.mount(stage, null, controller.signal);
-            if(lang()==='de'||personalDemo){
+            mode.textContent=accessCopy().pano;mode.hidden=false;
+            if(fallback){
               feedback.className='private-room-feedback private-room-caption';
-              feedback.textContent=lang()==='de'?'Fotoansicht · 360° konnte nicht geladen werden.':'Photo view · 360° could not load.';feedback.hidden=false;
-              if(personalDemo){
-                const retry=document.createElement('button');retry.type='button';
-                retry.textContent=lang()==='de'?'360° erneut laden':'Retry 360°';
-                retry.style.cssText='display:block;margin:4px auto 0;min-height:44px;padding:4px 12px;border-radius:8px;pointer-events:auto';
-                retry.addEventListener('click',()=>showScene(i),{once:true});feedback.append(retry);
-              }
+              feedback.textContent=accessCopy().fallback;feedback.hidden=false;
             }else feedback.hidden=true;
           },{once:true,signal:controller.signal});
           img.addEventListener('error',photoFailed,{once:true,signal:controller.signal});
           mediaTimer=setTimeout(photoFailed,8500);
-          img.src=localUrls[isShowroom ? 1 : 6];
+          img.src=previewUrl;
         };
+        mode.addEventListener('click',()=>{
+          preferPhoto=!photoOnly;
+          if(preferPhoto)showPhoto(false);
+          else showScene(i,true);
+        });
         clearTimeout(mediaTimer);
-        mediaTimer=setTimeout(showPhoto,8500);
+        if(preferPhoto){showPhoto(false);return;}
+        mediaTimer=setTimeout(()=>showPhoto(),8500);
         stage.addEventListener('webglcontextlost', () => {
           queueMicrotask(showPhoto);
         }, {capture:true,signal:controller.signal});
@@ -357,14 +572,29 @@
           const mobile = matchMedia('(max-width:620px)').matches;
           const view = isShowroom
             ? {yaw:42, pitch:20, hfov:mobile ? 64 : 78}
-            : {yaw:Number(s.yaw)||0, pitch:Number(s.pitch)||0, hfov:mobile ? 70 : 94};
-          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,...view,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
+            : {yaw:Number(s.yaw)||0, pitch:Number(s.pitch)||0, ...arrival, hfov:mobile ? 70 : 94};
+          const hotSpots=[];
+          for(const [direction,point] of [[-1,routeStep?.backward],[1,routeStep?.forward]]){
+            if(!point)continue;
+            hotSpots.push({...point,type:'info',cssClass:'private-room-waypoint',createTooltipFunc:marker=>{
+              const shortcut=document.createElement('button');
+              shortcut.type='button';shortcut.tabIndex=-1;
+              shortcut.title=direction===1?nav.next:nav.previous;
+              shortcut.setAttribute('aria-label',shortcut.title);
+              shortcut.textContent=direction===1?'↑':'↓';
+              shortcut.addEventListener('click',event=>{event.stopPropagation();showScene(i+direction);},{signal:controller.signal});
+              marker.append(shortcut);
+            }});
+          }
+          mediaViewer=pannellum.viewer(stage,{type:'cubemap',cubeMap:localUrls.slice(0,6),autoLoad:true,showControls:false,showFullscreenCtrl:false,showZoomCtrl:false,mouseZoom:true,keyboardZoom:true,...view,...restore?.view,hotSpots,minHfov:43,maxHfov:105,friction:.17,escapeHTML:true});
           mediaViewer.on('load',()=>{
             if (mediaAbort!==controller||photoOnly||controller.signal.aborted) return;
-            roomState='ready';clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';
+            roomState='ready';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=true;stage.dataset.rendered='1';
+            revealRoom();
+            mode.textContent=accessCopy().photo;mode.hidden=false;
             if (isShowroom) poster.mount(stage,mediaViewer,controller.signal);
           });
-          mediaViewer.on('error',showPhoto);
+          mediaViewer.on('error',()=>showPhoto());
         } catch {showPhoto();}
       }catch{if(mediaAbort===controller&&!controller.signal.aborted)fail();}
     }
@@ -382,21 +612,30 @@
 
   let activeButton, attempt, normalFrontDoor = false;
   function reset(){clearDirectAccess();discardHouse();attempt?.abort();attempt=null;field.value=''; note.textContent=''; error.textContent='';field.removeAttribute('aria-invalid');form.hidden=false;panel.hidden=true;submit.disabled=false;submit.removeAttribute('aria-busy');title.textContent=copy()[1];}
-  function shut(){dlg.close();}
+  function shut(){
+    clearInvitation();reset();dlg.close();
+  }
   close.addEventListener('click',shut);
   lock.addEventListener('click',shut);
-  dlg.addEventListener('close',()=>{clearInvitation();reset();if(activeButton?.isConnected)activeButton.focus({preventScroll:true});activeButton=null;});
+  dlg.addEventListener('cancel',event=>{event.preventDefault();shut();});
+  dlg.addEventListener('close',()=>{
+    clearInvitation();reset();
+    if(activeButton?.isConnected)activeButton.focus({preventScroll:true});
+    activeButton=null;
+    if(invitePage)window.dispatchEvent(new Event('private-tour-closed'));
+  });
   function start(btn, frontDoor = false){
     if(dlg.open||document.querySelector('dialog[open]'))return;
     reset();
     normalFrontDoor = frontDoor && !personalDemo && !invitePage && !showroomEntry;
     const [,heading,hint,label,send,dismiss,,,,lockText]=copy();
     activeButton=btn;title.textContent=heading;helper.textContent=hint;field.labels[0].textContent=label;submit.textContent=send;close.setAttribute('aria-label',dismiss);lock.textContent=lockText;
-    if(normalFrontDoor && lang()==='de'){helper.textContent='Gib deinen Zugangscode oder dein Passwort ein.';field.labels[0].textContent='Zugangscode oder Passwort';}
-    if(individualAccess&&lang()==='de'){title.textContent='Dein privater Hausrundgang';helper.textContent='Gib den persönlichen Code von deiner Schlüsselkarte ein.';field.labels[0].textContent='Persönlicher Code';}
-    if(shortAccess&&lang()==='de')helper.textContent=shortGrant?'Gib den kurzen Code von deiner Schlüsselkarte ein.':'Bitte scanne den QR-Code auf deiner Schlüsselkarte.';
+    if(normalFrontDoor && accessWords[lang()]){helper.textContent=accessCopy().codeHint;field.labels[0].textContent=accessCopy().code;}
+    if(individualAccess && accessWords[lang()]){helper.textContent=accessCopy().cardHint;field.labels[0].textContent=accessCopy().card;}
+    if(shortAccess && accessWords[lang()])helper.textContent=shortGrant?accessCopy().short:accessCopy().scan;
     if (invitePage) {
       form.hidden = true; panel.hidden = false;
+      note.setAttribute('role','status');
       note.textContent = sceneCopy()[1]; lock.textContent = dismiss;
       dlg.showModal(); lock.focus({preventScroll:true});
       openInvitation();
@@ -407,19 +646,25 @@
   async function openInvitation() {
     const controller = new AbortController();
     attempt = controller;
-    const timeout = setTimeout(() => { if (attempt === controller) endInvitation(); }, 20000);
+    note.textContent=sceneCopy()[1];
+    const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       const res = await inviteRequest({}, controller.signal);
       const content = await res.json();
       if (attempt !== controller || !dlg.open) return;
       if (content.kind !== 'private-house' || typeof content.messages?.de !== 'string' ||
-          !content.scenes?.some(s => typeof s.names?.de === 'string' && /^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id))) throw Error();
+          !content.scenes?.some(s => typeof s.names?.de === 'string' && /^(?:[a-z0-9]{6,24}|[a-f0-9]{16}-boden)$/.test(s.id))) { endInvitation();return; }
       checkInviteExpiry();
       if (!inviteToken) return;
       note.textContent = content.messages[lang()] || content.messages.de;
       activateHouse(content, loadInvitedRoom);
     } catch {
-      if (attempt === controller) endInvitation();
+      if (attempt !== controller || !inviteToken || !dlg.open) return;
+      note.textContent=copy()[7];
+      const retry=document.createElement('button');
+      retry.type='button';retry.className='private-invite-retry';retry.textContent=accessCopy().retry;
+      retry.addEventListener('click',()=>{lock.focus({preventScroll:true});openInvitation();},{once:true});
+      note.append(retry);
     } finally {
       clearTimeout(timeout);
       if (attempt === controller) attempt = null;
@@ -449,8 +694,8 @@
     if(invitePage||attempt||!dlg.open)return;
     const key=field.value.replace(/[\s-]+/g,'').toUpperCase();
     if(!key)return;
-    if(shortAccess&&!shortGrant){error.textContent=lang()==='de'?'Bitte scanne zuerst den QR-Code auf deiner Schlüsselkarte.':'Scan the QR code on your card first.';return;}
-    if(shortAccess&&!/^M[0-9]{5}$/.test(key)){error.textContent=lang()==='de'?'Der Kurzcode besteht aus M und fünf Ziffern.':'Enter M and five digits.';field.setAttribute('aria-invalid','true');field.focus();return;}
+    if(shortAccess&&!shortGrant){error.textContent=accessCopy().scan;return;}
+    if(shortAccess&&!/^M[0-9]{5}$/.test(key)){error.textContent=accessCopy().short;field.setAttribute('aria-invalid','true');field.focus();return;}
     const controller=new AbortController();
     attempt=controller;submit.disabled=true;submit.setAttribute('aria-busy','true');error.textContent='';field.removeAttribute('aria-invalid');
     let authenticated=false;
@@ -461,13 +706,13 @@
         const res = await directRequest({code: key}, controller.signal);
         if (attempt !== controller || !dlg.open) return;
         if (res.status === 403 || res.status === 401) {
-          error.textContent = lang() === 'de' ? 'Dieser Zugangscode ist ungültig.' : copy()[6];
+          error.textContent = accessWords[lang()] ? accessCopy().invalid : copy()[6];
           field.setAttribute('aria-invalid', 'true');
           field.select();
           return;
         }
-        if (res.status === 429 && lang() === 'de') {
-          error.textContent = 'Zu viele Fehlversuche. Bitte versuche es später erneut.';
+        if (res.status === 429) {
+          error.textContent = accessCopy().limit;
           return;
         }
         if (!res.ok || res.headers.get('Content-Type')?.split(';')[0] !== 'application/json') throw Error();
@@ -531,6 +776,7 @@
   addEventListener('pageshow', checkDirectExpiry);
   if (invitePage) {
     document.addEventListener('visibilitychange', checkInviteExpiry);
+    document.addEventListener('visibilitychange', recheckInvitation);
     addEventListener('pageshow', checkInviteExpiry);
   }
   addEventListener('pagehide',()=>{

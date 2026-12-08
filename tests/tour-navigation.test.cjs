@@ -122,3 +122,21 @@ test('personal stable recovery activates compact renderer while retaining the gu
   assert.equal(target.searchParams.has('qualitaet'), false);
   assert.equal(timers.length, 0);
 });
+
+
+test('private room navigation identifies destinations and position in French and German', () => {
+  const house = source('hauszugang.js');
+  const helper = house.slice(house.indexOf('function describeRoomNavigation('), house.indexOf('  function activateHouse('));
+  const scope = {};
+  vm.runInNewContext(helper, scope);
+  const scenes = [{names:{de:'Wohnstube',fr:'Salon'}},{names:{de:'Küche',fr:'Cuisine'}},{names:{de:'Showroom'}}];
+  const first = scope.describeRoomNavigation(scenes,0,'fr',['','','','Précédent','Suivant']);
+  assert.equal(first.heading,'Salon · 1 / 3');
+  assert.equal(first.previous,'Précédent');
+  assert.equal(first.next,'Suivant: Cuisine');
+  const last = scope.describeRoomNavigation(scenes,2,'de',['','','','Vorher','Weiter']);
+  assert.equal(last.heading,'Showroom · 3 / 3');
+  assert.equal(last.previous,'Vorher: Küche');
+  assert.equal(last.next,'Weiter');
+  assert.equal(scope.describeRoomNavigation(scenes,2,'fr',['','','','Précédent','Suivant']).heading,'Showroom · 3 / 3');
+});
