@@ -286,23 +286,9 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
 #sp-check summary{cursor:pointer;padding:12px 0}
 </style>
 <style>.sp-booking-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:1.5rem}.sp-booking-actions .button{background:#d4b574;color:#211b13;border:1px solid #d4b574;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:12px 18px;border-radius:10px;font-weight:700}.sp-booking-actions small{color:inherit;opacity:.85}.sp-booking-actions a:focus-visible{outline:3px solid currentColor;outline-offset:4px}#kennenlernen{scroll-margin-top:6rem}.sp-teams-note{margin:1rem 0;font-size:.9rem;line-height:1.6}.sp-teams-note a{text-decoration:underline;text-underline-offset:3px}#calendly-embed:not([hidden]){width:100%;min-height:700px}#calendly-embed iframe{width:100%;min-height:700px;border:0}@media(max-width:520px){.sp-booking-actions{display:grid;gap:8px}.sp-booking-actions .button{width:100%}#calendly-embed:not([hidden]),#calendly-embed iframe{min-height:820px}}</style>
-<style id="cms-check-integration-style">
-#cms-check-hero-link{display:inline-block;margin:16px 0 0;color:inherit;font-size:.93rem;text-underline-offset:4px}
-#cms-bedarfscheck{scroll-margin-top:6rem;margin-block:clamp(32px,6vw,76px)}
-#cms-bedarfscheck .cms-check-box{padding:clamp(22px,5vw,44px);border:1px solid #c7a66b;border-radius:16px;background:#f7f4ed;color:#24211b;max-width:100%;box-sizing:border-box}
-#cms-bedarfscheck .cms-check-kicker{color:#795c2b;letter-spacing:.12em;font-size:.74rem;font-weight:700;margin:0 0 10px}
-#cms-bedarfscheck h2{color:#24211b;margin:0 0 12px}
-#cms-bedarfscheck .cms-check-copy{color:#49443b;max-width:680px;margin:0 0 20px}
-#cms-bedarfscheck .cms-check-details{margin:0;border:0;padding:0;background:transparent;color:#24211b}
-#cms-bedarfscheck .cms-check-details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;background:#24211b;color:#fff;border:1px solid #24211b;border-radius:7px;padding:12px 18px;font-weight:650}
-#cms-bedarfscheck .cms-check-details>summary::-webkit-details-marker{display:none}
-#cms-bedarfscheck .cms-check-details>summary:after{content:"+";font-size:1.2em}
-#cms-bedarfscheck .cms-check-details[open]>summary:after{content:"−"}
-#cms-bedarfscheck .cms-check-details>summary:focus-visible,#cms-bedarfscheck a:focus-visible{outline:3px solid #8a6427;outline-offset:3px}
-#cms-bedarfscheck .cms-check-fallback{display:inline-block;margin:14px 0 0;color:#655027;text-underline-offset:3px}
-#cms-bedarfscheck iframe{display:block;width:100%;border:0;min-height:350px;background:transparent;margin:18px 0 0}
-#cms-bedarfscheck .cms-check-frame-wrap{max-width:690px;margin:auto}
-</style>\n</head>
+<link rel="stylesheet" href="/cms-check/check.css?v=2">
+<style id="cms-check-integration-style">#cms-check-hero-link{display:inline-block;margin:16px 0 0;color:inherit;font-size:.93rem;text-underline-offset:4px}#cms-bedarfscheck{scroll-margin-top:6rem;margin-block:clamp(24px,4vw,48px)}#cms-bedarfscheck>h2{text-align:center;margin:0 0 14px;font-size:clamp(24px,4vw,36px)}</style>
+</head>
 
 <body>
 <div id="reading-progress" aria-hidden="true"></div>
@@ -319,7 +305,8 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
   <div class="sp-copy">
     <h1 id="sp-title">Ich mache Kompliziertes einfach.</h1>
     <p class="sp-intro">Ich bin Sepp. Mit individuellen Websites, Software, Automatisierungen und virtuellen 360°-Rundgängen mache ich Ihren Arbeitsalltag einfacher. Wir klären gemeinsam, was Sie wirklich brauchen. Ich richte die passende Lösung ein und zeige Ihnen persönlich, wie sie funktioniert.</p>
-    <div class="sp-booking-actions"><a class="button" href="#kennenlernen" data-open-booking>Kostenloses Erstgespräch buchen</a><small>30 Minuten · unverbindlich</small></div>\n    <a id="cms-check-hero-link" href="#cms-bedarfscheck">Bestehende Website einfacher verwalten? Zum CMS-Bedarfscheck.</a>
+    <div class="sp-booking-actions"><a class="button" href="#kennenlernen" data-open-booking>Kostenloses Erstgespräch buchen</a><small>30 Minuten · unverbindlich</small></div>
+    <a id="cms-check-hero-link" href="#cms-bedarfscheck">Website einfacher verwalten? Jetzt prüfen.</a>
   </div>
   <div id="bedarfscheck" style="min-width:0;scroll-margin-top:6rem"><salisepp-bedarf id="salisepp-potenzial" einstieg-im-hero><a class="sp-check-fallback" href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf></div>
 </section>
@@ -595,43 +582,12 @@ header.wrap #nav>.sp-nav-cta:hover{background:#40382a}
   </div>
 </section>
 
-<section class="wrap" id="cms-bedarfscheck" aria-labelledby="cms-check-heading">
-  <div class="cms-check-box">
-    <p class="cms-check-kicker">BESTEHENDE WEBSITE VEREINFACHEN</p>
-    <h2 id="cms-check-heading">Was möchten Sie selbst erledigen können?</h2>
-    <p class="cms-check-copy">Texte ändern, Bilder austauschen oder Produkte verwalten – finden Sie in rund zwei Minuten heraus, welche Unterstützung für Ihre Website sinnvoll ist. Eine neue Website ist nicht zwingend nötig.</p>
-    <details class="cms-check-details" id="cms-check-details">
-      <summary>Interaktiven CMS-Bedarfscheck starten</summary>
-      <div class="cms-check-frame-wrap" id="cms-check-frame-wrap"><template id="cms-check-frame-template"><iframe title="Interaktiver CMS-Bedarfscheck von Salisepp" src="/cms-check/?embed=1" height="900" referrerpolicy="no-referrer"></iframe></template></div>
-    </details>
-    <a class="cms-check-fallback" href="/cms-check/">Bedarfscheck als eigene Seite öffnen</a>
-  </div>
+<section class="wrap sp-cms-check" id="cms-bedarfscheck" aria-labelledby="cms-check-heading">
+<h2 id="cms-check-heading">Website einfacher verwalten</h2>
+<div data-cms-check><a href="/cms-check/">Bedarfscheck starten</a></div>
 </section>
-<script>
-(function(){
-  var details=document.getElementById('cms-check-details'),mount=document.getElementById('cms-check-frame-wrap'),template=document.getElementById('cms-check-frame-template');
-  if(!details||!mount||!template)return;
-  var observer;
-  function load(){
-    if(!details.open||mount.querySelector('iframe'))return;
-    mount.appendChild(template.content.cloneNode(true));
-    var frame=mount.querySelector('iframe');
-    frame.addEventListener('load',function(){
-      try{
-        var doc=frame.contentDocument,content=doc.querySelector('main');
-        if(!content)return;
-        var fit=function(){frame.style.height=Math.ceil(content.getBoundingClientRect().height+4)+'px';};
-        fit();
-        if(observer)observer.disconnect();
-        if('ResizeObserver' in window){observer=new ResizeObserver(fit);observer.observe(content);}
-        else frame.contentWindow.addEventListener('resize',fit);
-      }catch(e){/* The standalone link remains available. */}
-    });
-  }
-  details.addEventListener('toggle',load);load();
-})();
-</script>
-\n<section class="offers wrap" id="angebot">
+<script defer src="/cms-check/check.js?v=2"></script>
+<section class="offers wrap" id="angebot">
 <h2>Die passende Website für Ihren Betrieb</h2><p class="offers-intro">Sie können Texte und Bilder bei jedem Paket selbst pflegen. Schildern Sie mir Ihr Vorhaben. Sie erhalten meine persönliche Einschätzung zum nächsten sinnvollen Schritt. Wenn Ziel, Umfang und Preisrahmen passen, vereinbaren wir den Entwurf.</p>
 
 <p id="kloster-praxisbeispiel">Im Kloster Seedorf pflegt die Gemeinschaft Termine und Neuigkeiten selbst. <a href="https://www.kloster-seedorf.ch/" target="_blank" rel="noopener">Website des Klosters ansehen</a></p>
