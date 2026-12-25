@@ -28,6 +28,7 @@
 
   const roomView=document.getElementById('private-house-view'), roomStops=document.getElementById('private-house-stops');
   const houseParams = new URLSearchParams(location.search);
+  const guided=houseParams.get('tour')==='haus'&&houseParams.get('haus')==='1'&&!invitePage&&lang()==='de'&&!houseParams.has('demo')&&!houseParams.has('raum');
   const showroomEntry = houseParams.get('raum') === 'showroom';
   // This branch customizes presentation only. It never grants access.
   const personalDemo = houseParams.get('demo') === 'monika';
@@ -400,6 +401,53 @@
       if(visit)showScene(visit.index,false,visit);
     });
     let roomState = 'idle', preferSafeRender=false, preferPhoto=false, visibleRoom=-1;
+    // Owner-selected guided playback uses only the active, authorised scene.
+    let playing=false,playTimer,playButton;
+    function stopGuide(){
+      clearTimeout(playTimer);
+      if(playing)mediaViewer?.stopMovement?.();
+      playing=false;
+      if(playButton)playButton.textContent='▶  Führung';
+    }
+    function playStep(){
+      clearTimeout(playTimer);
+      const at=houseIndex,signal=mediaAbort?.signal;
+      const active=()=>playing&&dlg.open&&at===houseIndex&&signal&&!signal.aborted&&!document.hidden;
+      if(!active()){stopGuide();return;}
+      playButton.textContent='Ⅱ  Pause  ·  '+(at+1)+' / '+scenes.length;
+      const target=entrance>=0&&entranceRoute[at]?.forward;
+      const move=mediaViewer&&roomState==='ready'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(move){
+        const yaw=mediaViewer.getYaw();
+        const arc=target?((target.yaw-yaw+540)%360)-180:48;
+        mediaViewer.lookAt(target?target.pitch:mediaViewer.getPitch(),target?target.yaw:yaw+arc,Math.max(50,mediaViewer.getHfov()-9),target?6100:5200);
+      }
+      playTimer=setTimeout(()=>{
+        if(!active()||at+1>=scenes.length){stopGuide();return;}
+        showScene(at+1);
+      },move?7600:5400);
+    }
+    function mountGuide(stage,controller){
+      if(!guided)return;
+      playButton?.remove();
+      const signal=controller.signal;
+      playButton=document.createElement('button');
+      playButton.type='button';
+      playButton.style.cssText='position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(16,29,23,.86);color:#fff9ed;border:1px solid #fff8;border-radius:32px;min-height:46px;padding:0 20px;z-index:6;white-space:nowrap;font:600 14px system-ui;backdrop-filter:blur(14px)';
+      playButton.textContent='▶  Führung';
+      playButton.onclick=()=>{
+        if(playing){stopGuide();return;}
+        playing=true;
+        if(houseIndex===scenes.length-1&&houseIndex>0)showScene(0);
+        else playStep();
+      };
+      roomView.append(playButton);
+      const cancel=e=>{if(e.target!==playButton&&playing)stopGuide()};
+      for(const type of ['pointerdown','wheel','keydown','click'])dlg.addEventListener(type,cancel,{capture:true,signal});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGuide()},{signal});
+      signal.addEventListener('abort',()=>clearTimeout(playTimer),{once:true});
+      if(playing)playStep();
+    }
     async function showScene(i, retry = false, restore){
       if(i<0||i>=scenes.length||!dlg.open)return;
       if(!retry && i===houseIndex && ['loading','photo-loading','ready','photo'].includes(roomState)) return;
@@ -460,6 +508,7 @@
           back.textContent='↶ '+label+' · '+(scenes[previous.index].names[lang()]||scenes[previous.index].names.de);
         }
         visibleRoom=i;
+        mountGuide(stage,controller);
         if(!cover?.classList.contains('private-room-held')||matchMedia('(prefers-reduced-motion: reduce)').matches){removeCover();return;}
         stage.classList.add('private-room-entering');
         const finish=()=>{
@@ -471,7 +520,7 @@
       };
       const fail=()=>{
         if(mediaAbort!==controller||!dlg.open||!['loading','photo-loading'].includes(roomState))return;
-        roomState='failed';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
+        if(guided)stopGuide();roomState='failed';roomView.setAttribute('aria-busy','false');clearTimeout(mediaTimer);feedback.hidden=false;feedback.textContent=sceneCopy()[2];
         const retry=document.createElement('button');retry.type='button';
         mode.hidden=true;
         retry.textContent=accessCopy().roomRetry;
@@ -762,6 +811,17 @@
     btn.addEventListener('click',()=>start(btn,!side));
     el.append(btn);
   };
+  if(guided){
+    const enter=document.getElementById('monika-enter');
+    if(enter&&typeof crypto!=='undefined'&&crypto.subtle&&dlg.showModal){
+      document.documentElement.classList.add('monika-demo');
+      document.title='Vom Hof ins Haus · Salisepp 360°';
+      document.querySelector('.monika-kicker').textContent='SALISEPP 360°  ·  GUNTERSHAUSEN';
+      document.getElementById('monika-title').textContent='Vom Hof ins Haus';
+      enter.addEventListener('click',()=>start(enter,true));
+      enter.disabled=false;
+    }
+  }
   if(personalDemo){
     const enter=document.getElementById('monika-enter');
     if(enter && typeof crypto!=='undefined' && crypto.subtle && dlg.showModal){
