@@ -1,17 +1,179 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dairy Intelligence | SALISEPP</title><style>
-*{box-sizing:border-box}body{margin:0;background:#081420;color:#e7f0f5;font:15px system-ui}main{max-width:1120px;margin:auto;padding:24px}header,section{background:#102331;border:1px solid #294452;border-radius:16px;padding:24px;margin-bottom:16px}header{background:linear-gradient(120deg,#183b42,#102331)}h1{font-size:clamp(30px,5vw,56px);letter-spacing:-2px;margin:12px 0}h2{font-size:21px}small,p{color:#afc4ce;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.tile{padding:18px;background:#152c3b;border-radius:10px}.number{font-size:30px;color:#76e6c3;font-weight:700}button,select,input,a.cta{font:inherit;border:1px solid #496570;border-radius:8px;padding:12px;background:#193747;color:white}button,a.cta{cursor:pointer}button.primary,a.cta{background:#76e6c3;color:#09251e;font-weight:bold;text-decoration:none}button:disabled{opacity:.4;cursor:not-allowed}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #294452;padding:12px 0}.ok{color:#76e6c3}.warn{color:#ffcb82}label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:#76e6c3}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}a{color:#76e6c3}footer{color:#afc4ce;font-size:12px;line-height:1.7}#notice{border-left:3px solid #ffcb82;padding-left:12px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff}svg{width:100%;max-height:180px}</style><main><header><div class="row"><b>SALISEPP / PORTFOLIO</b><div><button onclick="lang='de';render()">DE</button> <button onclick="lang='en';render()">EN</button></div></div><small class="ok">● INDEPENDENT CONCEPT / SYNTHETIC DATA</small><h1>DAIRY INTELLIGENCE</h1><p id="intro"></p><b>Sepp Zehnder · Milchtechnologe EFZ</b></header><div id="metrics" class="grid"></div><nav id="nav"></nav><div id="view"></div><footer><p id="notice"></p><a href="https://www.machineslikeme.com/de/careers/sales-development-representative-global.html" target="_blank" rel="noopener" id="job"></a> · <a href="https://salisepp.ch/">salisepp.ch</a></footer></main><script>
-let lang='de',tab=0,sel=1,analyzed=false,reviewer='',confirmed=false,staff=5,mins=30,cost=65,investment=15000,annual=3000;
-const initial=[[true,true,true,true],[true,false,true,true],[true,true,false,true]];
-let docs=initial.map(x=>x.slice()),approved={},logs=[];
-const t=(d,e)=>lang==='de'?d:e, $=id=>document.getElementById(id), names=()=>[t('Produktionsprotokoll','Production record'),t('Laborbericht','Lab report'),t('CIP-Nachweis','CIP record'),t('Rückverfolgbarkeit','Traceability')],products=()=>[t('Vollmilch','Whole milk'),t('Rahm','Cream'),t('Butter','Butter')],id=i=>'CH-DEMO-00'+(i+1),money=n=>Math.round(n).toLocaleString('de-CH')+' CHF',esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function log(d,e){logs.unshift([new Date().toLocaleTimeString(),d,e])}
-function choose(i){sel=i;tab=1;analyzed=false;reviewer='';confirmed=false;render()}
-function render(){document.documentElement.lang=lang;$('intro').textContent=t('Von der Milchproduktion zur intelligenten Prozessunterstützung.','From dairy production to intelligent process support.');$('notice').textContent=t('Unabhängiger, regelbasierter Portfolio-Demonstrator. Keine Live-KI, keine echten Betriebsdaten, keine validierte Qualitätsprüfung oder reale Chargenfreigabe. Keine Verbindung zu Machines Like Me.','Independent rule-based portfolio demonstrator. No live AI, real plant data, validated quality assessment or actual batch release. Not affiliated with Machines Like Me.');$('job').textContent=t('Stelleninserat öffnen (extern)','Open job listing (external)');$('metrics').innerHTML=[[t('Milchannahme (Demo)','Milk intake (demo)'),'84 200 L'],[t('Demo-Chargen','Demo batches'),'3'],[t('Fehlende Nachweise','Incomplete batches'),docs.filter(x=>!x.every(Boolean)).length],[t('Menschliche Prüfungen','Human reviews'),Object.keys(approved).length]].map(x=>'<section class="tile"><small>'+x[0]+'</small><div class="number">'+x[1]+'</div></section>').join('');$('nav').innerHTML=[t('Übersicht','Overview'),t('Qualitätsagent','Quality agent'),t('Wirtschaftlichkeit','Business case'),t('Prüfprotokoll','Audit trail')].map((x,i)=>'<button class="'+(tab===i?'primary':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('');
-let v=$('view'),b=docs[sel],complete=b.every(Boolean);
-if(tab===0)v.innerHTML='<section><h2>'+t('Produktionsübersicht','Production overview')+'</h2><small>'+t('Synthetischer Tagesverlauf','Synthetic daily trend')+'</small><svg viewBox="0 0 600 160" role="img" aria-label="Synthetic trend"><path d="M0 130H600 M0 80H600 M0 30H600" stroke="#36515d"/><path d="M0 120L100 90L200 105L300 40L400 60L500 20L600 50V150H0Z" fill="#76e6c3" opacity=".12"/><path d="M0 120L100 90L200 105L300 40L400 60L500 20L600 50" fill="none" stroke="#76e6c3" stroke-width="3"/></svg>'+products().map((p,i)=>'<div class="row"><div><b>'+p+'</b><br><small>'+id(i)+'</small></div><button onclick="choose('+i+')">'+t('Prüfen','Review')+' →</button></div>').join('')+'</section>';
-if(tab===1){v.innerHTML='<section><h2>'+t('Dokumentenprüfung','Document completeness')+'</h2><select aria-label="Batch" onchange="choose(+this.value)">'+products().map((p,i)=>'<option value="'+i+'" '+(sel===i?'selected':'')+'>'+p+' · '+id(i)+'</option>').join('')+'</select>'+names().map((n,i)=>'<div class="row">'+n+'<span class="'+(b[i]?'ok':'warn')+'">'+(b[i]?t('Vorhanden','Present'):t('Fehlt','Missing'))+'</span></div>').join('')+'<p><button class="primary" onclick="analyzed=true;log(\'Dokumente geprüft\',\'Documents checked\');render()">'+t('Analyse starten','Run analysis')+'</button></p></section>';if(analyzed)v.innerHTML+='<section><h2 class="'+(complete?'ok':'warn')+'">'+(complete?t('Bereit zur fachlichen Prüfung','Ready for human review'):t('Unterlagen unvollständig','Documents incomplete'))+'</h2><p>'+ (complete?t('Nur Vollständigkeit geprüft, keine Inhaltsvalidierung.','Completeness only; content not validated.'):names().filter((n,i)=>!b[i]).join(', '))+'</p>'+(!complete?'<button onclick="docs[sel]=[true,true,true,true];analyzed=false;confirmed=false;log(\'Demo-Nachweise ergänzt\',\'Demo records added\');render()">'+t('Demo-Nachweise ergänzen','Add demo records')+'</button>':'')+'<h2>'+t('Menschliche Entscheidung','Human decision')+'</h2>'+(approved[sel]?'<p class="ok">'+t('Simulierte Freigabe dokumentiert','Simulated release recorded')+': '+esc(approved[sel])+'</p>':'<label>'+t('Prüfername (fiktiv)','Reviewer name (fictional)')+' <input id="reviewer" value="'+esc(reviewer)+'" oninput="reviewer=this.value;gate()"></label><label><input type="checkbox" '+(confirmed?'checked':'')+' onchange="confirmed=this.checked;gate()"> '+t('Fachliche Prüfung in der Simulation bestätigt','Confirm review in simulation')+'</label><button id="approve" class="primary" onclick="release()" '+(complete&&confirmed&&reviewer.trim()?'':'disabled')+'>'+t('Simulierte Freigabe','Simulated release')+'</button>')+' <button onclick="delete approved[sel];confirmed=false;log(\'Charge zurückgestellt\',\'Batch held\');render()">'+t('Zurückstellen','Hold')+'</button></section>';}
-if(tab===2){let hours=staff*mins/60*220,value=hours*cost,net=value-annual;v.innerHTML='<section><h2>ROI / Business case</h2>'+[[t('Mitarbeitende','Employees'),'staff',1,30,1,staff],[t('Minuten pro Tag','Minutes per day'),'mins',5,120,5,mins],[t('Kosten pro Stunde CHF','Hourly cost CHF'),'cost',30,120,5,cost],[t('Investition CHF','Investment CHF'),'investment',0,100000,1000,investment],[t('Betriebskosten CHF/Jahr','Annual operating cost CHF'),'annual',0,30000,500,annual]].map(x=>'<label>'+x[0]+': '+x[5]+'<input type="range" min="'+x[2]+'" max="'+x[3]+'" step="'+x[4]+'" value="'+x[5]+'" onchange="'+x[1]+'=+this.value;render()"></label>').join('')+'<div class="grid">'+[[t('Kapazität pro Jahr','Annual capacity'),Math.round(hours)+' h'],[t('Kapazitätswert','Capacity value'),money(value)],[t('Wert nach Betriebskosten','Value after operating costs'),money(net)],[t('Modell-Amortisation','Model payback'),net>0?(investment/net*12).toFixed(1)+' '+t('Monate','months'):'—']].map(x=>'<div class="tile"><small>'+x[0]+'</small><div class="number">'+x[1]+'</div></div>').join('')+'</div><p>'+t('220 Arbeitstage. Hypothetische Kapazitätswerte, keine garantierten Einsparungen.','220 working days. Hypothetical capacity value, not guaranteed savings.')+'</p></section>'}
-if(tab===3)v.innerHTML='<section><h2>'+t('Lokales Sitzungsprotokoll','Local session log')+'</h2>'+logs.map(l=>'<div class="row">'+esc(l[0]+' · '+t(l[1],l[2]))+'</div>').join('')+'<p>'+t('Nicht manipulationssicher; keine dauerhafte Speicherung.','Not tamper-proof; no persistent storage.')+'</p><button onclick="location.reload()">'+t('Demo zurücksetzen','Reset demo')+'</button></section>';
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Dairy Intelligence · Sepp Zehnder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f5;color:#142e40;font:16px/1.5 system-ui,sans-serif;--green:#096c60;--line:#d8e3e6}
+main{max-width:1140px;margin:auto;padding:0 28px 36px}
+header{border-radius:20px;background:linear-gradient(110deg,#102b40,#105358);color:white;position:relative;overflow:hidden;padding:28px 34px}
+header svg{position:absolute;width:34%;right:0;bottom:0}
+header div{position:relative;max-width:68%}
+header p{color:#e1f2f4;max-width:570px;margin:8px 0 16px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em;line-height:1.12;margin-top:8px}
+h2{font-size:22px;letter-spacing:-.03em;line-height:1.25;margin-bottom:8px}
+h3{font-size:17px;margin:18px 0 8px}
+small,footer,.muted{color:#516876;font-size:14px}
+header small,.tag{font-weight:700;letter-spacing:.09em;font-size:12px;text-transform:uppercase}
+header small{color:#88ecce}
+.bar,.row,footer,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{padding:14px 0;font-size:14px}
+.brand{letter-spacing:.14em;font-weight:850}
+.bar button{padding:7px 11px}
+button,input,select,.cta{font:inherit;color:inherit;max-width:100%;min-height:44px;padding:9px 14px;border:1px solid #b7cbd0;border-radius:9px;background:white}
+button,.cta{cursor:pointer;font-weight:650;font-size:15px}
+.primary,.cta,[aria-pressed=true]{background:var(--green);color:white;border-color:transparent}
+button:hover:not(:disabled),.cta:hover{box-shadow:0 0 0 2px #55b8a7}
+button:disabled{opacity:.52;cursor:not-allowed}
+:focus-visible{outline:3px solid #277bed;outline-offset:2px}
+.grid,.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.split{grid-template-columns:1fr 1fr;margin:0}
+section,.tile{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;padding:24px}
+.tile{padding:16px 20px}
+.num{display:block;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+nav{justify-content:flex-start;gap:6px;margin-bottom:16px}
+nav button{background:transparent;border-color:transparent}
+nav [aria-current]{color:white;background:#16384b}
+.row{padding:15px 0;border-top:1px solid var(--line)}
+.row:last-child{padding-bottom:0}
+.row div{min-width:0}
+.ok,.warn{color:#076554;background:#e1f6ef;padding:4px 9px;border-radius:7px;font-size:14px;font-weight:650}
+.warn{color:#864600;background:#fff0d8}
+.tag,output,a{color:var(--green)}
+a.cta{text-decoration:none;display:inline-block}
+footer{margin-top:24px;border-top:1px solid #c3d4d9;padding-top:18px}
+footer p{max-width:680px}
+svg{display:block;width:100%}
+label{display:block;margin:14px 0}
+input:not([type=checkbox]),select{width:100%;margin-top:5px}
+input[type=checkbox]{min-height:auto;width:20px;height:20px;vertical-align:middle}
+input{accent-color:var(--green)}
+input[type=range]{display:block;padding:0;margin:0;cursor:pointer}
+output{font-weight:700}
+#results{grid-template-columns:1fr 1fr}
+#results .tile{background:#f2f8f7;padding:12px}
+#results .num{font-size:21px}
+#view{overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:900px){.split{grid-template-columns:100%}.tile{padding:12px}.grid{gap:8px}header div{max-width:78%}header svg{width:23%}}
+@media(max-width:700px){main{padding:0 14px 24px}header svg{display:none}header div{max-width:none}header,section{padding:18px}header p{font-size:15px}.grid,nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:7px 1px;font-size:14px;border-color:#c6d6da}.tile small{font-size:13px}.row{gap:6px}.batch div{width:100%}.bar{padding:8px 0}.bar span{display:none}#results .num{font-size:18px}}
+@media(max-width:400px){#results{grid-template-columns:100%}.tile{padding:10px}header small{letter-spacing:.03em}}
+</style></head>
+<body><main>
+<div class="bar"><div class="brand">SALISEPP <span class="muted"> / PORTFOLIO</span></div>
+<div><button id="de" lang="de" aria-label="Deutsch">DE</button> <button id="en" lang="en" aria-label="English">EN</button></div></div>
+<header>
+<svg viewBox="0 0 360 230" fill="none" stroke="#86dfca" stroke-width="1.5" aria-hidden="true">
+<g opacity=".4"><circle cx="252" cy="93" r="58"/><path d="M0 138 93 45 170 120 226 74 360 163M66 72l22 4 13-11 20 8M0 186Q168 113 360 190M0 211Q142 123 360 215"/></g>
+<g fill="#124953"><path d="M48 199V97q0-24 38-24t38 24v102zM140 199V64q0-24 38-24t38 24v135zM230 199v-78l52-25v25l52-25v103z"/>
+<path d="M48 98h76M140 65h76M48 176h76M140 176h76M86 73V33h92v7M178 33h80v73M57 105v63M149 72v96M22 199h338"/>
+<path d="M246 139h18v20h-18zM273 139h18v20h-18zM300 139h18v20h-18z" fill="#86dfca"/>
+<path d="M178 90q-27 34 0 36 27-2 0-36" fill="#86dfca"/></g></svg>
+<div><small id="badge"></small><h1>Dairy Intelligence</h1><p id="intro"></p><b id="author"></b></div></header>
+<div id="metrics" class="grid"></div><nav id="nav"></nav><div id="view"></div>
+<footer><p id="notice"></p><div><a class="cta" id="job" href="https://www.machineslikeme.com/de/careers/sales-development-representative-global.html" target="_blank" rel="noopener noreferrer"></a></div><a href="https://salisepp.ch/">salisepp.ch</a></footer>
+</main>
+<script>
+'use strict';
+let lang='de',tab=0,sel=1,reviewer='',confirmed=false;
+const $=id=>document.getElementById(id), t=(de,en)=>lang==='de'?de:en;
+const names=()=>[t('Produktionsprotokoll','Production record'),t('Laborbericht','Lab report'),t('CIP-Nachweis','CIP record'),t('Rückverfolgbarkeit','Traceability')];
+const products=()=>[t('Vollmilch','Whole milk'),t('Rahm','Cream'),t('Butter','Butter')];
+const id=i=>'CH-DEMO-00'+(i+1);
+const batches=[-1,1,2].map(missing=>({missing,checked:false,by:'',held:false}));
+const logs=[], values=[5,30,65,15000,3000];
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const tile=(name,value)=>'<div class="tile"><small>'+name+'</small><strong class="num">'+value+'</strong></div>';
+function log(de,en,i=sel,by=''){logs.unshift({time:new Date().toTimeString().slice(0,8),de,en,i,by})}
+function clearForm(){reviewer='';confirmed=false}
+function choose(i){sel=i;tab=1;clearForm();render();$('nav').scrollIntoView({block:'nearest'})}
+function render(){
+ document.documentElement.lang=lang;
+ for(const code of ['de','en'])$(code).setAttribute('aria-pressed',lang===code);
+ $('badge').textContent=t('Regelbasierte Simulation · Testdaten','Rule-based simulation · Synthetic data');
+ $('intro').textContent=batches[1].missing<0?t('Vergleichen Sie den Prüfverlauf der Chargen und berechnen Sie den möglichen Zeitgewinn.','Compare batch review histories and estimate potential time savings.'):t('Prüfen Sie die Rahmcharge, ergänzen Sie den fehlenden Laborbericht und entscheiden Sie selbst über die Freigabe.','Review the cream batch, add the missing lab report and make the release decision yourself.');
+ $('author').textContent='Sepp Zehnder · '+t('Milchtechnologe EFZ','Dairy technologist · Swiss Federal VET Diploma');
+ $('notice').textContent=t('Unabhängige Arbeitsprobe mit fiktiven Daten. Keine Live-KI, Maschinenanbindung oder echte Qualitätsfreigabe. Keine Verbindung zu Machines Like Me.','Independent portfolio demo with fictional data. No live AI, machine connection or real quality release. Not affiliated with Machines Like Me.');
+ $('job').textContent=t('Zum Stelleninserat (SDR) ↗','View SDR vacancy (DE) ↗');
+ $('metrics').innerHTML=tile(t('Milchannahme','Milk intake'),'84 200 L')+tile(t('Chargen','Batches'),3)+tile(t('Fehlende Nachweise','Missing records'),batches.filter(b=>b.missing>=0).length)+tile(t('Freigaben','Releases'),batches.filter(b=>b.by).length);
+ $('nav').innerHTML=[t('Übersicht','Overview'),t('Dokumentenprüfung','Record review'),t('ROI-Rechner','ROI calculator'),t('Prüfprotokoll','Audit trail')].map((x,i)=>'<button '+(i===tab?'aria-current="page"':'')+' onclick="tab='+i+';render();focusNav()">'+x+'</button>').join('');
+ [overview,review,roi,audit][tab]();
 }
-function gate(){if($('approve'))$('approve').disabled=!(docs[sel].every(Boolean)&&confirmed&&reviewer.trim())}function release(){if(!docs[sel].every(Boolean)||!confirmed||!reviewer.trim())return;approved[sel]=reviewer.trim();log('Simulierte Freigabe '+id(sel),'Simulated release '+id(sel));render()}log('Demo gestartet','Demo started');render();
-</script></html>
+function focusNav(){$('nav').children[tab].focus({preventScroll:true})}
+for(const code of ['de','en'])$(code).onclick=()=>{lang=code;render()};
+function overview(){
+ const trend=[8.2,14.6,12.4,18.5,16.3,14.2];
+ $('view').innerHTML='<div class="split"><section><h2>'+t('Milchannahme im Tagesverlauf','Milk intake by time')+'</h2><p class="muted">'+t('Tausend Liter pro 2 Stunden · Simulation','Thousand litres per 2 hours · Simulation')+'</p>'+
+ '<svg viewBox="0 0 420 230" role="img" aria-label="'+trend.map((n,i)=>(6+i*2)+':00 · '+(n*1000)+' L').join(', ')+'">'+
+ trend.map((n,i)=>'<g transform="translate('+(i*69+37)+' 192)" fill="#365565" font-size="16" text-anchor="middle"><rect x="-22" y="'+(-n*8)+'" width="44" height="'+n*8+'" rx="5" fill="'+(n===18.5?'#096c60':'#84d5bf')+'"/><text y="'+(-n*8-9)+'">'+n+'</text><text y="25">'+String(6+2*i).padStart(2,'0')+':00</text></g>').join('')+'</svg></section><section><h2>'+t('Produktionschargen','Production batches')+'</h2>'+
+ batches.map((b,i)=>'<div class="row batch"><div><b>'+products()[i]+'</b><br><small>'+id(i)+'</small></div><span class="'+(b.held||b.missing>=0?'warn':'ok')+'">'+(b.held?t('Zurückgestellt','On hold'):b.by?t('Freigegeben','Released'):b.missing>=0?t('1 fehlt','1 missing'):'4 / 4')+'</span><button onclick="choose('+i+')">'+t('Prüfen','Review')+' →</button></div>').join('')+'</section></div>';
+}
+function review(){
+ const b=batches[sel],complete=b.missing<0;
+ $('view').innerHTML='<div class="split"><section><div class="tag">'+t('01 · Regelprüfung','01 · Rule check')+'</div><h2>'+t('Dokumentenprüfung','Record review')+'</h2>'+
+ '<label>'+t('Charge auswählen','Select batch')+'<select id="batch" onchange="choose(+this.value)">'+products().map((p,i)=>'<option value="'+i+'">'+p+' · '+id(i)+'</option>').join('')+'</select></label>'+
+ names().map((n,i)=>'<div class="row">'+n+'<span class="'+(b.missing===i?'warn':'ok')+'">'+(b.missing===i?t('Fehlt','Missing'):t('Vorhanden','Present'))+'</span></div>').join('')+
+ '<div class="actions"><button class="primary" id="check">'+t('Analyse starten','Run analysis')+'</button></div></section>'+
+ '<section><div class="tag">'+t('02 · Menschliche Entscheidung','02 · Human decision')+'</div><h2 role="status">'+
+ (b.by?t('Simulierte Freigabe dokumentiert','Simulated release recorded'):b.held&&!b.checked?t('Charge zurückgestellt','Batch on hold'):!b.checked?t('Analyse ausstehend','Awaiting analysis'):complete?t('Bereit zur fachlichen Prüfung','Ready for human review'):t('Unterlagen unvollständig','Documents incomplete'))+'</h2>'+
+ (b.held&&b.checked?'<p class="warn">'+t('Bis zur Freigabe zurückgestellt','On hold until released')+'</p>':'')+'<p class="muted">'+t('Die Regel prüft, ob alle vier Nachweise vorhanden sind. Sie bewertet keine Inhalte.','The rule checks for all four records. It does not assess their contents.')+'</p>'+
+ (b.by?'<h3>'+esc(b.by)+' · '+id(sel)+'</h3>':!b.checked?'<h3>'+t('Starten Sie die Analyse für diese Charge.','Run the analysis for this batch.')+'</h3>':!complete?
+ '<h3>'+t('Fehlt','Missing')+' · '+names()[b.missing]+'</h3><button id="add">'+t('Demo-Nachweis ergänzen','Add demo record')+'</button>':
+ '<label>'+t('Prüfername (fiktiv)','Reviewer name (fictional)')+'<input id="reviewer" maxlength="48" autocomplete="off" placeholder="Alex Demo"></label><label><input type="checkbox" id="confirm"> '+t('Ich bestätige die fachliche Prüfung in der Simulation.','I confirm the simulated human review.')+'</label>')+
+ '<div class="actions">'+(!b.by?'<button class="primary" id="approve" disabled>'+t('Simulierte Freigabe','Simulated release')+'</button>':'')+
+ '<button id="hold" '+(b.held?'disabled':'')+'>'+t('Zurückstellen','Hold')+'</button></div></section></div>';
+ $('batch').value=sel;
+ $('check').disabled=!!b.by;
+ $('check').onclick=()=>{
+  b.checked=true;
+  log(complete?'Alle Nachweise vorhanden':'Fehlt · '+namesDE(b.missing),complete?'All records present':'Missing · '+namesEN(b.missing));
+  review();$('view').querySelector('[role=status]').scrollIntoView({block:'nearest'});
+ };
+ if($('add'))$('add').onclick=()=>{
+  log('Demo ergänzt · '+namesDE(b.missing),'Demo added · '+namesEN(b.missing));
+  b.missing=-1;b.checked=false;clearForm();render();$('check').focus();
+ };
+ if($('reviewer')){
+  $('reviewer').value=reviewer;$('confirm').checked=confirmed;
+  function gate(){
+   reviewer=$('reviewer').value;confirmed=$('confirm').checked;
+   $('approve').disabled=!(b.checked&&complete&&reviewer.trim()&&confirmed);
+  }
+  $('reviewer').oninput=$('confirm').onchange=gate;gate();
+  $('approve').onclick=()=>{
+   if(!b.checked||b.missing>=0||!confirmed||!reviewer.trim()||b.by)return;
+   b.by=reviewer.trim();b.held=false;log('Simulierte Freigabe','Simulated release',sel,b.by);clearForm();render()
+  };
+ }
+ $('hold').onclick=()=>{
+  log('Charge zurückgestellt','Batch held',sel);b.by='';b.held=true;b.checked=false;clearForm();render()
+ };
+}
+const namesDE=i=>['Produktionsprotokoll','Laborbericht','CIP-Nachweis','Rückverfolgbarkeit'][i];
+const namesEN=i=>['Production record','Lab report','CIP record','Traceability'][i];
+function roi(){
+ const controls=[[t('Mitarbeitende','Employees'),1,30,1],[t('Minuten pro Person und Tag','Minutes per person per day'),5,120,5],[t('Stundensatz','Hourly cost'),30,120,5],[t('Einmalige Investition','Initial investment'),0,100000,1000],[t('Betriebskosten pro Jahr','Annual operating costs'),0,30000,500]];
+ $('view').innerHTML='<div class="split"><section><h2>'+t('ROI-Rechner','ROI calculator')+'</h2>'+controls.map(([label,min,max,step],i)=>'<label><span class="flex">'+label+'<output id="v'+i+'"></output></span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+values[i]+'"></label>').join('')+'</section><section><h2>'+t('Modellrechnung','Model results')+'</h2><div class="grid" id="results" aria-live="polite"></div><p class="muted">'+t('220 Arbeitstage. ROI = (Jahreswert nach Betriebskosten − Investition) / Investition. Hypothetischer Zeitgewinn, keine garantierte Einsparung.','220 workdays. ROI = (annual net value − investment) / investment. Hypothetical time savings, no guaranteed financial return.')+'</p></section></div>';
+ $('view').querySelectorAll('input').forEach((el,i)=>el.oninput=()=>{values[i]=+el.value;calculate()});calculate()
+}
+function calculate(){
+ const [staff,mins,cost,investment,annual]=values;
+ const hours=staff*mins/60*220,value=hours*cost,net=value-annual;
+ const money=n=>Math.round(n).toLocaleString(lang==='de'?'de-CH':'en-US')+' CHF';
+ values.forEach((v,i)=>$('v'+i).textContent=i>1?money(v):v);
+ $('results').innerHTML=tile(t('Kapazität pro Jahr','Annual capacity'),Math.round(hours)+' h')+
+ tile(t('Kapazitätswert','Capacity value'),money(value))+tile(t('Nach Betriebskosten','Annual net value'),money(net))+
+ tile(t('Saldo im ersten Jahr','First-year balance'),money(net-investment))+
+ tile(t('ROI im ersten Jahr','First-year ROI'),investment?((net-investment)*100/investment).toFixed(1)+' %':'—')+
+ tile(t('Amortisation','Payback'),investment&&net>0?(investment/net*12).toFixed(1)+' '+t('Monate','months'):'—')
+}
+function audit(){
+ $('view').innerHTML='<section><h2>'+t('Prüfprotokoll','Audit trail')+'</h2><p class="muted">'+t('Nur für diese Sitzung · lokale Uhrzeit · nicht manipulationssicher. Neuladen löscht alle Einträge.','Session only · local time · not tamper-proof. Reloading clears all entries.')+'</p>'+
+ logs.map(l=>'<div class="row"><small>'+l.time+' · '+(l.i<0?'Demo':id(l.i))+'</small><b>'+esc(l[lang]+(l.by?' · '+l.by:''))+'</b></div>').join('')+
+ '<div class="actions"><button onclick="location.reload()">'+t('Demo zurücksetzen','Reset demo')+'</button></div></section>'
+}
+log('Demo gestartet','Demo started',-1);render();
+</script></body></html>
