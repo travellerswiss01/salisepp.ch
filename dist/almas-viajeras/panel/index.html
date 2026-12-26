@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'">
+  <title>Panel de la agencia · Almas Viajeras</title>
+  <link rel="icon" href="../media/almas-viajeras-instagram.jpg">
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.mjs"></script>
+</head>
+<body>
+  <header><div class="shell row">
+    <div class="brand"><img src="../media/almas-viajeras-instagram.jpg" alt="" width="52" height="52">
+      <div>Almas Viajeras<span class="kicker">Panel de la agencia</span></div>
+    </div>
+    <div class="actions" id="session" hidden>
+      <button type="button" id="refresh">Actualizar</button>
+      <button type="button" id="logout">Salir</button>
+    </div>
+  </div></header>
+  <main class="shell">
+    <noscript>Activa JavaScript para consultar el panel.</noscript>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="login">
+      <span class="kicker">Acceso privado · 60 días</span>
+      <h1>Resultados del piloto</h1>
+      <p>Consulta las visitas y confirma qué solicitudes de WhatsApp se convirtieron en reservaciones.</p>
+      <form id="access" autocomplete="off">
+        <label>Clave de la agencia<input id="key" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button class="primary">Entrar al panel</button>
+      </form>
+      <small>La clave permanece en memoria hasta que salgas o recargues la página.</small>
+    </section>
+
+    <div id="desk" hidden>
+      <div class="pilot row">
+        <div><span id="status" class="badge"></span> <span id="period"></span></div>
+        <small id="snapshot"></small>
+      </div>
+      <nav aria-label="Secciones">
+        <button type="button" data-tab="overview" aria-current="page">Resumen</button>
+        <button type="button" data-tab="requests">Solicitudes</button>
+        <button type="button" data-tab="links">Enlaces</button>
+        <button type="button" data-tab="pilot">Piloto</button>
+      </nav>
+
+      <form id="filters" class="fields">
+        <label>Desde<input type="date" id="from"></label>
+        <label>Hasta<input type="date" id="to"></label>
+        <label>Canal<select id="channel"></select></label>
+        <label>Viaje<select id="trip"></select></label>
+        <button type="button" id="clear">Limpiar</button>
+      </form>
+      <p id="rangeError" role="alert" hidden>Revisa las fechas del periodo seleccionado.</p>
+
+      <section id="overview" class="view">
+        <div class="row"><h1>Resultados</h1><button type="button" id="exportDaily">Descargar CSV diario</button></div>
+        <div class="hero">
+          <div><span>Cobrado · MXN</span><strong id="sum"></strong></div>
+          <div><span>Reservas con pago</span><strong id="bookings"></strong></div>
+          <div><span>Lugares con pago</span><strong id="seats"></strong></div>
+          <div><span>Pagos por clic</span><strong id="rate"></strong></div>
+        </div>
+        <small>Los importes incluyen anticipos. Cada folio con pago cuenta una vez. Las reservas se agrupan por día del clic, aunque se paguen después.</small>
+        <div class="split">
+          <article><h2>Del viaje a la reserva</h2>
+            <div id="funnel"></div>
+            <small>Solo se miden las sesiones con consentimiento. Las visitas se asignan al destino de entrada. Una visita puede generar varias vistas o clics. El estado de cada folio se confirma en Solicitudes.</small>
+          </article>
+          <article><h2>Comparación</h2>
+            <div id="comparison"></div>
+            <small>Los resultados muestran actividad atribuida a la página. La temporada, el precio o la publicidad también pueden influir.</small>
+          </article>
+        </div>
+        <article><h2>Canales y campañas</h2>
+          <div id="sources"></div>
+        </article>
+      </section>
+
+      <section id="requests" class="view" hidden>
+        <div class="row"><h1>Solicitudes</h1><button type="button" id="exportLeads">Descargar folios CSV</button></div>
+        <p>Busca el folio que aparece en el chat. Marca «Recibida» cuando llegue el mensaje y «Con pago» cuando compruebes el abono.</p>
+        <div class="fields lookup">
+          <label>Buscar folio<input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Escribe o pega el folio"></label>
+          <label>Estado<select id="stage"></select></label>
+          <strong id="matches" role="status"></strong>
+        </div>
+        <div id="rows"></div>
+        <button type="button" id="more" hidden>Ver más folios</button>
+      </section>
+
+      <section id="links" class="view" hidden>
+        <h1>Enlaces para redes</h1>
+        <p>Genera un enlace para cada publicación. La campaña permite distinguir las historias de una misma red.</p>
+        <article>
+          <div class="fields">
+            <label>Viaje<select id="landing"></select></label>
+            <label>Canal<select id="medium"></select></label>
+            <label>Campaña<input id="campaign" value="monarca20" pattern="[a-z0-9_\-]{1,36}" maxlength="36" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          </div>
+          <small>De 1 a 36 caracteres. Usa minúsculas sin acentos, números, guiones o guiones bajos. Evita los datos personales.</small>
+          <div class="fields">
+            <label>Enlace al viaje<input id="url" readonly></label>
+            <button type="button" class="primary" id="copy">Copiar enlace</button>
+          </div>
+          <p role="status" id="copied"></p>
+          <small id="linkNote"></small>
+        </article>
+      </section>
+
+      <section id="pilot" class="view" hidden>
+        <h1>Control del piloto</h1>
+        <div class="split">
+          <article><span class="kicker">Ciudad de México</span><h2>60 días naturales</h2>
+            <p id="pilotState"></p>
+            <form id="schedule">
+              <label>Primer día<input type="date" id="start" required></label>
+              <p id="dates"></p>
+              <button class="primary" id="launch">Programar piloto</button>
+            </form>
+            <button type="button" id="pause">Pausar piloto</button>
+            <small>El día de inicio cuenta como día uno. Una pausa conserva la fecha final. La prueba no se renueva ni genera cobros automáticos.</small>
+          </article>
+          <article><span class="kicker">Referencia histórica</span><h2>Antes del piloto</h2>
+            <p>Elige un periodo anterior comparable, con los mismos viajes y canales. Usa el mismo criterio de medición.</p>
+            <form id="baseline">
+              <div class="fields">
+                <label>Días<input type="number" id="days" max="365" required min="1" step="1"></label>
+                <label>Visitas<input type="number" id="visits" max="10000000" required min="0" step="1"></label>
+                <label>Reservas con pago<input type="number" id="sales" max="10000000" required min="0" step="1"></label>
+                <label>Cobrado en MXN<input type="number" id="money" max="99999999.99" required min="0" step="0.01"></label>
+              </div>
+              <button>Guardar referencia</button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor" aria-labelledby="folio">
+    <div class="row"><span class="kicker">Seguimiento</span><button type="button" id="close">Cerrar</button></div>
+    <h2 id="folio"></h2><p id="detail"></p>
+    <form id="edit">
+      <label>Estado<select id="state"></select></label>
+      <label>Personas<input id="people" type="number" min="1" max="30" step="1" required></label>
+      <label id="amountLabel">Total recibido en MXN<input id="amount" max="99999999.99" type="number" min="0.01" step="0.01" required></label>
+      <small id="payNote">Incluye el anticipo y los abonos ya comprobados. Escribe el total acumulado cada vez.</small>
+      <p id="editError" role="alert"></p>
+      <button class="primary">Guardar cambios</button>
+    </form>
+  </dialog>
+</body>
+</html>

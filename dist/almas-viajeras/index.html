@@ -1,50 +1,46 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Propuesta de Salisepp para un catálogo y flujo de solicitudes de viaje de Almas Viajeras.">
-<title>Almas Viajeras | Propuesta de reservas</title>
-<link rel="stylesheet" href="./styles.css?v=9">
-<script type="module" src="./app.mjs?v=7"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
+<meta name="description" content="Descubre escapadas en México y consulta con Almas Viajeras las próximas fechas, los precios y el punto de salida.">
+<title>Almas Viajeras | Escapadas por México</title>
+<link rel="icon" href="./media/almas-viajeras-instagram.jpg">
+<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./pilot.css?v=1">
+<script type="module" src="./app.mjs?v=10"></script>
 </head>
 <body>
 <a class="skip" href="#catalog">Ir a los viajes</a>
 <header class="top"><div class="shell nav">
-  <a class="brand brand-with-mark" href="#inicio" aria-label="Almas Viajeras, inicio"><img src="./media/almas-viajeras-instagram.jpg" width="150" height="150" alt=""><span class="brand-label">Almas Viajeras <span class="brand-preview">Vista previa</span></span></a>
-  <div class="switch" role="group" aria-label="Cambiar de vista"><button id="guest" aria-pressed="true">Viajeros</button><button id="operator" aria-pressed="false">Panel operador</button></div>
+<a class="brand brand-with-mark" href="./" aria-label="Almas Viajeras, inicio"><img src="./media/almas-viajeras-instagram.jpg" width="150" height="150" alt=""><span class="brand-label">Almas Viajeras <span class="brand-preview" id="mode">Vista previa</span></span></a>
+<a class="navlink" href="#catalog">Ver destinos</a>
 </div></header>
 <main id="inicio">
-<section id="guest-view">
-  <section class="shell portada" aria-labelledby="portada-titulo">
-    <div class="portada-copy">
-      <p class="eyebrow">CATÁLOGO DE VIAJES</p>
-      <h1 id="portada-titulo">Escápate unos días.</h1>
-      <p class="intro">Playas, rutas por Yucatán y escapadas de fin de semana. Elige un viaje y pregunta por las próximas salidas.</p>
-      <a class="primary main-link" href="#catalog">Ver los viajes</a>
-    </div>
-    <figure class="portada-photo">
-      <img src="./media/tour-holbox.webp" width="960" height="720" alt="Playa de arena clara con palmeras en Holbox, Quintana Roo" fetchpriority="high">
-      <figcaption>Holbox, Quintana Roo <a href="#creditos">Créditos de la foto</a></figcaption>
-    </figure>
-  </section>
-  <section class="shell catalog" id="catalog" aria-labelledby="catalog-title">
-    <div class="section-head catalog-head"><div><p class="eyebrow">ELIGE TU DESTINO</p><h2 id="catalog-title">Viajes y escapadas</h2></div>
-      <div class="finder"><label for="search">Buscar un viaje</label><input type="search" id="search" placeholder="Ej. Mérida o Isla Mujeres" autocomplete="off"></div>
-    </div>
-    <div class="filterbar"><div class="chips" id="filters" role="group" aria-label="Categoría"></div><span id="count" aria-live="polite"></span></div>
-    <div id="cards" class="cards"></div><button class="secondary more" id="more" hidden>Ver más viajes</button>
-    <p class="notice"><strong>Demo de Salisepp.</strong> Las fotos muestran los destinos. Confirma itinerario, fecha y precio con la agencia. Aquí no se hacen pagos ni reservas reales.</p>
-  </section>
-  <section class="shell payments" id="pagos" aria-labelledby="pagos-title">
-    <div class="section-head"><div><p class="eyebrow">PROPUESTA DE PAGO EN PESOS MEXICANOS</p><h2 id="pagos-title">Métodos de pago</h2></div><span class="payment-demo">Solo demostración</span></div>
-    <ul class="payment-grid">
-      <li><div class="payment-marks"><img src="./media/payment/visa.png" alt="Visa"><img src="./media/payment/mastercard.png" alt="Mastercard"></div><div><strong>Tarjeta</strong><span>Crédito o débito.</span></div></li>
-      <li><div class="payment-marks"><img src="./media/payment/spei.png" alt="" class="mark-spei"></div><div><strong>Transferencia SPEI</strong><span>Desde tu banca en línea.</span></div></li>
-      <li><div class="payment-marks"><img src="./media/payment/oxxo.svg" alt="" class="mark-oxxo"></div><div><strong>Efectivo en OXXO</strong><span>Con una referencia de pago.</span></div></li>
-    </ul>
-    <p class="payment-note">En una reserva real, primero la agencia confirmaría el cupo y el monto. Los logotipos son ilustrativos: esta demo no acepta pagos ni solicita datos bancarios.</p>
-  </section>
+<noscript>Activa JavaScript para ver las opciones de viaje.</noscript>
+<section class="shell portada" aria-labelledby="portada-titulo">
+<div class="portada-copy">
+ <p class="eyebrow">ESCAPADAS POR MÉXICO</p>
+ <h1 id="portada-titulo">¿A dónde nos vamos?</h1>
+ <p class="intro">Un día entre mariposas en Michoacán o cuatro noches frente al Caribe. Elige tu destino y pregunta por la próxima salida.</p>
+ <a class="primary main-link" href="#catalog">Explorar viajes</a>
+</div>
+<figure class="portada-photo">
+ <img src="./media/tour-holbox.webp" width="960" height="720" alt="Playa de arena clara con palmeras en Holbox, Quintana Roo" fetchpriority="high">
+ <figcaption>Holbox, Quintana Roo <a href="#creditos">Créditos de la foto</a></figcaption>
+</figure>
+</section>
+<div id="banner" class="shell"></div>
+<section class="shell catalog" id="catalog" aria-labelledby="catalog-title">
+ <div class="section-head catalog-head"><div><p class="eyebrow">ELIGE TU DESTINO</p><h2 id="catalog-title">Viajes y escapadas</h2></div>
+ <div class="finder"><label for="search">Buscar un viaje</label><input type="search" id="search" placeholder="Ej. Mérida o mariposas" autocomplete="off"></div></div>
+ <div class="filterbar"><div class="chips" id="filters" role="group" aria-label="Categoría"></div><span id="count" aria-live="polite"></span></div>
+ <div id="cards" class="cards"></div>
+ <p class="notice">Los programas y precios provienen de anuncios de la agencia. Confirma fechas, cupo y costo vigente antes de viajar. Aquí no se hacen pagos ni se apartan lugares.</p>
+</section>
   <section class="shell films" aria-labelledby="films-title">
     <div class="section-head"><div><p class="eyebrow">DESDE EL DESTINO</p><h2 id="films-title">México en imágenes</h2></div><p class="film-note">Pulsa reproducir para escuchar la música.</p></div>
     <div class="films-grid">
@@ -60,40 +56,63 @@
       <li>Fotos de costa reducidas y encuadradas. El montaje de costa se distribuye con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
     </ul></details>
   </section>
-</section>
-<section class="shell panel" id="operator-view" hidden>
-<p class="eyebrow">PANEL DE PRUEBA</p><h1>Salidas y solicitudes</h1>
-<p>Prueba el flujo con cupos ficticios. Los cambios solo se guardan en este navegador. No llegan solicitudes de WhatsApp al panel.</p>
-<div class="panel-grid"><div class="panel-box"><h2>Crear una salida de prueba</h2>
-<form id="slot-form">
-<label for="slot-tour">Viaje</label><select id="slot-tour" required></select>
-<div class="split"><div><label for="slot-date">Fecha</label><input type="date" id="slot-date" required></div><div><label for="slot-capacity">Cupo total</label><input id="slot-capacity" type="number" min="1" max="500" value="8" required></div></div>
-<button class="primary" type="submit" id="slot-submit" disabled>Guardar salida</button></form>
-</div><div class="panel-box"><h2>Cupo de prueba</h2><div id="slots"></div></div></div>
-<div class="panel-box inbox"><div class="section-head"><h2>Solicitudes de prueba</h2><label class="inline" for="status-filter">Estado <select id="status-filter"><option value="">Todas</option><option value="pending">Pendientes</option><option value="confirmed">Confirmadas</option><option value="cancelled">Canceladas</option></select></label></div><div id="requests"></div></div>
-<output id="feedback" class="feedback" role="status"></output>
-</section>
 </main>
 <footer class="shell footer">
-  <section aria-label="Diseño web de Salisepp.ch" class="studio-signature">
-    <a class="studio-link" href="https://www.salisepp.ch/es/" target="_blank" rel="noopener noreferrer">
-      <span class="studio-copy"><span class="studio-kicker">DISEÑO DE ESTA DEMO</span><strong>¿Cómo se vería tu negocio en internet?</strong><span class="studio-cta">Conoce el trabajo de Salisepp</span></span>
-      <span class="studio-mark"><img src="./media/salisepp-wordmark.webp" width="800" height="800" loading="lazy" alt="salisepp.ch"></span>
-    </a>
-  </section>
-  <div class="footer-meta"><span>Propuesta de Salisepp · No es un sitio oficial de la agencia.</span><a id="profile" target="_blank" rel="noopener noreferrer">Instagram de la agencia</a></div>
+ <div class="footer-meta"><span>Catálogo piloto de Salisepp para Almas Viajeras</span><a id="profile" target="_blank" rel="noopener noreferrer">Instagram de la agencia</a></div>
+ <details id="privacy"><summary>Privacidad y medición opcional</summary>
+ <p>Con tu permiso, contabilizamos la visita, los viajes consultados y los clics para abrir WhatsApp. La agencia puede asociar un folio con el destino, la fecha, el punto de salida, el tamaño del grupo, el canal, la campaña, el estado de la reservación y el importe recibido. Un clic no demuestra que enviaste el mensaje.</p>
+ <p>El registro del piloto no guarda tu nombre, teléfono, dirección IP ni el texto de tus chats. La infraestructura de alojamiento y WhatsApp procesan sus propios datos. La decisión se conserva en esta pestaña hasta que la cierres. Puedes cambiarla para las visitas y consultas siguientes.</p>
+ <button type="button" id="rechoose" class="secondary" hidden>Cambiar mi elección</button></details>
+ <div class="footer-meta"><a href="https://www.salisepp.ch/es/" target="_blank" rel="noopener noreferrer">Diseño de Salisepp.ch</a><a href="./panel/">Acceso de la agencia</a></div>
 </footer>
-<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-inner">
+<dialog id="detail" aria-labelledby="detail-title">
 <div class="dialog-top"><span class="eyebrow" id="detail-meta"></span><button id="close" class="secondary icon" type="button" aria-label="Cerrar">×</button></div>
+<div class="dialog-inner">
 <h2 id="detail-title"></h2><p id="detail-desc"></p>
-<figure class="detail-photo"><div id="detail-image"></div><figcaption id="detail-credit"></figcaption></figure>
-<div class="reference"><strong>Datos de una publicación anterior</strong><span id="detail-price"></span><span id="detail-date"></span><a id="detail-source" target="_blank" rel="noopener noreferrer">Ver anuncio original</a></div>
-<form id="request-form"><div class="split"><div><label for="trip-date">Fecha deseada</label><input id="trip-date" type="date" required></div><div><label for="people">Personas</label><input id="people" type="number" min="1" max="30" value="2" required></div></div>
-<span id="availability" class="muted"></span>
-<div class="payment-mini" aria-label="Métodos de pago de muestra"><strong>Pago en MXN · solo demostración</strong><p>Tarjeta de crédito o débito · Transferencia SPEI · Efectivo en OXXO</p><p>Esta demo no cobra.</p></div>
-<div class="actions"><button class="primary" value="test" type="submit">Probar solicitud</button><button id="real" class="secondary" value="whatsapp" type="submit">Ver mensaje de WhatsApp</button></div>
-<div id="message-preview" hidden><label for="sample-message">Mensaje de ejemplo</label><textarea id="sample-message" rows="4" readonly></textarea></div>
+<section id="trip-plan" hidden>
+ <div class="itinerary"><div><b>05:00</b>Metro Oceanía</div><div><b>05:30</b>Metro San Cosme</div><div><b>≈ 22:00</b>Regreso</div></div>
+ <details><summary>Qué incluye y nivel de dificultad</summary><p>Dificultad media. Incluye transporte redondo, coordinación, seguro a bordo, entrada al santuario El Rosario, caminata guiada y recorrido por el centro de Angangueo. No incluye alimentos ni otros gastos personales.</p></details>
+</section>
+<figure class="detail-photo" id="detail-photo"><div id="detail-image"></div><figcaption id="detail-credit"></figcaption></figure>
+<div class="reference"><strong>Información del anuncio · por confirmar</strong><span id="detail-price"></span><span id="detail-date"></span><a id="detail-source" target="_blank" rel="noopener noreferrer">Ver publicación</a></div>
+<form id="request-form">
+<div class="split">
+ <div><label for="people">Personas</label><div class="stepper"><button type="button" id="less" aria-label="Quitar una persona">−</button><input id="people" type="number" min="1" max="30" value="2" required inputmode="numeric"><button type="button" id="plus" aria-label="Agregar una persona">+</button></div></div>
+ <div id="pickup-wrap"><label for="pickup">Punto de salida</label><select id="pickup"><option value="">Por definir</option><option value="Metro Oceanía">Oceanía · 05:00</option><option value="Metro San Cosme">San Cosme · 05:30</option></select></div>
+ <div id="date-wrap"><label for="trip-date">Fecha opcional</label><input id="trip-date" type="date"></div>
+</div>
+<div id="cost" aria-live="polite"></div>
+<div id="inside"></div>
+<div id="message-preview"><label for="sample-message">Tu consulta</label><textarea id="sample-message" readonly rows="4"></textarea></div>
+<div class="actions">
+ <button type="submit" id="real" class="primary">Vista previa</button>
+ <button type="button" id="copy-text" class="secondary">Copiar texto</button>
+</div>
 <output id="request-feedback" class="feedback" role="status"></output>
-<p class="muted small">Aquí puedes ver cómo quedaría el mensaje de WhatsApp. La demo no envía mensajes ni confirma lugares.</p>
+<p class="muted small" id="wa-info"></p>
 </form></div></dialog>
+<template id="optin"><div class="optin">
+ <div><strong>¿Nos ayudas a mejorar?</strong><p>Con tu permiso, medimos visitas, clics y reservas por folio, sin guardar tu teléfono ni el chat. Puedes consultar sin participar.</p></div>
+ <div class="choices"><button type="button" class="secondary" data-choice="yes">Aceptar medición</button><button type="button" class="secondary" data-choice="no">Sin medición</button></div>
+</div></template>
+<template id="monarch"><div class="print" role="img" aria-label="Ilustración de una mariposa monarca sobre el bosque de Michoacán">
+ <svg viewBox="0 0 400 290" aria-hidden="true"><defs>
+ <radialGradient id="avlight" cx=".5" cy=".3" r=".8"><stop stop-color="#36645b"/><stop offset="1" stop-color="#103432"/></radialGradient>
+ <linearGradient id="avwing" x2="1" y2=".6"><stop stop-color="#ffc95a"/><stop offset=".55" stop-color="#fa8d21"/><stop offset="1" stop-color="#dc5216"/></linearGradient>
+ <path id="pine" d="M0 0l-10 23 6-3-12 23 8-3-15 25 17-4v15H6V61l17 4-15-25 8 3-12-23 6 3z"/>
+ <g id="half">
+ <path d="M199 154Q186 94 113 56Q70 36 64 50T90 125Q104 148 131 157Q105 196 131 222T182 208L199 163" fill="url(#avwing)" stroke="#171f21" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M198 156Q144 150 132 156M195 150Q142 111 119 118L92 120M119 118L111 85 76 68M111 85L111 57M196 152Q158 94 112 85M154 103L146 79M157 128L159 109M148 154L119 118M196 162Q159 168 125 194M155 173L141 224M195 160Q166 186 165 221M180 183L184 203M190 146Q144 148 136 135L119 118" fill="none" stroke="#171f21" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M66 47Q97 42 114 60L106 82 75 70Z" fill="#171f21"/>
+ <path d="M98 61L83 59M103 69L94 68" stroke="#f9ad3d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M82 49L67 53Q75 100 105 138L126 151M122 182Q107 254 176 212" fill="none" stroke="#fff3d4" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+ </g></defs>
+ <path fill="url(#avlight)" d="M0 0H400V290H0Z"/>
+ <circle cx="200" cy="138" r="112" stroke="#cbd597" stroke-opacity=".6" fill="none"/>
+ <circle cx="200" cy="138" r="104" stroke="#cbd597" stroke-opacity=".23" fill="none"/>
+ <g fill="#1c4641"><use href="#pine" transform="translate(0 85) scale(3)"/><use href="#pine" transform="translate(66 152) scale(2)"/><use href="#pine" transform="translate(356 120) scale(2.6)"/><use href="#pine" transform="translate(287 183) scale(1.5)"/></g>
+ <g fill="#0e302d"><use href="#pine" transform="translate(21 136) scale(2.6)"/><use href="#pine" transform="translate(90 182) scale(1.7)"/><use href="#pine" transform="translate(306 173) scale(2)"/><use href="#pine" transform="translate(397 97) scale(3.2)"/></g>
+ <g transform="rotate(-12 200 145)"><use href="#half"/><use href="#half" transform="translate(400 0) scale(-1 1)"/><path d="M183 95Q196 102 200 137Q201 111 217 95" fill="none" stroke="#111b19" stroke-width="2.3"/>
+ <ellipse cx="200" cy="154" rx="7" ry="37" fill="#18201e"/></g>
+ </svg></div></template>
 </body></html>

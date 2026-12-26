@@ -1,0 +1,56 @@
+:root{--accent:#175649;--accent-dark:#123e35;--serif:Georgia,'Times New Roman',serif}
+.navlink{color:var(--ink);font-weight:600;text-decoration:none;font-size:.95rem}
+.main-link,.primary,.secondary{border-radius:.5rem;min-height:46px}
+.portada-photo img,.tour-photo,.detail-photo img,.films video{border-radius:.75rem}
+.tour-photo{position:relative;background:#e6e8de}
+.print,.print svg{width:100%;height:100%;display:block;overflow:hidden;background:#103432}
+.print svg{transform:scale(1.06)}
+.fallback{display:grid;place-items:center;height:100%;font:1.8rem var(--serif)}
+.price-monarca{color:var(--accent);font-size:.92rem;font-weight:600}
+.card{position:relative}
+.tour-open:after{content:"";position:absolute;inset:0}
+.tour-open:focus-visible:after{outline:3px solid var(--accent);outline-offset:4px}
+footer.shell{display:grid;gap:1rem;padding-bottom:2.2rem;font-size:.94rem}
+summary{cursor:pointer;font-weight:600;color:var(--accent);padding:.65rem 0}
+details p+ p{margin:.7rem 0}
+dialog{border:none;border-radius:1rem;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+.dialog-top{padding:.65rem clamp(1rem,5vw,1.7rem);background:var(--white);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+.dialog-inner{padding-top:.55rem}
+.dialog-inner h2{font-size:clamp(2rem,7vw,2.8rem)}
+.itinerary,#cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:.85rem}
+.itinerary div,#cost div{font-size:.85rem;line-height:1.35;display:grid;align-content:start}
+.itinerary b,#cost b{font-size:1rem;color:var(--accent);display:block}
+#cost{background:#e7efe9;padding:.85rem;border-radius:.6rem}
+#cost div{display:flex;flex-direction:column;justify-content:space-between;gap:.3rem}
+.reference{font-size:.93rem}
+.stepper{display:flex;align-items:center;min-width:0}
+.stepper button{height:46px;min-width:44px;background:var(--white);border:1px solid #a79d8b;color:var(--accent);font-size:1.3rem}
+#people{min-width:0;appearance:textfield;-moz-appearance:textfield;text-align:center;border-inline:0;height:46px}
+#people::-webkit-inner-spin-button{appearance:none}
+#request-form .split{margin-top:.85rem}
+#request-form .split>div{min-width:0}
+#pickup,#trip-date{height:46px;min-width:0}
+#sample-message{font-size:.95rem;min-height:8rem;line-height:1.4}
+#real{flex:1}
+#copy-text{min-width:7rem}
+#wa-info{margin-top:.6rem;font-size:.9rem}
+.optin{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:1rem;padding:1rem;border:1px solid var(--line);border-radius:.65rem}
+.optin>div:first-child{flex:1 0 min(18rem,100%)}
+.optin p{font-size:.9rem}
+.choices{display:flex;gap:.5rem;flex-wrap:wrap}
+.choices button{font-size:.9rem;flex:1}
+@media(max-width:32rem){
+ .navlink{font-size:.86rem}.nav{flex-wrap:nowrap}.brand-with-mark img{width:2.25rem}
+ .split{grid-template-columns:1fr}.choices,.actions{width:100%}
+ .actions button{flex:1 0 100%;width:100%}
+ #sample-message{min-height:10.2rem}
+ #cost,.itinerary{gap:.55rem}
+ #cost{grid-template-columns:1fr;padding:.75rem}
+ #cost div{flex-direction:row;align-items:center;gap:.4rem;flex-wrap:wrap}
+ .itinerary div{font-size:.81rem}
+ .optin{padding:.75rem}
+}
+@media(max-width:22rem){.navlink{display:none}}
+@media(min-width:32.01rem){#date-wrap input{min-width:0}}
+@media(max-width:32rem){#request-form .split{grid-template-columns:minmax(0,1fr)}}
