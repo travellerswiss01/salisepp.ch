@@ -371,7 +371,7 @@ header.wrap #nav{gap:clamp(12px,1.7vw,27px)}header.wrap #nav>.sp-nav-cta,#salise
 .ss-more>summary:focus-visible{outline:2px solid #83243a}
 @media(max-width:700px){.ss-paths{grid-template-columns:100%;gap:8px}#salisepp-positionierung #sp-title{font-size:clamp(31px,8.5vw,41px);margin-bottom:20px}#sp-title em{display:block}.ss-paths .ss-picture{aspect-ratio:2.26}.ss-paths .ss-label{margin-top:9px;font-size:clamp(16px,4.7vw,21px);gap:6px}.ss-label b{font-size:14px}.ss-hello{gap:12px;padding-top:18px}.ss-hello p{font-size:15px}.ss-hello a{width:100%}.ss-hello img{width:46px;height:46px}.ss-origin{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ss-picture img{transition:none}.ss-paths a:hover img{transform:none}}
-</style><style>.ss-portfolio{padding-block:26px 36px;border-top:1px solid #dcd6cc}.ss-portfolio h2{font:500 clamp(31px,3.8vw,52px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0 0 20px}.ss-portfolio>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.ss-portfolio a{display:block;color:#524c48;text-decoration:none;font:16px/1.45 Arial}.ss-portfolio b{display:block;font-size:19px;color:#221e1c;letter-spacing:-.025em;margin-bottom:4px}.ss-portfolio img{display:block;width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;border-radius:5px;margin-bottom:14px}.ss-portfolio a:hover b{color:#83243a;text-decoration:underline}.ss-hello a{text-align:center}@media(max-width:720px){.ss-portfolio>div{grid-template-columns:100%;gap:16px}.ss-portfolio a{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:14px;font-size:15px}.ss-portfolio b{font-size:17px}.ss-portfolio img{aspect-ratio:1;margin:0}.ss-portfolio span{overflow-wrap:anywhere}}</style></head>
+</style><style>.ss-portfolio{padding-block:26px 36px;border-top:1px solid #dcd6cc}.ss-portfolio h2{font:500 clamp(31px,3.8vw,52px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0 0 20px}.ss-portfolio>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.ss-portfolio a{display:block;color:#524c48;text-decoration:none;font:16px/1.45 Arial}.ss-portfolio b{display:block;font-size:19px;color:#221e1c;letter-spacing:-.025em;margin-bottom:4px}.ss-portfolio img{display:block;width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;border-radius:5px;margin-bottom:14px}.ss-portfolio a:hover b{color:#83243a;text-decoration:underline}.ss-hello a{text-align:center}@media(max-width:720px){.ss-portfolio>div{grid-template-columns:100%;gap:16px}.ss-portfolio a{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:14px;font-size:15px}.ss-portfolio b{font-size:17px}.ss-portfolio img{aspect-ratio:1;margin:0}.ss-portfolio span{overflow-wrap:anywhere}}</style><style>.ss-start{text-align:center}.ss-start button{font:600 16px/1.35 Arial;min-height:48px;color:#742239;background:none;border:0;cursor:pointer}.ss-launch{width:100%;margin-bottom:20px;text-decoration:underline;text-underline-offset:5px}.ss-start dialog{background:#faf8f3;color:#221e1c;max-height:88vh;max-height:88dvh;overflow:auto;width:min(460px,94vw);max-width:94vw;border:0;border-radius:12px;padding:clamp(18px,4vw,32px);text-align:left;margin:auto;box-sizing:border-box}.ss-start dialog::backdrop{background:#1d1413a6}.ss-start form{float:right}.ss-start form button{font-size:27px;width:48px}.ss-start h2{clear:both;font:normal 32px/1.1 Georgia,serif;letter-spacing:-.03em;margin:12px 0 22px;outline:none}.ss-start p{line-height:1.55}.ss-start #ss-step{font-size:14px;color:#742239;padding-top:10px;margin-top:0}.ss-start #ss-options{display:grid;gap:10px}.ss-start #ss-options button,.ss-start #ss-options a{padding:14px 12px;border:1px solid #c9bfb7;border-radius:5px;text-align:left;background:white;color:#221e1c;font:600 16px/1.35 Arial;text-decoration:none}.ss-start #ss-options a:first-of-type,.ss-start #ss-options button:hover{background:#83243a;color:white}.ss-start strong{font:600 24px Arial;color:#83243a}.ss-start #ss-options p{margin:0}.ss-start small{font-size:14px;line-height:1.45;margin-bottom:10px}.ss-start #ss-back{margin-top:10px}.ss-start [hidden]{display:none!important}</style></head>
 
 <body>
 <div id="reading-progress" aria-hidden="true"></div>
@@ -393,6 +393,54 @@ header.wrap #nav{gap:clamp(12px,1.7vw,27px)}header.wrap #nav>.sp-nav-cta,#salise
 </div>
 <div class="ss-hello"><img src="/assets/sepp-rotes-hemd.jpg" width="56" height="56" alt=""><p><b>Grüezi, ich bin Sepp.</b><br>Ich berate Sie persönlich.</p><a href="#kennenlernen" data-open-booking>Gratis Termin buchen</a></div>
 </section>
+<div class="wrap ss-start"><button type="button" class="ss-launch" aria-haspopup="dialog" hidden>Was kostet mein Projekt? <span>→</span></button>
+<dialog id="projektstart" aria-labelledby="ss-question">
+<form method="dialog"><button aria-label="Schliessen">×</button></form>
+<p id="ss-step"></p><h2 id="ss-question" tabindex="-1"></h2>
+<div id="ss-options"></div><button id="ss-back" type="button">← Zurück</button>
+</dialog></div>
+<script>
+(()=>{
+const dlg=document.querySelector('#projektstart'),launch=document.querySelector('.ss-launch');
+if(!dlg.showModal)return;
+const choice=document.querySelector('#ss-options'),heading=document.querySelector('#ss-question'),step=document.querySelector('#ss-step'),back=document.querySelector('#ss-back');
+const list=[
+['Eine Website','Was soll Ihre Website können?',[
+['Mein Angebot auf einer Seite zeigen','Web Basic','CHF 1’800','Eine Seite mit bis zu sechs Bereichen und Kontaktformular.'],
+['Mehrere Angebote einzeln zeigen','Web Business','CHF 3’980','Bis zu fünf Seiten mit Anfrageformular.'],
+['Termine online buchen lassen','Web Premium','CHF 5’800','Bis zu acht Seiten mit einer Zusatzfunktion nach Absprache.'],
+['Produkte online verkaufen','Shopify-Shop','ab CHF 13’800','Bis zu 20 bereitgestellte Produkte und 15 Inhaltsseiten.']]],
+['Einen 360°-Rundgang','Was möchten Sie zeigen?',[
+['Wohnung bis 120 m²','Wohnung','CHF 1’180','Bis zu 12 Standpunkte.'],
+['Haus bis 200 m²','Einfamilienhaus','CHF 1’580','Bis zu 20 Standpunkte.'],
+['Mein Geschäft','Ein Standort','ab CHF 3’900','Ein Rundgang für einen Standort.'],
+['Ein grösseres Objekt','Individuelle Offerte','','Für die Einschätzung brauche ich die Fläche und den Ort.']]],
+['Ich bin noch unsicher','Wie kann ich helfen?',[
+['Bestehende Website verbessern','Website besprechen','','Zeigen Sie mir Ihre heutige Website und was Sie ändern möchten.'],
+['Eine andere Idee besprechen','Persönliches Gespräch','','Erzählen Sie mir kurz von Ihrem Vorhaben.']]]];
+let group=-1;
+function add(tag,label,url){const el=document.createElement(tag);el.textContent=label;if(url)el.href=url;choice.append(el);return el}
+function show(index=-1,item=-1){
+group=index;choice.replaceChildren();back.hidden=index<0;
+const selected=list[index];step.textContent=item>=0?'Meine Empfehlung':index<0?'1 von 2':'2 von 2';
+if(item<0){
+heading.textContent=index<0?'Was brauchen Sie?':selected[1];
+(index<0?list:selected[2]).forEach(([label],i)=>{add('button',label).onclick=()=>index<0?show(i):show(index,i)});
+back.onclick=()=>show()
+}else{
+const [need,name,price,note]=selected[2][item];heading.textContent=name;
+if(price)add('strong',price);
+add('p',note+(price?(index===0?' Domain, Hosting und externe Dienste können dazukommen.':' Das erste Jahr Hosting ist inklusive.'):''));
+if(price)add('small','Einmaliger Richtpreis. Sie erhalten zuerst eine Offerte.');
+add('a','Kostenloses Gespräch buchen','https://calendly.com/sepp-salisepp/30min');
+add('a','E-Mail vorbereiten','mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Projektanfrage · '+name)+'&body='+encodeURIComponent('Grüezi Sepp\n\nMein Wunsch: '+need+'.\nIch interessiere mich für «'+name+'»'+(price?' ('+price+')':'')+'. Können wir das kurz besprechen?\n\nFreundliche Grüsse\n'));
+back.onclick=()=>show(index)
+}
+heading.focus();dlg.scrollTop=0
+}
+launch.hidden=false;launch.onclick=()=>{dlg.showModal();show()};
+})();
+</script>
 <section class="wrap ss-portfolio" aria-labelledby="meine-projekte"><h2 id="meine-projekte">Meine Projekte</h2>
 <div>
 <a href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23"><img loading="lazy" src="/assets/demo-biottos-hofladen.jpg" alt="Frisches Gemüse im Hofladen" width="1200" height="1600"><span><b>Biottos Lädeli ↗</b>Durch unseren Hofladen spazieren und direkt bestellen.</span></a>
