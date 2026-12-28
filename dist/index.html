@@ -371,7 +371,7 @@ header.wrap #nav{gap:clamp(12px,1.7vw,27px)}header.wrap #nav>.sp-nav-cta,#salise
 .ss-more>summary:focus-visible{outline:2px solid #83243a}
 @media(max-width:700px){.ss-paths{grid-template-columns:100%;gap:8px}#salisepp-positionierung #sp-title{font-size:clamp(31px,8.5vw,41px);margin-bottom:20px}#sp-title em{display:block}.ss-paths .ss-picture{aspect-ratio:2.26}.ss-paths .ss-label{margin-top:9px;font-size:clamp(16px,4.7vw,21px);gap:6px}.ss-label b{font-size:14px}.ss-hello{gap:12px;padding-top:18px}.ss-hello p{font-size:15px}.ss-hello a{width:100%}.ss-hello img{width:46px;height:46px}.ss-origin{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.ss-picture img{transition:none}.ss-paths a:hover img{transform:none}}
-</style></head>
+</style><style>.ss-portfolio{padding-block:26px 36px;border-top:1px solid #dcd6cc}.ss-portfolio h2{font:500 clamp(31px,3.8vw,52px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0 0 20px}.ss-portfolio>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.ss-portfolio a{display:block;color:#524c48;text-decoration:none;font:16px/1.45 Arial}.ss-portfolio b{display:block;font-size:19px;color:#221e1c;letter-spacing:-.025em;margin-bottom:4px}.ss-portfolio img{display:block;width:100%;height:auto;aspect-ratio:1.75;object-fit:cover;border-radius:5px;margin-bottom:14px}.ss-portfolio a:hover b{color:#83243a;text-decoration:underline}.ss-hello a{text-align:center}@media(max-width:720px){.ss-portfolio>div{grid-template-columns:100%;gap:16px}.ss-portfolio a{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:14px;font-size:15px}.ss-portfolio b{font-size:17px}.ss-portfolio img{aspect-ratio:1;margin:0}.ss-portfolio span{overflow-wrap:anywhere}}</style></head>
 
 <body>
 <div id="reading-progress" aria-hidden="true"></div>
@@ -391,8 +391,14 @@ header.wrap #nav{gap:clamp(12px,1.7vw,27px)}header.wrap #nav>.sp-nav-cta,#salise
 <a href="/webdesign-thurgau/"><span class="ss-picture site"><img width="1585" height="990" fetchpriority="high" src="/assets/kloster-seedorf-desktop.jpg" alt="Webdesign für das Kloster Seedorf"></span><span class="ss-label">Website <b>ab CHF 1’800</b></span></a>
 <a href="/360-rundgang-immobilien/"><span class="ss-picture"><img width="1774" height="887" fetchpriority="high" src="/assets/seevilla-demo.webp" alt="Blick aus dem Wohnzimmer der Seevillen-Demo"><i>360° · Demo</i></span><span class="ss-label">360°-Rundgang <b>ab CHF 1’180</b></span></a>
 </div>
-<div class="ss-hello"><img src="/assets/sepp-rotes-hemd.jpg" width="56" height="56" alt=""><p><b>Grüezi, ich bin Sepp.</b><br>Ich berate Sie persönlich.</p><a href="#kennenlernen" data-open-booking>Kostenloses Gespräch buchen</a></div>
+<div class="ss-hello"><img src="/assets/sepp-rotes-hemd.jpg" width="56" height="56" alt=""><p><b>Grüezi, ich bin Sepp.</b><br>Ich berate Sie persönlich.</p><a href="#kennenlernen" data-open-booking>Gratis Termin buchen</a></div>
 </section>
+<section class="wrap ss-portfolio" aria-labelledby="meine-projekte"><h2 id="meine-projekte">Meine Projekte</h2>
+<div>
+<a href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23"><img loading="lazy" src="/assets/demo-biottos-hofladen.jpg" alt="Frisches Gemüse im Hofladen" width="1200" height="1600"><span><b>Biottos Lädeli ↗</b>Durch unseren Hofladen spazieren und direkt bestellen.</span></a>
+<a href="https://www.kloster-seedorf.ch/"><img loading="lazy" src="/assets/kloster-seedorf-desktop.jpg" alt="Website des Klosters" width="1585" height="990"><span><b>Kloster Seedorf ↗</b>Das Kloster pflegt seine Termine selbst.</span></a>
+<a href="/almas-viajeras/"><img loading="lazy" src="/almas-viajeras/media/tour-holbox.webp" alt="Strand auf Holbox in Mexiko" width="960" height="720"><span><b>Almas Viajeras ↗</b>Mein Entwurf für einen digitalen Reisekatalog für Mexiko.</span></a>
+</div></section>
 <details class="ss-more"><summary class="wrap">Was passt zu meinem Betrieb?</summary>
 <section class="ss-advice wrap"><div><h2>Was möchten Sie vereinfachen?</h2><p>Ich bin Sepp Zehnder aus Guntershausen bei Aadorf. Ich erstelle Websites und 360°-Rundgänge. Ich helfe auch, wenn Sie Buchungen oder Anfragen einfacher bearbeiten möchten.</p><a id="cms-check-hero-link" href="#cms-bedarfscheck">Website selbst ändern →</a></div><div id="bedarfscheck" style="min-width:0;scroll-margin-top:6rem"><salisepp-bedarf id="salisepp-potenzial" einstieg-im-hero><a class="sp-check-fallback" href="https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/index.html">Bedarfscheck öffnen</a></salisepp-bedarf></div></section></details>
 <script src="/bedarfscheck.js?v=4" defer></script>
@@ -485,7 +491,7 @@ header.wrap #nav{gap:clamp(12px,1.7vw,27px)}header.wrap #nav>.sp-nav-cta,#salise
 </section>
 
 </details>
-<details class="ss-more"><summary class="wrap">Beispiele aus meiner Arbeit</summary>
+<details class="ss-more"><summary class="wrap">Weitere Beispiele ansehen</summary>
 <section class="work project-showcase wrap" id="arbeit" aria-labelledby="referenz-titel">
 <div class="showcase-heading ss-work-heading"><h2 id="referenz-titel">Projekte und Einblicke</h2><p><a href="/fallstudien/" style="display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-decoration:underline">Alle Fallstudien entdecken ↗</a></p></div>
 <div class="project-tabs" id="project-tabs" role="tablist" aria-label="Referenzprojekt auswählen" hidden>
