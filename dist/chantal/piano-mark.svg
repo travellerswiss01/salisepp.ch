@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Chantal Studio: ein stilisierter Konzertflügel">
+ <path fill="#121A17" d="M0 0h512v512H0z"/>
+ <path fill="#F1DFC1" d="M126 243 331 143c8-4 16-1 19 6s0 15-7 19l-204 99z"/>
+ <path fill="#F1DFC1" d="M128 268h140c38 0 63-10 86-25 8-5 18 0 18 10 0 35-29 64-65 64h-69l-1 33a9 9 0 0 1-18 0l-1-33h-61l-1 42a9 9 0 0 1-18 0l-1-42h-9a12 12 0 0 1-12-12v-25a12 12 0 0 1 12-12z"/>
+ <path fill="#121A17" d="M137 290h88v13h-88z"/>
+ <path stroke="#F1DFC1" stroke-width="3" d="M153 292v13m17-13v13m17-13v13m17-13v13"/>
+</svg>

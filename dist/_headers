@@ -15,3 +15,18 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
 
+/chantal/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cache-Control: no-cache
+
+/chantal/atelier/*
+  Cache-Control: private, no-store
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'none'
+
+/chantal/Chantal-Studio-2.0.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="Chantal-Studio-2.0.apk"
+  X-Robots-Tag: noindex
