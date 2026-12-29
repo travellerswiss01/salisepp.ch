@@ -1,0 +1,51 @@
+.placewrap{color:white;display:block;width:100%;text-align:left;text-shadow:0 2px 6px #00212a90}
+.place .placename{margin:0;font:700 clamp(1.85rem,3.8vw,3rem)/1.1 Fra,Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.placewrap .maptext{display:inline-flex;align-items:center;gap:8px;line-height:1.2;background:#fffdf1;color:var(--ink);border:0;border-radius:22px;padding:10px 16px;box-shadow:0 2px 12px #09283250;text-shadow:none}
+.maptext svg{width:19px;height:19px}
+.atlasTease{display:flex;align-items:center;gap:10px;padding:13px;border-radius:14px;color:#fff;background:#115f60;width:100%;font-weight:700;margin:3px 0 13px;text-align:left}.atlasTease b{margin-left:auto;font-size:1.2rem}
+.modhead{z-index:5}
+dialog:has(#modalbody[data-page=atlas]){width:min(94vw,900px);max-height:96dvh;margin:auto}
+#modalbody[data-page=atlas]{padding:0 20px 21px}
+.scope,.flip,.atlasActs,.where{display:flex;align-items:center;gap:10px}
+.scope{gap:4px;padding:4px;border-radius:28px;background:#e6efe7;margin-bottom:14px;max-width:340px}
+.scope button{flex:1;padding:9px 14px;border-radius:24px;color:var(--ink);font-weight:bold;font-size:1rem}
+.scope [aria-pressed=true]{background:var(--ink);color:#fff}
+.expedition{display:grid;grid-template-columns:55fr 45fr;gap:24px;align-items:center}
+.carto{width:100%;position:relative;overflow:hidden;border-radius:20px;isolation:isolate;background:#d1e5df;box-shadow:0 0 0 1px #13444125}
+.carto.local{aspect-ratio:1210/1180}.carto.country{aspect-ratio:1920/1290}
+.carto .base,.carto>svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.carto>svg{stroke:#fffdf1;stroke-width:.7;filter:drop-shadow(0 1px 2px #09222e91)}
+.carto>svg circle{fill:#df3426;stroke:white;stroke-width:.55}
+.carto.country>svg path{stroke:#144344;stroke-width:.45}
+.spot{position:absolute;transform:translate(-50%,-50%);border:2px solid #fffef2;background:#fffef2;color:#103938;display:grid;place-items:center;box-shadow:0 3px 8px #081e2960;font-weight:800;border-radius:50px;min-width:40px;height:40px;font-size:1.08rem;line-height:1;white-space:nowrap;transition:background .15s,box-shadow .15s}
+.spot:after{content:'';position:absolute;inset:-4px}
+.country .spot{background:var(--ink);color:white;height:33px;padding:0 10px;font-size:.88rem}
+.spot[aria-pressed=true]{z-index:2;background:#c73125;color:white;box-shadow:0 0 0 5px #fbc75a88,0 4px 10px #081e2944}
+.spot:focus-visible{outline:4px solid #ffcb45;z-index:3}
+.lago{position:absolute;top:66%;left:44%;font:italic 1.05rem Fra,Georgia,serif;color:#fffdf1;transform:rotate(-13deg);letter-spacing:.03em;text-shadow:0 1px 3px #0e2224;pointer-events:none}
+.provider{position:absolute;bottom:0;right:0;font-size:11px;background:#fffdf0ef;padding:4px 12px;border-top-left-radius:9px;font-weight:bold}
+.flip{justify-content:space-between;margin:0 0 15px;border-bottom:1px dashed #b6c8c0;padding:0 0 14px}
+.flip button{width:43px;height:43px;border-radius:24px;background:#e7efe8;font:1.8rem/1 Georgia,serif;display:grid;place-items:center;padding-bottom:4px}
+.flip .surprise{background:none;font:700 1rem Nun,sans-serif;color:var(--blue);width:auto;padding:0 5px;text-decoration:underline;text-underline-offset:4px}
+.where img{width:79px;height:72px;object-fit:cover;border-radius:13px}
+.where span{color:#8e3223;font-weight:700;font-size:.94rem}
+#modalbody .where h3{margin:3px 0;font:700 1.65rem/1.1 Fra,Georgia,serif;letter-spacing:-.025em}
+#modalbody #landmark p{margin:14px 0 18px;font-size:1.06rem}
+.atlasActs{gap:10px;justify-content:space-between}
+.atlasActs>*{min-height:50px;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:15px;font-weight:bold;padding:9px 11px;text-align:center;line-height:1.23}
+.atlasActs a{flex:auto;background:var(--red);color:white;box-shadow:0 3px 0 #9c2d23}.atlasActs svg{width:19px;height:19px}
+.atlasActs button{flex:auto;background:#fff;border:1px solid #cad7cf;box-shadow:0 3px 0 #d9e3de}
+@media(max-width:850px){.placewrap{display:flex;align-items:center;justify-content:space-between}.place .placename{font-size:clamp(1.45rem,5vw,2.1rem)}.placewrap .maptext{margin:0;padding:10px 13px}.expedition{gap:18px}}
+@media(max-width:740px){
+ dialog:has(#modalbody[data-page=atlas]){width:min(96vw,480px)}
+ .modhead:has(+[data-page=atlas]){padding:10px 14px 8px}.modhead:has(+[data-page=atlas]) h2{font-size:1.4rem}
+ #modalbody[data-page=atlas]{padding:0 13px 19px}
+ .scope{margin:0 auto 10px;max-width:none}.scope button{padding:7px}
+ .expedition{display:block}.carto{margin:auto;max-width:min(100%,50dvh)}.carto.country{max-width:none}
+ .flip{padding:0;margin:6px 0 8px;border:0}.flip button{width:40px;height:40px}
+ #modalbody .where h3{font-size:1.42rem;margin:1px 0}
+ #modalbody #landmark p{font-size:1rem;margin:7px 0 12px}
+ .where img{width:64px;height:56px}.atlasActs>*{padding:8px 10px;min-height:47px;font-size:.96rem}
+}
+@media(max-width:470px){.placewrap .maptext{padding:10px 12px;gap:5px}.place .placename{font-size:1.37rem}.placewrap .maptext svg{height:16px;width:16px}.country .spot{padding:0 8px;font-size:.8rem;height:31px}}
+@media(max-width:375px){.country .spot{padding:0 6px;font-size:.76rem}.local .spot{height:35px;min-width:35px}.lago{font-size:.92rem}.place .placename{font-size:1.28rem}.atlasActs>*{font-size:.9rem}}
