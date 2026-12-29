@@ -68,26 +68,28 @@ let refreshId=0,timer;
 async function refresh(){
  if(!$('cs-buy')||document.hidden)return;
  const generation=++refreshId;
- let matrix={};
+ let matrix={},online=false;
  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),9000);
  try{
   const r=await fetch('/api/chantal/offers',{cache:'no-store',credentials:'omit',signal:abort.signal});
   if(!r.ok)throw Error();
-  const data=await r.json();
+  const data=await r.json();if(!data.offers)throw Error();online=true;
   for(const key of Object.keys(types)){
    const v=data.offers?.[key];if(!v||!/^\d{1,7}\.\d{2}$/.test(v.price)||Number(v.price)<=0)continue;
    const dest=new URL(v.url);
    if(dest.protocol==='https:'&&!dest.username&&!dest.password)matrix[key]={price:v.price,url:dest.href}
   }
- }catch{matrix={}}finally{clearTimeout(timeout)}
+ }catch{matrix={};online=false}finally{clearTimeout(timeout)}
  if(generation!==refreshId||!$('cs-buy'))return;
  const prev=Season.offers[edition];Season.offers=matrix;
  document.querySelectorAll('[data-edition]').forEach(b=>{
   const price=b.querySelector('small');const current=matrix[b.dataset.edition];
-  if(price)price.textContent=current?'CHF '+current.price:'';
+  if(price)price.textContent=current?'CHF '+current.price:online?t('Auf Anfrage','Enquire','Sur demande','Su richiesta'):'';
  });
+ const status=$('cs-availability');
+ status.textContent=online?availability():t('Preise sind gerade nicht abrufbar. Du kannst direkt bei Chantal anfragen.','Prices are temporarily unavailable. Contact Chantal directly.','Tarifs indisponibles pour le moment. Contacte Chantal.','Prezzi momentaneamente non disponibili. Contatta Chantal.');
  if(prev?.price!==matrix[edition]?.price||prev?.url!==matrix[edition]?.url){
-  $('cs-buy').innerHTML=action();$('cs-availability').textContent=availability();
+  $('cs-buy').innerHTML=action();
  }
 }
 document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);

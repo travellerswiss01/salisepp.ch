@@ -160,7 +160,7 @@
       confirm.closest('label').hidden=!count;
       confirm.required=!!count;
       saveBtn.disabled=busy||!changed||conflict;
-      saveBtn.textContent=busy?'Bitte warten …':!count&&changed?'Alle Angebote pausieren':'Änderungen veröffentlichen';
+      saveBtn.textContent=busy?'Bitte warten …':!count&&changed?(Object.values(original).some(v=>v.active)?'Alle Angebote pausieren':'Entwurf speichern'):'Änderungen veröffentlichen';
       resetBtn.hidden=!changed||conflict;
       if(dirty!==changed) {
         dirty=changed;
