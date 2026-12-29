@@ -149,3 +149,35 @@ img[src="basel.jpg"]{object-position:50% 34%}img[src="stgallen.jpg"]{object-posi
 .btcData code{user-select:all;overflow-wrap:anywhere;white-space:normal;display:block;width:100%;font-size:.96rem;padding:10px;background:white;border:1px solid var(--line);border-radius:8px}
 .btcData strong{user-select:all}
 #modalbody .btcData button{margin:0 0 6px;padding:4px 0}
+.team,.collection{display:flex;align-items:center;text-align:left;gap:8px;font-size:.95rem;font-weight:800;line-height:1.24;color:var(--blue)}
+.team{justify-content:flex-start;border-radius:14px;background:#dff0eb;padding:10px 14px;min-height:44px;margin-bottom:12px;width:100%}
+.team b{margin-left:auto;font-size:1.25rem}.team.connected{background:#e5f1e7;color:#125944}
+.collection{margin:12px auto 0;padding:9px;text-decoration:underline;text-underline-offset:3px}
+.collection svg,.team svg,.secret svg{width:20px;height:20px}
+.options .spectate{opacity:.63;cursor:default;box-shadow:none}
+.secret{color:#523514;background:#fff2c9;border-left:4px solid #e0972f;border-radius:5px 16px 16px 5px;padding:13px 15px;margin-top:16px}
+.secret>div{display:flex;gap:6px;align-items:center;color:#824218;font-size:.92rem}
+.secret p,#modalbody .secret p{font-size:1rem;margin:6px 0;line-height:1.38;color:#482f1d}
+.secret a{display:inline-block;font-weight:800;color:#654319;text-decoration:underline;text-underline-offset:3px;font-size:.95rem;padding:5px 0;overflow-wrap:anywhere}
+.act b{display:block;color:var(--blue);font-size:1rem;margin-top:7px}
+.word{display:flex;gap:5px;align-items:center;margin-top:14px;font-weight:bold}
+.word span{font-size:.92rem;margin-right:5px}
+.word b{font:700 1.03rem/1.1 Fra,Georgia,serif;color:#fff;background:var(--ink);border-radius:8px;display:grid;place-items:center;min-height:33px;width:min(8vw,33px)}
+.final{background:#ffefb5;border-radius:20px;padding:15px;margin-bottom:8px}
+.final h3,.final p{margin-top:8px}.final .word{margin-top:0}
+#modalbody .hook{font-weight:bold;font-size:1.1rem}
+.roomInput{display:block;margin:22px 0 7px;font-weight:bold}
+#modalbody #roomCode,.inviteCode{text-align:center;text-transform:uppercase;letter-spacing:.11em;font:700 1.28rem/1.4 ui-monospace,monospace}
+.inviteCode{font-size:1.6rem;letter-spacing:.1em;margin:10px 0;background:#fff1bf;border-radius:12px;padding:10px;user-select:all}
+#modalbody[data-page="room"] #lnQR svg{max-height:24dvh}
+#modalbody[data-page="room"] .linkbutton{margin-right:15px;min-height:44px}
+.sync:empty,#moveIssue:empty{display:none}.sync,#moveIssue{color:#9e3725;font-weight:bold}
+@media(max-width:850px){.team{margin-bottom:6px;padding:8px 12px}.view{height:clamp(143px,22dvh,221px)}#play{padding-top:13px}.word{gap:4px}.word span{font-size:.84rem}}
+@media(prefers-reduced-motion:no-preference){.appear .secret,#modalbody[data-page="city"] .secret{animation:reveal .38s ease-out both}@keyframes reveal{from{transform:translateY(8px) rotate(-1deg);opacity:0}to{transform:none;opacity:1}}}
+
+.brand em{margin-left:0}
+#modalbody .roomSave{margin:18px 0 0}
+#modalbody .roomSave summary{font-weight:bold;cursor:pointer;color:var(--blue)}
+#modalbody .roomSave p{font-size:.92rem}
+#modalbody .joinLinks{display:flex;flex-wrap:wrap;justify-content:space-between}
+#modalbody .joinLinks .linkbutton{margin:3px 4px 0 0;font-size:.925rem}

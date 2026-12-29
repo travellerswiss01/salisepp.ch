@@ -12,7 +12,7 @@ const art={
  choco:'<g stroke="none"><rect x="3" y="0" width="18" height="24" rx="2.2" fill="#613625"/><path fill="#985535" d="M4.6 1.5h6.6v6H4.6zm8.3 0h6.6v6h-6.6zM4.6 9h6.6v5H4.6zM13 9h6.6v5H13z"/><path d="M3 10 12 14 21 10v12q0 2-2 2H5q-2 0-2-2Z" fill="#d94531"/><path d="M10.8 15h2.4v2.3h2.3v2.4h-2.3V22h-2.4v-2.3H8.5v-2.4h2.3Z" fill="#fffdf3"/></g>'};
 const ico=name=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+art[name]+'</svg>';
 // Correct answer first in the data. A fresh permutation is saved for each game.
-const stops=[
+const routeStops=[
 {place:'Piazza della Riforma',q:['Ở Lugano, người ta chủ yếu nói tiếng gì?','Welche Sprache spricht man in Lugano hauptsächlich?'],a:[['Tiếng Ý','Italienisch'],['Tiếng Pháp','Französisch'],['Tiếng Đức','Deutsch']],
 hint:['Hãy nghĩ đến lời chào “Buongiorno!”','Denkt an die Begrüssung «Buongiorno!»'],
 phrase:'Buongiorno!',pron:'buon · GIOR · no',meaning:['Xin chào!','Guten Tag!'],
@@ -28,7 +28,7 @@ a:[['Hồ Lugano','Luganersee'],['Ga Lugano','Bahnhof Lugano'],['Phố cổ Luga
 hint:['Hãy nghĩ đến chỗ có thuyền buồm.','Wo fahren die Segelboote?'],
 phrase:'Dov’è il lago?',pron:'do · VÈ   il   LA · go',meaning:['Hồ ở đâu?','Wo ist der See?'],
 why:['“Lago” là hồ. “Lungolago” là đường dạo ven hồ.','«Lago» heisst See. «Lungolago» ist die Uferpromenade.'],
-task:['Một bạn hỏi đường ra hồ. Bạn kia chỉ tay về phía hồ rồi kêu “Ụm bò!” Ai cười trước?','Eine fragt nach dem See. Die andere zeigt aufs Wasser und macht «Muuuuh!» Wer lacht zuerst?']},
+task:['Một bạn hỏi đường ra hồ. Bạn kia chỉ tay về phía hồ rồi kêu “Ụm bò!” Đứa nào cười trước thì bao gelato nhé!','Eine fragt nach dem See. Die andere zeigt aufs Wasser und macht «Muuuuh!» Wer zuerst lacht, spendiert Gelato!']},
 {place:'Parco Ciani',q:['Bạn muốn nhờ chụp ảnh. Bạn nói gì?','Ihr möchtet um ein Foto bitten. Wie geht das?'],
 a:['Una foto, per favore.','Un caffè, per favore.','Il conto, per favore.'],hint:['“Per favore” là “làm ơn”. Bạn muốn xin thứ gì?','«Per favore» heisst «bitte». Um was genau bittet ihr?'],
 phrase:'Una foto, per favore.',pron:'U · na   FO · to   per   fa · VO · re',meaning:['Chụp giúp mình một tấm ảnh nhé.','Ein Foto, bitte.'],
@@ -43,15 +43,173 @@ task:['Một bạn bắt chước một con vật mà không phát ra tiếng. �
 a:[['Sô-cô-la','Schokolade'],['Phô mai','Käse'],['Bánh mì','Brot']],hint:['Một thanh ngọt làm từ ca cao.','Daraus macht man süsse Tafeln mit Kakao.'],
 phrase:'Chi ha mangiato il cioccolato?',pron:'chi   ha   man · GIA · to   il   cioc · co · LA · to',meaning:['Ai ăn hết sô-cô-la rồi?','Wer hat die Schoggi verputzt?'],
 why:['“Chi” là “ai”, “ha mangiato” là “đã ăn”.','«Chi» heisst «wer», «ha mangiato» heisst «hat gegessen».'],
-task:['Một bạn hỏi câu trên bằng tiếng Ý. Bạn kia nhìn thật nghiêm và đáp “Sepp!”','Eine stellt die Frage auf Italienisch. Die andere schaut ganz ernst und antwortet «Sepp!»']}];
+task:['Một bạn hỏi bằng tiếng Ý xem ai ăn mất sô-cô-la. Bạn kia nhìn thật nghiêm và đáp “Sepp!”','Eine fragt auf Italienisch, wer die Schoggi gegessen hat. Die andere schaut ganz ernst und antwortet «Sepp!»']}];
+const extras=[
+  [
+    {
+      "q":["Hai bạn vào quán cà phê trên quảng trường. Hỏi bàn cho hai người thế nào?","Ihr kommt ins Café auf der Piazza. Wie fragt ihr nach einem Tisch für zwei?"],
+      "a":["Un tavolo per due, per favore.","Due caffè, per favore.","Due minuti, per favore."],
+      "hint":["“Due” là hai. Hai bạn cần chỗ ngồi trước đã!","«Due» heisst zwei. Zuerst braucht ihr einen Platz zum Sitzen!"],
+      "phrase":"Un tavolo per due, per favore.",
+      "pron":"un   TA · vo · lo   per   DU · e   per   fa · VO · re",
+      "meaning":["Cho tụi mình một bàn hai người nhé.","Einen Tisch für zwei, bitte."],
+      "why":["“Tavolo” là bàn. Nếu đi ba người, chỉ cần đổi “due” thành “tre”.","«Tavolo» heisst Tisch. Zu dritt sagt ihr einfach «per tre»."]
+    },
+    {
+      "q":["Hai điệp viên đi vòng một hồi lại về đúng quán cũ. “Ci siamo perse!” nghĩa là gì?","Ihr Geheimagentinnen steht zum dritten Mal vor demselben Café. Was heisst «Ci siamo perse!»?"],
+      "a":[["Tụi mình lạc rồi!","Wir haben uns verlaufen!"],["Tụi mình đói rồi!","Wir haben Hunger!"],["Tụi mình thắng rồi!","Wir haben gewonnen!"]],
+      "hint":["Đến lúc mở bản đồ rồi đấy.","Zeit für einen Blick auf die Karte."],
+      "phrase":"Ci siamo perse!",
+      "pron":"ci   SIA · mo   PER · se",
+      "meaning":["Tụi mình lạc rồi!","Wir haben uns verlaufen!"],
+      "why":["Hai bạn nữ nói “Ci siamo perse!”. Nếu đi một mình, bạn nói “Mi sono persa!”.","Als zwei Frauen sagt ihr «Ci siamo perse!». Allein sagt jede von euch «Mi sono persa!»."]
+    }
+  ],
+  [
+    {
+      "q":["Thấy một đôi kính râm cực ngầu. Bạn muốn đeo thử, nói sao?","Ihr entdeckt die perfekte Agentinnen-Sonnenbrille. Wie fragt ihr, ob ihr sie anprobieren dürft?"],
+      "a":["Posso provarli?","Posso fotografarli?","Posso regalarli?"],
+      "hint":["“Provare” có nghĩa là thử.","«Provare» heisst probieren."],
+      "phrase":"Posso provarli?",
+      "pron":"POS · so   pro · VAR · li",
+      "meaning":["Mình đeo thử được không?","Darf ich sie anprobieren?"],
+      "why":["Trong tiếng Ý, kính là “gli occhiali”, ở số nhiều. Vì thế “provare” đổi thành “provarli” khi nói “thử chúng”.","Eine Brille heisst auf Italienisch «gli occhiali». Das ist Mehrzahl, deshalb endet «provarli» auf «li»."]
+    },
+    {
+      "q":["Chiếc túi giá một triệu franc. Bạn mỉm cười nói “Diamo solo un’occhiata”. Ý là gì?","Die Tasche kostet eine Million Franken. Ihr lächelt und sagt «Diamo solo un’occhiata». Was meint ihr?"],
+      "a":[["Tụi mình chỉ xem thôi.","Wir schauen uns nur um."],["Tụi mình lấy hai cái.","Wir nehmen zwei."],["Tụi mình trả bằng thẻ.","Wir zahlen mit Karte."]],
+      "hint":["“Occhio” là mắt. Hai bạn dùng mắt, ví vẫn đóng!","«Occhio» heisst Auge. Das Portemonnaie bleibt zu!"],
+      "phrase":"Diamo solo un’occhiata.",
+      "pron":"DIA · mo   SO · lo   u · noc · CHIA · ta",
+      "meaning":["Tụi mình chỉ xem thôi.","Wir schauen uns nur um."],
+      "why":["“Dare un’occhiata” nghĩa là xem qua. Thêm “grazie” ở cuối cho lịch sự nhé.","«Dare un’occhiata» heisst einen Blick werfen. Mit «grazie» am Schluss klingt es besonders freundlich."]
+    }
+  ],
+  [
+    {
+      "q":["Bạn đi cùng chỉ ra hồ và reo “Guarda la barca!”. Bạn ấy thấy gì?","Deine Freundin zeigt auf den See und ruft «Guarda la barca!». Was hat sie entdeckt?"],
+      "a":[["Một chiếc thuyền","Ein Boot"],["Một con vịt","Eine Ente"],["Một con cá","Einen Fisch"]],
+      "hint":["Có thể chèo nó bằng mái chèo.","Man kann es mit Rudern bewegen."],
+      "phrase":"Guarda la barca!",
+      "pron":"GUAR · da   la   BAR · ca",
+      "meaning":["Nhìn chiếc thuyền kìa!","Schau dir das Boot an!"],
+      "why":["“Guarda!” là “Nhìn kìa!”. Thấy cá thì nói “Guarda il pesce!”.","«Guarda!» heisst «Schau!». Bei einem Fisch ruft ihr «Guarda il pesce!»."]
+    },
+    {
+      "q":["Bạn hỏi đường ra hồ. Người ta nói “Sempre dritto!”. Đi hướng nào đây?","Ihr fragt nach dem Weg zum See. Die Antwort lautet «Sempre dritto!». Wohin geht ihr?"],
+      "a":[["Cứ đi thẳng","Immer geradeaus"],["Rẽ trái","Nach links"],["Rẽ phải","Nach rechts"]],
+      "hint":["Khỏi rẽ nhé!","Ihr braucht nicht abzubiegen."],
+      "phrase":"Sempre dritto!",
+      "pron":"SEM · pre   DRIT · to",
+      "meaning":["Cứ đi thẳng!","Immer geradeaus!"],
+      "why":["Nhớ thêm hai hướng nữa nhé. “A sinistra” là bên trái, “a destra” là bên phải.","Merkt euch noch zwei Richtungen. «A sinistra» heisst links, «a destra» rechts."]
+    }
+  ],
+  [
+    {
+      "q":["Bạn thân tạo dáng nghiêm như chụp ảnh hộ chiếu. “Sorridi!” là bảo bạn ấy làm gì?","Deine Freundin schaut wie auf einem Passfoto. Was soll sie bei «Sorridi!» machen?"],
+      "a":[["Cười lên","Lächeln"],["Nhắm mắt","Die Augen schliessen"],["Quay lưng lại","Sich umdrehen"]],
+      "hint":["Khóe môi hướng lên nào!","Mundwinkel nach oben!"],
+      "phrase":"Sorridi!",
+      "pron":"sor · RI · di",
+      "meaning":["Cười lên nào!","Lächle!"],
+      "why":["Chụp cho một người thì nói “Sorridi!”. Chụp cả nhóm thì nói “Sorridete!”.","Für eine Person sagt ihr «Sorridi!». Bei einem Gruppenfoto ruft ihr «Sorridete!»."]
+    },
+    {
+      "q":["Ảnh đẹp mà một bạn lại chớp mắt! Làm sao nhờ chụp thêm một tấm?","Perfektes Foto, bis auf die geschlossenen Augen! Wie bittet ihr um ein weiteres Bild?"],
+      "a":["Ancora una, per favore!","Un po’ più a destra, per favore!","Un passo indietro, per favore!"],
+      "hint":["“Ancora” ở đây nghĩa là thêm nữa.","«Ancora» bedeutet hier «noch»."],
+      "phrase":"Ancora una, per favore!",
+      "pron":"an · CO · ra   U · na   per   fa · VO · re",
+      "meaning":["Thêm một tấm nữa nhé!","Noch eins, bitte!"],
+      "why":["“Una” thay cho “una foto”. Đang chụp ảnh thì ai cũng hiểu bạn muốn thêm gì!","«Una» steht für «una foto». Wenn die Kamera schon bereit ist, könnt ihr «foto» weglassen."]
+    }
+  ],
+  [
+    {
+      "q":["Bạn thân bỗng vỗ cánh trước biệt thự rồi hỏi “Chi sono?”. Bạn phải đoán gì?","Deine Freundin flattert vor der Villa mit den Armen und fragt «Chi sono?». Was sollst du erraten?"],
+      "a":[["Bạn ấy đang đóng vai ai","Wen sie spielt"],["Bạn ấy muốn đi đâu","Wohin sie will"],["Bây giờ là mấy giờ","Wie spät es ist"]],
+      "hint":["“Chi” là từ để hỏi về danh tính.","«Chi» fragt nach einer Person oder Figur."],
+      "phrase":"Chi sono?",
+      "pron":"chi   SO · no",
+      "meaning":["Đố bạn mình là ai?","Wer bin ich?"],
+      "why":["Trong “chi”, chữ h giúp chữ c phát âm như k. Đọc gần giống “ki” nhé!","Das h in «chi» sorgt für einen k-Laut. Sprecht das Wort wie «ki» aus!"]
+    },
+    {
+      "q":["Bạn ấy đi lạch bạch, hai tay làm mỏ vịt. Đoán bằng tiếng Ý nào!","Sie watschelt und formt mit den Händen einen Entenschnabel. Wie ratet ihr auf Italienisch?"],
+      "a":["Sei un’anatra!","Sei un gatto!","Sei una mucca!"],
+      "hint":["Con vật này kêu “quạc quạc”. Tên tiếng Ý bắt đầu bằng chữ A.","Das Tier macht «quak, quak». Sein italienischer Name beginnt mit A."],
+      "phrase":"Sei un’anatra!",
+      "pron":"sei   u · NA · tra",
+      "meaning":["Bạn là con vịt!","Du bist eine Ente!"],
+      "why":["“Sei” nghĩa là “bạn là”. “Gatto” là mèo, còn “mucca” là bò. Ụm bò!","«Sei» bedeutet «du bist». «Gatto» ist eine Katze und «mucca» eine Kuh. Muuuuh!"]
+    }
+  ],
+  [
+    {
+      "q":["Bạn muốn ăn kem sô-cô-la ốc quế. Gọi món thế nào?","Ihr habt Lust auf Schoggiglace im Cornet. Was bestellt ihr?"],
+      "a":["Un cono al cioccolato.","Una coppetta al cioccolato.","Un cono al limone."],
+      "hint":["“Cono” là ốc quế. Nhớ chọn đúng vị nhé!","«Cono» heisst Cornet. Achtet auch auf die Sorte!"],
+      "phrase":"Un cono al cioccolato, per favore.",
+      "pron":"un   CO · no   al   cioc · co · LA · to   per   fa · VO · re",
+      "meaning":["Cho mình một cây kem sô-cô-la ốc quế nhé.","Ein Cornet mit Schoggiglace, bitte."],
+      "why":["“Coppetta” là cốc nhỏ, còn “limone” là chanh. Muốn ăn kem chanh ốc quế thì gọi “un cono al limone”.","«Coppetta» ist ein kleiner Becher und «limone» heisst Zitrone. Für Zitronenglace bestellt ihr «un cono al limone»."]
+    },
+    {
+      "q":["Miếng sô-cô-la cuối cùng biến mất. Một bạn giấu tay sau lưng và nói “Non sono stata io!”. Bạn ấy nói gì?","Das letzte Stück Schoggi ist weg. Eine versteckt die Hände hinter dem Rücken und sagt «Non sono stata io!». Was heisst das?"],
+      "a":[["Không phải mình đâu!","Ich war’s nicht!"],["Chừa cho mình một miếng!","Heb mir ein Stück auf!"],["Chia đôi nhé!","Teilen wir es!"]],
+      "hint":["“Non” là “không”. Ai đó đang chối đấy!","«Non» heisst «nicht». Da streitet jemand etwas ab!"],
+      "phrase":"Non sono stata io!",
+      "pron":"non   SO · no   STA · ta   I · o",
+      "meaning":["Không phải mình đâu!","Ich war’s nicht!"],
+      "why":["Mỗi bạn đều dùng “stata” khi nói về mình. Nếu Sepp chối, anh ấy sẽ nói “Non sono stato io!”.","Jede von euch sagt «stata». Wenn Sepp sich verteidigt, sagt er «Non sono stato io!»."]
+    }
+  ]
+];
+const secrets=[
+ ["Palazzo Civico, Piazza della Riforma","Nếu cửa tòa thị chính mở, thử nhìn vào sảnh. Chàng Spartaco bằng đá đang tạo dáng. Ai bắt chước giống hơn?","Wenn die Rathaustür offen ist, schaut in die Halle. Da posiert Spartacus aus Stein. Wer kriegt die Pose besser hin?"],
+ ["Via Pessina","Phố nhỏ này từng là nơi họp chợ. Chọn món quà hợp với cô bạn nhất trong ô kính. Đếm đến ba rồi cùng chỉ!","Auf der früheren Marktgasse sucht jede im Schaufenster ein Geschenk für die andere. Auf drei zeigt ihr gleichzeitig drauf!"],
+ ["Piazza Manzoni","Tìm những họa tiết màu đất nung trên mặt tiền Palazzo Riva. Chụp cận cảnh một chi tiết để bạn kia đi tìm.","Sucht am Palazzo Riva den Schmuck aus Terrakotta. Zeigt der anderen nur ein Detailfoto. Findet sie das Original?"],
+ ["Via Nassa","Dưới những mái vòm sang chảnh này, ngư dân từng phơi lưới. Lùi lại một nhịp để chụp trọn cả dãy vòm.","Hier trockneten Fischer ihre Netze. Für ein Foto mit endlos vielen Bögen stellt euch unter die Arkaden und schaut längs der Gasse."],
+ ["Chiesa di San Carlo, Via Nassa","Giữa các tủ kính là nhà thờ San Carlo. Lần này chỉ được nhìn lên, ai tìm ra trước?","Zwischen den Schaufenstern versteckt sich San Carlo. Schaut mal über die Auslagen. Wer entdeckt die Kirche zuerst?"],
+ ["Chiesa Santa Maria degli Angioli","Cuối phố có bức bích họa khổng lồ của Luini. Nếu nhà thờ mở, nhìn bức tường chia đôi gian bên trong nhé.","Am Ende der Gasse wartet Luinis riesiges Fresko. Falls die Kirche offen ist, schaut auf die Wand quer durch den Raum."],
+ ["Giardino Belvedere, Riva Antonio Caccia","Bên hồ có cả một vườn tượng. Chụp bóng dáng cô bạn cạnh một tác phẩm, rồi đặt tên triển lãm.","Zwischen den Skulpturen am See fehlt ein Werk. Stellt euch daneben und erfindet einen Ausstellungstitel für das Foto."],
+ ["LAC Lugano Arte e Cultura, Piazza Bernardino Luini","Đứng ngoài quảng trường, dùng góc tòa nhà LAC làm mái che tí hon cho cô bạn trong ảnh.","Nehmt auf der Piazza die vorspringende Ecke des LAC ins Bild. Mit dem richtigen Abstand wird sie zum Hütchen für eure Freundin."],
+ ["Chiostro Santa Maria degli Angioli, LAC","Ngay cạnh LAC là sân tu viện cổ. Nếu lối vào mở, thử tìm những bức tranh tường dưới mái vòm.","Neben dem LAC liegt ein alter Kreuzgang. Wenn er zugänglich ist, sucht unter den Bögen nach Wandmalereien."],
+ ["Cancello sul lago, Parco Ciani","Canh đỉnh San Salvatore lọt giữa hai cánh cổng sắt bên hồ. Thử chụp hai kiểu, một tấm bìa tạp chí, một tấm ảnh dìm!","Rahmt den San Salvatore mit dem eisernen Seetor ein. Macht ein Titelbild und zum Vergleich ein herrlich schräges Foto."],
+ ["Darsena, Parco Ciani","Qua nhà thuyền Darsena, lối đi về phía sông dần giống một khu rừng nhỏ. Tắt màn hình và nghe thử mười giây.","Hinter dem Bootshaus Darsena wird der Park Richtung Fluss wilder. Hört zehn Sekunden mit geschlossenen Augen zu."],
+ ["Foce del Cassarate","Đi tới nơi sông đổ ra hồ. Có một bãi nhỏ và ghế ngắm vịnh. Ngồi xuống, chụp một tấm từ góc nhìn của hai bạn.","An der Mündung gibt es einen kleinen Strand und Bänke mit Blick über die Bucht. Fotografiert den See aus eurer Sitzhöhe."],
+ ["Villa Ciani","Đứng gần cổng sắt rồi quay lưng lại với hồ. Lấy hai hàng cây làm khung cho tấm hình “chủ nhân biệt thự”.","Dreht euch am Seetor um. Nutzt das Grün als Rahmen für euer erstes Porträt als frischgebackene Villenbesitzerinnen."],
+ ["Giardino dei Giusti, Parco Ciani","Giữa thư viện và hồ có vườn ô liu tưởng nhớ những người từng cứu người gặp nạn. Tìm những tấm bảng nhỏ dưới cây.","Zwischen Bibliothek und See steht ein kleiner Olivenhain. Die Tafeln erinnern an Menschen, die Verfolgten das Leben retteten."],
+ ["Museo cantonale di storia naturale, Lugano","Ngay trong công viên có bảo tàng thiên nhiên. Lưu lại làm phương án đi chơi nếu trời đổ mưa nhé.","Mitten im Park liegt das Naturmuseum. Merkt euch den Pin für einen Regentag in Lugano."],
+ ["Via Cattedrale","Con dốc từ quảng trường đi theo dòng suối ngày xưa. Đi một đoạn rồi quay lại chụp con phố từ trên cao.","Die Gasse folgt dem Lauf eines einstigen Bachs. Geht ein Stück bergauf und dreht euch für den Blick in die Gasse um."],
+ ["Cattedrale di San Lorenzo, Lugano","Lên tới nhà thờ, quay lưng về phía mặt tiền. Chụp những mái nhà xếp lớp với hồ phía xa.","Oben bei San Lorenzo dreht der Fassade den Rücken zu. Fangt die Dächer der Altstadt und dahinter den See ein."],
+ ["Funicolare Lugano Centro, Piazza Cioccaro","Mỏi chân rồi hả? Cáp kéo từ quảng trường lên thẳng ga tàu. Nhớ xem giá vé trước khi đi nhé!","Müde Beine? Von der Piazza fährt eine Standseilbahn direkt zum Bahnhof hinauf. Prüft vor der Fahrt den Tarif."]
+];
+const stops=routeStops.flatMap((loc,n)=>[loc,...extras[n]].map((q,k)=>({...q,place:loc.place,map:loc.map,loc:n,task:k===2?loc.task:null})));
+const idsAll=()=>stops.map((_,n)=>n);
+const baseCities=cities.slice(1);
+let room=null,roomBusy=false,roomPoll,roomOffline=false,roomPaused=false;
+const paired=()=>!!room?.paired&&!roomPaused;
+const guest=()=>room?.role===2;
+const yourTurn=n=>!paired()||room.role===n;
+const turnLabel=n=>paired()?yourTurn(n)?t('Đến lượt bạn!','Du bist dran!'):t('Đến lượt bạn kia','Deine Freundin ist dran'):t('Người chơi ','Spielerin ')+n+t('',' ist dran');
 // Keep saved data separate when the game is mounted under a subdirectory.
 const mount=new URL('.',location.href).pathname.slice(1);
 const key=mount+'lugano-duo-v1';
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function initial(lang='vi',ids=[0,1,2,3,4,5]){return {lang,ids,orders:ids.map(()=>shuffle([0,1,2])),at:0,wrong:ids.map(()=>[]),solved:false}}
-function valid(s){return s&&['vi','de'].includes(s.lang)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=6&&s.ids.every(v=>Number.isInteger(v)&&v>=0&&v<6)&&Number.isInteger(s.at)&&s.at>=0&&s.at<=s.ids.length&&typeof s.solved==='boolean'&&s.orders.length===s.ids.length&&s.orders.every(o=>o.slice().sort().join('')==='012'&&o.every(Number.isInteger))&&s.wrong.length===s.ids.length&&s.wrong.every(w=>Array.isArray(w)&&w.every(x=>x===1||x===2))}
+function initial(lang='vi',ids=idsAll()){return {v:2,lang,ids,orders:ids.map(()=>shuffle([0,1,2])),at:0,wrong:ids.map(()=>[]),solved:false}}
+function valid(s){return s&&['vi','de'].includes(s.lang)&&Array.isArray(s.ids)&&s.ids.length>0&&s.ids.length<=stops.length&&s.ids.every(v=>Number.isInteger(v)&&v>=0&&v<stops.length)&&Number.isInteger(s.at)&&s.at>=0&&s.at<=s.ids.length&&typeof s.solved==='boolean'&&s.orders.length===s.ids.length&&s.orders.every(o=>o.slice().sort().join('')==='012'&&o.every(Number.isInteger))&&s.wrong.length===s.ids.length&&s.wrong.every(w=>Array.isArray(w)&&w.every(x=>x===1||x===2))}
 let s=initial();
-try{let old=JSON.parse(localStorage.getItem(key));if(valid(old))s=old}catch{}
+try{let old=JSON.parse(localStorage.getItem(key));if(valid(old)){
+ if(old.v===2)s=old;
+ else{
+  // Preserve previous questions and move to the next unanswered question at this stop.
+  s=initial(old.lang);
+  s.at=old.at===old.ids.length?stops.length:old.ids[old.at]*3+Number(old.solved);
+  old.ids.forEach((v,j)=>{s.wrong[v*3]=old.wrong[j];s.orders[v*3]=old.orders[j]})
+ }
+}}catch{}
 const arrival=new URL(location.href);
 const onSalisepp=['https://salisepp.ch','https://www.salisepp.ch'].includes(arrival.origin);
 const serviceOrigin='https://lugano-duo.biottoslaedeli.chatgpt.site';
@@ -74,7 +232,7 @@ if(returned){
 const requested=new URL(location.href).searchParams.get('lang');if(['vi','de'].includes(requested))s.lang=requested;
 const t=(v,d)=>s.lang==='vi'?v:d;
 const tr=x=>Array.isArray(x)?t(...x):x;
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{}};
+const save=()=>{if(paired())return;try{localStorage.setItem(key,JSON.stringify(s))}catch{}};
 const loc=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((stops[i].map||stops[i].place)+', Lugano, Switzerland');
 const map=(i,body)=>'<a href="'+loc(i)+'" target="_blank" rel="noopener noreferrer" aria-label="'+t('Bản đồ','Karte')+' · '+stops[i].place+'">'+body+'</a>';
 const act=(name,label,css='next')=>'<button class="'+css+'" data-do="'+name+'">'+label+'</button>';
@@ -82,28 +240,31 @@ function transition(){render();window.scrollTo(0,0);play.focus({preventScroll:tr
 function render(){
  save();
  document.documentElement.lang=s.lang;
- document.title='Lugano Duo · '+t('Chiến dịch Schoggi','Operation Schoggi');
+ document.title='Swissduo · Lugano · '+t('Chiến dịch Schoggi','Operation Schoggi');
  for(let l of ['vi','de'])qs(l).setAttribute('aria-pressed',l===s.lang);
  qs('book').title=t('Sổ tay tiếng Ý','Italienisch lernen');qs('book').setAttribute('aria-label',qs('book').title);qs('close').setAttribute('aria-label',t('Đóng','Schliessen'));
- const total=s.ids.length,finished=s.at===total,i=s.ids[s.at]??5,item=stops[i],count=finished?total:s.at+Number(s.solved),wrong=s.wrong[s.at]||[];
+ const total=s.ids.length,finished=s.at===total,qi=s.ids[s.at]??17,item=stops[qi],i=item.loc,count=finished?total:s.at+Number(s.solved),wrong=s.wrong[s.at]||[];
  document.querySelector('.lake').style.objectPosition=(finished?50:[42,59,32,49,60,44][i])+'% 55%';
- qs('step').textContent=finished?t('Hoàn thành','Geschafft'):t('Trạm ','Station ')+(s.at+1)+' / '+total;
- qs('segments').innerHTML=s.ids.map((n,j)=>'<i class="'+(j<count?'done':j===s.at?'now':'')+'"></i>').join('');
+ qs('step').textContent=finished?t('Hoàn thành','Geschafft'):t('Trạm ','Ort ')+(i+1)+' / 6';
+ qs('segments').innerHTML=routeStops.map((n,j)=>'<i class="'+(finished||j<i?'done':j===i?'now':'')+'"></i>').join('');
  qs('station').innerHTML=finished?'<div class="place"><h2>Bravissime!</h2></div>':'<button class="placewrap" data-do="atlas" data-lu="'+i+'"><span class="place">'+ico('pin')+'<span class="placename">'+item.place+'</span></span><span class="maptext">'+ico('fold')+t('Bản đồ','Karte')+'</span></button>';
  const score='<span class="score">'+ico('choco')+count+' / '+total+'</span>';
  let html='';
  if(finished){
   const misses=s.ids.filter((v,j)=>s.wrong[j].length>0);
-  html='<div class="summary">'+ico('choco').repeat(total)+'</div><h1 class="win">'+t('Hai bạn làm được rồi!','Ihr habt’s geschafft!')+'</h1><p class="translate">'+t('Đúng ngay lần đầu','Auf Anhieb richtig')+' · '+(total-misses.length)+' / '+total+'</p><p class="notes">'+t('Sepp thú nhận “Mình chỉ ăn một miếng thôi. Cả thanh vẫn còn nguyên một miếng mà!”','Sepp gesteht «Ich wollte nur ein Stück essen. Und die ganze Tafel war ja noch am Stück!»')+'</p>'+
-   (misses.length?act('practice',t('Ôn lại câu chưa đúng','Fehler nochmals üben')):act('phrases',t('Ôn tiếng Ý','Italienisch wiederholen')))+act('new',t('Chơi lại từ đầu','Neue Runde'),'replay')+(misses.length?act('phrases',t('Sổ tay tiếng Ý','Alle Sätze ansehen'),'linkbutton'):'');
+  html='<div class="summary">'+ico('choco').repeat(6)+'</div><h1 class="win">'+t('Hai bạn làm được rồi!','Ihr habt’s geschafft!')+'</h1><p class="translate">'+t('Đúng ngay lần đầu','Auf Anhieb richtig')+' · '+(total-misses.length)+' / '+total+'</p><p class="notes">'+t('Sepp thú nhận “Mình chỉ ăn một miếng thôi. Cả thanh vẫn còn nguyên một miếng mà!”','Sepp gesteht «Ich wollte nur ein Stück essen. Und die ganze Tafel war ja noch am Stück!»')+'</p>'+
+   (misses.length&&!paired()?act('practice',t('Ôn lại câu chưa đúng','Fehler nochmals üben')):act('phrases',t('Ôn tiếng Ý','Italienisch wiederholen')))+act('new',t('Chơi lại từ đầu','Neue Runde'),'replay')+(misses.length&&!paired()?act('phrases',t('Sổ tay tiếng Ý','Alle Sätze ansehen'),'linkbutton'):'');
  }else if(!s.solved){
-  html='<div class="line"><span class="tag">'+ico('user')+t('Người chơi ','Spielerin ')+(s.at%2+1)+t('',' ist dran')+'</span>'+score+'</div><h1>'+tr(item.q)+'</h1><div class="options">'+s.orders[s.at].map((id,j)=>'<button data-answer="'+id+'" '+(wrong.includes(id)?'disabled class="bad"':'')+'><span class="key">'+(wrong.includes(id)?'×':'ABC'[j])+'</span><span>'+tr(item.a[id])+'</span></button>').join('')+'</div>';
-  html+=wrong.length?'<p class="help miss">'+ico('bulb')+'<span>'+t('Thử lại nhé! ','Noch ein Versuch! ')+tr(item.hint)+'</span></p>':'<p class="help">'+ico('pair')+'<span>'+t('Hai bạn thay phiên nhau trả lời để cùng thu thập sô-cô-la.','Wechselt euch ab und sammelt gemeinsam Schoggi.')+'</span></p>';
+  html='<div class="line"><span class="tag">'+ico('user')+turnLabel(s.at%2+1)+'</span>'+score+'</div><h1>'+tr(item.q)+'</h1><div class="options">'+s.orders[s.at].map((id,j)=>'<button data-answer="'+id+'" '+(wrong.includes(id)?'disabled class="bad"':yourTurn(s.at%2+1)?'':'disabled class="spectate"')+'><span class="key">'+(wrong.includes(id)?'×':'ABC'[j])+'</span><span>'+tr(item.a[id])+'</span></button>').join('')+'</div>';
+  html+=wrong.length?'<p class="help miss">'+ico('bulb')+'<span>'+t('Thử lại nhé! ','Noch ein Versuch! ')+tr(item.hint)+'</span></p>':'<p class="help">'+ico('pair')+'<span>'+clueLine(i,qi)+'</span></p>';
  }else{
-  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div><div class="act"><h3>'+t('Thử thách cho hai bạn','Jetzt seid ihr beide dran')+'</h3><p>'+tr(item.task)+'</p></div>'+
-    act('next',s.at===total-1?t('Xem kết quả','Zum Ergebnis'):t('Lượt tiếp theo · Người chơi ','Weiter mit Spielerin ')+((s.at+1)%2+1));
+  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div>'+secretCard(secrets[qi],qi+1)+(item.task?'<div class="act"><h3>'+t('Thử thách cho hai đứa','Jetzt seid ihr beide dran')+' · '+(i+1)+' / 6</h3><p>'+tr(item.task)+'</p><b lang="it">'+routeStops[i].phrase+'</b></div>'+letters(i+1):'')+
+    act('next',s.at===total-1?t('Xem kết quả','Zum Ergebnis'):paired()?t('Câu tiếp theo','Nächste Frage'):t('Lượt tiếp theo · Người chơi ','Weiter mit Spielerin ')+((s.at+1)%2+1));
  }
- if(!finished && s.solved)stamp('lugano-'+i);
+ if(!finished&&s.solved){stamp('lugano-'+i);stamp('tip-'+qi)}
+ if(finished&&total===stops.length)html=finale()+html;
+ html=roomBanner()+html;
+ if(stamps.some(x=>x.startsWith('tip-')||x.startsWith('citytip-')))html+=act('secrets',ico('pin')+t('Sổ bí mật','Geheimtipps')+' · '+secrets.filter((_,k)=>stamps.includes('tip-'+k)).length+' / 18','collection');
  if(finished)stamp('lugano');
  qs('sources').innerText=t('Ảnh & nguồn tham khảo','Fotos und Quellen');
  const opened=unlocked();
@@ -114,14 +275,14 @@ function render(){
  else promo=t('Hộ chiếu Thụy Sĩ','Schweizer Reisepass');
  const action=s.solved&&!finished?'city'+i:'passport';
  html+='<button class="passbtn" data-do="'+action+'"><img alt="" src="'+cities[s.solved&&!finished?i:0].id+'.jpg"><span>'+promo+'</span><b>'+(s.solved&&!finished?(i?(owned?t('Đã mua','Gekauft'):'CHF 4.90'):t('Miễn phí','Gratis')):(opened?Number(owned?6:1):0)+' / 6')+'</b></button>';
- if(!owned&&!pending)html+=act('prepare',t('Mở thêm 5 thành phố · CHF 4.90','5 weitere Städte · CHF 4.90'),'passSale');
+ if(!owned&&!pending&&!guest())html+=act('prepare',t('5 thành phố cho cả hai · CHF 4.90','5 Städte für beide · CHF 4.90'),'passSale');
  play.innerHTML=html;play.classList.remove('appear');void play.offsetWidth;play.classList.add('appear');
 }
 function book(){
  
  qs('modalTitle').textContent=t('Sổ tay tiếng Ý','Italienisch für unterwegs');
  qs('modalbody').innerHTML='<p class="small">'+t('Cùng nhau luyện nói. Chạm vào tên địa điểm để xem bản đồ.','Sprecht zu zweit. Tippt auf den Ortsnamen für die Karte.')+'</p>'+stops.map((st,i)=>'<div class="entry">'+map(i,ico('pin')+st.place)+'<div><b lang="it">'+st.phrase+'</b>'+'</div><p>'+tr(st.meaning)+'</p><p class="speakstatus" role="status"></p></div>').join('')+act('back',t('Quay lại','Zurück zum Spiel'))+act('restart',t('Chơi lại từ đầu','Runde neu starten'),'linkbutton');
- if(!modal.open)modal.showModal();modal.scrollTop=0;
+ body.dataset.page='book';if(!modal.open)modal.showModal();modal.scrollTop=0;
 }
 function restart(){
  qs('modalTitle').textContent=t('Chơi lại từ đầu?','Neu anfangen?');
@@ -175,7 +336,7 @@ let pending=priorWait==='yes'||priorWait==='confirmed'||(returned&&(/^(cs_)(test
 let returnSession=pending&&/^cs_(test|live)_[a-zA-Z0-9]{1,190}$/.test(sessionTag)?sessionTag:'';
 let showPurchase=pending||recentDeparture();
 if(pending)set(waitKey,'yes');
-function unlocked(){return owned||stamps.includes('lugano-0')||s.at>0||s.solved}
+function unlocked(){return owned||(paired()?room.state.stamps:stamps).includes('lugano-0')||s.at>0||s.solved}
 const body=qs('modalbody'),title=qs('modalTitle');
 const external=(href,label)=>'<a class="linkbutton" rel="noopener noreferrer" target="_blank" href="'+href+'">'+label+'</a>';
 function show(heading,html,page){
@@ -192,13 +353,14 @@ function passport(justPaid=false){
  const total=cities.filter((c,i)=>stamps.includes(c.id)&&(!i||owned)).length;
  const unlockedNotice=justPaid&&owned?'<p role="status" class="stamp">✓ '+t('Đã mở khóa 5 thành phố! Chọn một nơi để chơi.','Alle fünf Städte sind offen. Wählt eure nächste Stadt!')+'</p>':'';
  show(t('Hộ chiếu Thụy Sĩ','Schweizer Reisepass'),unlockedNotice+'<button class="atlasTease" data-do="wideAtlas">'+ico('fold')+'<span>'+t('Khám phá bản đồ Thụy Sĩ','Schweizer Karte entdecken')+'</span><b>→</b></button><p>'+header+'</p><p class="stamp">'+t('Dấu thành phố','Stadtstempel')+' · '+total+' / 6</p><div class="grid">'+list+'</div>'+
- (owned?act('access',t('Xem mã khôi phục','Zugangscode anzeigen'),'linkbutton'):act('prepare',t('Mua vé 5 thành phố · CHF 4.90','5 Städte kaufen · CHF 4.90')))+
- act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay')+(!owned?act('restore',t('Đã mua? Khôi phục','Schon gekauft? Pass wiederherstellen'),'linkbutton'):''),'passport')
+ act('room',paired()?t('Đang chơi cùng nhau','Zu zweit verbunden'):t('Chơi trên 2 điện thoại','Auf zwei Handys spielen'),'replay')+(guest()?guestInfo():owned?act('access',t('Xem mã khôi phục','Zugangscode anzeigen'),'linkbutton'):act('prepare',t('Mua vé 5 thành phố · CHF 4.90','5 Städte kaufen · CHF 4.90')))+
+ act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay')+(!owned&&!room?act('restore',t('Đã mua? Khôi phục','Schon gekauft? Pass wiederherstellen'),'linkbutton'):''),'passport')
 }
 let quiz=null;
 function openCity(i){
  if(!unlocked()&&!i)return show('Lugano','<img class="cover" alt="" src="lugano.jpg"><h3>'+t('Khởi hành từ Lugano','Start in Lugano')+'</h3><p>'+t('Chọn câu trả lời đúng ở trạm đầu để mở khóa Luzern miễn phí.','Mit der ersten richtigen Antwort in Lugano öffnet sich Luzern kostenlos.')+'</p>'+act('back',t('Chơi ở Lugano','In Lugano spielen')),'brief');
  if(i&&!owned)return offer(i);
+ if(paired())return roomMove('city',i);
  quiz={i,j:0,order:shuffle([0,1,2]),miss:new Set(),right:false};
  cityQuiz();
 }
@@ -210,12 +372,13 @@ function cityQuiz(){
   let loc='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.place+', Switzerland');
   show(c.title,art+'<p class="stamp">✓ '+t('Đã nhận dấu ','Stempel für ')+c.title+'</p><h3>'+t('Khi đến đây','Wenn ihr dort seid')+'</h3><p>'+tr(c.tip)+'</p>'+external(loc,t('Mở bản đồ','Ort auf der Karte'))+' · '+external(c.url,t('Khám phá thêm','Mehr entdecken'))+act('passport',t('Chọn thành phố','Städte entdecken'))+act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay'),'win');return;
  }
- art+='<div class="line"><span>'+t('Người chơi ','Spielerin ')+((i+j)%2+1)+'</span><span>'+(j+1)+' / 3</span></div><h3>'+tr(q.q)+'</h3>';
+ art+='<div class="line"><span>'+turnLabel((i+j)%2+1)+'</span><span>'+(j+1)+' / 3</span></div><h3>'+tr(q.q)+'</h3>';
  if(!right){
-  art+='<div class="options">'+order.map((n,k)=>'<button data-cityanswer="'+n+'" '+(miss.has(n)?'disabled class="bad"':'')+'><span class="key">'+(miss.has(n)?'×':'ABC'[k])+'</span><span>'+tr(q.a[n])+'</span></button>').join('')+'</div>';
+  art+='<div class="options">'+order.map((n,k)=>'<button data-cityanswer="'+n+'" '+(miss.has(n)?'disabled class="bad"':yourTurn((i+j)%2+1)?'':'disabled class="spectate"')+'><span class="key">'+(miss.has(n)?'×':'ABC'[k])+'</span><span>'+tr(q.a[n])+'</span></button>').join('')+'</div>';
   if(miss.size)art+='<p class="miss" role="status">'+t('Thử lại nhé!','Noch ein Versuch!')+'</p>';
  }else{
-  art+='<p class="stamp">✓ '+tr(q.a[0])+'</p><p>'+tr(q.why)+'</p>'+act('citynext',j===2?t('Nhận dấu','Stempel holen'):t('Câu tiếp theo','Nächste Frage'));
+  stamp('citytip-'+c.id+'-'+j);
+  art+='<p class="stamp">✓ '+tr(q.a[0])+'</p><p>'+tr(q.why)+'</p>'+(q.secret?secretCard(q.secret,j+1,true):'')+act('citynext',j===2?t('Nhận dấu','Stempel holen'):t('Câu tiếp theo','Nächste Frage'));
  }
  show(c.title,art+act('passport',t('Hộ chiếu','Reisepass'),'linkbutton'),'city')
 }
@@ -234,6 +397,7 @@ function credits(){
  html+=photos.map(([label,author,filename,lic],ix)=>'<div class="sources"><strong>'+label+'</strong> · '+author+'<br>'+urlTo('https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(filename),filename.replaceAll('_',' '))+'<br>'+urlTo('https://creativecommons.org/licenses/'+lic+'/','CC '+lic.toUpperCase().replace('/',' '))+' · '+urlTo(ix?cities[ix-1].url:'https://www.lugano.ch/de/vivere-a-lugano/',t('Nguồn','Quelle'))+'</div>').join('');
  html+='<div class="sources">'+urlTo('https://www.swisstopo.admin.ch/en/conditions-geodata',t('Bản đồ và ảnh chụp từ trên cao','Landeskarte und Luftbild')+' © swisstopo')+' · '+urlTo('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')+'</div>';
  html+='<div class="sources">'+urlTo('https://www.lugano.ch/vivere-lugano/cultura-e-tempo-libero/parchi-aree-gioco/parco-ciani.html','Parco Ciani')+' · '+urlTo('https://www.luganoregion.com/en/itemPages/commonDetail?itemId=1151','Via Nassa')+' · '+urlTo('https://stiftsbezirk.ch/de/stiftsbibliothek/sondersammlungen','Stiftsbibliothek')+' · '+urlTo('https://www.kapellbruecke.com/kapellbruecke/','Kapellbrücke')+'</div>';
+ html+='<div class="sources">'+[['Lugano Centro','https://www.luganoregion.com/it/itemPages/commonDetail?itemId=2708'],['Via Pessina','https://patrimonio.luganocultura.ch/luoghi/8334-via-pessina'],['Via Nassa','https://patrimonio.luganocultura.ch/luoghi/8330-via-nassa'],['LAC','https://www.luganolac.ch/lac/about/architettura/convento-e-chiesa'],['Belvedere','https://patrimonio.luganocultura.ch/luoghi/8322-belvedere'],['Via Cattedrale','https://patrimonio.luganocultura.ch/luoghi/8660-via-cattedrale']].map(([label,url])=>urlTo(url,label)).join(' · ')+'</div>';
  show(t('Ảnh & nguồn','Fotos und Quellen'),html+act('back',t('Đóng','Schliessen')),'credits')
 }
 const codeOk=x=>/^[a-f0-9]{48}$/.test(x);
@@ -241,10 +405,11 @@ function ensureToken(){
  if(!codeOk(token))token=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');
  return set(passKey,token)
 }
-function codePanel(){return '<div class="ticket"><p class="small">'+t('Mã khôi phục riêng. Lưu lại trước khi thanh toán. Đừng chia sẻ mã này.','Persönlicher Zugangscode. Vor dem Kauf sichern und geheim halten.')+'</p><input aria-label="'+t('Mã khôi phục','Zugangscode')+'" readonly value="'+(codeOk(token)?token:'')+'">'+act('copy',t('Sao chép mã','Code kopieren'),'linkbutton')+'</div>'}
+function codePanel(){return '<div class="ticket"><p class="small">'+t('Mã khôi phục riêng. Lưu lại và đừng chia sẻ mã này.','Persönlichen Zugangscode sichern und geheim halten.')+'</p><input aria-label="'+t('Mã khôi phục','Zugangscode')+'" readonly value="'+(codeOk(token)?token:'')+'">'+act('copy',t('Sao chép mã','Code kopieren'),'linkbutton')+'</div>'}
 function access(){show('Swiss City Pass','<p class="stamp">✓ '+t('Đã mở khóa 5 thành phố!','Fünf Städte freigeschaltet!')+'</p>'+codePanel()+act('passport',t('Khám phá Thụy Sĩ','Schweiz entdecken')),'access')}
 function offer(){return prepare()}
 async function prepare(switching=false){
+ if(guest())return roomDialog();
  if(owned)return passport();
  if(pending)return waiting();
  if(!ensureToken())return show('Swiss City Pass','<p>'+t('Hãy cho phép trình duyệt lưu mã khôi phục trước khi mua.','Zum Kauf muss der Browser den Zugangscode speichern können.')+'</p>'+act('back','Lugano'),'error');
@@ -253,15 +418,16 @@ async function prepare(switching=false){
  const saveCode='<details class="keepCode"><summary>'+t('Lưu mã để chơi trên thiết bị khác','Code für ein anderes Gerät sichern')+'</summary>'+codePanel()+'</details>';
  show('Swiss City Pass','<div class="cityStrip">'+photos+'</div><h3>'+t('Cùng nhau khám phá 5 thành phố','Gemeinsam fünf Städte entdecken')+'</h3><p>'+names+'</p>'+
  '<p class="small">'+t('15 câu hỏi, 5 thử thách và 5 con dấu. Đây là trò chơi trên điện thoại, không bao gồm vé tàu hay vé tham quan.','15 Fragen, fünf Aufgaben und fünf Stempel. Nur das Handyspiel, ohne Fahrkarten oder Eintritte.')+'</p>'+
- '<p class="passPrice"><strong>CHF 4.90</strong><span>'+t('Thanh toán một lần<br>Không tự động gia hạn','Einmalig<br>Kein Abo')+'</span></p>'+
- act('pay',t('Thanh toán qua Stripe','Mit Stripe bezahlen'))+'<div id="otherPay"></div><p id="issue" role="status"></p>'+
- '<p class="small">'+t('Dùng thẻ Visa hoặc Mastercard có bật thanh toán quốc tế. Sau khi thanh toán, cả 5 thành phố tự mở trên trình duyệt này.','Mit einer für Onlinekäufe freigeschalteten Visa oder Mastercard bezahlen. Danach öffnen sich alle fünf Städte in diesem Browser.')+'</p>'+
- saveCode+'<div class="purchaseLinks">'+act('back',t('Chơi miễn phí','Gratis spielen'),'linkbutton')+act('restore',t('Đã mua? Khôi phục','Pass wiederherstellen'),'linkbutton')+'</div>','prepare');
+ '<p class="passPrice"><strong>CHF 4.90</strong><span>'+t('Một lần cho cả hai<br>Không gia hạn','Einmal für beide<br>Kein Abo')+'</span></p>'+
+ '<p class="small">'+t('Trên Stripe, vé có tên “Lugano Duo · Swiss City Pass”.','Bei Stripe heisst der Pass «Lugano Duo · Swiss City Pass».')+'</p>'+act('pay',t('Thanh toán qua Stripe','Mit Stripe bezahlen'))+'<div id="otherPay"></div><p id="issue" role="status"></p>'+
+ '<p class="small">'+t('Dùng thẻ Visa hoặc Mastercard có bật thanh toán quốc tế. Sau khi thanh toán, cả 5 thành phố sẽ mở trên hai máy cùng phòng.','Mit einer für Onlinekäufe freigeschalteten Visa oder Mastercard bezahlen. Die fünf Städte öffnen sich auf beiden Handys im selben Raum.')+'</p>'+
+ (paired()?'<p class="stamp">'+t('✓ Hai máy đã kết nối','✓ Beide Handys verbunden')+'</p>':act('room',t('Kết nối máy thứ hai','Zweites Handy verbinden'),'replay'))+saveCode+'<div class="purchaseLinks">'+act('back',t('Chơi miễn phí','Gratis spielen'),'linkbutton')+(room?'':act('restore',t('Đã mua? Khôi phục','Pass wiederherstellen'),'linkbutton'))+'</div>','prepare');
  const button=body.querySelector('[data-do="pay"]');
  button.disabled=true;
  try{
   const result=await requestPass('checkout');
   if(!modal.open||!button.isConnected)return;
+  if(result.pairedGuest){await syncRoom();return roomDialog()}
   if(grant(result))return passport(false);
   if(result.pending){pending=true;set(waitKey,'yes');return waiting()}
   if(previousHost&&get(bitcoinKey)!=='yes')return toSalisepp(true);
@@ -281,12 +447,12 @@ async function prepare(switching=false){
   }
  }
 }
-async function requestPass(path,code=token){
+async function requestPass(path,code=token,packet){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
  try{
   const headers={'X-Duo-Pass':code};
   if(returnSession&&path==='pass'&&code===token)headers['X-Duo-Checkout']=returnSession;
-  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers,cache:'no-store',signal:controller.signal});
+  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers,...(packet?{body:JSON.stringify(packet)}:{}),cache:'no-store',signal:controller.signal});
   if(!r.ok)throw Error('offline');return await r.json()
  }finally{clearTimeout(timer)}
 }
@@ -317,6 +483,7 @@ async function check(manual=false){
  try{
   const result=await requestPass('pass');
   if(initialCode!==token||owned)return;
+  if(result.pairedGuest&&!room)syncRoom();
   if(result.invoice){
    if(get(lightningFlag)==='yes'&&!modal.open&&!pending)return displayInvoice(result.invoice);
    if(!pending)return;
@@ -475,14 +642,21 @@ async function payment(b,mode){
  if(busy)return;busy=true;b.disabled=true;
  try{
   const recovery=mode==='restoreNow',value=recovery?body.querySelector('input').value.trim().toLowerCase():token;
+  if(recovery&&(room||get(roomKey))&&value!==token){qs('issue').textContent=t('Máy này đã có phòng. Hãy dùng trình duyệt khác để khôi phục vé khác.','Dieses Handy gehört zu einem Raum. Einen anderen Pass bitte in einem anderen Browser öffnen.');return}
   if(!codeOk(value)){qs('issue').textContent=t('Mã không hợp lệ.','Ungültiger Code.');return}
+  if(recovery&&body.dataset.page==='roomRestore'){
+   const seat=await requestPass('duo',value,{action:'state'});
+   if(!modal.open||!b.isConnected)return;
+   if(!seat.role||!set(passKey,value)){qs('issue').textContent=t('Không tìm thấy phòng. Kiểm tra mã riêng của bạn.','Kein Raum gefunden. Bitte den persönlichen Code prüfen.');return}
+   token=value;resetRoom();modal.close();applyRoom(seat,'restore');scheduleRoom();if(!seat.paired)roomDialog();return
+  }
   let result=await requestPass(recovery?'pass':mode==='lnPay'?'lightning':'checkout',value);
   if(!modal.open||!b.isConnected)return;
   if(recovery&&!result.paid&&!result.pending&&result.bitcoinOpen){
    result=await requestPass('bitcoin/status',value);
    if(!modal.open||!b.isConnected)return;
   }
-  if(result.paid&&grant(result)){token=value;set(passKey,token);passport(true);return}
+  if(result.paid&&grant(result)){token=value;set(passKey,token);if(recovery&&!room){resetRoom();syncRoom()}passport(true);return}
   if(recovery){qs('issue').textContent=t('Chưa có thanh toán được xác nhận cho mã này.','Für diesen Code liegt keine bestätigte Zahlung vor.');return}
   if(result.pending){pending=true;set(waitKey,'yes');waiting();return}
   if(mode==='lnPay')return displayInvoice(result.invoice);
@@ -526,6 +700,232 @@ document.addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(token);b.textContent=t('Đã sao chép','Kopiert')}catch{body.querySelector('input')?.select();b.textContent=t('Sao chép mã đã chọn','Markierten Code kopieren')}
  }
 });
+const hooks=[
+ ['Có một anh chàng bằng đá đang đợi hai đứa trong tòa thị chính…','Im Rathaus wartet ein Typ aus Stein auf euch …'],
+ ['Trước khi có túi hiệu, người ta treo gì ở đây nhỉ?','Was hing hier lange vor den Designertaschen?'],
+ ['Một khu vườn ven hồ đang thiếu đúng một bức tượng…','Im Garten am See fehlt genau eine Statue …'],
+ ['Ở Lugano có một cánh cổng mở ra… mặt nước.','Ein eisernes Tor führt direkt ins Wasser. Wo ist es?'],
+ ['Ai bảo phải mua biệt thự mới có ảnh như chủ nhà?','Wie posiert ihr als Besitzerinnen einer Villa?'],
+ ['Ai ăn miếng sô-cô-la cuối cùng? Sắp lộ rồi!','Wer hat das letzte Stück Schoggi stibitzt? Gleich wisst ihr es!']
+];
+function clueLine(i,n){
+ if(n%3===0)return tr(hooks[i]);
+ return n%3===2?t('Đúng câu này là mở được một chữ cái bí mật!','Noch eine richtige Antwort, dann bekommt ihr einen Buchstaben!'):t('Mỗi câu đúng mở thêm một bí mật. Đoán được mật mã chưa?','Jede richtige Antwort verrät einen Tipp. Kennt ihr das Lösungswort schon?')
+}
+const safeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function secretCard(tip,n,other=false){
+ const [place,vi,de]=tip;
+ const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place+(other?'':', Lugano')+', Switzerland');
+ return '<article class="secret"><div>'+ico('pin')+'<strong>'+t('Mách nhỏ','Geheimtipp')+' · '+String(n).padStart(2,'0')+'</strong></div><p>'+safeText(t(vi,de))+'</p><a rel="noopener noreferrer" target="_blank" href="'+url+'">'+safeText(place.split(',')[0])+' ↗</a></article>'
+}
+function letters(count){
+ return '<div class="word"><span>'+t('Mật mã','Geheimwort')+'</span>'+'GELATO'.split('').map((v,n)=>'<b>'+(n<count?v:'·')+'</b>').join('')+'</div>';
+}
+function finale(){
+ const wins=[0,0];s.wrong.forEach((v,n)=>{if(!v.length)wins[n%2]++});
+ const winner=wins[0]===wins[1]?0:wins[0]>wins[1]?1:2;
+ return '<div class="final">'+letters(6)+'<h3>'+t('Kèo gelato! 🍦','Die Glace-Wette! 🍦')+'</h3><p>'+t('Đúng ngay lần đầu','Auf Anhieb richtig')+' · '+wins[0]+' – '+wins[1]+'</p><p>'+(winner?t('Bạn số '+winner+' chọn vị kem tưởng tượng. Bạn kia phải quảng cáo vị đó bằng giọng quyến rũ nhất trong 5 giây!','Spielerin '+winner+' erfindet eine Glacesorte. Die andere macht dafür fünf Sekunden Werbung mit ihrer verführerischsten Stimme!'):t('Hòa rồi! Nhìn vào mắt nhau và nói “Gelato” thật nghiêm túc. Ai cười trước phải làm mặt xấu trong ảnh kỷ niệm.','Gleichstand! Schaut euch an und sagt ganz ernst «Gelato». Wer zuerst lacht, zieht auf dem Erinnerungsfoto eine Grimasse.'))+'</p></div>'
+}
+function collection(){
+ let html=secrets.map((v,n)=>stamps.includes('tip-'+n)?secretCard(v,n+1):'').join('');
+ for(const c of cities){
+  const found=c.quiz?.map((q,j)=>q.secret&&stamps.includes('citytip-'+c.id+'-'+j)?secretCard(q.secret,j+1,true):'').join('');
+  if(found)html+='<h3>'+c.title+'</h3>'+found;
+ }
+ show(t('Sổ bí mật','Eure Geheimtipps'),html+act('back',t('Chơi tiếp','Weiterspielen')),'collection')
+}
+// Invitations use a one-use code in the URL fragment. Never send a purchaser's recovery code.
+const roomKey=mount+'lugano-duo-room',ticketKey=roomKey+'-ticket';
+let roomSeq=0,roomFetching=false,ticket=get(ticketKey),invite='';
+const ticketValid=v=>/^[A-HJ-NP-Z2-9]{10}$/.test(v);
+const roomTitle=()=>t('Hai máy, một đội','Zwei Handys, ein Team');
+const guestInfo=()=>'<p class="small">'+(owned?t('Cả hai đã có vé.','Euer gemeinsamer Pass ist aktiv.'):t('Chỉ người tạo phòng mua vé cho cả hai. Bạn không cần thanh toán.','Nur die Gastgeberin kauft den Pass für beide. Du musst nichts bezahlen.'))+'</p>';
+const roomLabel=()=>roomOffline?t('Mất kết nối · Thử lại','Verbindung fehlt · Erneut verbinden'):paired()?t('Bạn là số ','Du bist Nr. ')+room.role+' · '+t('Đã kết nối','Verbunden'):roomPaused?t('Quay lại chơi chung','Zurück ins Team'):room?t('Mời bạn vào phòng','Freundin einladen'):t('Chơi trên 2 điện thoại','Auf zwei Handys spielen');
+function roomBanner(){
+ return '<button class="team'+(paired()?' connected':'')+'" data-do="room">'+ico('pair')+'<span>'+roomLabel()+'</span><b>›</b></button>'
+}
+function roomLink(){
+ const u=new URL('.',location.href);u.searchParams.set('lang',s.lang);u.hash='join='+ticket;return u.href
+}
+function saveSeat(){
+ return '<details class="roomSave"><summary>'+t('Lưu mã riêng để đổi máy','Eigenen Platz für Handywechsel sichern')+'</summary><p>'+t('Chỉ dùng mã này để trở lại đúng vị trí của bạn. Không gửi cho người khác.','Mit diesem privaten Code kommst du zurück auf deinen Platz. Gib ihn nicht weiter.')+'</p>'+codePanel()+'</details>'
+}
+function restoreSeat(){
+ show(t('Vào lại đội','Team wiederherstellen'),'<p>'+t('Nhập mã riêng gồm 48 ký tự đã lưu trên máy cũ.','Gib deinen privaten Code mit 48 Zeichen vom bisherigen Handy ein.')+'</p><input name="accessCode" autocomplete="off" spellcheck="false" aria-label="Code" maxlength="60"><p id="issue" role="status"></p>'+act('restoreNow',t('Vào lại đội','Platz wiederherstellen'))+act('room',t('Quay lại','Zurück'),'linkbutton'),'roomRestore')
+}
+function roomDialog(error=''){
+ const joining=t('Nhập mã phòng','Raumcode eingeben');
+ let html='';
+ if(room?.paired){
+  html='<p class="stamp">'+t('Bạn là số ','Du bist Nr. ')+room.role+' · 2 / 2</p><p>'+t('Hai đứa thay phiên nhau trả lời. Mỗi đứa có 9 lượt ở Lugano. Đúng câu nào, cả hai cùng mở một bí mật.','Ihr habt je neun Züge in Lugano. Mit jeder richtigen Antwort entdeckt ihr beide einen Geheimtipp.')+'</p>'+
+    (guest()?guestInfo():'<p class="small">'+(owned?t('Vé của bạn đã mở 5 thành phố cho cả hai.','Dein Pass hat fünf Städte für beide geöffnet.'):t('Bạn tạo phòng. Chỉ bạn mới cần mua vé nếu cả hai muốn mở thêm 5 thành phố.','Du hast den Raum eröffnet. Wenn ihr die fünf weiteren Städte möchtet, kaufst du einmal für beide.'))+'</p>')+
+    act('resumeRoom',t('Chơi cùng nhau','Zusammen spielen'))+saveSeat()+(!roomPaused?act('pauseRoom',t('Chơi riêng trên máy này','Auf diesem Handy alleine spielen'),'linkbutton'):'');
+ }else if(room){
+  const valid=ticketValid(ticket)&&room.expires*1000>Date.now();
+  html='<p>'+t('Bạn là số 1. Bạn kia quét mã QR bằng camera hoặc nhập mã này trên máy của mình.','Du bist Nr. 1. Deine Freundin scannt den QR-Code mit ihrer Kamera oder gibt diesen Raumcode ein.')+'</p>'+
+   (valid?'<div class="inviteCode">'+ticket.slice(0,5)+' '+ticket.slice(5)+'</div><div id="lnQR"></div><p class="small">'+t('Mã dùng một lần, có hiệu lực 30 phút. Chỉ gửi cho bạn cùng chơi.','Einmalcode, 30 Minuten gültig. Nur mit deiner Mitspielerin teilen.')+'</p>'+act('shareRoom',t('Gửi link cho bạn','Einladung teilen')):'<p>'+t('Cần mã mời mới.','Bitte einen neuen Code erstellen.')+'</p>')+
+   act('renewRoom',t('Tạo mã mới','Neuen Code erstellen'),valid?'linkbutton':'next')+act('cancelRoom',t('Hủy lời mời','Einladung zurückziehen'),'linkbutton');
+ }else{
+  const form='<label class="roomInput" for="roomCode">'+joining+'</label><input id="roomCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX XXXXX" value="'+(ticketValid(invite)?invite:'')+'">'+act('joinRoom',t('Vào phòng','Beitreten'),invite?'next':'replay');
+  const create=act('createRoom',t('Tạo phòng','Raum erstellen'),invite?'replay':'next');
+  html='<p class="hook">'+t('Một đứa tạo phòng, đứa kia vào bằng mã. Mỗi đứa 9 lượt. Đố hai đứa giải được mật mã cuối cùng!','Eine erstellt den Raum, die andere gibt den Code ein. Je neun Züge. Wer errät das Geheimwort zuerst?')+'</p>'+
+    '<p class="small">'+t('Lugano và Luzern miễn phí. Thêm 5 thành phố chỉ CHF 4.90 cho cả hai. Ai đã có vé thì tạo phòng nhé.','Lugano und Luzern gratis. Fünf weitere Städte kosten einmal CHF 4.90 für beide. Wer schon einen Pass hat, erstellt den Raum.')+'</p>'+
+    (invite?form+create:create+form)+'<div class="joinLinks">'+act('back',t('Chơi trên một máy','Auf einem Handy spielen'),'linkbutton')+(!owned&&!pending?act('recoverRoom',t('Vào lại đội','Team wiederherstellen'),'linkbutton'):'')+'</div>';
+ }
+ show(roomTitle(),html+'<p class="sync" id="roomIssue" role="status">'+error+'</p>','room');
+ if(room&&!room.paired&&qs('lnQR'))previewInvoice(roomLink(),true)
+}
+function resetRoom(){
+ roomSeq++;roomFetching=false;clearTimeout(roomPoll);room=null;roomPaused=false;roomOffline=false;
+ ticket='';set(roomKey,'');set(ticketKey,'')
+}
+function showNetwork(offline){
+ if(roomOffline!==offline){
+  roomOffline=offline;
+  const label=play.querySelector('.team span');if(label)label.textContent=roomLabel();
+ }
+ const el=qs('roomIssue')||qs('moveIssue');
+ if(el)el.textContent=offline?t('Đang kết nối lại…','Verbindung wird wiederhergestellt …'):''
+}
+function applyRoom(data,action,move){
+ if(data.problem){
+  const issue=data.problem==='buyer'?t('Bạn đã có vé. Hãy tạo phòng rồi mời bạn kia nhé.','Du hast schon einen Pass. Erstelle selbst den Raum und lade deine Freundin ein.'):data.problem==='member'?t('Máy này đã có phòng.','Dieses Handy gehört schon zu einem Raum.'):t('Mã sai, đã dùng hoặc hết hạn. Xin mã mới nhé.','Der Code ist falsch, abgelaufen oder bereits verwendet. Bitte um einen neuen Code.');
+  roomDialog(issue);return
+ }
+ if(data.unchanged)return;
+ if(!data.role){
+  if(room||get(roomKey)){resetRoom();render()}
+  if(action==='cancel')roomDialog();
+  return
+ }
+ const was=room,oldCity=was?.state?.city,first=data.paired&&!was?.paired,justPaid=!owned&&data.paid;
+ room=data;set(roomKey,'yes');
+ if(data.code||data.paired){ticket=data.code||'';set(ticketKey,ticket)}
+ if(owned&&!data.paid){owned=false;cities.splice(1,5,...baseCities);if(modal.open&&body.dataset.page!=='room')modal.close()}
+ if(justPaid)grant(data);
+ if(!data.paired&&justPaid&&modal.open&&body.dataset.page==='waiting')passport(true);
+ if(!data.paired){
+  render();
+  if(['create','renew'].includes(action)||modal.open&&body.dataset.page==='room')roomDialog();
+  return
+ }
+ if(roomPaused)return;
+ const page=modal.open?body.dataset.page:'',active=data.state.city;
+ for(const id of data.state.discovered||[])stamp(id);
+ s={...data.state,lang:s.lang,ids:idsAll(),v:2};
+ for(const id of data.state.stamps){
+  if(id.startsWith('lugano-')){const k=Number(id.slice(7));stamp('tip-'+k);stamp('lugano-'+Math.floor(k/3))}
+  else stamp(id)
+ }
+ render();
+ if(active){
+  if(active.i&&!owned){if(!data.paid)setTimeout(()=>roomMove('home'),30);return}
+  quiz={...active,miss:new Set(active.miss)};
+  if(!['waiting','btc','lightning'].includes(page)||owned){cityQuiz();body.insertAdjacentHTML('beforeend','<p id="moveIssue" role="status"></p>')}
+ }else{
+  quiz=null;
+  if((page==='room'&&first)||['city','win'].includes(page)||move?.kind==='restart')modal.close();
+  if(move?.kind==='home'&&move.passport)passport();
+  else if(justPaid&&(page==='waiting'||page==='prepare'||page==='passport'||page==='btc'||page==='lightning'||guest()&&!!was))passport(true);
+  else if(page==='passport'&&oldCity)passport();
+  else if(!modal.open&&(first||move||was?.rev!==data.rev))window.scrollTo(0,0);
+ }
+}
+function scheduleRoom(delay=2300){
+ clearTimeout(roomPoll);
+ if(!document.hidden&&!roomPaused&&(room||get(roomKey)))roomPoll=setTimeout(()=>syncRoom(),delay)
+}
+async function syncRoom(action='state',payload={}){
+ const writing=action!=='state';
+ if(roomBusy||(!writing&&roomFetching))return;
+ if(writing&&((token&&get(passKey)&&get(passKey)!==token)||!ensureToken()))return roomDialog(t('Hãy bật tính năng lưu trữ của trình duyệt.','Bitte Browser-Speicher erlauben.'));
+ if(!codeOk(token))return;
+ if(writing)roomBusy=true;
+ const seq=++roomSeq,device=token;
+ roomFetching=true;clearTimeout(roomPoll);
+ const packet={action,owned,rev:room?.rev,...payload};
+ if(payload.move){const {kind,value}=payload.move;packet.move=value===undefined?{kind}:{kind,value}}
+ try{
+  const result=await requestPass('duo',device,packet);
+  if(seq!==roomSeq||token!==device)return;
+  showNetwork(false);applyRoom(result,action,payload.move);
+ }catch{
+  if(seq!==roomSeq)return;
+  showNetwork(true);
+  if(action==='create'||action==='join')set(roomKey,'yes');
+  if(writing&&qs('roomIssue'))qs('roomIssue').textContent=t('Chưa kết nối được. Thử lại nhé.','Keine Verbindung. Versucht es nochmals.');
+ }finally{
+  if(seq===roomSeq||!room)roomFetching=false;
+  if(writing)roomBusy=false;
+  if(seq===roomSeq)scheduleRoom(roomOffline?4500:2300);
+ }
+}
+function roomMove(kind,value,passport=false){return syncRoom('move',{move:{kind,value,passport}})}
+async function shareRoom(btn){
+ if(!ticketValid(ticket))return;
+ try{
+  if(navigator.share)return await navigator.share({title:'Swissduo',url:roomLink()});
+  await navigator.clipboard.writeText(roomLink());btn.textContent=t('Đã sao chép link','Link kopiert');
+ }catch(e){if(e.name!=='AbortError')qs('roomIssue').textContent=t('Gửi mã phòng hoặc quét QR nhé.','Gebt den Code ein oder scannt den QR-Code.')}
+}
+function pauseRoom(){
+ roomPaused=true;clearTimeout(roomPoll);modal.close();
+ let local;try{local=JSON.parse(get(key))}catch{}
+ s=valid(local)&&local.v===2?{...local,lang:s.lang}:initial(s.lang);transition()
+}
+function resumeRoom(){
+ roomPaused=false;modal.close();if(room)applyRoom(room,'resume');syncRoom()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const d=b.dataset.do;
+ const take=fn=>{e.stopImmediatePropagation();fn()};
+ if(d==='room')return take(()=>{roomDialog();if(codeOk(token)&&!roomPaused)syncRoom()});
+ if(d==='secrets')return take(collection);
+ if(d==='recoverRoom')return take(restoreSeat);
+ if(d==='createRoom')return take(()=>{invite='';syncRoom('create')});
+ if(d==='cancelRoom')return take(()=>syncRoom('cancel'));
+ if(d==='renewRoom')return take(()=>syncRoom('renew'));
+ if(d==='shareRoom')return take(()=>shareRoom(b));
+ if(d==='pauseRoom')return take(pauseRoom);
+ if(d==='resumeRoom')return take(resumeRoom);
+ if(d==='joinRoom')return take(()=>{
+  const code=qs('roomCode').value.toUpperCase().replace(/[-\s]/g,'');
+  if(!ticketValid(code)){qs('roomIssue').textContent=t('Nhập đủ 10 ký tự của mã phòng nhé.','Bitte alle zehn Zeichen eingeben.');return}
+  if(owned||pending||recentDeparture()||get(bitcoinKey)||get(lightningFlag)){roomDialog(t('Bạn mua vé thì hãy tạo phòng nhé.','Bitte als Käuferin selbst den Raum erstellen.'));return}
+  invite=code;syncRoom('join',{code})
+ });
+ if(d==='restore'&&room)return take(()=>roomDialog());
+ if(guest()&&['prepare','offer','restore','access','pay','btcPay','lnPay'].includes(d))return take(()=>roomDialog());
+ if(!paired())return;
+ if(room.state.city&&['city','win'].includes(body.dataset.page)&&(b.id==='close'||d==='back'||d==='passport'))return take(()=>roomMove('home',undefined,d==='passport'));
+ if(b.dataset.answer!==undefined)return take(()=>roomMove('answer',Number(b.dataset.answer)));
+ if(b.dataset.cityanswer!==undefined)return take(()=>roomMove('cityAnswer',Number(b.dataset.cityanswer)));
+ if(d==='citynext')return take(()=>roomMove('cityNext'));
+ if(d==='next')return take(()=>roomMove('next'));
+ if(d==='new'||d==='practice')return take(()=>roomMove('restart'));
+},true);
+function bootRoom(){
+ modal.addEventListener?.('cancel',e=>{if(paired()&&room.state.city){e.preventDefault();roomMove('home')}});
+ const fragment=arrival.hash.slice(1);
+ if(fragment.startsWith('join=')){
+  const value=fragment.slice(5).toUpperCase();
+  if(ticketValid(value))invite=value;
+  history.replaceState(null,'',arrival.pathname+arrival.search)
+ }
+ const open=arrival.searchParams.get('duo')==='1'||invite;
+ if(open){
+  arrival.searchParams.delete('duo');
+  history.replaceState(null,'',arrival.pathname+arrival.search);
+  if(!modal.open&&!pending)roomDialog()
+ }
+ if(get(roomKey)&&codeOk(token))syncRoom();
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)clearTimeout(roomPoll);else if(!roomPaused&&get(roomKey))syncRoom()
+ });
+ window.addEventListener('online',()=>{if(!roomPaused&&get(roomKey))syncRoom()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!roomPaused&&get(roomKey))syncRoom()});
+}
 render();
 if(pending)waiting();
 else if(previousHost&&!returned&&!codeOk(token))toSalisepp(arrival.searchParams.get('pass')==='1');
@@ -551,3 +951,5 @@ window.addEventListener('online',resumeCheckout);
 window.addEventListener('storage',e=>{
  if(e.key===waitKey&&e.newValue===''&&pending)resumeCheckout()
 });
+
+bootRoom();

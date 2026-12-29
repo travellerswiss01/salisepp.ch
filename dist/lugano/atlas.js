@@ -24,7 +24,7 @@ const country=[
  [46.20738,6.15589,19,80,'Genève','Jet d’Eau','Chụp sao cho tia nước phun từ tay bạn nhé!','Lasst den Wasserstrahl auf dem Foto aus eurer Hand schiessen!']
 ];
 let wide=0,focus=0,fromPass=false;
-const here=()=>s.ids[s.at]??0;
+const here=()=>stops[s.ids[s.at]]?.loc??0;
 const dataset=()=>wide?country:local;
 const point=([lat,lon])=>{
  const {z,x,y,w,h}=views[wide],n=256*2**z;
