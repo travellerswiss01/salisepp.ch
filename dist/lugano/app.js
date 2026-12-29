@@ -54,7 +54,17 @@ let s=initial();
 try{let old=JSON.parse(localStorage.getItem(key));if(valid(old))s=old}catch{}
 const arrival=new URL(location.href);
 const onSalisepp=['https://salisepp.ch','https://www.salisepp.ch'].includes(arrival.origin);
-const apiBase=onSalisepp?'https://lugano-duo.biottoslaedeli.chatgpt.site':'';
+const serviceOrigin='https://lugano-duo.biottoslaedeli.chatgpt.site';
+const apiBase=onSalisepp?serviceOrigin:'';
+const previousHost=arrival.origin===serviceOrigin;
+// Do not copy secret codes across origins. Existing owners can view their
+// code on their original device. New checkouts start on their return origin.
+function toSalisepp(purchase){
+ const dest=new URL('https://www.salisepp.ch/lugano/');
+ dest.searchParams.set('lang',s.lang);
+ if(purchase)dest.searchParams.set('pass','1');
+ location.replace(dest.href)
+}
 const returned=arrival.searchParams.get('checkout')==='return';
 const sessionTag=returned?arrival.searchParams.get('session_id')||'':'';
 if(returned){
@@ -254,6 +264,7 @@ async function prepare(switching=false){
   if(!modal.open||!button.isConnected)return;
   if(grant(result))return passport(false);
   if(result.pending){pending=true;set(waitKey,'yes');return waiting()}
+  if(previousHost&&get(bitcoinKey)!=='yes')return toSalisepp(true);
   if(new URL(result.url).origin!=='https://buy.stripe.com')throw Error('unavailable');
   if(result.invoice&&!switching)return displayInvoice(result.invoice);
   if(result.lightning)qs('otherPay').innerHTML=act('lnPay',result.invoice?t('Mở lại hóa đơn Lightning','Lightning-Rechnung öffnen'):t('Thanh toán bằng Bitcoin Lightning','Mit Bitcoin Lightning bezahlen'),'replay');
@@ -475,6 +486,7 @@ async function payment(b,mode){
   if(recovery){qs('issue').textContent=t('Chưa có thanh toán được xác nhận cho mã này.','Für diesen Code liegt keine bestätigte Zahlung vor.');return}
   if(result.pending){pending=true;set(waitKey,'yes');waiting();return}
   if(mode==='lnPay')return displayInvoice(result.invoice);
+  if(previousHost)return toSalisepp(true);
   const url=new URL(result.url);if(url.origin!=='https://buy.stripe.com')throw Error('unavailable');
   if(!/^ld_[a-f0-9]{64}$/.test(url.searchParams.get('client_reference_id')||''))throw Error('missing reference');
   url.searchParams.set('locale',s.lang==='vi'?'vi':'de');
@@ -516,6 +528,7 @@ document.addEventListener('click',async e=>{
 });
 render();
 if(pending)waiting();
+else if(previousHost&&!returned&&!codeOk(token))toSalisepp(arrival.searchParams.get('pass')==='1');
 else if(arrival.searchParams.get('pass')==='1'&&!returned){
  arrival.searchParams.delete('pass');
  history.replaceState(null,'',arrival.pathname+arrival.search+arrival.hash);
