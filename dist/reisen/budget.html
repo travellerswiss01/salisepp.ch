@@ -1,0 +1,38 @@
+<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reisebudget prüfen · Salisepp</title><style>
+*{box-sizing:border-box}body{background:#faf6ed;color:#28231e;font:1rem/1.5 system-ui,sans-serif;margin:0}main{max-width:42rem;margin:auto;padding:2rem 1.25rem}a{color:inherit}h1{font:clamp(2.4rem,8vw,4.3rem)/1 Georgia,serif;margin:2.5rem 0 1rem}fieldset{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}label{display:grid;gap:.3rem;font-weight:600}input{width:100%;border:1px solid #9c9184;border-radius:.5rem;background:white;color:#28231e;font:inherit;padding:.75rem}output{display:block;background:#22231e;color:white;border-left:.4rem solid #ff8a36;padding:1.2rem;margin-top:1.4rem;border-radius:.4rem}small{display:block;color:#575047;margin:1rem 0}button{font:inherit;cursor:pointer;background:#f89c55;color:#24271f;border:0;padding:.65rem .9rem;border-radius:.5rem;margin:.5rem 0}article{padding:.75rem 0;border-bottom:1px solid #ccc}article button{margin-left:1rem;background:#ede9dd}</style></head>
+<body><main><a href="./">‹ Zurück zu Salisepp</a><h1>Passt die Reise ins Budget?</h1><p>Trage die Preise ein, die du beim Anbieter gefunden hast. Alle Beträge gelten für eine Person in CHF.</p>
+<form id="budget"><fieldset><label>Mein Gesamtbudget<input name="limit" type="number" step=".01" min=".01" value="250" required></label><label>Anzahl Nächte<input name="nights" type="number" step="1" min="0" value="3" required></label><label>Hin- und Rückreise gesamt<input name="travel" type="number" step=".01" min="0" required placeholder="Betrag"></label><label>Unterkunft pro Nacht<input name="stay" type="number" step=".01" min="0" required placeholder="Betrag"></label><label>Verpflegung, ÖV und Aktivitäten gesamt<input name="other" type="number" step=".01" min="0" required placeholder="Betrag"></label></fieldset><output aria-live="polite" id="result">Ergänze die Beträge für deine Reise. Kostenlose Leistungen kannst du mit 0 erfassen.</output><label style="margin-top:1rem">Reisevariante zum Vergleichen<input name="variant" maxlength="60" placeholder="z. B. Málaga ab Basel"></label><button type="button" id="compare">Variante vergleichen</button></form><section id="comparison" aria-live="polite"></section><small>Die Rechnung läuft auf deinem Gerät. Die eingegebenen Beträge werden weder gespeichert noch als Angebot veröffentlicht.</small></main>
+<script>
+const form=document.querySelector('form'), result=document.querySelector('output');
+const money=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
+function calculate(){
+ if(!form.checkValidity()){result.textContent='Ergänze alle Beträge und eine ganze Anzahl Nächte.';return}
+ const cents=name=>Math.round(form.elements[name].valueAsNumber*100);
+ const cost=cents('travel')+cents('stay')*form.elements.nights.valueAsNumber+cents('other');
+ const balance=cents('limit')-cost;
+ result.textContent='Gesamtkosten '+money.format(cost/100)+' · '+(balance>=0?'Übrig im Budget ':'Über dem Budget ')+money.format(Math.abs(balance)/100);
+}
+const cap=new URLSearchParams(location.search).get('budget');
+if(cap && Number.isFinite(Number(cap)) && Number(cap)>0)form.elements.limit.value=String(Number(cap));
+const comparisons=[];
+function renderComparison(){
+ const section=document.querySelector('#comparison');section.replaceChildren();
+ if(!comparisons.length)return;
+ const title=document.createElement('h2');title.textContent='Deine Varianten nach Gesamtkosten';section.append(title);
+ for(const item of [...comparisons].sort((a,b)=>a.cost-b.cost)){
+  const row=document.createElement('article');
+  const label=document.createElement('strong');label.textContent=item.name;
+  row.append(label,document.createTextNode(' · '+money.format(item.cost/100)+' · '+item.nights+' Nächte'));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Entfernen';remove.setAttribute('aria-label',item.name+' entfernen');
+  remove.addEventListener('click',()=>{comparisons.splice(comparisons.indexOf(item),1);renderComparison();});row.append(remove);section.append(row);
+ }
+}
+document.querySelector('#compare').addEventListener('click',()=>{
+ if(!form.reportValidity())return;
+ const cents=name=>Math.round(form.elements[name].valueAsNumber*100);
+ const nights=form.elements.nights.valueAsNumber;
+ const name=form.elements.variant.value.trim()||'Variante '+(comparisons.length+1);
+ comparisons.push({name,nights,cost:cents('travel')+nights*cents('stay')+cents('other')});renderComparison();
+});
+form.addEventListener('input',calculate);form.addEventListener('submit',e=>e.preventDefault());
+</script></body></html>

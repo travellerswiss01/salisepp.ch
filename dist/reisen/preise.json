@@ -1,0 +1,34 @@
+[
+  {
+    "id": "easyjet",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "sbb",
+    "chf": 29,
+    "regular": 52,
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "stc",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "jungfrau",
+    "chf": 208.2,
+    "discount": 20,
+    "start": "2027-05-01",
+    "end": "2027-10-31",
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "maag",
+    "discount": 20,
+    "checked": "2026-12-29"
+  },
+  {
+    "id": "wow",
+    "discount": 10,
+    "checked": "2026-12-29"
+  }
+]

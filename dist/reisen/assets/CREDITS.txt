@@ -1,0 +1,6 @@
+World map: Natural Earth, 1:110m Physical Vectors (Land), public domain.
+https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/
+Photographs sourced from Unsplash image CDN, bundled locally.
+Dunes (editorial theme image): https://images.unsplash.com/photo-1473580044384-7ba9967e16a0
+Manarola: https://images.unsplash.com/photo-1516483638261-f4dbaf036963
+Porto: https://images.unsplash.com/photo-1555881400-74d7acaacd8b

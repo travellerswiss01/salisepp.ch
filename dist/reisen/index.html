@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f6ef"><meta name="description" content="Finde Sparangebote in der Schweiz und vergleiche Flüge, Zugreisen und Unterkünfte ab Zürich, Genf oder Basel. Plane in CHF mit Salisepp."><title>Salisepp – Reisen ab der Schweiz</title><link rel="canonical" href="https://www.salisepp.ch/reisen/"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:image" content="https://www.salisepp.ch/reisen/assets/porto.jpg"><link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css"><script defer src="partner.js"></script><script src="preise.js" defer></script><script src="planner.js" defer></script><script src="atlas.js" defer></script><script src="ui.js" defer></script><script defer src="device-ai.js"></script><script defer src="reisen.js"></script></head><body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 11-7.5 11S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M6 4q6-1 12 0v17l-6-4-6 4z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><path d="M2 17h20M4 20h15M6 15a6 6 0 0 1 12 0M12 2v3M3 7l2 2m16-2-2 2"/></symbol>
+<symbol id="train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 10h14m-7-7v7m-5 5h1m8 0h1M8 17l-4 5m12-5 4 5M6 20h12"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 7-2 7-6 3 2-7z"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"/></symbol>
+</defs></svg>
+<header><a class="brand" href="./" aria-label="Salisepp Reisen Startseite"><img src="assets/mark.svg" alt=""><b>Salisepp<span>.</span></b></a><nav aria-label="Hauptnavigation"><a href="#angebote">Sparangebote</a><a href="#concierge">Reiseplaner</a><a href="#atlas">Weltkarte</a><a href="#premium">Premium</a></nav><button class="saved-nav" id="saved-nav" aria-label="Merkliste ansehen"><svg><use href="#save"/></svg><span>Merkliste</span><i id="saved-count">0</i></button></header>
+<main id="start">
+<section class="hero"><img class="hero-img" src="assets/porto.jpg" alt="Bunte Altstadt von Porto am Douro" fetchpriority="high"><div class="hero-ink"></div><div class="hero-text"><div class="kicker hero-kicker"><span></span> REISEN AB DER SCHWEIZ</div><h1>Wohin geht’s<br><em>als Nächstes?</em></h1><a class="hero-cta" href="#angebote">Sparangebote entdecken</a></div><div class="photo-tag"><svg><use href="#pin"/></svg> Porto, Portugal</div></section>
+<section class="concierge" id="concierge"><div class="conc-title"><div class="symbol-round"><img src="assets/mark.svg" alt=""></div><div><div class="kicker">REISEPLANER</div><h2>Deine Reise in einem Satz</h2></div></div><form id="trip"><label class="sr" for="wish">Dein Reisewunsch</label><textarea id="wish" rows="2" maxlength="800" required placeholder="Nächste Woche für maximal 250 CHF von Zürich ans Meer …"></textarea><button type="submit" class="btn">Reise planen</button></form><div class="quick"><button data-prompt="Nächste Woche für maximal 250 CHF von Zürich ans Meer"><svg><use href="#sun"/></svg>Ans Meer</button><button data-prompt="Ein Wochenende von Basel nach Lissabon"><svg><use href="#compass"/></svg>Städtetrip</button><button data-prompt="Mit dem Zug von Zürich nach Mailand"><svg><use href="#train"/></svg>Mit dem Zug</button></div><small>Dein Text bleibt auf dem Gerät. <a href="international">Mit Datum planen · DE, EN, FR, IT, ES</a></small><section id="result" aria-live="polite" hidden></section><details id="ai-help"><summary>Mit ChatGPT weiterplanen</summary><p>Kopiere deinen Reisewunsch und füge ihn bei ChatGPT ein. Du entscheidest dort, wann du ihn sendest.</p><div class="actions"><button type="button" id="copy-brief">Reiseauftrag kopieren</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT öffnen</a></div><small id="copy-status" role="status"></small><textarea hidden readonly id="manual-copy" aria-label="Reiseauftrag zum Kopieren"></textarea></details></section>
+<section id="angebote" class="block">
+  <div class="section-head"><div><div class="kicker">PREISE IN CHF</div><h2>Sparangebote<span>.</span></h2></div><a href="budget" class="text-link">Budget berechnen</a></div>
+  <div class="tabs" role="group" aria-label="Angebote filtern">
+   <button data-category="all" aria-pressed="true">Alle</button><button data-category="rail" aria-pressed="false">Bahn</button><button data-category="local" aria-pressed="false">Ausflüge</button><button data-category="flight" aria-pressed="false">Flüge</button>
+  </div>
+  <p id="count" role="status">Die Angebote werden geladen …</p>
+  <div id="offers"></div>
+  <p class="fineprint">Die Preise gelten pro Person und können sich ändern. Verfügbarkeit, Gebühren und Endpreis prüfst du bei der Buchung direkt beim Anbieter. <a href="legal#quellen">Quellen und Stand</a></p>
+  <noscript>Für die Filter brauchst du JavaScript. <a href="https://www.sbb.ch/de/angebote/spartageskarte">Zur Spartageskarte der SBB</a></noscript>
+  <div class="actions" id="excursions"><a href="https://www.swissactivities.com/" target="_blank" rel="noopener noreferrer">Ausflüge bei Swiss Activities</a><a href="https://www.getyourguide.com/" target="_blank" rel="noopener noreferrer">Touren bei GetYourGuide</a></div>
+  <details id="air"><summary>Flüge ab Zürich, Basel oder Genf vergleichen</summary>
+   <p>Wähle deine Daten. Die Links führen zu den aktuellen Preisen der Anbieter. Prüfe dort auch Gepäck und mögliche Umstiege.</p>
+   <form id="airsearch">
+    <label>Ab<select name="origin"><option>Zürich</option><option>Genf</option><option>Basel</option></select></label>
+    <label>Nach<select name="destination"><option>Porto</option><option>Lissabon</option><option>Málaga</option><option>London</option><option>Barcelona</option><option>Rom</option></select></label>
+    <label>Hinflug<input type="date" name="start" required></label>
+    <label>Rückflug<input type="date" name="end" required></label>
+    <button class="btn" type="submit">Preise vergleichen</button>
+   </form>
+   <div id="airlinks" aria-live="polite"></div>
+  </details>
+</section>
+<section class="block premium" id="premium">
+ <div><div class="kicker">SALISEPP PREMIUM</div><h2>Deine Wunschroute im Blick.</h2>
+ <p>Du nennst uns ein Ziel, deinen Zeitraum und dein Budget. Einmal pro Woche erhältst du per E-Mail eine persönliche Preisprüfung für diese Route. Wir nennen dir die Quelle, das Datum und die bekannten Zusatzkosten. Gibt es keinen passenden Preis, erfährst du das ebenfalls.</p>
+ <strong class="price">CHF 9.90 <span>pro Monat</span></strong>
+ <p>Monatliche Rechnung. Keine automatische Abbuchung. Du kannst jederzeit per E-Mail auf Ende des laufenden Abomonats kündigen. Ohne Kündigung verlängert sich das Abo jeweils um einen Monat.</p>
+ <a href="legal#abo">Ablauf und Bedingungen</a> · <a href="mailto:sepp@salisepp.ch?subject=Reisen%20Premium%20k%C3%BCndigen">Abo kündigen</a>
+ </div>
+ <div class="request"><h3>Premium anfragen</h3>
+ <form id="abo">
+  <label>Start und Ziel<input name="route" maxlength="95" pattern=".*\S.*" required placeholder="Zürich nach Porto"></label>
+  <label>Reisezeitraum<input name="period" maxlength="80" pattern=".*\S.*" required placeholder="Mai, 4 bis 6 Tage"></label>
+  <label>Budget pro Person für Hin- und Rückreise in CHF<input name="limit" type="number" step="1" min="1" max="100000" required inputmode="numeric" placeholder="250"></label>
+  <button type="submit" class="btn">E-Mail vorbereiten</button>
+ </form>
+ <small>Du kannst den Entwurf vor dem Versand ändern. Die Anfrage ist unverbindlich. Dein Abo startet erst, wenn du unser Angebot per E-Mail ausdrücklich annimmst und wir dir den Start bestätigen.</small>
+ <div id="letter" hidden><label>Dein Entwurf<textarea id="mailcopy" rows="8" readonly></textarea></label>
+ <div class="actions"><a id="openmail" class="primary">E-Mail-App öffnen</a><button type="button" id="copyletter">Kopieren</button></div><p id="copied" role="status"></p></div>
+ <small>Alternativ direkt an <a href="mailto:sepp@salisepp.ch?subject=Reisen%20Premium">sepp@salisepp.ch</a> schreiben.</small></div>
+</section>
+<section id="entdecken" class="block"><div class="section-head"><div><div class="kicker">REISEIDEEN</div><h2>Raus in die Welt<span>.</span></h2></div><a href="#atlas" class="text-link">Zur Weltkarte</a></div><div id="cards" class="cards"></div></section>
+<section id="atlas" class="block"><div class="section-head"><div><div class="kicker">ATLAS</div><h2>Deine Weltkarte<span>.</span></h2></div></div><div class="map-box"><div class="map-tools"><label for="layer">Kartenebene</label><select id="layer"><option value="all">Alle Reiseziele</option><option value="deals">Ziele mit Flugangeboten</option><option value="flights">Flüge suchen</option><option value="costs">Lebenshaltungskosten</option><option value="weather">Wetter vor Ort</option><option value="budget">Mein Reisebudget</option><option value="entry">Einreisebestimmungen</option><option value="advice">Aktuelle Reisehinweise</option><option value="saved">Gemerkte Reiseziele</option><option value="visited">Besuchte Länder</option></select></div><div class="map-viewport"><div class="map-surface" id="map"><img src="assets/world.svg" alt="Weltkarte"></div></div><div class="map-foot"><label for="place">Reiseziel</label><select id="place"></select><button id="map-open" class="text-link">Öffnen</button></div><div id="atlas-info"></div><small id="map-status" aria-live="polite"></small></div></section>
+<aside class="block film"><a href="malaga/"><img src="malaga/harbour.webp" loading="lazy" alt="Málaga am Hafen"><div><div class="kicker">REISEFILM · 7 MINUTEN</div><h2>Ein Umweg über Melilla</h2><p>Mein Rückflug aus Málaga wurde umgebucht. Also bin ich in Nordafrika ausgestiegen.</p><strong>Sepps Film ansehen</strong></div></a></aside>
+</main><footer><div><b>Salisepp.</b><small>Reisen ab der Schweiz</small></div><div class="foot-links"><a href="international">DE · EN · FR · IT · ES</a><a href="#angebote">Sparangebote</a><a href="budget">Budget prüfen</a><a href="#premium">Premium</a><a href="legal">Impressum & Datenschutz</a></div></footer>
+<dialog id="detail"><div class="dialog-top"><div class="kicker" id="detail-kicker">REISEZIEL</div><button id="close" aria-label="Schliessen">×</button></div><div id="detail-content"></div></dialog></body></html>
