@@ -2,6 +2,7 @@
 const qs=id=>document.getElementById(id);
 const play=qs('play'), modal=qs('dialog');
 const art={
+ sendPhoto:'<path d="M12 16V3M7 8l5-5 5 5M5 12H3v9h18v-9h-2"/>',
  camera:'<path d="M3 6.8h4L9 4h6l2 2.8h4a1.5 1.5 0 0 1 1.5 1.5v10A1.7 1.7 0 0 1 21 20H3a1.7 1.7 0 0 1-1.5-1.7v-10A1.5 1.5 0 0 1 3 6.8Z"/><circle cx="12" cy="13" r="4"/>',
  gallery:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3.5 18 5-4 3 2 5-6 4.5 5"/>',
  bin:'<path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4 .3 7m3.7-7-.3 7"/>',
@@ -217,13 +218,13 @@ try{let old=JSON.parse(localStorage.getItem(key));if(valid(old)){
 }}catch{}
 const arrival=new URL(location.href);
 const onSalisepp=['https://salisepp.ch','https://www.salisepp.ch'].includes(arrival.origin);
-const serviceOrigin='https://lugano-duo.biottoslaedeli.chatgpt.site';
-const apiBase=onSalisepp?serviceOrigin:'';
-const previousHost=arrival.origin===serviceOrigin;
+const apiBase=onSalisepp?arrival.origin+'/lugano':'';
+const previousHost=arrival.hostname.startsWith('lugano-duo.')&&!onSalisepp;
 // Do not copy secret codes across origins. Existing owners can view their
 // code on their original device. New checkouts start on their return origin.
 function toSalisepp(purchase){
  const dest=new URL('https://www.salisepp.ch/lugano/');
+ if(arrival.searchParams.get('collage')==='1')dest.searchParams.set('collage','1');
  dest.searchParams.set('lang',s.lang);
  if(purchase)dest.searchParams.set('pass','1');
  if(arrival.searchParams.get('foto')==='1'){
@@ -276,11 +277,12 @@ function render(){
     act('next',s.at===total-1?t('Xem kết quả','Zum Ergebnis'):paired()?t('Câu tiếp theo','Nächste Frage'):t('Lượt tiếp theo · Người chơi ','Weiter mit Spielerin ')+((s.at+1)%2+1));
  }
  if(!finished&&s.solved){stamp('lugano-'+i);stamp('tip-'+qi)}
- if(finished&&total===stops.length)html=finale()+photoEntry(5)+html;
+ if(finished&&total===stops.length)html=finale()+'<button type="button" class="finishCard" data-foto="collage">'+ico('gallery')+t('Ảnh ghép Lugano của hai đứa','Eure Lugano-Collage')+'</button>'+photoEntry(5)+html;
  html=roomBanner()+html;
  if(stamps.some(x=>x.startsWith('tip-')||x.startsWith('citytip-')))html+=act('secrets',ico('pin')+t('Sổ bí mật','Geheimtipps')+' · '+secrets.filter((_,k)=>stamps.includes('tip-'+k)).length+' / 18','collection');
  if(finished)stamp('lugano');
  if(!get(feedbackKey)&&(finished||s.solved&&qi===2))html+=act('feedback',t('Chơi có vui không? Góp ý cho Sepp','Wie läuft’s? Gib Sepp Feedback'),'linkbutton');
+ qs('collageLink').textContent=t('Ảnh ghép','Collage');
  qs('feedbackLink').textContent=t('Góp ý','Feedback');
  qs('sources').innerText=t('Ảnh & nguồn tham khảo','Fotos und Quellen');
  const opened=unlocked();
@@ -298,6 +300,7 @@ function render(){
   else html+=act('prepare',ico('card')+t('5 thành phố cho cả hai · CHF 4.90','5 Städte für beide · CHF 4.90'),'passSale');
  }
  play.innerHTML=html;play.classList.remove('appear');void play.offsetWidth;play.classList.add('appear');
+ if(finished&&total===stops.length)document.dispatchEvent?.(new Event('swissduo-finish'));
 }
 function book(){
  
@@ -524,7 +527,7 @@ async function requestPass(path,code=token,packet){
  try{
   const headers={'X-Duo-Pass':code};
   if(returnSession&&path==='pass'&&code===token)headers['X-Duo-Checkout']=returnSession;
-  const r=await fetch(apiBase+'/api/'+path,{method:'POST',headers,...(packet?{body:JSON.stringify(packet)}:{}),cache:'no-store',signal:controller.signal});
+  const r=await fetch(apiBase+'/api/'+path,{method:'POST',referrerPolicy:'origin',credentials:'omit',headers,...(packet?{body:JSON.stringify(packet)}:{}),cache:'no-store',signal:controller.signal});
   if(!r.ok)throw Error('offline');return await r.json()
  }finally{clearTimeout(timer)}
 }
@@ -873,7 +876,7 @@ async function submitFeedback(btn){
  feedbackSending=true;btn.disabled=true;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
  try{
-  const res=await fetch(apiBase+'/api/feedback',{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,body:JSON.stringify(packet)});
+  const res=await fetch(apiBase+'/api/feedback',{method:'POST',referrerPolicy:'origin',cache:'no-store',credentials:'omit',signal:controller.signal,body:JSON.stringify(packet)});
   if(res.status===400){result.textContent=t('Đừng ghi mã riêng hoặc dữ liệu thanh toán.','Bitte private Codes und Zahlungsdaten entfernen.');return}
   if(!res.ok||!(await res.json()).saved)throw Error('offline');
   set(feedbackKey,'sent');
@@ -894,7 +897,7 @@ function roomBanner(){
  return '<div class="gameNav"><button class="team'+(paired()?' connected':'')+'" data-do="room">'+ico('pair')+'<span>'+roomLabel()+'</span><b>›</b></button>'+mapButton()+'</div>'
 }
 function roomLink(){
- const u=new URL('.',location.href);u.searchParams.set('lang',s.lang);u.hash='join='+ticket;return u.href
+ const u=new URL('https://www.salisepp.ch/lugano/');u.searchParams.set('lang',s.lang);u.hash='join='+ticket;return u.href
 }
 function saveSeat(){
  return '<details class="roomSave"><summary>'+t('Lưu mã riêng để đổi máy','Eigenen Platz für Handywechsel sichern')+'</summary><p>'+t('Chỉ dùng mã này để trở lại đúng vị trí của bạn. Không gửi cho người khác.','Mit diesem privaten Code kommst du zurück auf deinen Platz. Gib ihn nicht weiter.')+'</p>'+codePanel()+'</details>'

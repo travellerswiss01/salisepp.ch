@@ -6,13 +6,15 @@
 <title>Swissduo · Lugano</title>
 <meta name="application-name" content="Swissduo">
 <meta name="apple-mobile-web-app-title" content="Swissduo">
+<link rel="canonical" href="https://www.salisepp.ch/lugano/">
+<meta property="og:url" content="https://www.salisepp.ch/lugano/">
 <meta property="og:title" content="Swissduo · Lugano">
 <meta property="og:description" content="Hai đứa, hai điện thoại, 18 bí mật ở Lugano. Đứa nào cười trước thì bao gelato nhé!">
 <meta property="og:image" content="https://www.salisepp.ch/lugano/lugano.jpg">
 <meta name="description" content="Hai người, 18 câu hỏi, 6 thử thách và 18 bí mật ở Lugano. Cùng khám phá Lugano và học tiếng Ý. Ein Lernspiel für zwei auf Deutsch und Vietnamesisch.">
 <link rel="icon" href="duo-swiss.svg"><link rel="preload" href="lugano.jpg" as="image"><link rel="stylesheet" href="style.css?v=swiss9a">
-<script defer src="cities.js?v=swiss9a"></script><script defer src="app.js?v=swiss12pose"></script><script defer src="atlas.js?v=swiss12pose"></script><link rel="stylesheet" href="atlas.css?v=swiss9a">
-<link rel="stylesheet" href="photos.css?v=swiss12pose"><script defer src="photos.js?v=swiss12pose"></script>
+<script defer src="cities.js?v=swiss9a"></script><script defer src="app.js?v=swiss13card"></script><script defer src="atlas.js?v=swiss13card"></script><link rel="stylesheet" href="atlas.css?v=swiss9a">
+<link rel="stylesheet" href="photos.css?v=swiss13card"><script defer src="collage.js?v=swiss13card"></script><script defer src="photos.js?v=swiss13card"></script>
 </head>
 <body>
 <header>
@@ -39,11 +41,12 @@
  <div class="pictureBody">
   <input type="file" id="takePicture" accept="image/*" capture="environment" hidden>
   <input type="file" id="selectPicture" accept="image/*" hidden>
+  <input id="albumImport" type="file" accept="image/*" multiple hidden>
   <div id="pictureViews"></div>
   <div id="pictureContent"></div>
   <p id="pictureMessage" role="status" aria-live="polite"></p>
  </div>
 </dialog>
-<footer><button data-do="feedback" id="feedbackLink">Góp ý</button><button id="sources">Ảnh</button></footer>
+<footer><button data-do="feedback" id="feedbackLink">Góp ý</button><button id="collageLink" data-foto="collage">Ảnh ghép</button><button id="sources">Ảnh</button></footer>
 <noscript>Bật JavaScript để chơi. Bitte JavaScript aktivieren.</noscript>
 </body></html>

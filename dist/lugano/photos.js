@@ -164,7 +164,7 @@
    if(spot!==currentSpot()&&!saved.has(currentSpot()))html+='<button type="button" data-local="'+currentSpot()+'" aria-label="'+places[currentSpot()]+'">'+ico('camera')+'</button>';
    html+='</div></div>';
   }
-  return html+route()
+  return html+route()+(!draft&&spot<6&&collageMode()?button('poster',missing().length?t('Xem ảnh ghép','Zur Collage'):collageTitle(),'collageJump','gallery'):'')
  }
  function renderShared(){
   const mine=shared.mine,other=shared.theirs;
@@ -175,11 +175,117 @@
   let html='<div class="picPeople">';
   for(const key of ['mine','theirs'])if(shared[key])html+='<button type="button" data-who="'+key+'" aria-pressed="'+(chosen===key)+'">'+who(key)+'</button>';
   html+='</div>'+framed(picture.value,picture.spot)+'<div class="picTools">'+download(picture.value,picture.spot);
+  if(chosen==='theirs'&&picture.spot<6&&!saved.has(picture.spot))
+   html+=button('adopt',t('Thêm vào ảnh ghép','Zur Collage hinzufügen'),'picSoft','gallery');
   if(chosen==='mine')html+=button('unshare',t('Gỡ ảnh đã chia sẻ','Für beide löschen'),'picRemove','bin');
   html+='</div><p class="picHint">'+t('Mỗi người có thể chia sẻ một ảnh. Ảnh đã tải về máy vẫn được giữ.','Jede Person kann ein Foto teilen. Bereits heruntergeladene Kopien bleiben erhalten.')+'</p>';
   return html
  }
+ // Only locally saved Lugano pictures count. Never add a teammate's photo automatically.
+ const collageMode=()=>typeof swissCollage!=='undefined';
+ const slots=()=>routeStops.map((_,n)=>saved.get(n));
+ const missing=()=>routeStops.map((_,n)=>n).filter(n=>!saved.has(n));
+ let poster=false,story=false,full=false,output=null,revision=0,rendering=false,renderError=false;
+ const collageTitle=()=>t('Ảnh ghép Lugano','Eure Lugano-Collage');
+ function invalidate(){
+  revision++;output=null;rendering=false;renderError=false
+ }
+ function showPoster(){
+  if(!collageMode())return;
+  poster=true;tab='local';draft='';dialog.scrollTop=0;status();
+ }
+ function collagePage(){
+  const holes=missing();
+  const back=button('album',t('Quay lại thử thách','Zurück zu den Posen'),'collageBack');
+  if(holes.length){
+   const tiles=routeStops.map((place,n)=>{
+    const value=saved.get(n);
+    return '<button class="collageTile" data-picture="tile" data-slot="'+n+'" aria-label="'+(n+1)+' · '+place.place+'">'+
+     (value?'<img src="'+value+'" alt="">':ico('camera'))+'<b>'+(n+1)+'</b></button>'
+   }).join('');
+   return '<div class="collageIntro"><b>'+t('Hai đứa ở Lugano','Zu zweit in Lugano')+'</b><span>'+(6-holes.length)+' / 6</span></div>'+
+    '<p class="collageNote">'+t('Chạm vào một ô để chụp ảnh hoặc chọn ảnh có sẵn. Đủ 6 ảnh trên máy này là có ngay ảnh ghép!','Tippt auf ein Feld für die Fotoaufgabe oder wählt Bilder aus der Galerie. Sobald alle sechs Fotos auf diesem Gerät gespeichert sind, entsteht eure Collage.')+'</p>'+
+    '<div class="collageTiles">'+tiles+'</div>'+
+    button('import',t('Chọn ảnh từ thư viện','Aus Galerie ergänzen'),'picSelfie','gallery')+
+    '<p class="collageNote">'+t('Chỉ điền vào ô trống, theo thứ tự bạn chọn. Ảnh được lưu trên máy này.','Die Bilder füllen nur leere Felder in Auswahlreihenfolge und bleiben auf diesem Gerät.')+'</p>'+back
+  }
+  const format=(name,label,on)=>'<button data-picture="'+name+'" type="button" aria-pressed="'+on+'">'+label+'</button>';
+  const switcher='<div class="collageFormats">'+format('feed',t('Bài đăng','Beitrag')+' · 4∶5',!story)+format('story','Story · 9∶16',story)+'</div>';
+  if(!output){
+   if(renderError)return switcher+'<p class="collageNote">'+t('Không tạo được ảnh ghép. Hãy thử lại nhé.','Die Collage konnte nicht erstellt werden.')+'</p>'+button('retryPoster',t('Thử lại','Nochmals versuchen'),'picSelfie')+back;
+   return switcher+'<p class="collageWait" role="status">'+t('Đang ghép 6 ảnh…','Eure sechs Fotos werden zusammengesetzt …')+'</p>'+back
+  }
+  const ready=swissCollage.canShare(output.file);
+  const cta=ready?button('sendPoster',t('Chia sẻ ảnh ghép','Collage teilen'),'picSelfie','sendPhoto'):'';
+  const save='<a class="'+(ready?'collageSave':'picSelfie')+'" href="'+output.src+'" download="'+output.name+'">'+ico('download')+t('Lưu ảnh JPG','Als JPG speichern')+'</a>';
+  const hint=ready?t('Chọn WhatsApp hoặc Instagram trong mục chia sẻ. Nếu không thấy ứng dụng, hãy lưu ảnh rồi mở ứng dụng đó.','Wählt WhatsApp oder Instagram im Teilen-Menü. Fehlt die App, speichert das Bild und öffnet es dort.'):t('Lưu ảnh rồi chọn ảnh trong WhatsApp hoặc Instagram.','Speichert das Bild und wählt es in WhatsApp oder Instagram aus.');
+  return switcher+'<div class="collageProof"><img alt="'+collageTitle()+'" src="'+output.src+'" width="1080" height="'+(story?1920:1350)+'"></div>'+
+   '<button type="button" class="collageFit" data-picture="fit" aria-pressed="'+full+'">'+(full?'✓ ':'')+t('Giữ trọn khung hình','Ganze Fotos zeigen')+'</button>'+
+   cta+save+'<p class="collageNote">'+hint+'</p>'+back
+ }
+ async function preparePoster(){
+  if(!poster||rendering||renderError||output||missing().length)return;
+  const tag=revision;
+  rendering=true;
+  try{
+   const next=await swissCollage.make(slots(),story,full);
+   if(tag===revision)output=next;
+  }catch{if(tag===revision)renderError=true}
+  finally{
+   if(tag===revision){
+    rendering=false;
+    if(poster&&dialog.open&&!busy)renderBook()
+   }
+  }
+ }
+ async function sendPoster(){
+  if(!output)return;
+  const tag=revision;
+  const answer=await swissCollage.share(output.file);
+  if(answer==='save'&&tag===revision&&dialog.open&&poster){
+   status(t('Hãy lưu ảnh rồi mở WhatsApp hoặc Instagram.','Bitte das JPG speichern und in WhatsApp oder Instagram öffnen.'));
+   area.querySelector?.('.collageSave')?.focus?.()
+  }
+ }
+ async function keep(n,value){
+  await albumLoaded;
+  if(persistent)try{await dbAction('save',n,value)}catch{persistent=false}
+  saved.set(n,value);
+  if(n<6)invalidate()
+ }
+ const batch=qs('albumImport');
+ batch.addEventListener('change',()=>{
+  const files=Array.from(batch.files||[]);batch.value='';
+  if(!files.length||!dialog.open||!poster)return;
+  run(async alive=>{
+   await albumLoaded;const holes=missing();
+   if(files.length>holes.length){
+    status(t('Chỉ còn '+holes.length+' ô trống. Vui lòng chọn ít ảnh hơn.','Es sind noch '+holes.length+' Plätze frei. Bitte weniger Bilder wählen.'));return
+   }
+   loading=true;
+   const pending=[];
+   for(const file of files){
+    if(!alive())return;
+    status(t('Đang mở ảnh ','Bild wird vorbereitet ')+(pending.length+1)+' / '+files.length);
+    const value=await compress(file);
+    if(!isJPEG(value))throw Error('format');
+    pending.push(value)
+   }
+   if(!alive())return;
+   for(let i=0;i<pending.length;i++)await keep(holes[i],pending[i]);
+   if(alive()){status(persistent?'':footerNote());dialog.scrollTop=0}
+  })
+ });
+
  function renderBook(){
+  qs('pictureTitle').textContent=poster?collageTitle():t('Thử thách chụp ảnh','Foto-Challenge');
+  if(poster){
+   views.replaceChildren();
+   area.innerHTML=collagePage();
+   dialog.querySelectorAll('button:not(#photoClose)').forEach(b=>b.disabled=busy);
+   if(!busy)preparePoster();
+   return
+  }
   const connected=pairedNow();
   if(!connected)tab='local';
   views.innerHTML=connected?'<div class="picTabs">'+button('local',t('Máy này','Mein Handy'),tab==='local'?'selected':'unselected')+button('duo',t('Hai đứa','Unser Duo')+(shared.theirs?' •':''),tab==='duo'?'selected':'unselected')+'</div>':'';
@@ -190,14 +296,14 @@
   if(!pairedNow())throw Error('pair');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
   try{
-   const res=await fetch(apiBase+'/api/photo/'+part,{method:'POST',headers:{'X-Duo-Pass':identity},
+   const res=await fetch(apiBase+'/api/photo/'+part,{method:'POST',referrerPolicy:'origin',headers:{'X-Duo-Pass':identity},
     credentials:'omit',cache:'no-store',signal:controller.signal,body});
    if(!res.ok)throw Error(String(res.status));
    return res
   }finally{clearTimeout(timer)}
  }
  async function refresh(){
-  if(!dialog.open||!pairedNow()||document.hidden||busy||fetching)return;
+  if(!dialog.open||poster||!pairedNow()||document.hidden||busy||fetching)return;
   const stamp=++updates;
   fetching=true;
   try{
@@ -216,7 +322,7 @@
    if(stamp!==updates||!dialog.open||!pairedNow())return;
    const changed=shared.mine?.id!==next.mine?.id||shared.theirs?.id!==next.theirs?.id;
    shared=next;
-   if(changed&&!busy)renderBook();
+   if(changed&&!busy&&!poster)renderBook();
    if(message.dataset.network==='1'){message.dataset.network='';status()}
   }catch{
    if(stamp===updates&&tab==='duo'&&dialog.open){
@@ -226,6 +332,7 @@
  }
  async function openAlbum(n){
   if(dialog.open)return;
+  poster=n==='collage'&&collageMode();
   const id=++session;spot=validSpot(n)?n:currentSpot();draft='';tab='local';identity=token;
   shared={mine:null,theirs:null};chosen='theirs';busy=false;fetching=false;loading=false;
   qs('pictureTitle').textContent=t('Thử thách chụp ảnh','Foto-Challenge');
@@ -334,7 +441,7 @@
  });
  document.addEventListener('click',event=>{
   const entry=event.target.closest('button[data-foto]');
-  if(entry&&!entry.disabled)openAlbum(Number(entry.dataset.foto));
+  if(entry&&!entry.disabled)openAlbum(entry.dataset.foto==='collage'?'collage':Number(entry.dataset.foto));
  });
  dialog.addEventListener('click',event=>{
   const btn=event.target.closest('button');
@@ -342,6 +449,31 @@
   if(btn.id==='photoClose')return dialog.close();
   if(busy)return;
   const action=btn.dataset.picture;
+  if(action==='adopt'&&tab==='duo'&&chosen==='theirs'&&shared.theirs){
+   const {spot:n,value}=shared.theirs;
+   if(n<6&&!saved.has(n))return run(async alive=>{
+    await keep(n,value);
+    if(!alive())return;
+    spot=n;tab='local';dialog.scrollTop=0;
+    if(!missing().length)showPoster();
+    if(!poster||!persistent)status(persistent?t('Đã lưu ảnh trên máy.','Im Album gespeichert.'):footerNote())
+   })
+  }
+  if(action==='sendPoster')return sendPoster();
+  if(action==='import'){batch.value='';batch.click();return}
+  if(action==='poster'){showPoster();renderBook();return}
+  if(action==='album'||action==='tile'){
+   if(action==='tile')spot=Number(btn.dataset.slot);
+   poster=false;tab='local';status();renderBook();dialog.scrollTop=0;return
+  }
+  if(['story','feed','fit','retryPoster'].includes(action)){
+   if(action==='fit')full=!full;
+   else if(action!=='retryPoster'){
+    if(story===(action==='story'))return;
+    story=action==='story'
+   }
+   invalidate();status();renderBook();return
+  }
   if(action==='selfie')return useWebcam(true);
   if(action==='take'&&globalThis.navigator?.mediaDevices?.getUserMedia&&globalThis.matchMedia?.('(pointer:fine)').matches&&
      !navigator.userAgentData?.mobile&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return useWebcam();
@@ -362,16 +494,19 @@
   else if(action==='local'||action==='duo'){tab=action;if(tab==='duo')refresh()}
   else if(action==='discard')draft='';
   else if(action==='keep'&&draft)return run(async alive=>{
-   const value=draft,n=spot;await albumLoaded;
-   if(persistent)try{await dbAction('save',n,value)}catch{persistent=false}
-   saved.set(n,value);
-   if(alive()){draft='';status(persistent?t('Đã lưu trên máy này.','Auf diesem Gerät gespeichert.'):footerNote())}
+   const value=draft,n=spot;
+   await keep(n,value);
+   if(alive()){
+    draft='';
+    if(n<6&&!missing().length&&collageMode())showPoster();
+    if(!poster||!persistent)status(persistent?t('Đã lưu trên máy này.','Auf diesem Gerät gespeichert.'):footerNote())
+   }
   });
   else if(action==='remove')return run(async alive=>{
    const n=spot;
    if(persistent)await dbAction('delete',n);
    else try{await dbAction('delete',n)}catch{}
-   saved.delete(n);if(alive())status(t('Đã xoá ảnh trên máy.','Lokales Bild entfernt.'))
+   saved.delete(n);invalidate();if(alive())status(t('Đã xoá ảnh trên máy.','Lokales Bild entfernt.'))
   });
   else if(action==='share'&&current())return run(async alive=>{
    const n=spot, value=current();
@@ -391,13 +526,24 @@
   renderBook();dialog.scrollTop=0;
  });
  dialog.addEventListener('close',()=>{
-  session++;updates++;clearInterval(poll);identity='';shared={mine:null,theirs:null};draft='';
+  poster=false;invalidate();session++;updates++;clearInterval(poll);identity='';shared={mine:null,theirs:null};draft='';
   camera.value=picker.value='';area.replaceChildren();views.replaceChildren();status()
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open)refresh()});
- if(arrival.searchParams.get('foto')==='1'&&!modal.open&&!returned&&(!previousHost||codeOk(token))){
+ let lastFinish=false;
+ async function atFinish(){
+  if(!collageMode()||lastFinish||modal.open||dialog.open||returned||document.hidden)return;
+  lastFinish=true;
+  await (albumLoaded??=loadAlbum());
+  if(!missing().length&&s.at===stops.length&&!modal.open&&!dialog.open)openAlbum('collage')
+ }
+ document.addEventListener('swissduo-finish',atFinish);
+ if(arrival.searchParams.get('collage')==='1'&&!modal.open&&!returned&&(!previousHost||codeOk(token))){
+  const url=new URL(location.href);url.searchParams.delete('collage');history.replaceState(null,'',url);
+  openAlbum('collage')
+ }else if(arrival.searchParams.get('foto')==='1'&&!modal.open&&!returned&&(!previousHost||codeOk(token))){
   const url=new URL(location.href),target=url.searchParams.get('ort');
   url.searchParams.delete('foto');url.searchParams.delete('ort');history.replaceState(null,'',url);
   openAlbum(/^[1-6]$/.test(target)?Number(target)-1:currentSpot())
- }
+ }else if(s.at===stops.length&&s.ids.length===stops.length)atFinish();
 })();
