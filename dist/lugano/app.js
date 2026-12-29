@@ -848,7 +848,7 @@ function feedback(){
  '<label>'+t('CHF 4.90 cho hai người, bạn thấy sao?','Wie findest du CHF 4.90 für zwei?')+'<select id="fair">'+options([['skip','Bỏ qua','Überspringen'],['fair','Hợp lý','Fair'],['high','Hơi đắt','Zu teuer'],['unsure','Chưa biết','Noch unsicher']])+'</select></label>'+
  '<label>'+t('Bạn muốn góp ý về phần nào?','Worum geht es dir?')+'<select id="feedbackTopic">'+options([['game','Trò chơi','Spiel'],['map','Bản đồ','Karte'],['payment','Thanh toán','Bezahlung'],['team','Chơi trên hai máy','Zwei Handys'],['other','Khác','Sonstiges']])+'</select></label>'+
  '<label>'+t('Bạn thích gì, có chỗ nào bị vướng không?','Was hat dir gefallen? Wo hat es gehakt?')+'<textarea id="feedbackNote" maxlength="350" rows="3" placeholder="'+t('Không bắt buộc','Freiwillig')+'"></textarea></label>'+
- '<p class="small">'+t('Chỉ gửi riêng cho Sepp. Đừng ghi tên, mã phòng hay thông tin thanh toán nhé.','Nur für Sepp, nicht öffentlich. Bitte keine Namen, Codes oder Zahlungsdaten eingeben.')+'</p>'+
+ '<p class="small">'+t('Góp ý của bạn sẽ được tự động dịch sang tiếng Đức và gửi riêng cho Sepp qua Formspree và WhatsApp. Đừng ghi thông tin cá nhân, mã hoặc thông tin thanh toán nhé.','Wir übersetzen dein Feedback automatisch ins Deutsche und senden es über Formspree und WhatsApp privat an Sepp. Bitte keine persönlichen Angaben, Codes oder Zahlungsdaten eingeben.')+'</p>'+
  '<p id="feedbackResult" role="status"></p>'+act('sendFeedback',t('Gửi góp ý','Feedback senden'))+act('back',t('Bỏ qua','Überspringen'),'linkbutton')+'</div>','feedback')
 }
 async function submitFeedback(btn){
@@ -856,7 +856,7 @@ async function submitFeedback(btn){
  const result=qs('feedbackResult');
  if(!feedbackStars){result.textContent=t('Chọn số sao trước nhé.','Bitte zuerst Sterne auswählen.');return}
  if(!feedbackId)feedbackId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
- const packet={submission:feedbackId,stars:feedbackStars,lang:s.lang,value:qs('fair').value,topic:qs('feedbackTopic').value,note:qs('feedbackNote').value.trim()};
+ const packet={submission:feedbackId,stars:feedbackStars,lang:s.lang,value:qs('fair').value,topic:qs('feedbackTopic').value,note:qs('feedbackNote').value.trim(),notice:'wa1'};
  feedbackSending=true;btn.disabled=true;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
  try{
