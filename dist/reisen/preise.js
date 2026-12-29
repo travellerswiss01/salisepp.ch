@@ -20,6 +20,14 @@
       const {id,checked,discount,chf,start,end}=row;
       const days=(Date.parse(today)-Date.parse(checked))/86400000;
       if(days>=7)continue;
+      if(id==='zurichcard'){
+        if(!Array.isArray(row.places)||row.places.length>30)continue;
+        const places=row.places.filter(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&/^[\p{L}\p{N} ,–’&.-]{3,75}$/u.test(p[0])&&pct(p[1]));
+        if(!places.length)continue;
+        seen.add(id);
+        out.push({id,source:'Zürich Tourismus',kind:'local',checked,places,title:'Museen mit der Zürich Card',headline:places.length+' Vergünstigungen',href:'https://www.zuerich.com/de/zuerich-card-city-guide-app/zuerich-card',info:'Mit der separat erhältlichen Zürich Card sparst du beim Eintritt. Prüfe Öffnungszeiten, Sonderausstellungen und Ausnahmen vor dem Besuch.'});
+        continue;
+      }
       if(id==='aktion'){
         const {href,kind,headline,info,title}=row;
         if(!iso(end)||end<today||!['flight','rail','local'].includes(kind))continue;

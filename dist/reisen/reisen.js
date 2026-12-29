@@ -12,6 +12,13 @@
    label.append(tag('span',entry.source),tag('strong',entry.headline));
    const a=link('Bei '+entry.source+' prüfen',entry.href);
    box.append(label,tag('h3',entry.title),tag('p',entry.info),tag('small','Geprüft am '+engine.nice(entry.checked)),a);
+   if(entry.places){
+    const more=tag('details'),list=tag('ul');
+    more.append(tag('summary','Vergünstigungen anzeigen'),list);
+    for(const [name,discount] of entry.places)list.append(tag('li',name+' · '+(discount===100?'Eintritt mit Karte inbegriffen':discount+' % Rabatt')));
+    more.append(link('Zürich Tourismus · www.zuerich.com','https://www.zuerich.com/en/open-data-version-20'),tag('small','Auswahl und Kürzung der offenen Daten'),link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
+    box.insertBefore(more,a);
+   }
    grid.append(box);
   }
   if(chosen==='flight'||!data.length)air.open=true;

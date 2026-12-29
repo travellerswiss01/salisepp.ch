@@ -25,7 +25,7 @@ jobs:
           from email.utils import parsedate_to_datetime
           from datetime import datetime, timezone, timedelta
           from pathlib import Path
-          feeds=['https://travel-dealz.de/feed/','https://travel-dealz.com/feed/']
+          feeds=['https://travel-dealz.de/feed/','https://travel-dealz.com/feed/','https://travelfree.info/feed/','https://www.fly4free.com/feed/']
           regions={'Zürich':r'\b(?:Zürich|Zurich|Zuerich|ZRH)\b','Basel':r'\b(?:Basel|Bâle|EuroAirport|BSL|EAP)\b','Genf':r'\b(?:Genf|Geneva|Genève|GVA)\b','Schweiz':r'\b(?:Schweiz|Switzerland|Suisse)\b'}
           entries,valid,n={},0,0
           now=datetime.now(timezone.utc)
@@ -33,7 +33,11 @@ jobs:
               try:
                   req=urllib.request.Request(url,headers={'User-Agent':'SaliseppReisenRSS/1.0 (+https://www.salisepp.ch/reisen/legal)'})
                   with urllib.request.urlopen(req,timeout=18) as response:
-                      xml=response.read(5000000)
+                      xml=response.read(6000000).lstrip()
+                      print('Format:',url,response.headers.get_content_type(),len(xml))
+                  if xml.startswith(b'\x1f\x8b'):
+                      import io,gzip
+                      with gzip.GzipFile(fileobj=io.BytesIO(xml)) as raw:xml=raw.read(6000000).lstrip()
                   if b'<!DOCTYPE' in xml.upper() or b'<!ENTITY' in xml.upper(): raise ValueError()
                   items=ET.fromstring(xml).findall('./channel/item')[:100]
                   if not items: raise ValueError()
@@ -43,7 +47,7 @@ jobs:
               valid+=1
               for item in items:
                   link=(item.findtext('link') or '').strip()
-                  if not re.fullmatch(r'https://travel-dealz\.(?:de|com)/[a-zA-Z0-9_/-]+/?',link):continue
+                  if not re.fullmatch(r'https://(?:travel-dealz\.(?:de|com)|(?:www\.)?travelfree\.info|www\.fly4free\.com)/[a-zA-Z0-9_/-]+/?',link):continue
                   try: stamp=parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(timezone.utc)
                   except Exception:continue
                   if not timedelta(0)<=now-stamp<=timedelta(days=7):continue
@@ -108,12 +112,13 @@ jobs:
               import os
               Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('## Weitere Vergünstigungen mit der kostenpflichtigen Zürich Card'+chr(10)*2+chr(10).join('- '+n+' · '+str(percent)+' %' for n,percent in sorted(set(more)))+chr(10)*2+'Auswahl, gekürzt. [Zürich Tourismus · www.zuerich.com](https://www.zuerich.com/en/open-data-version-20) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)')
           print('Weitere Angebote mit Zürich Card:',len(more))
+          Path('museen.json').write_text(json.dumps(sorted(set(more))[:30]))
       - name: Nur bestätigte Einträge übernehmen
         shell: python
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          import base64, json, os, urllib.request
+          import base64, json, os, re, urllib.request
           from pathlib import Path
           from datetime import datetime
           from zoneinfo import ZoneInfo
@@ -137,6 +142,10 @@ jobs:
               if set(x)!={'id','discount','checked'} or x['id']!=key or type(x['discount'])!=int or not 1<=x['discount']<=99 or x['checked']!=day:
                   raise ValueError('Rabatt nicht freigegeben')
               updated.append(x)
+          more=json.loads(Path('museen.json').read_text())
+          if more and len(more)<=30 and all(isinstance(n,str) and re.fullmatch(r'[\w äöüÄÖÜéèà,–’&.-]{3,75}',n) and type(p)==int and 1<=p<=100 for n,p in more):
+              updated=[r for r in updated if r.get('id')!='zurichcard']
+              updated.append({'id':'zurichcard','checked':day,'places':more})
           if updated!=rows:
               data=(json.dumps(updated,ensure_ascii=False,indent=2)+'\n').encode()
               out=call({'message':'Zürich Card – geprüfte Vergünstigungen vom '+day,'branch':'main','sha':src['sha'],'content':base64.b64encode(data).decode()})
