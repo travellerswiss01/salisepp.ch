@@ -30,5 +30,75 @@
     "id": "wow",
     "discount": 10,
     "checked": "2026-12-29"
+  },
+  {
+    "id": "zurichcard",
+    "checked": "2026-12-29",
+    "places": [
+      [
+        "Bruno Weber Park – Fantasielandschaft mit Kunst zum Anfassen",
+        20
+      ],
+      [
+        "Cabaret Voltaire",
+        100
+      ],
+      [
+        "FIFA Museum",
+        100
+      ],
+      [
+        "Heimatschutzzentrum in der Villa Patumbah",
+        100
+      ],
+      [
+        "Kulturama Museum des Menschen",
+        100
+      ],
+      [
+        "Landesmuseum Zürich",
+        100
+      ],
+      [
+        "Museum Haus Konstruktiv",
+        100
+      ],
+      [
+        "Museum Mühlerama – Die unermüdliche Mühle am Zürichsee",
+        100
+      ],
+      [
+        "Museum Rietberg – Kunst aus aller Welt",
+        100
+      ],
+      [
+        "Museum für Gestaltung – Ausstellungsstrasse",
+        100
+      ],
+      [
+        "Musée Visionnaire",
+        100
+      ],
+      [
+        "Pavillon Le Corbusier",
+        100
+      ],
+      [
+        "Schweizer Finanzmuseum",
+        100
+      ],
+      [
+        "Sihlwald-Ausstellung im Wildnispark Zürich",
+        100
+      ],
+      [
+        "Tram-Museum Zürich",
+        100
+      ],
+      [
+        "Zunftstadt Zürich",
+        100
+      ]
+    ]
   }
 ]
