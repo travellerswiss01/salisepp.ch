@@ -53,3 +53,37 @@
 @media (max-height:690px){.picRow button{min-height:62px;gap:5px}.picRow button svg{height:23px;width:23px}.picPrint img{max-height:31dvh}}
 @media (hover:hover){.picPrimary:hover,#openPhotos:hover{background:#20555b}.picShare:hover{background:#ffcf56}.picSoft:hover,.photoEntry:hover{background:#e5f4ed}}
 .picCamera:not([hidden]){display:block;width:100%;max-height:42dvh;object-fit:contain;background:#092527;border-radius:14px;margin:0 0 15px}
+/* A pose for each stop, independent of the quiz and team score. */
+#photoBook .modhead{z-index:3}
+.poseCard{margin:0 0 16px;padding:13px 17px 6px;border-radius:18px;background:#fff0bd;color:#11383b;border:1px solid #efdb9f}
+.poseHeading,.poseSwap,.picSelfie,.photoTour>div,.photoSteps button{display:flex;align-items:center}
+.poseHeading{justify-content:space-between;gap:12px}
+.poseHeading h3{margin:0;font:700 clamp(1.25rem,5vw,1.48rem)/1.13 Fra,Georgia,serif;letter-spacing:-.02em;text-wrap:pretty;overflow-wrap:anywhere}
+.poseDuo{width:72px;height:44px;stroke-width:2.4}
+.poseCard p,.poseCue{font-size:1.04rem;line-height:1.4;margin:6px 0 0;text-wrap:pretty}
+.poseSwap{font-size:.96rem;gap:6px;color:#0c5055;min-height:44px;font-weight:800}
+.poseSwap svg{width:20px;height:20px}
+.poseSwap:active svg{transform:rotate(25deg)}
+.picSelfie{font-size:1.09rem;font-weight:800;justify-content:center;gap:9px;padding:11px 15px;min-height:55px;width:100%;margin-bottom:13px;color:white;background:var(--ink);border-radius:16px;box-shadow:0 3px 0 #092527}
+.picSelfie svg{color:#ffdc76;width:26px;height:26px}
+.picRow.poseOptions button{flex-direction:row;gap:7px;min-height:52px;padding:10px 6px}
+.picRow.poseOptions svg{width:21px;height:21px}
+.photoTour{margin-top:14px;padding-top:12px;border-top:1px dashed #c5d0c7}
+.photoTour>div{justify-content:space-between;margin-bottom:8px;font-size:.95rem;font-weight:700}
+.photoTour>.photoSteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0}
+.photoSteps button{position:relative;min-height:44px;border-radius:13px;background:#e8ede7;font-weight:800;justify-content:center}
+.photoSteps button[aria-pressed=true]{background:var(--ink);color:white}
+.photoSteps .hasPhoto span{position:absolute;top:-3px;right:-2px;border-radius:50%;background:#ffcf50;color:var(--ink);font-size:.86rem;width:19px;height:19px;line-height:19px}
+.poseCue{margin:0 0 12px}
+.picFrame{position:relative}
+.picCamera.front{transform:scaleX(-1)}
+.picCount:not(:empty){display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;color:white;background:#002f3b26;border-radius:14px;font:700 clamp(4rem,16dvh,7rem)/1 Fra,Georgia,serif;text-shadow:0 4px 12px #072c35ad}
+@media(max-width:420px){
+ .poseCard{padding:10px 13px 3px}
+ .poseDuo{width:60px;height:40px}
+ .poseCard p,.poseCue{font-size:1rem}
+ .picRow.poseOptions button{flex-direction:column;gap:5px;min-height:64px;font-size:.92rem;padding:8px 4px}
+ .photoTour>.photoSteps{gap:4px}
+}
+@media(max-height:700px){.pictureBody{padding-top:12px}.picLocation{margin-bottom:10px}.picSelfie{min-height:47px}.poseCard{margin-bottom:12px}.poseHeading h3{font-size:1.19rem}}
+@media(hover:hover){.picSelfie:hover{background:#20555b}.poseSwap:hover{text-decoration:underline}}

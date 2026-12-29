@@ -7,6 +7,59 @@
  const places=[...routeStops.map(p=>p.place), ...cities.map(c=>c.title)];
  const currentSpot=()=>stops[s.ids[s.at]]?.loc??5;
  const validSpot=n=>Number.isInteger(n)&&n>=0&&n<places.length;
+ // The first pose at each stop matches the mission in the game.
+ // The pose choice belongs to the local photo session and never changes quiz state.
+ const poses=[
+  [["Thị trưởng và vệ sĩ","Die Chefin von Lugano",...routeStops[0]?.task||[]],
+   ["Bồ câu tấn công!","Taubenalarm!","Một đứa chúm môi làm mỏ, giơ khuỷu tay vỗ cánh. Đứa kia nhìn lên trời, hai tay che đầu!","Eine spitzt den Mund zum Schnabel und flattert mit den Ellbogen. Die andere schaut entsetzt nach oben und schützt ihre Frisur!"]],
+  [["Túi triệu franc","Die Millionentasche",...routeStops[1]?.task||[]],
+   ["Ma-nơ-canh bị lỗi","Defekt im Schaufenster","Hai đứa làm ma-nơ-canh. Một đứa tạo dáng sang chảnh, đứa kia bị kẹt giữa một cái hắt hơi.","Spielt zwei Schaufensterpuppen. Eine posiert wie ein Model, die andere ist mitten im Niesen stecken geblieben."]],
+  [["Cá nóc gặp đầu bếp","Kugelfisch zum Znacht",...routeStops[2]?.task||[]],
+   ["Hồ đâu rồi?","Wo ist bloss der See?","Quay lưng về phía hồ. Hai đứa lấy tay làm ống nhòm, mỗi đứa tìm hồ một hướng!","Stellt euch mit dem Rücken zum See. Macht Ferngläser mit den Händen und sucht den See in zwei völlig verschiedenen Richtungen!"]],
+  [["Bạn thân bỏ túi","Freundin im Taschenformat",...routeStops[3]?.task||[]],
+   ["Cây gặp bão","Sturm im Park","Một đứa giơ tay làm cây. Đứa kia phồng má thổi thật mạnh. Cây nghiêng theo gió, tóc tai bay tứ tung!","Eine ist ein Baum mit ausgebreiteten Ästen. Die andere pustet mit dicken Backen. Der Baum biegt sich im Sturm!"]],
+  [["Công chúa và ếch","Prinzessin und Frosch",...routeStops[4]?.task||[]],
+   ["Chìa khoá đâu?","Ausgesperrt!","Một đứa khoe biệt thự như chủ nhà. Đứa kia lộn túi áo ra, mặt tái mét vì quên chìa khoá.","Eine präsentiert stolz ihre Villa. Die andere stülpt die leeren Hosentaschen nach aussen. Der Schlüssel liegt drin!"]],
+  [["Ai ăn hết rồi?","Das letzte Stück Schoggi",...routeStops[5]?.task||[]],
+   ["Tại Sepp đấy!","Sepp war’s!","Hai đứa cùng chỉ vào một chỗ trống và đồng thanh hét “Sepp!”. Chụp đúng lúc miệng còn há to nhé!","Zeigt beide auf dieselbe leere Stelle neben euch. Ruft «Sepp!» und drückt genau dann ab, wenn beide Münder offen sind."]],
+  [["Cầu sắp sập!","Schieflage in Luzern","Hai đứa chạm đầu ngón tay trên đầu làm mái cầu. Một đứa nghiêng sang bên, đứa kia trợn mắt nhìn lên!","Bildet mit euren Armen ein Brückendach. Eine kippt zur Seite, die andere schaut entsetzt nach oben!"],
+   ["Thiên nga nổi cáu","Schwan mit Hunger","Một đứa dùng tay làm mỏ thiên nga. Đứa kia giấu chiếc bánh mì tưởng tượng sau lưng, mắt nhìn chỗ khác!","Eine schnappt mit der Hand wie ein hungriger Schwan. Die andere versteckt ihr unsichtbares Brötli hinter dem Rücken und schaut weg."]],
+  [["Hai tháp buồn ngủ","Zwei müde Türme","Hai đứa đứng sát vai, mỗi đứa giơ một ngón tay lên đầu làm tháp. Một tháp ngủ gật, tháp kia liếc sang.","Schulter an Schulter, je ein Finger als Turm auf dem Kopf. Ein Turm nickt ein, der andere schaut genervt rüber."],
+   ["Hoá đơn cà phê","Zürcher Kaffeepreis","Một đứa nhấp cà phê bằng chiếc tách bé xíu. Đứa kia mở hoá đơn dài tận đất, mắt tròn xoe!","Eine nippt am kleinsten Espresso der Welt. Die andere rollt mit riesigen Augen eine meterlange Rechnung aus!"]],
+  [["Gấu mất ngủ","Winterschlaf verpasst","Hai đứa co tay làm vuốt gấu. Một con ngáp hết cỡ, con kia vừa bị đánh thức nên cau có.","Macht Bärentatzen. Ein Bär gähnt mit weit offenem Mund, der andere wurde gerade geweckt und ist stinksauer."],
+   ["Đồng hồ chạy sai","Zytglogge spinnt","Hai đứa dùng tay làm kim đồng hồ. Một đứa chỉ mười hai giờ, đứa kia chỉ sáu giờ. Nhìn nhau đầy nghi ngờ!","Spielt Uhrzeiger mit den Armen. Eine zeigt zwölf Uhr, die andere sechs. Schaut euch äusserst misstrauisch an!"]],
+  [["Trôi mất dép!","Tschüss, Badeschlappe!","Một đứa bịt mũi giả vờ lặn. Đứa kia chỉ ra xa, mặt hoảng hốt vì chiếc dép vừa trôi mất!","Eine hält sich zum Abtauchen die Nase zu. Die andere zeigt entsetzt in die Ferne. Die letzte Badeschlappe schwimmt davon!"],
+   ["Ban nhạc im lặng","Stumme Fasnacht","Một đứa phồng má thổi kèn tưởng tượng. Đứa kia nhăn mặt bịt tai. Tuyệt đối không phát ra tiếng!","Eine bläst mit dicken Backen in eine unsichtbare Trompete. Die andere hält sich die Ohren zu. Keinen Ton machen!"]],
+  [["Suỵt!","Pssst!","Một đứa há miệng như đang hát opera. Đứa kia đưa ngón tay lên môi, lườm như cô thủ thư khó tính.","Eine singt lautlos Oper. Die andere legt den Finger auf die Lippen und wirft ihr den strengsten Bibliotheksblick zu."],
+   ["Sách gì mà dày thế?","Noch ein Kapitel","Một đứa dùng hai tay mở cuốn sách khổng lồ. Đứa kia đã ngủ gục trên vai bạn từ trang đầu!","Eine öffnet mit beiden Händen ein riesiges Buch. Die andere schläft schon auf Seite eins auf ihrer Schulter ein!"]],
+  [["Đài phun nước hắt hơi","Der Brunnen niest","Một đứa giả vờ hắt hơi thật mạnh. Đứa kia nghiêng đầu né, giơ tay che mặt như vừa bị tạt nước!","Eine niest wie ein Springbrunnen. Die andere weicht zur Seite aus und schützt ihr Gesicht vor dem Wasserschwall!"],
+   ["Bắt lấy tia nước!","Wasser marsch!","Một đứa giả vờ xoay vòi nước thật mạnh. Đứa kia ngửa mặt, há miệng hứng cả đài phun nước!","Eine dreht einen riesigen Wasserhahn auf. Die andere legt den Kopf in den Nacken und versucht, den ganzen Springbrunnen zu trinken!"]]
+ ];
+ const variants=new Map();
+ function prompt(n){
+  const pair=poses[n], index=variants.get(n)||0;
+  const [vi,de,howVi,howDe]=pair[index];
+  const title=t(vi,de), line=t(howVi||'',howDe||'');
+  return {title,line}
+ }
+ function mission(){
+  const {title,line}=prompt(spot);
+  return '<section class="poseCard" aria-live="polite"><div class="poseHeading"><h3>'+title+'</h3>'+
+   '<svg class="poseDuo" aria-hidden="true" viewBox="0 0 82 48">'+
+   '<g transform="rotate(-13 23 24)"><circle cx="23" cy="24" r="20" fill="#ffcf50"/><path d="M12 19h6m10 0h6M16 31h14"/><path d="M8 16h30l-4 9-7-1-4-5-4 5-7 1Z" fill="currentColor"/></g>'+
+   '<g transform="rotate(13 58 22)"><circle cx="58" cy="22" r="20" fill="#fffdf3"/><path d="M46 18l4-3 4 3m8 0 4-3 4 3M48 24h20c-2 14-18 14-20 0Z" fill="#ff876d"/></g></svg></div>'+
+   '<p>'+line+'</p><button type="button" class="poseSwap" data-picture="switchPose">'+
+   '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-9 12 12)"/><path stroke-width="3.3" d="M8 9h.01M12 12h.01M16 15h.01"/></svg>'+
+   t('Đổi dáng','Andere Pose')+'</button></section>'
+ }
+ function route(){
+  if(spot>=6||draft)return '';
+  const count=routeStops.filter((_,n)=>saved.has(n)).length;
+  return '<nav class="photoTour" aria-label="'+t('Chọn điểm chụp ảnh','Fotoort wählen')+'"><div><b>'+
+   (count===6?t('Đủ bộ rồi!','Alle sechs geschafft!'):t('Ảnh ở Lugano','Lugano-Fotos'))+'</b><span>'+count+' / 6</span></div><div class="photoSteps">'+
+   routeStops.map((place,n)=>'<button type="button" data-local="'+n+'" aria-pressed="'+(spot===n)+'" aria-label="'+(n+1)+' · '+place.place+
+    (saved.has(n)?t(' · Đã lưu',' · Gespeichert'):'')+'" class="'+(saved.has(n)?'hasPhoto':'')+'">'+(n+1)+(saved.has(n)?'<span aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div></nav>'
+ }
  const maxBytes=512*1024;
  let saved=new Map(), spot=0, draft='', tab='local', loading=false, persistent=true;
  let session=0, poll, identity='', updates=0, fetching=false, busy=false;
@@ -85,11 +138,15 @@
  function renderLocal(){
   const src=current(), has=saved.has(spot);
   let html=src?framed(src,spot):locationLabel(spot);
+  if(!draft)html+=mission();
   if(src&&draft){
    html+='<div class="picRow">'+button('keep',has?t('Thay ảnh cũ','Bild ersetzen'):t('Lưu trên máy','Hier speichern'),'picPrimary','ok')+
     button('discard',t('Bỏ qua','Verwerfen'))+'</div>';
   }else{
-   html+='<div class="picRow">'+button('take',t('Chụp ảnh','Foto aufnehmen'),'picPrimary','camera')+button('pick',t('Chọn ảnh','Aus Galerie'),'picSoft','gallery')+'</div>';
+   if(globalThis.navigator?.mediaDevices?.getUserMedia){
+    html+=button('selfie',t('Selfie cùng nhau · 3 giây','Duo-Selfie · 3 Sek.'),'picSelfie','pair')
+   }
+   html+='<div class="picRow poseOptions">'+button('take',t('Chụp ảnh','Foto aufnehmen'),'picSoft','camera')+button('pick',t('Chọn ảnh','Aus Galerie'),'picSoft','gallery')+'</div>';
   }
   if(src&&pairedNow()){
    html+=button('share',t('Chia sẻ với bạn cùng chơi','Mit Duo teilen'),'picShare','pair')+
@@ -107,7 +164,7 @@
    if(spot!==currentSpot()&&!saved.has(currentSpot()))html+='<button type="button" data-local="'+currentSpot()+'" aria-label="'+places[currentSpot()]+'">'+ico('camera')+'</button>';
    html+='</div></div>';
   }
-  return html
+  return html+route()
  }
  function renderShared(){
   const mine=shared.mine,other=shared.theirs;
@@ -171,7 +228,7 @@
   if(dialog.open)return;
   const id=++session;spot=validSpot(n)?n:currentSpot();draft='';tab='local';identity=token;
   shared={mine:null,theirs:null};chosen='theirs';busy=false;fetching=false;loading=false;
-  qs('pictureTitle').textContent=t('Ảnh kỷ niệm','Erinnerungsfotos');
+  qs('pictureTitle').textContent=t('Thử thách chụp ảnh','Foto-Challenge');
   qs('photoClose').setAttribute('aria-label',t('Đóng','Schliessen'));
   message.dataset.network='';status();renderBook();dialog.showModal();dialog.scrollTop=0;
   await (albumLoaded??=loadAlbum());
@@ -205,16 +262,17 @@
  }
  // Mobile devices use the native camera. Desktop browsers often ignore capture
  // and open a second file picker, so offer a viewfinder when a webcam is available.
- async function useWebcam(){
+ async function useWebcam(selfie=false){
   await run(async alive=>{
    let stream, stopped=false, cancel;
    const cancelled=new Promise(resolve=>{cancel=()=>{stopped=true;resolve(null)}});
    const stop=()=>stream?.getTracks().forEach(track=>track.stop());
    const hide=()=>{if(document.hidden)cancel()};
    const failed=()=>status(t('Không mở được camera. Hãy cho phép truy cập hoặc chọn ảnh có sẵn.','Kamera nicht verfügbar. Erlaube den Kamerazugriff oder wähle ein Bild aus der Galerie.'));
-   views.replaceChildren();
-   area.innerHTML=locationLabel(spot)+'<video class="picCamera" muted playsinline autoplay hidden></video><div class="picRow">'+
-    button('shutter',t('Chụp','Auslösen'),'picPrimary','camera')+button('cancelCamera',t('Huỷ','Abbrechen'))+'</div>';
+   views.replaceChildren();dialog.scrollTop=0;
+   area.innerHTML=(selfie?'<p class="poseCue">'+prompt(spot).line+'</p>':locationLabel(spot))+
+    '<div class="picFrame"><video class="picCamera'+(selfie?' front':'')+'" muted playsinline autoplay hidden></video><span class="picCount" role="status"></span></div><div class="picRow poseOptions">'+
+    button('shutter',selfie?t('Bắt đầu · 3 giây','Start · 3 Sek.'):t('Chụp','Auslösen'),'picPrimary','camera')+button('cancelCamera',t('Huỷ','Abbrechen'))+'</div>';
    const video=area.querySelector('video'),shutter=area.querySelector('[data-picture="shutter"]'),back=area.querySelector('[data-picture="cancelCamera"]');
    shutter.disabled=true;
    back.addEventListener('click',cancel,{once:true});
@@ -223,7 +281,7 @@
    window.addEventListener('pagehide',cancel);
    try{
     status(t('Đang mở camera…','Kamera wird geöffnet …'));
-    const request=navigator.mediaDevices.getUserMedia({video:{width:{ideal:1600},height:{ideal:1200}},audio:false}).then(cameraStream=>{
+    const request=navigator.mediaDevices.getUserMedia({video:{...(selfie?{facingMode:{ideal:'user'}}:{}),width:{ideal:1600},height:{ideal:1200}},audio:false}).then(cameraStream=>{
      stream=cameraStream;
      if(stopped||!alive()){stop();return null}
      return stream;
@@ -237,6 +295,15 @@
     const shoot=new Promise(resolve=>shutter.addEventListener('click',()=>resolve(true),{once:true}));
     if(!await Promise.race([shoot,cancelled])||!alive())return;
     shutter.disabled=true;
+    if(selfie){
+     const count=area.querySelector('.picCount');
+     for(let sec=3;sec>0;sec--){
+      count.textContent=String(sec);
+      await Promise.race([new Promise(resolve=>setTimeout(resolve,1000)),cancelled]);
+      if(stopped||!alive()||document.hidden)return;
+     }
+     count.textContent='';
+    }
     const frame=document.createElement('canvas');
     frame.width=video.videoWidth;frame.height=video.videoHeight;
     frame.getContext('2d').drawImage(video,0,0);
@@ -275,6 +342,7 @@
   if(btn.id==='photoClose')return dialog.close();
   if(busy)return;
   const action=btn.dataset.picture;
+  if(action==='selfie')return useWebcam(true);
   if(action==='take'&&globalThis.navigator?.mediaDevices?.getUserMedia&&globalThis.matchMedia?.('(pointer:fine)').matches&&
      !navigator.userAgentData?.mobile&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return useWebcam();
   if(action==='pick'||action==='take'){
@@ -283,6 +351,12 @@
    return
   }
   status();message.dataset.network='';
+  if(action==='switchPose'){
+   variants.set(spot,((variants.get(spot)||0)+1)%poses[spot].length);
+   renderBook();
+   area.querySelector?.('.poseSwap')?.focus?.({preventScroll:true});
+   return
+  }
   if(btn.dataset.local!==undefined){const n=Number(btn.dataset.local);if(validSpot(n))spot=n}
   else if(btn.dataset.who&&['mine','theirs'].includes(btn.dataset.who))chosen=btn.dataset.who;
   else if(action==='local'||action==='duo'){tab=action;if(tab==='duo')refresh()}
@@ -322,7 +396,8 @@
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open)refresh()});
  if(arrival.searchParams.get('foto')==='1'&&!modal.open&&!returned&&(!previousHost||codeOk(token))){
-  const url=new URL(location.href);url.searchParams.delete('foto');history.replaceState(null,'',url);
-  openAlbum(currentSpot())
+  const url=new URL(location.href),target=url.searchParams.get('ort');
+  url.searchParams.delete('foto');url.searchParams.delete('ort');history.replaceState(null,'',url);
+  openAlbum(/^[1-6]$/.test(target)?Number(target)-1:currentSpot())
  }
 })();

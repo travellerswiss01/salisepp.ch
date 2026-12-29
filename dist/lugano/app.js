@@ -22,33 +22,33 @@ const routeStops=[
 hint:['Hãy nghĩ đến lời chào “Buongiorno!”','Denkt an die Begrüssung «Buongiorno!»'],
 phrase:'Buongiorno!',pron:'buon · GIOR · no',meaning:['Xin chào!','Guten Tag!'],
 why:['Lugano thuộc bang Ticino, vùng nói tiếng Ý của Thụy Sĩ.','Lugano liegt im italienischsprachigen Tessin.'],
-task:['Chào nhau bằng tiếng Ý rồi tạo dáng như thể cả Lugano là của hai bạn!','Begrüsst euch auf Italienisch und posiert, als würde euch ganz Lugano gehören!']},
+task:["Một đứa vẫy tay chào cả quảng trường. Vệ sĩ bên cạnh áp tay vào tai, mặt lạnh như tiền. Chụp ngay trước khi bật cười!","Eine winkt der ganzen Piazza zu. Ihr Bodyguard hält sich einen Finger ans Ohr und schaut todernst. Knipst, bevor ihr loslacht!"]},
 {place:'Via Nassa',q:['Bạn muốn hỏi giá một chiếc túi. Bạn nói gì?','Ihr wollt den Preis einer Tasche wissen. Was sagt ihr?'],
 a:['Quanto costa?','Dov’è la stazione?','Come ti chiami?'],hint:['“Quanto” có nghĩa là “bao nhiêu”.','«Quanto» bedeutet «wie viel».'],
 phrase:'Quanto costa?',pron:'QUAN · to   COS · ta',meaning:['Bao nhiêu tiền?','Wie viel kostet das?'],
 why:['Via Nassa là một phố mua sắm ở Lugano.','Die Via Nassa ist eine Einkaufsstrasse in Lugano.'],
-task:['Một bạn hỏi giá bằng tiếng Ý. Bạn kia bán chiếc túi vô hình với giá một triệu franc!','Eine fragt auf Italienisch nach dem Preis. Die andere verkauft eine unsichtbare Tasche für eine Million Franken!']},
+task:["Một đứa khoe chiếc túi vô hình giá một triệu franc. Đứa kia há hốc miệng, tay ôm tim!","Eine präsentiert eine unsichtbare Handtasche für eine Million Franken. Die andere reisst den Mund auf und greift sich ans Herz!"]},
 {place:'Giardini Belvedere',map:'Giardini Belvedere, Riva Antonio Caccia',q:['“Lago di Lugano” là gì?','Was bedeutet «Lago di Lugano»?'],
 a:[['Hồ Lugano','Luganersee'],['Ga Lugano','Bahnhof Lugano'],['Phố cổ Lugano','Altstadt von Lugano']],
 hint:['Hãy nghĩ đến chỗ có thuyền buồm.','Wo fahren die Segelboote?'],
 phrase:'Dov’è il lago?',pron:'do · VÈ   il   LA · go',meaning:['Hồ ở đâu?','Wo ist der See?'],
 why:['“Lago” là hồ. “Lungolago” là đường dạo ven hồ.','«Lago» heisst See. «Lungolago» ist die Uferpromenade.'],
-task:['Một bạn hỏi đường ra hồ. Bạn kia chỉ tay về phía hồ rồi kêu “Ụm bò!” Đứa nào cười trước thì bao gelato nhé!','Eine fragt nach dem See. Die andere zeigt aufs Wasser und macht «Muuuuh!» Wer zuerst lacht, spendiert Gelato!']},
+task:["Một đứa phồng má làm cá nóc. Đứa kia nhìn sang, vừa xoa bụng vừa liếm môi!","Eine bläst die Backen auf wie ein Kugelfisch. Die andere schaut hungrig rüber und reibt sich den Bauch!"]},
 {place:'Parco Ciani',q:['Bạn muốn nhờ chụp ảnh. Bạn nói gì?','Ihr möchtet um ein Foto bitten. Wie geht das?'],
 a:['Una foto, per favore.','Un caffè, per favore.','Il conto, per favore.'],hint:['“Per favore” là “làm ơn”. Bạn muốn xin thứ gì?','«Per favore» heisst «bitte». Um was genau bittet ihr?'],
 phrase:'Una foto, per favore.',pron:'U · na   FO · to   per   fa · VO · re',meaning:['Chụp giúp mình một tấm ảnh nhé.','Ein Foto, bitte.'],
 why:['Ở công viên này, bạn có thể dạo bộ ngay bên hồ.','Im Parco Ciani könnt ihr direkt am See spazieren.'],
-task:['Thử chụp sao cho một bạn trông như đang ngồi trên lòng bàn tay của bạn kia!','Eine steht weit hinten. Haltet die Hand vor die Kamera, bis die andere winzig klein darauf sitzt!']},
+task:["Một đứa đứng cách máy vài mét. Đứa cầm máy giơ tay lên, canh sao cho bạn mình đứng gọn trong lòng bàn tay!","Eine steht ein paar Meter entfernt. Die andere hält die Hand so ins Bild, dass die Freundin winzig klein darauf steht!"]},
 {place:'Villa Ciani',q:['Villa Ciani nằm trong công viên nào?','In welchem Park steht die Villa Ciani?'],
 a:['Parco Ciani','Parco San Grato','Parco Tassino'],hint:['Tên biệt thự cũng là một phần tên công viên.','Der Name der Villa steckt im Namen des Parks.'],
 phrase:'Che bello!',pron:'che   BEL · lo',meaning:['Đẹp quá!','Wie schön!'],
 why:['Công viên mang tên gia đình Ciani, chủ cũ của biệt thự.','Der Park trägt den Namen der Familie Ciani, der die Villa einst gehörte.'],
-task:['Một bạn bắt chước một con vật mà không phát ra tiếng. Đoán đúng thì cùng nói “Che bello!”','Eine macht stumm ein Tier nach. Sobald die andere es errät, sagt ihr zusammen «Che bello!»']},
+task:["Một đứa giơ ba ngón tay lên đầu làm vương miện. Đứa kia làm ếch, mắt tròn xoe, miệng rộng hết cỡ!","Eine krönt sich mit drei Fingern. Die andere macht als Frosch riesige Augen und zieht den Mund so breit wie möglich!"]},
 {place:'Piazza Cioccaro',q:['Trong tiếng Ý, “cioccolato” có nghĩa là gì?','Was heisst «cioccolato» auf Deutsch?'],
 a:[['Sô-cô-la','Schokolade'],['Phô mai','Käse'],['Bánh mì','Brot']],hint:['Một thanh ngọt làm từ ca cao.','Daraus macht man süsse Tafeln mit Kakao.'],
 phrase:'Chi ha mangiato il cioccolato?',pron:'chi   ha   man · GIA · to   il   cioc · co · LA · to',meaning:['Ai ăn hết sô-cô-la rồi?','Wer hat die Schoggi verputzt?'],
 why:['“Chi” là “ai”, “ha mangiato” là “đã ăn”.','«Chi» heisst «wer», «ha mangiato» heisst «hat gegessen».'],
-task:['Một bạn hỏi bằng tiếng Ý xem ai ăn mất sô-cô-la. Bạn kia nhìn thật nghiêm và đáp “Sepp!”','Eine fragt auf Italienisch, wer die Schoggi gegessen hat. Die andere schaut ganz ernst und antwortet «Sepp!»']}];
+task:["Một đứa chỉ thẳng vào thủ phạm. Đứa kia phồng hai má đầy sô-cô-la tưởng tượng, mắt nhìn lên trời thật ngây thơ.","Eine zeigt auf die Verdächtige. Die hat beide Backen voller imaginärer Schoggi und schaut so unschuldig wie möglich in den Himmel."]}];
 const extras=[
   [
     {
@@ -226,7 +226,11 @@ function toSalisepp(purchase){
  const dest=new URL('https://www.salisepp.ch/lugano/');
  dest.searchParams.set('lang',s.lang);
  if(purchase)dest.searchParams.set('pass','1');
- if(arrival.searchParams.get('foto')==='1')dest.searchParams.set('foto','1');
+ if(arrival.searchParams.get('foto')==='1'){
+  dest.searchParams.set('foto','1');
+  const stop=arrival.searchParams.get('ort');
+  if(/^[1-6]$/.test(stop))dest.searchParams.set('ort',stop)
+ }
  location.replace(dest.href)
 }
 const returned=arrival.searchParams.get('checkout')==='return';
@@ -254,7 +258,7 @@ function render(){
  qs('book').title=t('Sổ tay tiếng Ý','Italienisch lernen');qs('book').setAttribute('aria-label',qs('book').title);qs('close').setAttribute('aria-label',t('Đóng','Schliessen'));
  const total=s.ids.length,finished=s.at===total,qi=s.ids[s.at]??17,item=stops[qi],i=item.loc,count=finished?total:s.at+Number(s.solved),wrong=s.wrong[s.at]||[];
  document.querySelector('.lake').style.objectPosition=(finished?50:[42,59,32,49,60,44][i])+'% 55%';
- qs('openPhotos').innerHTML=ico('camera')+'<span>'+t('Ảnh','Fotos')+'</span>';
+ qs('openPhotos').innerHTML=ico('camera')+'<span>'+t('Ảnh vui','Fotos')+'</span>';
  qs('step').textContent=finished?t('Hoàn thành','Geschafft'):t('Trạm ','Ort ')+(i+1)+' / 6';
  qs('segments').innerHTML=routeStops.map((n,j)=>'<i class="'+(finished||j<i?'done':j===i?'now':'')+'"></i>').join('');
  qs('station').innerHTML=finished?'<div class="place"><h2>Bravissime!</h2></div>':'<button class="placewrap" data-do="atlas" data-lu="'+i+'"><span class="place">'+ico('pin')+'<span class="placename">'+item.place+'</span></span></button>';
@@ -268,7 +272,7 @@ function render(){
   html='<div class="line"><span class="tag">'+ico('user')+turnLabel(s.at%2+1)+'</span>'+score+'</div><h1>'+tr(item.q)+'</h1><div class="options">'+s.orders[s.at].map((id,j)=>'<button data-answer="'+id+'" '+(wrong.includes(id)?'disabled class="bad"':yourTurn(s.at%2+1)?'':'disabled class="spectate"')+'><span class="key">'+(wrong.includes(id)?'×':'ABC'[j])+'</span><span>'+tr(item.a[id])+'</span></button>').join('')+'</div>';
   html+=wrong.length?'<p class="help miss">'+ico('bulb')+'<span>'+t('Thử lại nhé! ','Noch ein Versuch! ')+tr(item.hint)+'</span></p>':'<p class="help">'+ico('pair')+'<span>'+clueLine(i,qi)+'</span></p>';
  }else{
-  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div>'+secretCard(secrets[qi],qi+1)+(item.task?'<div class="act"><h3>'+t('Thử thách cho hai đứa','Jetzt seid ihr beide dran')+' · '+(i+1)+' / 6</h3><p>'+tr(item.task)+'</p><b lang="it">'+routeStops[i].phrase+'</b>'+photoEntry(i)+'</div>'+letters(i+1):'')+
+  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div>'+secretCard(secrets[qi],qi+1)+(item.task?'<div class="act"><h3>'+t('Thử thách chụp ảnh','Foto-Challenge')+' · '+(i+1)+' / 6</h3><p>'+tr(item.task)+'</p><b lang="it">'+routeStops[i].phrase+'</b>'+photoEntry(i)+'</div>'+letters(i+1):'')+
     act('next',s.at===total-1?t('Xem kết quả','Zum Ergebnis'):paired()?t('Câu tiếp theo','Nächste Frage'):t('Lượt tiếp theo · Người chơi ','Weiter mit Spielerin ')+((s.at+1)%2+1));
  }
  if(!finished&&s.solved){stamp('lugano-'+i);stamp('tip-'+qi)}
