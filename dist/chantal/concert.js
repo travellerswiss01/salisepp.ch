@@ -14,22 +14,35 @@ function watchFree(){return `<figure class="artist-cover replay-preview" data-wa
 const audioFiles={'Solace':'solace.mp3','Magical Moments':'magical-moments.mp3','Trust the process':'trust-the-process.mp3'};
 let liveSong='',audioNotice='',audioWaiting=false;
 const listener=document.createElement('audio');listener.preload='none';listener.id='originalAudio';document.body.append(listener);
-const listenDialog=document.createElement('dialog');listenDialog.className='listen-dialog';listenDialog.setAttribute('aria-label','Hörmodus');document.body.append(listenDialog);
+const listenDialog=document.createElement('dialog');listenDialog.className='listen-dialog';listenDialog.setAttribute('aria-label',t('Hörmodus','Player','Écoute','Ascolto'));document.body.append(listenDialog);
+const back15=t('15 Sekunden zurück','Back 15 seconds','Reculer de 15 secondes','Indietro di 15 secondi');
+const next15=t('15 Sekunden vor','Forward 15 seconds','Avancer de 15 secondes','Avanti di 15 secondi');
+const clockButtons=[[-15,back15],[15,next15]].map(([delta,title])=>`<button class="jump-time" type="button" data-jump="${delta}" aria-label="${title}" disabled><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="${delta<0?'':'translate(32 0) scale(-1 1)'}"><path d="M7.3 8a12 12 0 1 1-3.1 8M7.3 2v6h6"/></g></svg><span>15</span></button>`).join('');
 const listenSvg=(playing)=>playing?'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 4.8 20 12 8 19.2z"/></svg>';
 const fmtTime=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
 const audioOn=x=>liveSong===x&&!listener.paused&&!listener.ended;
 const starLayer=Array.from({length:78},(_,i)=>`<i style="--x:${(i*331+17)%997/10}%;--y:${(i*i*37+143)%993/10}%;--sz:${i%7===0?2:1}px;--op:${.34+(i%5)*.12};--t:${5+i%8}s;--d:-${i%11}s"></i>`).join('');
 function musicRoom(x,immersive=false){
  const slug=records[x][0],label=esc(x);
- return `<section class="music-room" data-player="${label}" data-scene="${x==='Magical Moments'?'stars':x==='Solace'?'solace':'trust'}"><div class="starscape" aria-hidden="true">${immersive?starLayer:''}</div>${immersive?motionFor(x):''}<div class="listen-inner"><span class="eyebrow">Chantal Largier · ${t("Originalaufnahme","Original recording","Enregistrement original","Registrazione originale")}</span><h2>${label}</h2><div class="music-controls"><button type="button" class="play-key" data-audio-play="${label}" aria-label="${label} abspielen">${listenSvg(audioOn(x))}</button>${immersive?'':`<button type="button" class="listen-btn" data-listen="${label}">${t("Hörmodus öffnen","Open listening mode","Ouvrir le mode écoute","Apri modalità ascolto")}</button>`}</div>${strings()}<input class="music-seek" data-seek="${label}" type="range" min="0" max="1" step="1" value="0" aria-label="Wiedergabeposition" disabled><div class="music-times"><span data-time>0:00</span><span data-length>0:00</span></div><p class="audio-error" data-audio-message aria-live="polite"></p>${immersive?'':`<p class="music-source"><a href="https://music.apple.com/us/album/${slug}" target="_blank" rel="noopener">Apple Music</a>${x==='Solace'?'<a href="https://open.spotify.com/album/6dMFisDXPTvNOqGusgAqda" target="_blank" rel="noopener">Spotify</a>':''}</p>`}</div></section>`
+ return `<section class="music-room" data-player="${label}" data-scene="${x==='Magical Moments'?'stars':x==='Solace'?'solace':'trust'}"><div class="starscape" aria-hidden="true">${immersive?starLayer:''}</div>${immersive?motionFor(x):''}<div class="listen-inner"><span class="eyebrow">Chantal Largier · ${t("Originalaufnahme","Original recording","Enregistrement original","Registrazione originale")}</span><h2>${label}</h2><div class="music-controls"><button type="button" class="play-key" data-audio-play="${label}" aria-label="${label} abspielen">${listenSvg(audioOn(x))}</button>${immersive?clockButtons:`<button type="button" class="listen-btn" data-listen="${label}">${t("Hörmodus öffnen","Open listening mode","Ouvrir le mode écoute","Apri modalità ascolto")}</button>`}</div>${strings()}<input class="music-seek" data-seek="${label}" type="range" min="0" max="1" step="1" value="0" aria-label="${t('Wiedergabeposition','Playback position','Position de lecture','Posizione di riproduzione')}" disabled><div class="music-times"><span data-time>0:00</span><span data-length>0:00</span></div><p class="audio-error" data-audio-message aria-live="polite"></p>${immersive?'':`<p class="music-source"><a href="https://music.apple.com/us/album/${slug}" target="_blank" rel="noopener">Apple Music</a>${x==='Solace'?'<a href="https://open.spotify.com/album/6dMFisDXPTvNOqGusgAqda" target="_blank" rel="noopener">Spotify</a>':''}</p>`}</div></section>`
 }
 function audioUI(){
- const minibar=$('miniPlayer');if(minibar){const exists=!!liveSong;minibar.hidden=!exists;document.body.classList.toggle('has-mini',exists);minibar.style.setProperty('--mini-p',(exists&&Number.isFinite(listener.duration)&&listener.duration>0?100*listener.currentTime/listener.duration:0)+'%');}
+ const minibar=$('miniPlayer');if(minibar){const exists=!!liveSong||window.matchMedia('(max-width:1100px)').matches;minibar.hidden=!exists;document.body.classList.toggle('has-mini',exists);minibar.style.setProperty('--mini-p',(exists&&Number.isFinite(listener.duration)&&listener.duration>0?100*listener.currentTime/listener.duration:0)+'%');}
 
  const home=root.querySelector('[data-home-audio]');if(home){home.classList.toggle('is-playing',audioOn('Solace')&&!audioWaiting);const status=home.querySelector('[data-home-audio-status]');const msg=liveSong==='Solace'?(audioNotice||(audioWaiting?'Lädt …':'')):'';if(status.textContent!==msg)status.textContent=msg;}
 
- document.querySelectorAll('[data-audio-play]').forEach(b=>{const x=b.dataset.audioPlay,on=audioOn(x);const state=on?'pause':'play';if(b.dataset.playState!==state){b.dataset.playState=state;b.innerHTML=listenSvg(on);b.setAttribute('aria-label',x+(on?' pausieren':' abspielen'));}});
- document.querySelectorAll('[data-player]').forEach(panel=>{const selected=panel.dataset.player===liveSong;panel.classList.toggle('is-playing',selected&&!audioWaiting&&audioOn(liveSong));const seek=panel.querySelector('[data-seek]');const has=selected&&Number.isFinite(listener.duration)&&listener.duration>0;seek.disabled=!has;seek.max=has?Math.floor(listener.duration):1;if(document.activeElement!==seek)seek.value=has?Math.floor(listener.currentTime):0;panel.querySelector('[data-time]').textContent=fmtTime(has?listener.currentTime:0);panel.querySelector('[data-length]').textContent=fmtTime(has?listener.duration:0);const note=panel.querySelector('[data-audio-message]');const message=selected?(audioNotice||(audioWaiting?'Lädt …':'')):'';if(note.textContent!==message)note.textContent=message;});
+ document.querySelectorAll('[data-audio-play]').forEach(b=>{const x=b.dataset.audioPlay,on=audioOn(x);const state=on?'pause':'play';if(b.dataset.playState!==state){b.dataset.playState=state;b.innerHTML=listenSvg(on);b.setAttribute('aria-label',x+' '+(on?t('pausieren','pause','pause','pausa'):t('abspielen','play','écouter','ascolta')));}});
+ document.querySelectorAll('[data-player]').forEach(panel=>{const selected=panel.dataset.player===liveSong;panel.classList.toggle('is-playing',selected&&!audioWaiting&&audioOn(liveSong));const seek=panel.querySelector('[data-seek]');const has=selected&&Number.isFinite(listener.duration)&&listener.duration>0;
+ panel.querySelectorAll('[data-jump]').forEach(key=>key.disabled=!has);
+ seek.disabled=!has;seek.max=has?Math.floor(listener.duration):1;if(!seek.matches(':active'))seek.value=has?Math.floor(listener.currentTime):0;panel.querySelector('[data-time]').textContent=fmtTime(has?listener.currentTime:0);panel.querySelector('[data-length]').textContent=fmtTime(has?listener.duration:0);const note=panel.querySelector('[data-audio-message]');const message=selected?(audioNotice||(audioWaiting?'Lädt …':'')):'';if(note.dataset.note!==message){
+   note.dataset.note=message;note.textContent=message;
+   if(audioNotice&&selected&&panel.closest('.listen-dialog')){
+    const link=document.createElement('a');
+    link.href='https://music.apple.com/us/album/'+records[liveSong][0];
+    link.target='_blank';link.rel='noopener noreferrer';link.textContent='Apple Music';
+    note.append(' ',link);
+   }
+  }});
 }
 function playSong(x){
  if(!Object.hasOwn(audioFiles,x))return;
@@ -37,16 +50,42 @@ function playSong(x){
  audioNotice='';audioWaiting=true;
  if(liveSong!==x){liveSong=x;listener.src='https://chantallargier.com/music/'+audioFiles[x];}
  if('mediaSession' in navigator&&'MediaMetadata' in window)try{navigator.mediaSession.metadata=new MediaMetadata({title:x,artist:'Chantal Largier',artwork:[{src:'https://chantallargier.com/images/chantallargier.jpeg',type:'image/jpeg'}]});}catch{}
- listener.play().catch(()=>{if(liveSong!==x)return;audioWaiting=false;audioNotice='Wiedergabe nicht gestartet. Bitte erneut tippen.';audioUI();});
- if((tab==='music'&&(track!==x||chosenRelease!==-1||chosenClip!==-1))||($('miniPlayer')?.querySelector('[data-audio-play]')?.dataset.audioPlay!==x)){chosenRelease=-1;chosenClip=-1;track=x;moodChoice='';render();Array.from(root.querySelectorAll('[data-audio-play]')).find(el=>el.dataset.audioPlay===x)?.focus({preventScroll:true});} audioUI();
+ listener.play().catch(()=>{if(liveSong!==x)return;audioWaiting=false;audioNotice=t('Bitte erneut auf Play tippen.','Tap play again.','Relance la lecture.','Tocca di nuovo Play.');audioUI();});
+ if((tab==='music'&&(track!==x||chosenRelease!==-1||chosenClip!==-1))||($('miniPlayer')?.querySelector('[data-audio-play]')?.dataset.audioPlay!==x)){chosenRelease=-1;chosenClip=-1;track=x;if(!moodList.some(([label,song])=>moodChoice===label&&song===x))moodChoice='';render();Array.from(root.querySelectorAll('[data-audio-play]')).find(el=>el.dataset.audioPlay===x)?.focus({preventScroll:true});} audioUI();
 }
-['playing','waiting','pause','ended','timeupdate','loadedmetadata','durationchange','error'].forEach(e=>listener.addEventListener(e,()=>{if(e==='playing'||e==='pause'||e==='ended')audioWaiting=false;if(e==='waiting')audioWaiting=true;if(e==='error'){audioWaiting=false;audioNotice='Aufnahme nicht erreichbar. In Apple Music öffnen.';}audioUI();}));
+['playing','waiting','pause','ended','timeupdate','loadedmetadata','durationchange','error'].forEach(e=>listener.addEventListener(e,()=>{if(e==='playing'||e==='pause'||e==='ended')audioWaiting=false;if(e==='waiting')audioWaiting=true;if(e==='error'){audioWaiting=false;audioNotice=t('Aufnahme nicht erreichbar.','Recording unavailable.','Enregistrement indisponible.','Registrazione non disponibile.');}audioUI();}));
 document.addEventListener('change',e=>{const x=e.target;if(x.matches('[data-seek]')&&x.dataset.seek===liveSong&&Number.isFinite(listener.duration)){listener.currentTime=Number(x.value);audioUI();}});
+function openRoom(x) {
+ if(!Object.hasOwn(audioFiles,x))return;
+ listenDialog.innerHTML=`<button type="button" class="listen-close" data-close-listen>${t('Hörmodus schliessen','Close listening mode','Fermer le mode écoute','Chiudi ascolto')}</button>`+musicRoom(x,true);
+ if(!listenDialog.open)listenDialog.showModal();
+ audioUI();
+}
+function pauseFilm(){
+ for(const [,player] of ytPlayers)try{player.pauseVideo()}catch{}
+}
 document.addEventListener('click',e=>{
- const key=e.target.closest('[data-audio-play]');if(key){playSong(key.dataset.audioPlay);return;}
- const entry=e.target.closest('[data-listen]');if(entry){const x=entry.dataset.listen;if(!Object.hasOwn(audioFiles,x))return;listenDialog.innerHTML='<button type="button" class="listen-close" data-close-listen>Hörmodus schliessen</button>'+musicRoom(x,true);if(!listenDialog.open)listenDialog.showModal();audioUI();return;}
+ const key=e.target.closest('[data-audio-play]');
+ if(key){
+   const x=key.dataset.audioPlay;
+   if(!audioOn(x))pauseFilm();
+   const home=key.closest('[data-home-audio]')&&!audioOn(x);
+   playSong(x);
+   if(home)openRoom(x);
+   return;
+ }
+ const entry=e.target.closest('[data-listen]');
+ if(entry){openRoom(entry.dataset.listen);return;}
+ const skip=e.target.closest('[data-jump]');
+ if(skip&&!skip.disabled&&Number.isFinite(listener.duration)){
+  listener.currentTime=Math.max(0,Math.min(listener.duration,listener.currentTime+Number(skip.dataset.jump)));
+  audioUI();return;
+ }
  if(e.target.closest('[data-close-listen]'))listenDialog.close();
 });
+listenDialog.addEventListener('close',()=>{if(!listenDialog.open)listenDialog.replaceChildren()});
+window.matchMedia('(max-width:1100px)').addEventListener?.('change',audioUI);
+window.addEventListener('popstate',()=>{document.querySelectorAll('dialog[open]').forEach(modal=>modal.close())});
 const releases=[
  ['Awakening','Single · 2026','awakening-single/6799936752','Music211/v4/0c/d5/a2/0cd5a267-2998-fcf8-8d0c-8a240ae687b6'],
  ['Solace','Single · 2025','solace-single/1848973687','Music221/v4/7e/56/f6/7e56f632-729d-2957-1f4c-24ca7b934f37'],
@@ -67,8 +106,8 @@ return `<section class="library-section" aria-labelledby="libraryTitle"><h2 id="
 }
 function showLibrary(id){render();const h=$(id);if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'});}}
 const tabNav=[['home','Start','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],['klavier','Klavier','<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M12 4v16M17 4v16M6 4v8h2V4m8 0v8h2V4"/>'],['music','Musik','<path d="M9 17V5l11-2v12M9 17c0 1.5-2 3-4 3s-3-.7-3-2 2-3 4-3c1 0 2 .2 3 .7m11-.7c0 1.5-2 3-4 3s-3-.7-3-2 2-3 4-3c1 0 2 .2 3 .7"/>'],['concert','Konzerte','<path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 8v9"/>'],['offers','Anfragen','<path d="M4 5h16v11H9l-5 4z"/>']];
-function bottomNav(){return `<nav class="bottom-app-nav" aria-label="App Navigation">${tabNav.map(([k,n,i])=>`<button type="button" data-act="tab" data-val="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg><span>${Stage.nav[k]}</span></button>`).join('')}</nav>`}
-function miniBar(){const x=liveSong||'Solace';const rel=releases.find(r=>r[0]===(x==='Magical Moments'?'Timeless':x));return `<section class="mini-player" id="miniPlayer" aria-label="Aktuelle Wiedergabe" hidden><button class="mini-info" type="button" data-act="miniMusic"><img src="https://is1-ssl.mzstatic.com/image/thumb/${rel[3]}/artwork.jpg/316x316bf.webp" alt="" width="42" height="42"><span><strong>${esc(x)}</strong><small>Chantal Largier · Zum Player</small></span></button><button type="button" class="play-key" data-audio-play="${esc(x)}" aria-label="${esc(x)} abspielen">${listenSvg(audioOn(x))}</button><div class="mini-progress" aria-hidden="true"><i></i></div></section>`}
+function bottomNav(){return `<nav class="bottom-app-nav" aria-label="App Navigation">${tabNav.filter(([k])=>k!=='klavier').map(([k,n,i])=>`<button type="button" data-act="tab" data-val="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg><span>${k==='concert'?t('Konzerte','Concerts','Concerts','Concerti'):Stage.nav[k]}</span></button>`).join('')}</nav>`}
+function miniBar(){const x=liveSong||'Solace';const rel=releases.find(r=>r[0]===(x==='Magical Moments'?'Timeless':x));return `<section class="mini-player" id="miniPlayer" aria-label="Aktuelle Wiedergabe" hidden><button class="mini-info" type="button" data-listen="${esc(x)}"><img src="https://is1-ssl.mzstatic.com/image/thumb/${rel[3]}/artwork.jpg/316x316bf.webp" alt="" width="42" height="42"><span><strong>${esc(x)}</strong><small>Chantal Largier · ${t("Zum Player","Player","Lecteur","Lettore")}</small></span></button><button type="button" class="play-key" data-audio-play="${esc(x)}" aria-label="${esc(x)} abspielen">${listenSvg(audioOn(x))}</button><button type="button" class="mini-expand" data-listen="${esc(x)}" aria-label="${t('Hörmodus öffnen','Open player','Ouvrir le lecteur','Apri lettore')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 15 7-7 7 7"/></svg></button><div class="mini-progress" aria-hidden="true"><i></i></div></section>`}
 function motionFor(x){
  const scene=x==='Solace'?'surf':x==='Magical Moments'?'night':'warm';
  return `<div class="scene-motion ${scene}" aria-hidden="true"><i></i><i></i><i></i></div>`;
@@ -228,19 +267,28 @@ root.addEventListener('click',e=>{
  }else if(action==='reply'){muteKeys();enableReply();replyBox.showModal()}
 });
 
-function fan(){let b='';if(tab==='klavier')b=pianoRoom();if(tab==='home')b=`<section class="concert-opening" aria-labelledby="home-title"><img onerror="this.hidden=true" class="opening-portrait" src="https://chantallargier.com/images/chantal_1.jpg" alt="Chantal Largier am Flügel" width="600" height="400" fetchpriority="high"><div class="opening-veil" aria-hidden="true"></div><div class="opening-copy"><span class="cla-kicker">${t('Am Flügel','At the piano','Au piano','Al pianoforte')}</span><h1 id="home-title">Chantal <br>Largier</h1><p>${t('Klavier, das nachklingt.','Piano that stays with you.','Le piano en écho.','Il pianoforte che resta con te.')}</p><div class="opening-actions"><div class="opening-play" data-home-audio><button class="play-key" type="button" data-audio-play="Solace" aria-label="Solace abspielen">${listenSvg(audioOn("Solace"))}</button><div><strong>Solace</strong><small>${t("Originalaufnahme","Original recording","Enregistrement original","Registrazione originale")}</small></div><p role="status" data-home-audio-status></p></div><button class="btn curtain-link" data-act="tab" data-val="concert">${t('Tickets kaufen','Buy tickets','Billetterie','Acquista biglietti')}</button></div></div><div class="opening-horizon" aria-hidden="true"></div></section>${Stage.next()}${Stage.options()}<section class="home-film" aria-labelledby="home-film-title"><div class="home-film-intro"><span class="cla-kicker">${t("Im Bild","On film","En images","In video")}</span><h2 id="home-film-title">Carol of the Bells</h2><button class="btn" data-act="tab" data-val="music">${t('Mehr Musik','More music','Plus de musique','Altra musica')}</button></div><figure class="artist-cover" data-wave-panel><iframe data-youtube-wave width="560" height="315" loading="lazy" src="${ytUrl('U9_Kvrkchqw')}" title="Chantal Largier spielt Carol of the Bells" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>${strings()}<figcaption><a href="https://www.youtube.com/watch?v=U9_Kvrkchqw" target="_blank" rel="noopener">${t("Auf YouTube ansehen","Watch on YouTube","Voir sur YouTube","Guarda su YouTube")}</a></figcaption></figure></section>`;if(tab==='music'){
+function fan(){let b='';if(tab==='klavier')b=pianoRoom();if(tab==='home')b=`<section class="concert-opening" aria-labelledby="home-title"><img onerror="this.hidden=true" class="opening-portrait" src="https://chantallargier.com/images/chantal_1.jpg" alt="Chantal Largier am Flügel" width="600" height="400" fetchpriority="high"><div class="opening-veil" aria-hidden="true"></div><div class="opening-copy"><span class="cla-kicker">${t('Am Flügel','At the piano','Au piano','Al pianoforte')}</span><h1 id="home-title">Chantal <br>Largier</h1><p>${t('Klavier, das nachklingt.','Piano that stays with you.','Le piano en écho.','Il pianoforte che resta con te.')}</p><div class="opening-actions"><div class="opening-play" data-home-audio><button class="play-key" type="button" data-audio-play="Solace" aria-label="Solace abspielen">${listenSvg(audioOn("Solace"))}</button><div><strong>Solace</strong><small>${t("Originalaufnahme","Original recording","Enregistrement original","Registrazione originale")}</small></div><p role="status" data-home-audio-status></p></div><button class="btn curtain-link" data-act="tab" data-val="concert">${t('Konzerte entdecken','Find concerts','Les concerts','Scopri i concerti')}</button></div></div><div class="opening-horizon" aria-hidden="true"></div></section>${Stage.next()}<section class="home-film" aria-labelledby="home-film-title"><div class="home-film-intro"><span class="cla-kicker">${t("Im Bild","On film","En images","In video")}</span><h2 id="home-film-title">Carol of the Bells</h2><button class="btn" data-act="tab" data-val="music">${t('Mehr Musik','More music','Plus de musique','Altra musica')}</button></div><figure class="artist-cover" data-wave-panel><iframe data-youtube-wave width="560" height="315" loading="lazy" src="${ytUrl('U9_Kvrkchqw')}" title="Chantal Largier spielt Carol of the Bells" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>${strings()}<figcaption><a href="https://www.youtube.com/watch?v=U9_Kvrkchqw" target="_blank" rel="noopener">${t("Auf YouTube ansehen","Watch on YouTube","Voir sur YouTube","Guarda su YouTube")}</a></figcaption></figure></section>${Stage.options()}`;if(tab==='music'){
 const selected=Object.hasOwn(records,track)?track:'Solace';
 b=`<section class="booking-intro"><h1>${t("Musik für deinen Moment.","Music for your moment.","La musique de ton instant.","Musica per il tuo momento.")}</h1></section><section class="mood-section" aria-labelledby="moodTitle"><h2 id="moodTitle">${t("Dein Moment","Your moment","Ton moment","Il tuo momento")}</h2><div class="moods">${moodList.map(([label,song,icon])=>`<button type="button" class="mood" data-act="mood" data-val="${esc(label)}" aria-pressed="${moodChoice===label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">${icon}</svg><span><span class="mood-name">${esc(label)}</span><span class="mood-track">${esc(song)}</span></span></button>`).join("")}</div></section><div class="music-layout"><div class="music-list" aria-label="Aufnahmen">${Object.entries(records).map(([x,[,info]])=>`<div class="song-row ${x===selected?'is-selected':''}"><button type="button" class="play-key" data-audio-play="${esc(x)}" aria-label="${esc(x)} abspielen">${listenSvg(audioOn(x))}</button><button type="button" class="song-info" data-act="track" data-val="${esc(x)}" aria-pressed="${x===selected}"><strong>${esc(x)}</strong><small>${esc(info)}</small></button></div>`).join('')}</div>${musicRoom(selected)}</div>${library()}`;
 
 }
 
+if(tab==='concert'){
+  const film=(window.ChantalTicket?.card()??'')+'<details class="cs-archive"><summary>'+t('Freie Kostprobe','Free preview','Extrait gratuit','Anteprima gratuita')+' · Carol of the Bells</summary>'+watchFree()+'</details><details class="cs-archive"><summary>'+t('Konzertarchiv','Concert archive','Archives','Archivio')+' · Snowflakes</summary>'+filmCover()+'</details>';
+  b=Stage.page(tab,film);
+}
 if(!b)b=Stage.page(tab);
-if(tab==='concert')b+='<details class="cs-archive"><summary>'+t('Konzertarchiv','Concert archive','Archives','Archivio')+'</summary>'+watchFree()+filmCover()+'</details>';
 return `<div class="fan"><div class="fanbar"><div class="tabs" aria-label="App Navigation">${[...tabNav.map(([k])=>k),'live','studio'].map(k=>`<button class="tab ${tab===k?'active':''}" data-act="tab" data-val="${k}" ${tab===k?'aria-current="page"':''}>${Stage.nav[k]}</button>`).join('')}</div><span class="eyebrow">Chantal Studio</span></div>${b}</div>${miniBar()}${bottomNav()}`}
 function render(top=false){
- Stage.unmount();muteKeys();document.body.classList.add('fanmode');root.innerHTML=fan();
+ Stage.unmount();muteKeys();document.body.classList.add('fanmode');
+ document.body.dataset.view=tab;
+ document.getElementById('pianoShortcut')?.setAttribute('aria-pressed',String(tab==='klavier'));root.innerHTML=fan();
  Stage.connect(tab,switchTab);waves();audioUI();
- if(top)window.scrollTo({top:0,behavior:'instant'})
+ if(top){
+  window.scrollTo({top:0,behavior:'instant'});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    root.querySelector('.fan')?.animate?.([{opacity:0.36,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.15,.7,.2,1)'});
+ }
 }
 function switchTab(v,historyEntry=true){
  if(v==='studio'){location.assign('/chantal/atelier/');return}
@@ -252,6 +300,68 @@ function switchTab(v,historyEntry=true){
 }
 addEventListener('popstate',()=>switchTab(Stage.findView(),false));
 document.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement)listener.pause()},true);
-$('fullBtn').onclick=async()=>{if(window.NativeApp){try{NativeApp.toggleFullscreen();$('fullBtn').textContent=$('fullBtn').textContent==='Vollbild'?'Vollbild verlassen':'Vollbild'}catch{alert('Vollbild ist nicht verfügbar.')}return}try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Vollbild wird von diesem Browser nicht unterstützt.');}catch{alert('Vollbild ist in diesem Browser nicht verfügbar.')}};window.nativeFullState=function(active){$('fullBtn').textContent=active?'Vollbild verlassen':'Vollbild'};document.addEventListener('fullscreenchange',()=>$('fullBtn').textContent=document.fullscreenElement?'Vollbild verlassen':'Vollbild');root.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act,v=el.dataset.val;switch(a){case 'miniMusic':if(liveSong)track=liveSong;chosenRelease=chosenClip=-1;switchTab('music');break;
+$('fullBtn').onclick=async()=>{if(window.NativeApp){try{NativeApp.toggleFullscreen();$('fullBtn').textContent=$('fullBtn').textContent==='Vollbild'?'Vollbild verlassen':'Vollbild'}catch{alert('Vollbild ist nicht verfügbar.')}return}try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Vollbild wird von diesem Browser nicht unterstützt.');}catch{alert('Vollbild ist in diesem Browser nicht verfügbar.')}};window.nativeFullState=function(active){$('fullBtn').textContent=active?'Vollbild verlassen':'Vollbild'};document.addEventListener('fullscreenchange',()=>$('fullBtn').textContent=document.fullscreenElement?'Vollbild verlassen':'Vollbild');root.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act,v=el.dataset.val;switch(a){
 case 'tab':switchTab(v);break;
-case 'mood':{const choice=moodList.find(([label])=>label===v);if(!choice)break;moodChoice=choice[0];track=choice[1];render();Array.from(root.querySelectorAll('[data-act=mood]')).find(el=>el.dataset.val===v)?.focus({preventScroll:true});break;}case 'release':{const i=Number(v);if(!Number.isInteger(i)||!releases[i])break;listener.pause();chosenRelease=chosenRelease===i?-1:i;releaseSource='apple';chosenClip=-1;showLibrary('releaseTitle');break;}case 'releaseSource':if(chosenRelease===1&&(v==='apple'||v==='spotify')){releaseSource=v;showLibrary('releaseTitle')}break;case 'clip':{const i=Number(v);if(!Number.isInteger(i)||!clips[i])break;listener.pause();chosenClip=chosenClip===i?-1:i;chosenRelease=-1;showLibrary('clipName');break;}case 'track':moodChoice='';if(!Object.hasOwn(records,v))break;track=v;render();Array.from(root.querySelectorAll('[data-act=track]')).find(el=>el.dataset.val===v)?.focus({preventScroll:true});break;}});render()})();
+case 'mood':{const choice=moodList.find(([label])=>label===v);if(!choice)break;moodChoice=choice[0];track=choice[1];chosenRelease=chosenClip=-1;render();
+ Array.from(root.querySelectorAll('[data-act=mood]')).find(el=>el.dataset.val===v)?.focus({preventScroll:true});
+ if(!audioOn(track))playSong(track);
+ openRoom(track);break;}case 'release':{const i=Number(v);if(!Number.isInteger(i)||!releases[i])break;listener.pause();chosenRelease=chosenRelease===i?-1:i;releaseSource='apple';chosenClip=-1;showLibrary('releaseTitle');break;}case 'releaseSource':if(chosenRelease===1&&(v==='apple'||v==='spotify')){releaseSource=v;showLibrary('releaseTitle')}break;case 'clip':{const i=Number(v);if(!Number.isInteger(i)||!clips[i])break;listener.pause();chosenClip=chosenClip===i?-1:i;chosenRelease=-1;showLibrary('clipName');break;}case 'track':moodChoice='';if(!Object.hasOwn(records,v))break;track=v;render();Array.from(root.querySelectorAll('[data-act=track]')).find(el=>el.dataset.val===v)?.focus({preventScroll:true});break;}});
+/* Private editing still lives in the authenticated atelier. This sheet only previews. */
+const studioPanel=document.createElement('dialog');
+studioPanel.className='studio-sheet';
+studioPanel.setAttribute('aria-labelledby','studioTitle');
+const personal=t('Für Chantal','For Chantal','Pour Chantal','Per Chantal');
+const priceHint=t('Nur in diesem Tab. Keine Abbuchung.','This tab only. No charge.','Dans cet onglet seulement. Sans débit.','Solo in questa scheda. Nessun addebito.');
+const closeText=t('Schliessen','Close','Fermer','Chiudi');
+studioPanel.innerHTML=`<div class="studio-sheet-art"><div class="studio-mark">Chantal Studio</div><h2 id="studioTitle">${personal}</h2><button class="studio-x" type="button" data-sheet="close" aria-label="${closeText}">×</button></div>
+<div class="studio-sheet-content">
+<form id="preview-price">
+  <label for="priceValue">${t('Konzertfilm · Probepreis in CHF','Concert film · Test price in CHF','Film du concert · Prix test en CHF','Film del concerto · Prezzo di prova in CHF')}</label>
+  <div class="studio-amount"><input id="priceValue" type="text" inputmode="decimal" maxlength="7" required aria-describedby="priceNote">
+  <button class="cs-button cs-gold" type="submit">${t('Ticket testen','Try ticket','Tester le billet','Prova biglietto')}</button></div>
+  <p id="priceNote" role="status">${priceHint}</p>
+</form>
+<div class="studio-menu">
+  <button type="button" data-sheet="invite">${t('Einladung teilen','Share an invitation','Partager une invitation','Condividi invito')}</button>
+  <button type="button" data-sheet="feedback">${t('Rückmeldung an Sepp','Feedback for Sepp','Un avis pour Sepp','Un commento per Sepp')}</button>
+  <button type="button" data-sheet="install">${t('App installieren','Install app','Installer l’application','Installa app')}</button>
+  <a href="/chantal/atelier/">${t('Angebote verwalten','Manage offers','Gérer les offres','Gestisci offerte')}</a>
+</div></div>`;
+document.body.append(studioPanel);
+$('cs-head').insertAdjacentHTML('beforeend',`<button type="button" id="pianoShortcut" aria-label="${Stage.nav.klavier}" title="${Stage.nav.klavier}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">${tabNav.find(([k])=>k==='klavier')[2]}</svg></button><button type="button" class="for-artist" aria-haspopup="dialog">${personal}</button>`);
+$('pianoShortcut').onclick=()=>switchTab('klavier');
+$('cs-head').querySelector('.for-artist').onclick=()=>{
+ muteKeys();
+ $('priceValue').value=window.ChantalTicket.getPrice();
+ $('priceNote').textContent=priceHint;
+ $('priceValue').removeAttribute('aria-invalid');
+ studioPanel.querySelector('[data-sheet=install]').hidden=$('installBtn').hidden;
+ studioPanel.showModal();
+};
+$('preview-price').onsubmit=e=>{
+ e.preventDefault();
+ if(!window.ChantalTicket.setPrice($('priceValue').value)){
+  $('priceNote').textContent=t('Betrag von 0.01 bis 9999.99 eingeben.','Enter 0.01 to 9999.99.','Saisis de 0,01 à 9999,99.','Inserisci da 0,01 a 9999,99.');
+  $('priceValue').setAttribute('aria-invalid','true');$('priceValue').focus();return;
+ }
+ studioPanel.close();
+ switchTab('concert');
+ const trigger=root.querySelector('.ct-launch');
+ trigger?.scrollIntoView({block:'center',behavior:'instant'});
+ trigger?.focus({preventScroll:true});trigger?.click();
+};
+studioPanel.addEventListener('click',e=>{
+ const c=e.target.closest('[data-sheet]')?.dataset.sheet;
+ if(!c)return;
+ studioPanel.close();
+ if(c==='invite')switchTab('invite');
+ if(c==='install')$('installBtn').click();
+ if(c==='feedback'){enableReply();replyBox.showModal()}
+});
+document.addEventListener('chantal-touched',()=>{
+ listener.pause();chosenRelease=-1;chosenClip=clips.findIndex(([title])=>title==='Touched');
+ switchTab('music');
+ const video=$('clipName');video?.focus({preventScroll:true});$('clipPanel')?.scrollIntoView({block:'center',behavior:'instant'});
+});
+
+render()})();

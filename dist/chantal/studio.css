@@ -1,0 +1,253 @@
+/* Chantal Studio · portrait, concert and listening views */
+:root{--velvet:#0e1212;--champagne:#e7cca0;--pearl:#fbf4e7;--glass-line:1px solid #e8d9b928;--nav-h:60px;--mini-h:65px;--foot:env(safe-area-inset-bottom,0px)}
+body.fanmode{color-scheme:dark;background:var(--velvet);color:var(--pearl);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+html{scroll-padding-top:85px;scroll-padding-bottom:165px}
+body.fanmode>header{background:#101616f5;border-bottom:var(--glass-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);flex-wrap:nowrap}
+.fanmode button,.fanmode .cs-button,.fanmode a,.studio-amount input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fanmode button{cursor:pointer}
+.fanmode button:disabled{cursor:default}
+body.fanmode>header .wordmark{font-family:var(--serif);font-weight:400;color:#f8f2e7}
+body.fanmode>header .wordmark>span:last-child{color:#d8b27f!important}
+body.fanmode>header #subtitle{color:#e1dbd0}
+#pianoShortcut,.for-artist,.studio-menu>*,.studio-x{color:inherit;border:var(--glass-line);background:#ffffff08;min-height:44px;padding:8px 14px;font:500 .92rem/1.26 Arial,sans-serif;border-radius:4px}
+#pianoShortcut{display:none;place-items:center;padding:0;width:42px}
+#pianoShortcut[aria-pressed=true]{background:#e5cda4;color:#142223}
+.for-artist{background:linear-gradient(125deg,#2c3231 0%,#1b2120 100%);color:var(--pearl);border-color:#e4c89849}
+body.fanmode .concert-opening{background:#101919;border:var(--glass-line);border-radius:6px;box-shadow:0 12px 45px #0002}
+.opening-copy h1{font-family:var(--serif);font-weight:400;color:#fff9ef;letter-spacing:-.055em}
+.opening-copy>p{font-weight:400;color:#f5eee4;letter-spacing:.005em}
+.cla-kicker,.studio-mark{color:var(--champagne);letter-spacing:.18em;font:500 .78rem/1.2 Arial,sans-serif;text-transform:uppercase}
+.fanmode .concert-opening .opening-actions .curtain-link{color:#fff6e8!important;background:linear-gradient(120deg,#1d2827e3,#222b26c9);border:1px solid #e5cc984c;font-weight:500;box-shadow:0 3px 22px #0002}
+.opening-actions .opening-play .play-key,.listen-dialog .music-room .play-key{background:linear-gradient(120deg,#fff8eb,#e5ceaa);color:#18211c;box-shadow:0 0 0 4px #f4deb217,0 6px 21px #0004}
+.opening-horizon{background:radial-gradient(ellipse at 18% 100%,#b3845642,transparent 58%)}
+.opening-play .play-key svg,.mini-player button.play-key svg{width:44%;height:44%}
+.opening-play [role=status]:empty{display:none}
+.opening-play [role=status]:not(:empty){top:auto;bottom:calc(100% + 6px);position:absolute;padding:4px;background:#0a0c0dd9}
+body.fanmode .cs-next:not(.cs-sky){background:linear-gradient(120deg,#212825,#1b2120);border:var(--glass-line);border-radius:5px}
+.cs-next img,.cs-events img{background:#1e2523}
+.home-film,.cs-events article{background:#19201f;border:var(--glass-line);border-radius:5px}
+.cs-events article>img{object-position:center 47%}
+.fanmode .cs-inside h2,.home-film h2{color:#fff6e7;letter-spacing:-.037em}
+.fanmode .cs-inside .cs-sale a{width:auto;font-weight:500}
+.fanmode .cs-inside .cs-sale small{text-align:left;color:#c4c6bf;font-size:.81rem}
+.fanmode .cs-inside time{color:#efe2ca!important;font-weight:500}
+.fanmode .cs-archive{margin:12px auto;border:var(--glass-line);border-radius:4px;background:#19201f;padding-inline:16px}
+.cs-archive summary{color:#e5e3d8;font-weight:400}
+body.fanmode .music-room{border-radius:6px}
+.fanmode .music-room .listen-btn{border:1px solid #fff4d064;background:#0d1414a6;color:#ffefcf;border-radius:4px;font-weight:400}
+.fanmode .music-room .play-key{background:#eddfc2;color:#151c18;border:0}
+.fanmode .song-row button{color:var(--pearl)}
+.fanmode .song-row{border:var(--glass-line);border-radius:3px;background:linear-gradient(120deg,#1e2623,#18201e)}
+.fanmode .song-row.is-selected{background:linear-gradient(120deg,#293b33,#25312e);border-color:#e7ce953e}
+.fanmode .song-info strong{font:500 1rem/1.35 Arial,sans-serif}
+.fanmode .song-info small{color:#d8d9d4;font-size:.84rem;line-height:1.5}
+.fanmode .moods .mood{border-radius:5px;min-width:0}
+.fanmode .moods .mood[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e6ce9d,0 0 18px #edd3991a}
+.fanmode .song-row .play-key[data-play-state=pause]{background:#f6e2bf;color:#141e19}
+.mini-player{background:linear-gradient(124deg,#1d2825f7,#232a26fc);border-color:#af9e7644;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);grid-template-columns:minmax(0,1fr) 44px 42px;gap:0 5px}
+.mini-expand{background:none;color:#ebdfc9;display:grid;place-items:center;height:44px;border:0}
+.mini-player .mini-info{min-width:0}
+.mini-player .mini-info img{flex:none}
+.mini-player .mini-info span{line-height:1.15}
+.mini-player .mini-info small{line-height:1.3;margin-top:3px}
+.mini-player .mini-info strong{font:500 1rem/1.18 Arial,sans-serif}
+.mini-player .mini-progress{background:#e7d6a418}
+.mini-player .mini-progress i{box-shadow:0 0 8px #f2c48777;background:#f5dea6}
+.listen-dialog[open]{margin:0;width:100%;height:100%;height:100dvh;border:0;max-height:none;max-width:none;position:fixed;inset:0;overscroll-behavior:contain}
+body.fanmode .listen-dialog .music-room{border-radius:0}
+.listen-dialog .music-controls{gap:12px}
+.listen-dialog .jump-time{width:46px;height:46px;position:relative;display:grid;place-items:center;border:1px solid #fff2d88a;border-radius:50%;background:#0002;color:#fff8e6;font-size:.75rem;font-variant-numeric:tabular-nums}
+.jump-time span{padding-top:2px}
+.jump-time svg{position:absolute;width:72%;height:72%;left:14%;top:14%}
+.jump-time:disabled{opacity:.55}
+.listen-dialog .music-seek{cursor:pointer;min-height:36px;width:100%;accent-color:#e6c994}
+.listen-dialog .music-times{margin-top:-2px;letter-spacing:.045em;font-size:.88rem;font-variant-numeric:tabular-nums}
+.listen-dialog .audio-error:empty{display:none}
+.listen-dialog .music-room h2{line-height:1.02;overflow-wrap:anywhere}
+.listen-dialog .listen-close{top:max(14px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));background:#0d141698;border-color:#fff8e746}
+.listen-dialog [data-scene=stars]::before,.music-layout .music-room[data-scene=stars]::before{background:radial-gradient(ellipse at 62% 51%,#36516f60 0%,transparent 70%),radial-gradient(ellipse at 30% 14%,#3b3e6999,transparent 57%),linear-gradient(158deg,#11152d,#1e2b43 50%,#070d1d)}
+.listen-dialog .starscape i{box-shadow:0 0 7px #fbf3ffb3}
+.listen-dialog .scene-motion{z-index:0}
+.listen-dialog .scene-motion.night{mix-blend-mode:screen;opacity:.73}
+.listen-dialog .scene-motion.surf{mask-image:linear-gradient(0deg,#000 0%,#000 11%,transparent 33%);mix-blend-mode:screen}
+.listen-dialog .listen-inner{z-index:1}
+.studio-sheet{position:fixed;width:min(93vw,460px);max-width:100%;max-height:92dvh;background:#151d1b;border:1px solid #d6bc8e70;box-shadow:0 20px 70px #0008;color:var(--pearl);padding:0;overflow:auto;overscroll-behavior:contain;border-radius:11px}
+.studio-sheet::backdrop{background:#060809c9;backdrop-filter:blur(6px)}
+.studio-sheet-art{position:relative;background:linear-gradient(0deg,#151d1b,transparent 88%),linear-gradient(90deg,#0d181bd1,transparent 84%),url(https://chantallargier.com/images/private-concerts-2.png) center 36%/cover;display:flex;flex-direction:column;justify-content:end;min-height:clamp(115px,23svh,200px);padding:22px 22px 8px}
+.studio-sheet-art h2{font:400 clamp(2.15rem,9vw,3rem)/1.12 var(--serif);color:var(--pearl);letter-spacing:-.045em;margin:8px 0}
+.studio-x{position:absolute;top:12px;right:12px;background:#101917a9;border-radius:50%;font:400 1.65rem/1 Arial;width:44px;padding:0}
+.studio-sheet-content{padding:10px 22px 20px}
+.studio-amount{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.22fr);gap:8px;margin:9px 0}
+.studio-amount input{border:1px solid #d1bd9361;border-radius:4px;background:#0d1411;padding:8px 10px;color:var(--pearl);font-size:1.13rem;min-width:0}
+.studio-sheet .cs-button{padding:8px;line-height:1.15}
+.studio-menu{display:grid;margin-top:16px}
+.studio-menu>*{border:0;border-top:var(--glass-line);background:none;border-radius:0;padding:13px 0;text-align:left;display:flex;align-items:center;justify-content:space-between;text-decoration:none}
+.studio-menu>*[hidden]{display:none}
+.studio-menu>*::after{content:'';width:7px;height:7px;transform:rotate(45deg);border:solid var(--champagne);border-width:1px 1px 0 0;margin-right:5px}
+#priceNote{color:#dbc9a6;margin:4px 0;font-size:.87rem}
+#preview-price label{font-size:.93rem}
+body:has(.studio-sheet[open]){overflow:hidden}
+@media(min-width:1101px){
+ body.fanmode>header .for-artist{display:block}
+ body.fanmode .fanbar .tabs button{padding-inline:13px}
+ body.fanmode .fanbar .tabs{gap:7px}
+ body.fanmode .concert-opening{min-height:clamp(500px,calc(100svh - 230px),780px)}
+ .opening-veil{background:linear-gradient(90deg,#0a1215ef 0,#12191ad4 21%,#1515145c 45%,transparent 72%),linear-gradient(0deg,#0d13158c,transparent 48%)}
+ .opening-copy h1{line-height:.89}
+ .opening-copy h1 br+*{color:#e5cfab}
+}
+@media(max-width:1100px){
+ #pianoShortcut{display:grid}
+ body.fanmode.has-mini{padding-bottom:calc(var(--nav-h) + var(--mini-h) + var(--foot) + 10px)}
+ body.fanmode #cs-footer{padding:16px 14px 28px;gap:10px 22px}
+ body.fanmode .bottom-app-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:calc(var(--nav-h) + var(--foot));min-height:0;padding:0 7px var(--foot);background:#151c1bf7;border-top:var(--glass-line)}
+ body.fanmode .bottom-app-nav button{min-width:0;min-height:0;gap:4px;font-size:clamp(.72rem,3.2vw,.86rem);line-height:1.15;position:relative;font-weight:400}
+ body.fanmode .bottom-app-nav button[aria-current=page]{color:#ffe1ad}
+ .bottom-app-nav button[aria-current=page]:before{content:'';position:absolute;top:0;width:31px;height:1px;background:#f7ce8c;box-shadow:0 1px 11px #ffd4838a}
+ .mini-player{height:var(--mini-h);bottom:calc(var(--nav-h) + var(--foot));padding:0 8px;box-shadow:0 -4px 18px #0001}
+ .mini-player .mini-progress{position:absolute;inset:auto 0 0;margin:0}
+ .mini-player .mini-info{height:100%;min-height:0}
+ .mini-player .mini-info img{width:calc(var(--mini-h) - 16px);height:calc(var(--mini-h) - 16px)}
+ .mini-player .play-key{width:42px;height:42px}
+}
+@media(max-width:740px){
+ :root{--head-h:64px;--gutter:clamp(12px,4.4vw,25px)}
+ body.fanmode>header{height:calc(var(--head-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--gutter) 0;min-height:0;gap:4px;position:relative;top:auto;background:#111716}
+ body.fanmode>header #subtitle{display:block;color:#d0d5cb;letter-spacing:.1em;line-height:1.3;font-size:clamp(.52rem,2.1vw,.68rem);margin-top:5px}
+ body.fanmode>header .wordmark{font-size:clamp(1.38rem,5.9vw,1.93rem);letter-spacing:-.04em}
+ body.fanmode>header .header-controls{min-width:0;flex:0 0 auto;gap:4px}
+ body.fanmode>header #installBtn,#cs-head .cs-header-link{display:none!important}
+ #cs-head{gap:4px}
+ #cs-head select{width:44px;background:transparent;font-size:.81rem;min-height:42px;border:0;text-align:center;padding:0 2px;color:#d8d8ca;appearance:none}
+ #pianoShortcut{width:40px;border:0;background:transparent;color:var(--champagne)}
+ #pianoShortcut[aria-pressed=true]{color:#fffce6;background:#484539}
+ .for-artist{font-size:clamp(.77rem,3.3vw,.93rem);padding:6px 10px;min-height:42px;white-space:nowrap;letter-spacing:-.01em}
+ body.fanmode .fan{padding:12px var(--gutter) 10px}
+ body.fanmode .concert-opening{min-height:clamp(365px,calc(100svh - var(--nav-h) - var(--mini-h) - var(--head-h) - var(--foot) - env(safe-area-inset-top) - 25px),790px);display:flex;align-items:end}
+ .concert-opening .opening-portrait{object-position:53% center}
+ .concert-opening .opening-veil{background:linear-gradient(0deg,#0b1417fa 0%,#101918ec 13%,#0d14157a 34%,transparent 55%)}
+ .opening-copy{width:100%;padding:20px clamp(15px,5vw,36px) clamp(20px,3.8svh,34px)}
+ .opening-copy .cla-kicker{font-size:clamp(.65rem,2.9vw,.86rem);letter-spacing:.19em}
+ .opening-copy h1{font-size:clamp(2rem,11.3vw,5.2rem);line-height:1.06;letter-spacing:-.05em;margin:8px 0 6px;max-width:none;text-wrap:unset}
+ .opening-copy h1 br{display:none}
+ .opening-copy>p{font-size:clamp(.96rem,3.85vw,1.2rem);color:#e5e5de}
+ .opening-actions{display:flex;flex-wrap:nowrap;justify-content:space-between;margin-top:clamp(14px,2.1svh,22px);gap:7px;max-width:392px}
+ .opening-play{gap:10px}
+ .opening-play .play-key{width:clamp(42px,11.6vw,52px);height:clamp(42px,11.6vw,52px);flex:none}
+ .opening-play strong{font:500 clamp(.88rem,3.6vw,1rem)/1.4 Arial,sans-serif}
+ .opening-play small{font-size:clamp(.67rem,2.8vw,.9rem);color:#d8d9d4;line-height:1.4}
+ .fanmode .concert-opening .opening-actions .curtain-link{min-height:46px;font-size:clamp(.76rem,3.13vw,1rem);padding:7px 10px;line-height:1.2;flex:0 1 auto}
+ body.fanmode .cs-next:not(.cs-sky){display:grid;grid-template-columns:clamp(49px,15vw,80px) 1fr auto;gap:10px;padding:10px;margin:17px 0 22px;align-items:center}
+ .cs-next:not(.cs-sky) img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+ .cs-next:not(.cs-sky) .cs-over{display:none}
+ body.fanmode .cs-next:not(.cs-sky) h2{font:500 1rem/1.2 Arial,sans-serif;letter-spacing:0}
+ body.fanmode .cs-next:not(.cs-sky) p{font-size:.84rem;line-height:1.31;color:#cbd2c8;margin-bottom:0}
+ body.fanmode .cs-next:not(.cs-sky) .cs-button{width:auto;font-size:.85rem;padding:5px 10px;min-height:44px;font-weight:500;line-height:1.1}
+ .home-film{grid-template-columns:1fr;padding:16px;margin:20px 0;gap:10px}
+ .home-film .home-film-intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+ .home-film .cla-kicker{flex-basis:100%}
+ .home-film h2{margin:0 0 5px;font-size:clamp(1.75rem,8vw,2.6rem)}
+ body.fanmode .cs-events article>img{height:auto;aspect-ratio:1.7;object-fit:cover}
+ body.fanmode .cs-events .cs-inside{padding:15px 16px 17px}
+ .fanmode .cs-inside h2{font-size:2rem;margin:8px 0 4px}
+ .fanmode .cs-inside p{margin:4px 0}
+ .cs-sale small{font-size:.75rem}
+ body.fanmode .cs-line h1,.booking-intro h1,.fanmode .cs-enquiry h1{font:400 clamp(2.15rem,9.3vw,3.75rem)/1.02 var(--serif);letter-spacing:-.043em;color:#fcf5e9}
+ .booking-intro h1{max-width:17ch;margin:5px 0 22px}
+ .mood-section{margin:0 0 22px}
+ .mood-section h2{font:400 clamp(1.54rem,5.8vw,2.05rem)/1.15 var(--serif);margin-bottom:12px}
+ .music-list{gap:7px}
+ .moods .mood{padding:10px 8px;gap:8px;min-height:clamp(96px,25vw,124px)}
+ .moods .mood-name{font:400 clamp(.85rem,3.65vw,1.29rem)/1.12 var(--serif);letter-spacing:-.025em}
+ .moods .mood-track{font-size:clamp(.66rem,2.8vw,.89rem);line-height:1.2;color:#f0ede7}
+ .listen-dialog .music-room{align-content:end;padding:76px 6.4vw max(23px,calc(var(--foot) + 10px))}
+ .listen-dialog .music-room[data-scene=solace]::before{background:linear-gradient(0deg,#101918 0%,#152020bd 22%,#16161642 43%,transparent 64%),url(https://chantallargier.com/images/chantallargier.jpeg) 61% 40%/cover}
+ .listen-dialog .music-room h2{font-size:clamp(2.26rem,10.4vw,4.3rem);margin:7px 0 16px}
+ .listen-dialog .eyebrow{font-size:clamp(.64rem,2.83vw,.8rem);letter-spacing:.135em}
+ .listen-dialog .music-controls{gap:11px;margin-bottom:6px}
+ .listen-dialog .music-controls .play-key{width:54px;height:54px}
+ .listen-dialog .music-room .listen-inner{width:min(100%,510px);margin:0 auto}
+ .listen-dialog .listen-close{font-size:.83rem;padding:8px 14px}
+ .listen-dialog .music-room .music-seek{margin:0;min-height:31px}
+ .fanmode .cs-form .booking-type{text-align:left}
+ body:has(.cs-form :is(input,textarea):focus) :is(.bottom-app-nav,.mini-player){visibility:hidden}
+}
+@media(max-width:370px){
+ :root{--nav-h:53px;--mini-h:57px;--head-h:62px;--gutter:12px}
+ body.fanmode>header #subtitle{letter-spacing:.07em;font-size:.49rem}
+ .for-artist{padding:6px 7px;font-size:.74rem}
+ #pianoShortcut{width:32px}
+ #cs-head{gap:3px}
+ #cs-head select{width:29px;font-size:.76rem}
+ .opening-copy{padding:17px 14px 21px}
+ .opening-actions{gap:5px}
+ .opening-play{gap:8px}
+ .opening-play .play-key{width:41px;height:41px}
+ .opening-play small{font-size:.62rem}
+ .fanmode .concert-opening .opening-actions .curtain-link{font-size:.72rem;padding:6px 7px}
+ .mini-player{grid-template-columns:minmax(0,1fr) 40px 32px;padding:0 6px;column-gap:4px}
+ .mini-player .mini-info{gap:8px}
+ .mini-player .mini-info strong{font-size:.9rem}
+ .mini-player .mini-info small{font-size:.71rem}
+ .mini-player .play-key{width:39px;height:39px}
+ .mini-player .mini-info img{width:38px;height:38px}
+ body.fanmode .cs-next:not(.cs-sky){padding:8px;gap:7px}
+ .moods .mood{padding-inline:6px;min-height:90px}
+ .moods .mood-name{font-size:.81rem}
+ .moods .mood-track{font-size:.6rem}
+}
+@media(max-height:520px) and (max-width:1100px){
+ :root{--head-h:54px;--nav-h:50px;--mini-h:0px}
+ body.fanmode .mini-player{display:none}
+ body.fanmode>header{position:relative;min-height:52px}
+ body.fanmode .concert-opening{min-height:325px}
+ .listen-dialog .music-room{padding-block:58px 15px}
+ .listen-dialog .music-room h2{font-size:2.1rem;margin:5px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .studio-sheet[open]{animation:room-in .35s ease-out both}
+ .concert-opening .opening-portrait{animation:linger 8s cubic-bezier(.15,.55,.3,1) both}
+ .concert-opening .opening-copy{animation:invitation-in 1.1s cubic-bezier(.2,.7,.25,1) both}
+ .concert-opening .opening-play.is-playing .play-key{animation:resonance 3.8s ease-in-out infinite}
+ .listen-dialog[open] .music-room[data-scene=solace]::before,.listen-dialog[open] .music-room[data-scene=trust]::before{animation:linger 19s ease-in-out infinite alternate}
+ .listen-dialog[open] .listen-inner{animation:invitation-in .6s ease both}
+ .jump-time:active,.mini-player .play-key:active{transform:scale(.91)}
+ .for-artist,.moods .mood,.cs-button,.curtain-link{transition:filter .25s,border-color .25s,box-shadow .3s ease}
+ .for-artist:hover,.curtain-link:hover,.moods .mood:hover{border-color:#ffe6b7a3;filter:brightness(1.13)}
+}
+@keyframes linger{from{transform:scale(1.04)}to{transform:scale(1)}}
+@keyframes invitation-in{from{opacity:.15;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes resonance{0%,100%{box-shadow:0 0 0 1px #ffde9e25,0 0 16px #f4d0a623}50%{box-shadow:0 0 0 9px #ffde9e00,0 0 18px #f4d0a670}}
+/* Keep the masthead and the player's transport controls on a single line. */
+@media(max-width:740px){
+ body.fanmode>header #subtitle{white-space:nowrap;letter-spacing:.065em;font-weight:500;font-size:clamp(.48rem,2.1vw,.64rem)}
+ body.fanmode>header>div:first-child{min-width:0}
+ body.fanmode>header .header-controls{gap:0}
+ body.fanmode .cs-next .show-city{display:none}
+ body.fanmode .listen-dialog .music-controls{flex-wrap:nowrap}
+ .opening-copy h1{font-size:clamp(2rem,12.05vw,5.25rem)}
+ .opening-actions .opening-play>div{min-width:0}
+ .opening-play small{overflow-wrap:anywhere}
+ .concert-opening .opening-veil{background:linear-gradient(0deg,#0c1415 0%,#101817e6 19%,#0d14155e 42%,transparent 55%)}
+ body.fanmode .cs-inside p{font-size:.94rem}
+ .fanmode .cs-inside .cs-sale{padding-top:10px}
+ .fanmode .mini-player .mini-info img{background:#272722}
+}
+@media(min-width:741px) and (max-width:900px){
+ body.fanmode>header{gap:8px;padding-inline:16px}
+ body.fanmode>header #subtitle{font-size:.54rem;letter-spacing:.06em}
+ body.fanmode>header .header-controls,#cs-head{gap:6px}
+ body.fanmode>header #fullBtn{display:none}
+}
+@media(max-width:380px){
+ body.fanmode>header #subtitle{font-size:.47rem;letter-spacing:.05em}
+ body.fanmode .fan .cs-line:has(+.cs-events) .cs-button{display:none}
+ body.fanmode .fan .cs-line:has(+.cs-events) .cs-over{font-size:.67rem}
+ body.fanmode .opening-actions .opening-play{gap:6px}
+ body.fanmode .opening-actions .curtain-link{padding-inline:6px}
+ .ct-sheet .ct-art .ct-label{font-size:.57rem;letter-spacing:.09em}
+ .ct-sheet .ct-art .ct-sub{font-size:.68rem}
+}
+@media(max-width:330px){body.fanmode>header #subtitle{letter-spacing:.035em;font-size:.44rem}}
+@media(min-width:1101px){body.fanmode #cs-footer{padding-bottom:32px}}
+.listen-dialog .music-room .audio-error a{color:inherit;text-underline-offset:3px}

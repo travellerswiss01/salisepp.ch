@@ -29,19 +29,20 @@ const shop=s=>external(s.href,sale(s)?t('Tickets bei ','Tickets at ','Billets su
 const desc={planet:t('Klavier und mobiles Planetarium','Piano and mobile planetarium','Piano et planétarium mobile','Pianoforte e planetario mobile'),cello:t('Mit Florian Rohn am Cello','With Florian Rohn on cello','Avec Florian Rohn au violoncelle','Con Florian Rohn al violoncello'),basel:'Spalenberg 12 · CHF 35 / 45'};
 const topTitle=t('Jetzt im Vorverkauf','Tickets on sale','Billets en vente','Prevendita aperta');
 function next(){
- const s=upcoming()[0];return s?`<section class="cs-next"><img src="${esc(s.photo)}" alt=""><div><span class="cs-over">${sale(s)?topTitle:nav.concert}</span><h2>${s.title}</h2><p>${timed(s)} · ${s.place}</p></div>${shop(s)}</section>`:'';
+ const s=upcoming()[0];
+ return s?`<section class="cs-next"><img src="${esc(s.photo)}" alt=""><div><span class="cs-over">${sale(s)?topTitle:nav.concert}</span><h2>${s.title}</h2><p>${timed(s)}<span class="show-city"> · ${s.place.split(' · ').pop()}</span></p></div>${btn('concert',t('Konzerte','Concerts','Concerts','Concerti'))}</section>`:'';
 }
 const accessLabel=t('360° erleben','Explore 360°','Découvrir la 360°','Scopri il 360°');
 function options(){
  return `<section class="cs-rows"><div><span class="cs-over">${liveHeading}</span><h2>360° & VIP</h2>${btn('live',accessLabel)}</div><div><span class="cs-over">Chantal Largier</span><h2>${t('Für dich','For you','Pour toi','Per te')}</h2>${btn('invite',t('Einladung öffnen','Open invitation','Ouvrir l’invitation','Apri invito'))}</div><div><span class="cs-over">Chantal Studio</span><h2>${studio}</h2><a class="cs-button" href="/chantal/atelier/">${t('Anmelden','Sign in','Connexion','Accedi')}</a></div></section>`
 }
-function concerts(){
+function concerts(film){
  const list=upcoming();
- const intro=t('Saaltickets','In-person tickets','Billets en salle','Biglietti in sala');
+ const intro=t('Konzerte vor Ort','In concert','En concert','Dal vivo');
  return `<section class="cs-section"><div class="cs-line"><div><span class="cs-over">${t('Vor Ort · Schweizer Zeit','In person · Swiss time','En salle · Heure suisse','In sala · Ora svizzera')}</span><h1>${intro}</h1></div>${btn('live','360° & VIP')}</div>
  <div class="cs-events">${list.map(s=>`<article><img src="${esc(s.photo)}" alt=""><div class="cs-inside"><time datetime="${s.date}">${timed(s)}</time><h2>${s.title}</h2><p>${s.place}<br>${desc[s.kind]}</p><div class="cs-sale">${shop(s)}<small>${sale(s)?'TWINT · Visa · Mastercard':t('Vorverkauf beendet','Presale closed','Prévente terminée','Prevendita terminata')}</small></div></div></article>`).join('')||`<p>${t('Neue Termine folgen.','New dates coming soon.','Dates à venir.','Nuove date in arrivo.')}</p>`}</div>
  <p class="cs-muted">${t('Preis, Plätze und Zahlung siehst du im jeweiligen Ticketshop. Das Saalticket enthält keinen digitalen Zugang.','See each box office for prices, seats and payment. Venue tickets do not include online access.','Prix, places et paiement auprès de chaque billetterie. Le billet en salle ne comprend pas l’accès en ligne.','Prezzi, posti e pagamento in biglietteria. Il biglietto in sala non include l’accesso online.')}</p></section>
- <div class="cs-next cs-sky"><div><span class="cs-over">${liveHeading}</span><h2>${t('Eine andere Perspektive','Another perspective','Une autre perspective','Un’altra prospettiva')}</h2><p>${t('Interesse an 360°, einer Aufzeichnung oder einem VIP-Erlebnis?','Interested in 360°, a replay or VIP?','Intéressé par la 360°, un replay ou une expérience VIP ?','Ti interessa il 360°, il replay o un’esperienza VIP?')}</p></div>${btn('live','360° & VIP')}</div>`
+ ${film}<div class="cs-next cs-sky"><div><span class="cs-over">${liveHeading}</span><h2>${t('Eine andere Perspektive','Another perspective','Une autre perspective','Un’altra prospettiva')}</h2><p>${t('Interesse an 360°, einer Aufzeichnung oder einem VIP-Erlebnis?','Interested in 360°, a replay or VIP?','Intéressé par la 360°, un replay ou une expérience VIP ?','Ti interessa il 360°, il replay o un’esperienza VIP?')}</p></div>${btn('live','360° & VIP')}</div>`
 }
 const types={
  live:[t('360° live','360° live','Direct à 360°','Diretta a 360°'),t('Den Blick im Konzert selbst lenken.','Choose your own viewing angle.','Choisis ton angle de vue.','Scegli il tuo punto di vista.')],
@@ -117,44 +118,117 @@ function invitation(){
 async function clip(txt,out){
  try{await navigator.clipboard.writeText(txt);out.textContent=okCopy}catch{const a=document.createElement('textarea');a.readOnly=true;a.value=txt;a.setAttribute('aria-label',copy);out.replaceChildren(a);a.focus();a.select()}
 }
-const bookingTypes=[t('Privatkonzert','Private concert','Concert privé','Concerto privato'),t('Komposition','Composition','Composition','Composizione'),t('Veranstaltung','Event','Événement','Evento'),...Object.values(types).map(v=>v[0])];
+const bookingTypes=[
+ t('Privatkonzert','Private concert','Concert privé','Concerto privato'),
+ t('Individuelle Komposition','Original composition','Composition sur mesure','Composizione su misura'),
+ t('Veranstaltung','Event','Événement','Evento'),
+ ...Object.values(types).map(v=>v[0])
+];
+const bookingNotes=[
+ t('Klaviermusik in deinem Wohnzimmer','Piano music in your living room','Un piano dans ton salon','Pianoforte nel tuo salotto'),
+ t('Ein Musikstück für einen besonderen Anlass','A piece for a special occasion','Une œuvre pour une occasion spéciale','Un brano per un’occasione speciale'),
+ t('Klaviermusik für deinen Anlass','Live piano at your event','Du piano pour ton événement','Pianoforte per il tuo evento'),
+ ...Object.values(types).map(v=>v[1])
+];
+const dayPrompts=[
+ t('Wähle ein Datum für dein Privatkonzert.','Choose a date for your private concert.','Choisis une date pour ton concert privé.','Scegli una data per il tuo concerto privato.'),
+ t('Wann soll dein Stück fertig sein?','When would you like the piece to be ready?','Pour quand souhaites-tu recevoir le morceau ?','Quando vorresti ricevere il brano?'),
+ t('Wähle das Datum deiner Veranstaltung.','Choose the date of your event.','Choisis la date de ton événement.','Scegli la data del tuo evento.')
+];
 let intent=0;
 const address='info@chantallargier.com';
 const swissDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date());
 const labels=[t('Name','Name','Nom','Nome'),t('Wunschdatum','Preferred date','Date souhaitée','Data desiderata'),t('Ort','Location','Lieu','Luogo'),t('Deine Nachricht','Your message','Ton message','Messaggio')], names=['guest','day','place','note'];
 let saved={};
 const preview=t('Anfrage prüfen','Review enquiry','Vérifier la demande','Controlla la richiesta');
-const help=t('Öffnet einen Entwurf an Chantal. Erst wenn du ihn in deiner Mail-App sendest, erhält sie deine Nachricht.','This creates a draft for Chantal. Send it in your mail app to deliver it.','Un brouillon sera préparé. Envoie-le dans ta messagerie pour contacter Chantal.','Verrà preparata una bozza. Inviala dalla tua app di posta per contattare Chantal.');
+const help=t('Du entscheidest in deiner Mail-App, ob du die Anfrage an Chantal sendest.','You decide whether to send your enquiry to Chantal in your email app.','À toi de décider si tu souhaites envoyer la demande à Chantal dans ta messagerie.','Decidi tu se inviare la richiesta a Chantal nella tua app di posta.');
+const occasion=t('Chantal für deinen Anlass.','Chantal for your occasion.','Chantal pour ton événement.','Chantal per il tuo evento.');
+const moreDetails=t('Details ergänzen','Add details','Ajouter des détails','Aggiungi dettagli');
+const lessDetails=t('Details ausblenden','Hide details','Masquer les détails','Nascondi dettagli');
+const localTypes=t('Konzerte & Komposition','Concerts & composition','Concerts et composition','Concerti e composizione');
+function enquiryChoices(){
+ const digital=intent>=3;
+ const first=digital?3:0;
+ return bookingTypes.slice(first,first+3).map((label,i)=>{
+  const k=first+i;
+  return `<button class="booking-type" type="button" aria-controls="cs-form" aria-pressed="${intent===k}" data-enquiry="${k}"><strong>${label}</strong><small>${bookingNotes[k]}</small></button>`;
+ }).join('');
+}
 function booking(){
- return `<section class="cs-section"><span class="cs-over">Chantal Largier</span><h1>${t('Chantal anfragen','Contact Chantal','Contacter Chantal','Contatta Chantal')}</h1>
- <div class="cs-form"><div><img class="cs-book-img" src="https://chantallargier.com/images/private-concerts-2.png" alt="Chantal Largier">
- <p>${help}</p><a href="mailto:${address}">${address}</a></div>
+ const expanded=!!(saved.guest||saved.note||saved.place);
+ return `<section class="cs-section cs-enquiry" aria-labelledby="cs-occasion">
+ <h1 id="cs-occasion">${intent>=3?nav.live:occasion}</h1>
+ <div class="cs-form"><div><div class="booking-types" id="cs-choices" role="group" aria-labelledby="cs-occasion">${enquiryChoices()}</div>
+ <img class="cs-book-img" src="https://chantallargier.com/images/private-concerts-2.png" alt="Chantal Largier"></div>
  <div><form id="cs-form">
- <label>${t('Worum geht es?','What are you interested in?','Quel est ton souhait ?','Cosa ti interessa?')}<select id="cs-type">${bookingTypes.map((v,i)=>`<option value="${i}" ${i===intent?'selected':''}>${v}</option>`).join('')}</select></label>
- <div class="cs-half"><label>${labels[0]} *<input autocomplete="name" name="guest" maxlength="80" required pattern=".*\\S.*" value="${esc(saved.guest)}"></label><label>${labels[1]}<input type="date" name="day" min="${swissDay()}" value="${esc(saved.day)}"></label></div>
+ <div aria-live="polite" aria-atomic="true"><h2 id="cs-intent">${bookingTypes[intent]}</h2><p id="cs-prompt">${dayPrompts[intent]||bookingNotes[intent]}</p></div>
+ <div class="cs-day"><label for="cs-day">${labels[1]}</label><button id="cs-details-toggle" type="button" aria-expanded="${expanded}" aria-controls="cs-extra">${expanded?lessDetails:moreDetails}</button></div>
+ <input id="cs-day" type="date" name="day" min="${swissDay()}" value="${esc(saved.day)}">
+ <div id="cs-extra" ${expanded?'':'hidden'}>
+ <label>${labels[0]}<input autocomplete="name" name="guest" maxlength="80" value="${esc(saved.guest)}"></label>
  <label id="cs-location" ${intent>=3?'hidden':''}>${labels[2]}<input name="place" maxlength="80" value="${esc(saved.place)}"></label>
  <label>${labels[3]}<textarea name="note" rows="3" maxlength="480">${esc(saved.note)}</textarea></label>
+ </div>
  ${valid?`<p class="cs-code">${code}</p>`:''}
- <button class="cs-button cs-gold" type="submit">${preview}</button></form>
- <div id="cs-review" hidden><h2>${preview}</h2><p id="cs-body"></p><div class="cs-actions"><a class="cs-button cs-gold" id="cs-send">${t('Mail-App öffnen','Open email app','Ouvrir la messagerie','Apri email')}</a><button class="cs-button" id="cs-copy-msg">${t('Text kopieren','Copy message','Copier le texte','Copia testo')}</button><button class="cs-button" id="cs-back">${t('Ändern','Edit','Modifier','Modifica')}</button></div><div id="cs-copy-status" role="status"></div></div></div></div></section>`
+ <button class="cs-button cs-gold" type="submit">${preview}</button>
+ <small>${t('Noch keine Reservierung.','No reservation yet.','Aucune réservation à ce stade.','Nessuna prenotazione effettuata.')}</small></form>
+ <div id="cs-review" hidden><h2 tabindex="-1" id="cs-review-title">${preview}</h2><p id="cs-body"></p><small>${help}</small>
+ <a href="mailto:${address}">${address}</a>
+ <div class="cs-actions"><a class="cs-button cs-gold" id="cs-send">${t('Mail-App öffnen','Open email app','Ouvrir la messagerie','Apri email')}</a><button class="cs-button" id="cs-copy-msg">${t('Text kopieren','Copy message','Copier le texte','Copia testo')}</button><button class="cs-button" id="cs-back">${t('Ändern','Edit','Modifier','Modifica')}</button></div><div id="cs-copy-status" role="status"></div></div></div></div>
+ <button type="button" id="cs-other-options">${intent>=3?localTypes:nav.live}</button></section>`
 }
 function handleForm(){
  const f=$('cs-form');if(!f)return;
- const update=()=>{intent=Number($('cs-type').value);$('cs-location').hidden=intent>=3;saved=Object.fromEntries(new FormData(f))};
+ const update=()=>{saved=Object.fromEntries(new FormData(f))};
  f.oninput=update;f.onchange=update;
+ const details=$('cs-details-toggle');
+ details.onclick=()=>{
+  const extra=$('cs-extra');extra.hidden=!extra.hidden;
+  details.setAttribute('aria-expanded',String(!extra.hidden));
+  details.textContent=extra.hidden?moreDetails:lessDetails;
+ };
+ const edit=()=>{
+  f.hidden=false;$('cs-review').hidden=true;$('cs-copy-status').textContent='';
+  $('cs-body').textContent='';$('cs-send').removeAttribute('href');
+ };
+ const choices=$('cs-choices');
+ function choose(k){
+  intent=k;edit();
+  for(const button of choices.children)button.setAttribute('aria-pressed',String(Number(button.dataset.enquiry)===intent));
+  $('cs-location').hidden=intent>=3;
+  $('cs-intent').textContent=bookingTypes[intent];
+  $('cs-prompt').textContent=dayPrompts[intent]||bookingNotes[intent];
+ }
+ choices.onclick=e=>{
+  const button=e.target.closest('[data-enquiry]');if(!button)return;
+  choose(Number(button.dataset.enquiry));
+ };
+ $('cs-other-options').onclick=()=>{
+  choose(intent>=3?0:3);
+  $('cs-occasion').textContent=intent>=3?nav.live:occasion;
+  $('cs-other-options').textContent=intent>=3?localTypes:nav.live;
+  choices.innerHTML=enquiryChoices();choices.firstElementChild.focus();
+  $('cs-occasion').scrollIntoView({block:'start'});
+ };
  f.onsubmit=e=>{
   e.preventDefault();update();
   const subject='Chantal Studio · '+bookingTypes[intent];
-  const body=[t('Hallo Chantal,','Hello Chantal,','Bonjour Chantal,','Ciao Chantal,'),'',t('Ich interessiere mich für','I’m interested in','Je souhaite des informations sur','Vorrei informazioni su')+' '+bookingTypes[intent]+'.','',...names.flatMap((k,i)=>!saved[k].trim()||intent>=3&&k==='place'?[]:[labels[i]+' · '+(k==='day'?new Intl.DateTimeFormat(langTag,{dateStyle:'long',timeZone:'Europe/Zurich'}).format(new Date(saved[k]+'T12:00Z')):saved[k].trim())]),valid?'\n'+code:''].join('\n');
+  const intros=[
+   t('Ich würde dich gerne für ein Privatkonzert anfragen.','I would love to invite you to play a private concert.','J’aimerais t’inviter à donner un concert privé.','Mi piacerebbe invitarti a suonare per un concerto privato.'),
+   t('Ich würde gerne ein Stück von dir komponieren lassen.','I would love to commission a piece from you.','J’aimerais te commander une composition.','Mi piacerebbe commissionarti un brano.'),
+   t('Hättest du Lust, bei meinem Anlass Klavier zu spielen?','Would you be interested in playing at my event?','Aimerais-tu jouer du piano lors de mon événement ?','Ti andrebbe di suonare al mio evento?')
+  ];
+  const intro=intros[intent]||t('Könntest du mir mehr über «','Could you tell me more about “','Pourrais-tu m’en dire plus sur « ','Potresti dirmi di più su «')+bookingTypes[intent]+t('» erzählen?','”?',' » ?','»?');
+  const body=[t('Hallo Chantal,','Hello Chantal,','Bonjour Chantal,','Ciao Chantal,'),'',intro,'',...names.flatMap((k,i)=>!saved[k].trim()||intent>=3&&k==='place'?[]:[labels[i]+' · '+(k==='day'?new Intl.DateTimeFormat(langTag,{dateStyle:'long',timeZone:'Europe/Zurich'}).format(new Date(saved[k]+'T12:00Z')):saved[k].trim())]),valid?'\n'+code:''].join('\n').trim();
   $('cs-body').textContent=body;$('cs-send').href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-  f.hidden=true;$('cs-review').hidden=false;$('cs-send').focus();
+  f.hidden=true;$('cs-review').hidden=false;$('cs-review-title').focus();
   $('cs-copy-msg').onclick=()=>clip(body,$('cs-copy-status'));
-  $('cs-back').onclick=()=>{f.hidden=false;$('cs-review').hidden=true;$('cs-copy-status').textContent='';$('cs-type').focus()};
+  $('cs-back').onclick=()=>{edit();$('cs-day').focus()};
  }
 }
 const column={invite:invitation,live,concert:concerts,offers:booking,studio:()=>'<div id="cs-artist"></div>'};
 const photo=()=>btn('invite',valid?code:invite,'cs-nav-invite');
-const page=v=>Object.hasOwn(column,v)?column[v]():'';
+const page=(v,film='')=>Object.hasOwn(column,v)?column[v](film):'';
 function go(v){
  const u=new URL(location.href);u.searchParams.set('view',paths[v]);
  if(v==='invite'&&!valid)u.searchParams.set('ref',code);
