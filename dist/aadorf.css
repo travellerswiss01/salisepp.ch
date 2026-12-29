@@ -34,8 +34,8 @@ header.wrap #menu{font:700 15px var(--text);border:1px solid var(--rule);backgro
 .ss-launch{text-decoration:underline;text-decoration-color:#9f8c7c;text-underline-offset:5px}
 .ss-live{grid-area:tour;min-width:0;margin:0;scroll-margin-top:16px}
 .ss-live iframe{display:block;width:100%;height:auto;aspect-ratio:1.26;min-height:395px;max-height:540px;border-radius:8px;border:0;background:#d7cdbf url('/360/biottos/startbilder/4/f.jpg') center 82%/cover}
-.ss-live figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:0 10px;flex-wrap:wrap;padding-top:4px;color:#4e453f;font:400 14px/1.4 var(--text)}
-.ss-live a{color:var(--blue);text-decoration:none;font-weight:700;display:inline-flex;gap:4px;align-items:center;min-height:44px}
+.ss-live figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;gap:10px;padding:4px 0 0;color:#4e453f;font:400 14px/1.4 var(--text)}
+.ss-live a{color:var(--blue);text-decoration:none;font-size:inherit;font-weight:700;display:inline-flex;gap:4px;align-items:center;min-height:44px}
 .ss-touch{display:none}
 .ss-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--rule);padding-block:clamp(23px,2.25vw,36px);gap:clamp(16px,2.3vw,38px)}
 .ss-services a{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:8px;min-height:65px;color:inherit;text-decoration:none}
@@ -97,5 +97,5 @@ header.wrap #menu{font:700 15px var(--text);border:1px solid var(--rule);backgro
  .ss-actions{gap:4px}
 }
 @media(max-width:360px){
- .ss-live figcaption{font-size:12px}.ss-live figcaption a{min-height:30px}
+ .ss-live figcaption{font-size:12px;gap:6px}
 }
