@@ -424,3 +424,39 @@ video:not([controls])::-webkit-media-controls, video:not([controls])::-webkit-me
   .seppKontakt span{flex-basis:100%}
   #antwortFeld .antwortZeile{margin-top:.7rem}
 }
+
+/* Mehrfachauswahl für Christian und Thomas */
+#home #rueckmeldung{min-width:0;width:min(100%,39rem)}
+.showDraft #home .premiere-copy:has(.grafGruppe){grid-template-columns:minmax(0,1fr)}
+.showDraft #home #headline{scroll-margin-top:1.75rem}
+#antwortFeld .grafGruppe{margin:1rem 0 0;border:none;min-width:0;padding:0}
+.grafGruppe legend,#antwortFeld .srChoice{font-size:1rem;font-weight:700;color:#fff4db;line-height:1.45;padding:0}
+.grafGruppe legend{margin-bottom:.55rem}
+#antwortFeld .srChoice{display:block;margin-top:1rem}
+#antwortFeld .srChoice span{font-weight:400}
+.grafAuswahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.grafAuswahl label{cursor:pointer;position:relative;display:flex;min-width:0}
+.grafAuswahl input{position:absolute;opacity:0;width:1px;height:1px}
+.grafAuswahl span{display:flex;align-items:center;gap:.625rem;flex:1;min-width:0;background:#211509ad;color:#fffdf7;border:1px solid #fff3d56b;padding:.7rem .8rem;border-radius:.5rem;line-height:1.28;min-height:48px;font-size:1rem;overflow-wrap:anywhere;hyphens:auto}
+.grafAuswahl svg{width:1.1rem;height:1.1rem;border-radius:4px;border:1px solid #f3e5cfbd;color:transparent;stroke-width:3}
+.grafAuswahl input:checked+span{background:#ffefd3;color:#251304;border-color:#fffdf7;font-weight:700}
+.grafAuswahl input:checked+span svg{background:#731c23;color:white;border-color:#731c23}
+.grafAuswahl input:focus-visible+span{outline:2px solid white;outline-offset:3px}
+.grafAuswahl input:disabled+span{cursor:wait}
+#antwortFeld .grafHinweis{margin-top:.55rem;font-size:.925rem;max-width:100%}
+#antwortFeld .zustimmen:disabled{opacity:.65}
+#antwortFeld .zustimmen[aria-busy=true]{cursor:wait}
+#antwortFeld #grafErsatz{display:inline-flex;align-items:center;min-height:44px;color:#ffe1a8}
+#antwortFeld textarea:focus-visible{outline-offset:3px}
+@media (hover:hover){.grafAuswahl label:hover span{border-color:#ffefd3}}
+@media(max-width:540px){
+ .grafAuswahl{gap:.4rem}
+ .grafAuswahl span{gap:.42rem;padding:.64rem .5rem;font-size:.93rem}
+ .grafAuswahl svg{width:1rem;height:1rem}
+}
+@media(max-width:355px){.grafAuswahl{grid-template-columns:minmax(0,1fr)}}
+#antwortFeld .grafAbsender{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.95rem;margin:.75rem 0;color:#fffbef}
+#antwortFeld .grafAbsender span{color:#f3e3ce}
+#antwortFeld .grafAbsender select{min-height:44px;max-width:100%;padding:.4rem .8rem;border:1px solid #fff3d56b;border-radius:.5rem;color:#fff;background:#291c14;font-size:1rem}
+.showDraft #home .premiere-copy:has(.grafGruppe) #headline{font-size:clamp(2rem,4vw,3.8rem);max-width:22ch;margin-bottom:.3em}
+#antwortFeld #grafErsatz[hidden]{display:none}
