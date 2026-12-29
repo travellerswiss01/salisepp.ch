@@ -1,4 +1,4 @@
-name: Reisen – Vergünstigungen aktualisieren
+name: Reisen – Flüge und Vergünstigungen suchen
 on:
   schedule:
     - cron: '17 5 * * *'
@@ -12,6 +12,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  flugtipps:
+    if: github.repository == 'travellerswiss01/salisepp.ch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Hinweise zu Schweizer Flughäfen aus öffentlichen RSS-Feeds suchen
+        shell: python
+        run: |
+          import os, re, html, urllib.request, xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          feeds=['https://travel-dealz.de/feed/','https://travel-dealz.com/feed/']
+          regions={'Zürich':r'\b(?:Zürich|Zurich|Zuerich|ZRH)\b','Basel':r'\b(?:Basel|Bâle|EuroAirport|BSL|EAP)\b','Genf':r'\b(?:Genf|Geneva|Genève|GVA)\b','Schweiz':r'\b(?:Schweiz|Switzerland|Suisse)\b'}
+          entries,valid,n={},0,0
+          now=datetime.now(timezone.utc)
+          for url in feeds:
+              try:
+                  req=urllib.request.Request(url,headers={'User-Agent':'SaliseppReisenRSS/1.0 (+https://www.salisepp.ch/reisen/legal)'})
+                  with urllib.request.urlopen(req,timeout=18) as response:
+                      xml=response.read(5000000)
+                  if b'<!DOCTYPE' in xml.upper() or b'<!ENTITY' in xml.upper(): raise ValueError()
+                  items=ET.fromstring(xml).findall('./channel/item')[:100]
+                  if not items: raise ValueError()
+              except Exception as exc:
+                  print('Kein lesbarer RSS-Feed:',url,type(exc).__name__)
+                  continue
+              valid+=1
+              for item in items:
+                  link=(item.findtext('link') or '').strip()
+                  if not re.fullmatch(r'https://travel-dealz\.(?:de|com)/[a-zA-Z0-9_/-]+/?',link):continue
+                  try: stamp=parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(timezone.utc)
+                  except Exception:continue
+                  if not timedelta(0)<=now-stamp<=timedelta(days=7):continue
+                  n+=1
+                  content=' '.join((item.findtext(k) or '') for k in ('title','description','{http://purl.org/rss/1.0/modules/content/}encoded'))
+                  clean=re.sub(r'<[^>]{0,1000}>',' ',html.unescape(content[:18000]))
+                  places=[k for k,pattern in regions.items() if re.search(pattern,clean,re.I)]
+                  if places and re.search(r'\b(flüge|fliegen|flug|flügen|flugpreis|abflug|flight|flights|fare|fares|roundtrip|nonstop|airlines|economy|airport|hinflug|rückflug)\b',clean,re.I):
+                      entries[link]=(', '.join(places),stamp.date().isoformat())
+          lines=['## Schweizer Flughinweise','',f'{n} aktuelle RSS-Beiträge aus {valid} Feeds geprüft. {len(entries)} Treffer mit Schweizer Bezug.','',
+                 'Nur Recherchehinweise. Flugrichtung, Endpreis, Daten und Gepäck vor Verwendung direkt bei der Airline prüfen. Keine automatische Preisübernahme.','']
+          for link,(cities,day) in sorted(entries.items()):
+              lines.append(f'- {day} · {cities} · [Originalbeitrag]({link})')
+          Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(lines))
+          print('Gelesene Feeds, aktuelle Einträge, Treffer:',valid,n,len(entries))
+          if not valid: raise RuntimeError('Kein Flugfeed verfügbar')
   angebote:
     if: github.repository == 'travellerswiss01/salisepp.ch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -46,7 +94,20 @@ jobs:
               offers[key] = {'id':key,'discount':int(match[1]),'checked':day}
           if not offers: raise RuntimeError('Keine eindeutig zuordenbaren Rabatte')
           Path('rabatte.json').write_text(json.dumps(offers))
-          print('Nachgewiesene Vergünstigungen:',len(offers))
+          print('Nachgewiesene Vergünstigungen:', sorted(offers))
+          more=[]
+          for r in rows:
+              if not isinstance(r,dict) or r.get('license')!='CC BY-SA' or r.get('zurichCard') is not True: continue
+              name=((r.get('name') or {}).get('de') or '').strip()
+              discount=((r.get('zurichCardDescription') or {}).get('de') or '').strip()
+              if not re.fullmatch(r'[\w äöüÄÖÜéèà,–’&.-]{3,75}',name) or name in ('Lichthalle MAAG','WOW Museum'):continue
+              match=re.fullmatch(r'([1-9][0-9]?)\s*%\s*Ermässigung\.?',discount,re.I)
+              if match: more.append((name,int(match[1])))
+              elif re.fullmatch(r'(?:Freier Eintritt|Gratis Eintritt|Eintritt frei)\.?',discount,re.I): more.append((name,100))
+          if more:
+              import os
+              Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('## Weitere Vergünstigungen mit der kostenpflichtigen Zürich Card'+chr(10)*2+chr(10).join('- '+n+' · '+str(percent)+' %' for n,percent in sorted(set(more)))+chr(10)*2+'Auswahl, gekürzt. [Zürich Tourismus · www.zuerich.com](https://www.zuerich.com/en/open-data-version-20) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)')
+          print('Weitere Angebote mit Zürich Card:',len(more))
       - name: Nur bestätigte Einträge übernehmen
         shell: python
         env:
