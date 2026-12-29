@@ -40,7 +40,7 @@ if (location.pathname === '/kaeserei-graf') {
 <link rel="stylesheet" href="atelier.css?v=17">
 <script defer src="languages.js?v=17"></script>
 <script defer src="sortiment.js?v=17"></script>
-<script defer src="laden.js?v=17"></script>
+<script defer src="laden.js?v=21"></script>
 <script defer src="welt.js?v=17"></script>
 <script defer src="rezepte.js?v=17"></script>
 <script defer src="anfrage.js?v=17"></script>
@@ -51,15 +51,18 @@ if (location.pathname === '/kaeserei-graf') {
 <script defer src="filmton.js?v=17"></script>
 <script defer src="bewegung.js?v=18"></script>
 <script defer src="angebote.js?v=17"></script>
+<script defer src="kaesedaten.js?v=21"></script>
+<script defer src="lexikon.js?v=21"></script>
 <script defer src="kompass.js?v=17"></script>
 <script defer src="vorschau.js?v=20"></script>
 <link rel="stylesheet" href="menu.css?v=17">
-<script defer src="menu.js?v=17"></script>
+<script defer src="menu.js?v=21"></script>
 <link rel="stylesheet" href="maison.css?v=17">
 <link rel="stylesheet" href="anfragen-suche.css?v=17">
 <link rel="stylesheet" href="grub.css?v=18">
 <script defer src="grub.js?v=17"></script>
 <link rel="stylesheet" href="angebote.css?v=17">
+<link rel="stylesheet" href="lexikon.css?v=21">
 </head>
 <body>
 <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -97,13 +100,14 @@ if (location.pathname === '/kaeserei-graf') {
   <nav class="wide" aria-label="Hauptmenü">
    <a class="inmenu" href="#start">Startseite</a>
    <a href="#sortiment">Sortiment</a>
+   <a href="#kaeselexikon" data-lex-title>Käselexikon</a>
    <a href="#kompass" class="nav-compass"><span data-icon="compass"></span><span>Käsekompass</span></a>
    <a href="#schmelz">Raclette &amp; Fondue</a>
    <a class="inmenu" href="#genusswelt">Genusswelt</a>
    <a href="#rezepte">Rezepte</a>
    <a href="#geschenke">Geschenkkörbe</a>
    <a class="inmenu" href="#kaeseplatten">Käseplatten</a>
-   <a href="#biottos">Biottos Lädeli</a>
+   <a class="inmenu" href="#biottos">Biottos Lädeli</a>
    <a class="inmenu" href="#besichtigung">Zu Besuch</a>
    <a class="inmenu" href="#milchprodukte">Milchprodukte</a>
    <a class="inmenu" href="#kaeseschule">Käseschule</a>
@@ -145,6 +149,7 @@ if (location.pathname === '/kaeserei-graf') {
    </div>
   </section>
   </div>
+  <a href="#kaeselexikon" class="lex-access"><svg aria-hidden="true" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7Q9 3 2 5v19q7-2 14 2 7-4 14-2V5q-7-2-14 2v19M6 10l6 1M6 14l6 1M6 18l6 1M20 11l6-1M20 15l6-1M20 19l6-1"/></svg><span data-lex-title>Käselexikon</span><span class="lex-short">A – Z</span> <span aria-hidden="true">→</span></a>
   <section class="inner jump angebot" id="hausWahl" aria-label="Genuss aus Grub"></section>
   <a class="bioCall" href="#biottos"><img src="bilder/biottos.webp" width="740" height="296" alt="Biottos Lädeli"><span>Käse &amp; Balsamico</span></a>
   <nav class="quicknav inner" aria-label="Entdecken">
@@ -246,8 +251,9 @@ if (location.pathname === '/kaeserei-graf') {
    <div id="facets" class="facets" role="group" aria-label="Kategorie"></div>
    <div class="catalog-notes"><a href="#kompass"><span data-icon="compass"></span><span>Zum Käsekompass</span></a><p class="demo">Vorschau · Preise und Gewichte sind Beispiele.</p></div>
    <div id="products" class="grid"></div>
-   <nav class="grubLinks" aria-label="Entdecken"><a href="#raclette">Raclette</a><a href="#fondue">Fondue</a><a href="#milchprodukte">Milchprodukte</a><a href="#geschenke">Geschenkkörbe</a><a href="#kaeseplatten">Käseplatten</a></nav>
+   <nav class="grubLinks" aria-label="Entdecken"><a href="#kaeselexikon" data-lex-title>Käselexikon</a><a href="#raclette">Raclette</a><a href="#fondue">Fondue</a><a href="#milchprodukte">Milchprodukte</a><a href="#geschenke">Geschenkkörbe</a><a href="#kaeseplatten">Käseplatten</a></nav>
  </section>
+ <section id="kaeselexikon" data-raw hidden aria-labelledby="lex-title"><h1 id="lex-title">Käselexikon</h1><a href="#sortiment">Zum Sortiment der Käserei Graf</a></section>
  <section class="inner jump" id="kompass" aria-labelledby="finder-title" hidden></section>
  <section class="inner jump" id="rezepte" hidden></section>
  <section id="presse" class="inner jump" hidden></section>
@@ -316,7 +322,7 @@ if (location.pathname === '/kaeserei-graf') {
   <div><h3>Kontakt</h3><p><a href="tel:+41718771185">071 877 11 85</a><br><a class="under" href="mailto:info@kaeserei-grub.ch">info@kaeserei-grub.ch</a></p></div>
  </div>
  <nav class="fine-links" aria-label="Chääs-Lädeli">
-   <div><a href="#genusskorb">Genusskorb</a><a href="#chaes-abo">Chäs-Abo</a><a href="#genusswelt">Genusswelt</a><a href="#biottos">Biottos Lädeli</a><a href="#kompass">Käsekompass</a><a href="#rezepte">Rezepte</a><a href="#kaeseschule">Käseschule</a><a href="#geheimrezept">Das Geheimrezept</a></div>
+   <div><a href="#genusskorb">Genusskorb</a><a href="#chaes-abo">Chäs-Abo</a><a href="#genusswelt">Genusswelt</a><a href="#biottos">Biottos Lädeli</a><a href="#kompass">Käsekompass</a><a href="#rezepte">Rezepte</a><a href="#kaeseschule">Käseschule</a><a href="#kaeselexikon" data-lex-title>Käselexikon</a><a href="#geheimrezept">Das Geheimrezept</a></div>
    <div><a href="#kaeserei">Unsere Käserei</a><a href="#besichtigung">Käsereibesichtigung</a><a href="#milchprodukte">Milchprodukte</a><a href="#firmengeschenke">Firmengeschenke</a><a href="#handel">Fachhandel</a></div>
    <div class="filmLinks"><button type="button" data-trailer>Kinomodus</button><a href="#schriftzug">Unsere Handschrift</a><button type="button" id="stopInk">Animationen anhalten</button></div>
  </nav>

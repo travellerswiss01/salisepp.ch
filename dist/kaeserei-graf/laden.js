@@ -90,7 +90,10 @@ function navigate(hash,initial=false){
   const recipes=hash.match(/^#rezepte(?:-(appenzell|bern))?(?:-([0-8]))?$/),compass=hash.match(/^#kompass(?:-([0-8]))?$/);
   const press=hash==='#presse';
   q('#presse').hidden=!press;
-  const dedicated=press||catalog||!!recipes||!!compass;
+  const lex=hash.match(/^#(?:kaeselexikon|lexikon)(?:\/((?:suche\/)?[a-z0-9-]+))?$/);
+  q('#kaeselexikon').hidden=!lex;
+  if(lex&&typeof openCheeseIndex==='function')openCheeseIndex(lex[1]);
+  const dedicated=!!lex||press||catalog||!!recipes||!!compass;
   q('#home').hidden=dedicated;
   q('#more').hidden=dedicated;
   q('#rezepte').hidden=!recipes;
@@ -100,11 +103,12 @@ function navigate(hash,initial=false){
   q('#catalog').hidden=!catalog;
   if(catalog) showCatalog();
   all('nav.wide a').forEach(el=>{
-    if(el.hash===(compass?"#kompass":recipes?"#rezepte":hash))el.setAttribute('aria-current','page');
+    if(el.hash===(lex?"#kaeselexikon":compass?"#kompass":recipes?"#rezepte":hash))el.setAttribute('aria-current','page');
     else el.removeAttribute('aria-current');
   });
   document.title=(catalog?'Sortiment':'Chääs-Lädeli')+' · Käserei Graf in Grub AR';
-  if(press)document.title=pressName+' · Käserei Graf AG';
+  if(lex)document.title=q('#lex-title').textContent+' · Käserei Graf AG';
+  else if(press)document.title=pressName+' · Käserei Graf AG';
   else if(recipes||compass)document.title=tr(recipes?'Rezepte':'Käsekompass')+' · Käserei Graf AG';
   else if(ix)document.title=tr(document.title);
   const special={'#genusskorb':10,'#chaes-abo':11,'#mutschli-trio':12,'#fondue-set':13}[hash];
@@ -161,6 +165,7 @@ function search(){
     ['rezepte','Rezepte','kochen rezept recipes recettes ricette'],
     ['rezepte-appenzell',L('Rezepte aus dem Appenzellerland','Appenzell recipes','Recettes d’Appenzell','Ricette appenzellesi'),'appenzell appenzellerland appenzeller region'],
     ['rezepte-bern',L('Rezepte aus dem Kanton Bern','Recipes from Bern','Recettes de Berne','Ricette di Berna'),'bern berner bärner kanton region emmental'],
+    ['kaeselexikon',L('Käselexikon','Cheese guide','Guide des fromages','Guida ai formaggi'),'käse lexikon kaeselexikon käselexikon sorten käseverzeichnis'],
     ['kompass','Käsekompass','kompass cheese compass boussole bussola'],
     ['biottos',L('Biottos Lädeli · Essig & Balsamico','Biottos Lädeli · Vinegar & balsamic','Biottos Lädeli · Vinaigre et balsamique','Biottos Lädeli · Aceto e balsamico'),'biottoslädeli.ch birne birnenbalsamico apfelbalsamico apfelessig balsamico essig apple cider vinegar balsamic pomme vinaigre balsamique mela mele aceto'],
     ['kontakt','Kontakt','öffnungszeiten adresse telefon opening hours contact horaires adresse contatti orari indirizzo']
@@ -185,7 +190,8 @@ function search(){
     const cards=list.map(p=>row(p)).join('');
     // Der erste sichtbare Treffer ist gleichzeitig das Ziel der Eingabetaste.
     const primary=links.some(([,label])=>[key(label),key(tr(label))].includes(term));
-    results.innerHTML=((primary?destinations+cards:cards+destinations)+rezHits)||empty('search','Kein Treffer','Versuche es mit «Mutschli» oder «Gruber».');
+    const lexHits=term.length<2||links.some(([id])=>id==='kaeselexikon')||typeof openCheeseIndex!=='function'?'':openCheeseIndex.result(lastSearch);
+    results.innerHTML=((primary?destinations+cards:cards+destinations)+lexHits+rezHits)||empty('search','Kein Treffer','Versuche es mit «Mutschli» oder «Gruber».');
     results.scrollTop=0;
   }
   input.addEventListener('input',find);
@@ -288,6 +294,7 @@ document.addEventListener('click',e=>{
   if(link&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){
     e.preventDefault();
     if(active())panel.close();
+    if(link.hasAttribute('data-lex-catalog'))category=0;
     if(location.hash===link.hash)navigate(link.hash);
     else location.hash=link.hash;
     return;
