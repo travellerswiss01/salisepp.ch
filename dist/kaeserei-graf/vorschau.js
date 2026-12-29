@@ -1,68 +1,66 @@
 'use strict';
-// Separate Ansicht für die persönliche Präsentation, ohne Versand und ohne Bestellsystem.
+// Die Rückmeldung gilt nur dem Entwurf. Die Website kennt den Versandstatus in WhatsApp nicht.
 (() => {
   const block=q('#rueckmeldung'), form=q('#antwortFeld'), title=q('#headline'), lead=q('.premiere-copy .eyebrow');
   const normalTitle='So schmeckt Grub.', normalLead='Appenzellerland';
+  const chat='https://wa.me/41762552256?text=';
+  const yes='Hoi Sepp, ja, so passt’s für mich! 🧀 Mir gefällt der Entwurf fürs Chääs-Lädeli der Käserei Graf in Grub.';
+  const wish='Hoi Sepp, zum Entwurf fürs Chääs-Lädeli der Käserei Graf habe ich noch einen Wunsch. ';
   const returnLink=document.createElement('a');
   returnLink.className='probeBack';
   returnLink.href='#entwurf';
-  returnLink.innerHTML='<b class="namen" style="font-weight:400">Für Christian &amp; Thomas ·</b><span>Entwurf bestätigen</span>';
+  returnLink.innerHTML='<b class="namen" style="font-weight:400">Für Christian &amp; Thomas ·</b><span>Zum Entwurf</span>';
   returnLink.hidden=true;
   q('.welcome').append(returnLink);
-  const key='graf.entwurf.8.feedback';
-  let visiting=false, mode='ask', response='', change='', saved=false;
-  try{
-    if(sessionStorage.getItem(key)==='yes') {mode='yes';saved=true}
-  }catch{}
+  let visiting=false, editing=false, change='';
   const tick='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+  const contact=`<p class="seppKontakt"><span>Sepp direkt</span>
+    <a href="tel:+41762552256">076 255 22 56</a>
+    <a href="mailto:sepp@salisepp.ch?subject=K%C3%A4serei%20Graf%20%C2%B7%20Shop-Entwurf">sepp@salisepp.ch</a></p>`;
 
   function feedback(){
-    const approved=mode==='yes',editing=mode==='edit';
     lead.textContent='Für Christian und Thomas';
-    title.textContent=approved?'Entwurf bestätigt.':editing?'Was würdet ihr ändern?':'Passt der Shop so für euch?';
-    if(approved){
-      response='Hoi Sepp, uns gefällt der Entwurf fürs Chääs-Lädeli. So passt’s für uns. Lass uns die nächsten Schritte besprechen.';
-      form.innerHTML=`<p>${saved?'In diesem Tab gespeichert. ':''}Es wurde nichts verschickt.</p>
-         <div class="antwortZeile"><button class="btn zustimmen" id="teilen">${navigator.share?'Antwort teilen':'Antwort kopieren'}</button>
-         <button class="under" id="zurueck">Rückgängig</button></div><p id="teilstatus" role="status"></p>`;
-      q('#teilen').onclick=()=>share(response);
-    }else if(editing){
-      form.innerHTML=`<label class="srChoice" for="aenderung">Euer Wunsch an Sepp</label><textarea rows="2" id="aenderung" maxlength="500" placeholder="Zum Beispiel mehr Bilder aus dem Käsekeller"></textarea>
-        <div class="antwortZeile"><button class="btn zustimmen" id="teilen">${navigator.share?'Wunsch teilen':'Wunsch kopieren'}</button><button class="under" id="zurueck">Zurück</button></div>
-        <p id="teilstatus" role="status"></p>`;
-      const field=q('#aenderung');
+    title.textContent=editing?'Was würdet ihr ändern?':'Passt der Shop so für euch?';
+    if(editing){
+      form.innerHTML=`<label class="srChoice" for="aenderung">Euer Wunsch an Sepp</label>
+        <textarea rows="2" id="aenderung" maxlength="500" required placeholder="Zum Beispiel mehr Bilder aus dem Käsekeller"></textarea>
+        <div class="antwortZeile"><a class="btn zustimmen" id="teilen" target="_blank" rel="noopener noreferrer" aria-describedby="teilstatus">Wunsch per WhatsApp</a>
+        <button type="button" class="under" id="zurueck">Zurück</button></div>
+        <p id="teilstatus" role="status">Bitte in WhatsApp noch auf «Senden» tippen.</p>${contact}`;
+      const field=q('#aenderung'), link=q('#teilen'), status=q('#teilstatus');
       field.value=change;
-      field.oninput=()=>{change=field.value;q('#teilstatus').textContent=''};
-      field.focus({preventScroll:true});
-      q('#teilen').onclick=()=>{
-        if(!change.trim()){field.focus();q('#teilstatus').textContent='Schreibt kurz, was ihr ändern möchtet.';return}
-        share('Hoi Sepp, für den Shop hätten wir noch einen Wunsch. '+change.trim());
+      function update(){
+        change=field.value;
+        const text=change.trim();
+        if(text){
+          link.href=chat+encodeURIComponent(wish+text);
+          link.removeAttribute('aria-disabled');
+        }else{
+          link.removeAttribute('href');
+          link.setAttribute('aria-disabled','true');
+        }
+        status.textContent='Bitte in WhatsApp noch auf «Senden» tippen.';
+      }
+      field.oninput=update;
+      update();
+      link.onclick=event=>{
+        update();
+        if(!change.trim()){
+          event.preventDefault();
+          field.focus();
+          status.textContent='Schreibt kurz, was ihr ändern möchtet.';
+        }
       };
+      q('#zurueck').onclick=()=>{editing=false;feedback();q('#wunsch').focus({preventScroll:true})};
+      field.focus({preventScroll:true});
     }else{
       form.innerHTML=`<p>Euer Ja gilt nur dem Entwurf. Es löst keinen Auftrag aus.</p>
-        <div class="antwortZeile"><button id="passt" class="btn zustimmen">${tick} Ja, so passt’s</button><button class="under" id="wunsch">Änderung wünschen</button></div>`;
-      q('#passt').onclick=()=>{
-        mode='yes';
-        try{sessionStorage.setItem(key,'yes');saved=true}catch{saved=false}
-        feedback();q('#teilen').focus({preventScroll:true});
-      };
-      q('#wunsch').onclick=()=>{mode='edit';feedback()};
-    }
-    if(q('#zurueck'))q('#zurueck').onclick=()=>{
-      try{sessionStorage.removeItem(key)}catch{}
-      mode='ask';saved=false;feedback();q('#passt').focus({preventScroll:true});
-    };
-  }
-  async function share(text){
-    const status=q('#teilstatus');
-    if(navigator.share){
-      try{await navigator.share({text});status.textContent='Ihr könnt eure Antwort jederzeit erneut teilen.';return}
-      catch(e){if(e.name==='AbortError'){status.textContent='Teilen abgebrochen.';return}}
-    }
-    try{await navigator.clipboard.writeText(text);status.textContent='Kopiert. Jetzt könnt ihr den Text in eure Nachricht an Sepp einfügen.'}
-    catch{
-      const field=document.createElement('textarea');
-      field.value=text;field.readOnly=true;field.setAttribute('aria-label','Antwort zum Kopieren');status.replaceChildren(field);field.select();
+        <div class="antwortZeile">
+          <a id="passt" class="btn zustimmen" href="${chat+encodeURIComponent(yes)}" target="_blank" rel="noopener noreferrer" aria-describedby="teilstatus">${tick} Ja, so passt’s</a>
+          <button type="button" class="under" id="wunsch">Änderung wünschen</button>
+        </div>
+        <p id="teilstatus">WhatsApp öffnet sich mit eurer Antwort an Sepp. Tippt dort auf «Senden».</p>${contact}`;
+      q('#wunsch').onclick=()=>{editing=true;feedback()};
     }
   }
 
@@ -80,10 +78,8 @@
       if(bounds.bottom>innerHeight-12){
         q('.premiere-copy').scrollIntoView({block:'center',behavior:'instant'});
       }
-    }
-    else{
+    }else{
       title.textContent=tr(normalTitle);lead.textContent=tr(normalLead);
-      q('span',returnLink).textContent=mode==='yes'?'Entwurf bestätigt ✓':'Entwurf bestätigen';
     }
   }
   window.addEventListener('hashchange',show);

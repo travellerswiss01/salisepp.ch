@@ -411,3 +411,16 @@ video:not([controls])::-webkit-media-controls, video:not([controls])::-webkit-me
 #theatre .cin-controls .ico{background:#24221e;border:1px solid #fff3}
 #theatre .cinema-backup{object-fit:contain;max-width:100vw}
 #theatre.trailer .cinema-backup{height:calc(100dvh - 105px)}
+
+/* Nur in der Rückmeldung zum Shop-Entwurf. */
+#antwortFeld .seppKontakt{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.1rem;margin-top:.7rem;max-width:100%}
+.seppKontakt span{font-weight:700}
+.seppKontakt a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-decoration:underline;text-underline-offset:.25em;white-space:nowrap}
+#antwortFeld :focus-visible{outline:2px solid #fff;outline-offset:4px}
+#antwortFeld .zustimmen[aria-disabled=true]{opacity:.66;cursor:default}
+#antwortFeld .zustimmen svg{width:1.15em;height:1.15em}
+@media(max-width:540px){
+  #antwortFeld .seppKontakt{gap:0 1rem}
+  .seppKontakt span{flex-basis:100%}
+  #antwortFeld .antwortZeile{margin-top:.7rem}
+}
