@@ -1,0 +1,84 @@
+name: Reisen – Vergünstigungen aktualisieren
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reisen.yml']
+permissions: {}
+concurrency:
+  group: reisen-preise
+  cancel-in-progress: false
+
+jobs:
+  angebote:
+    if: github.repository == 'travellerswiss01/salisepp.ch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Rabattdaten von Zürich Tourismus lesen und prüfen
+        shell: python
+        run: |
+          import json, re, urllib.request
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          # Zürich Tourismus www.zuerich.com, CC BY-SA 4.0, Auswahl von Ermässigungen.
+          req = urllib.request.Request('https://www.zuerich.com/en/api/v2/data?id=136',
+              headers={'User-Agent':'SaliseppReisen/1.0 (+https://www.salisepp.ch/reisen/legal)', 'Accept':'application/json'})
+          with urllib.request.urlopen(req,timeout=32) as res:
+              rows = json.loads(res.read(12000000))
+          if not isinstance(rows,list) or len(rows)<5:
+              raise RuntimeError('Kein vollständiger Museumsdatensatz verfügbar')
+          day = datetime.now(ZoneInfo('Europe/Zurich')).date().isoformat()
+          offers = {}
+          for row in rows:
+              if not isinstance(row,dict) or not row.get('zurichCard') is True or row.get('license')!='CC BY-SA':
+                  continue
+              name = ((row.get('name') or {}).get('de') or '').strip()
+              key = {'Lichthalle MAAG':'maag','WOW Museum':'wow'}.get(name)
+              match = re.fullmatch(r'([1-9][0-9]?)\s*%\s*Ermässigung\.?',((row.get('zurichCardDescription') or {}).get('de') or '').strip(),re.I)
+              if not key or not match: continue
+              if key in offers: raise RuntimeError('Mehrdeutige Einträge')
+              offers[key] = {'id':key,'discount':int(match[1]),'checked':day}
+          if not offers: raise RuntimeError('Keine eindeutig zuordenbaren Rabatte')
+          Path('rabatte.json').write_text(json.dumps(offers))
+          print('Nachgewiesene Vergünstigungen:',len(offers))
+      - name: Nur bestätigte Einträge übernehmen
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import base64, json, os, urllib.request
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          url='https://api.github.com/repos/travellerswiss01/salisepp.ch/contents/dist/reisen/preise.json'
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'}
+          def call(data=None):
+              req=urllib.request.Request(url+('?ref=main' if data is None else ''),headers=headers,data=json.dumps(data).encode() if data else None,method='PUT' if data else 'GET')
+              with urllib.request.urlopen(req,timeout=25) as res: return json.load(res)
+          src=call()
+          rows=json.loads(base64.b64decode(src['content']))
+          found=json.loads(Path('rabatte.json').read_text())
+          day=datetime.now(ZoneInfo('Europe/Zurich')).date().isoformat()
+          if not isinstance(rows,list) or not all(isinstance(r,dict) for r in rows): raise ValueError('Preisliste ungültig')
+          updated=[]
+          for r in rows:
+              key=r.get('id')
+              if key not in ('wow','maag') or key not in found:
+                  updated.append(r)
+                  continue
+              x=found[key]
+              if set(x)!={'id','discount','checked'} or x['id']!=key or type(x['discount'])!=int or not 1<=x['discount']<=99 or x['checked']!=day:
+                  raise ValueError('Rabatt nicht freigegeben')
+              updated.append(x)
+          if updated!=rows:
+              data=(json.dumps(updated,ensure_ascii=False,indent=2)+'\n').encode()
+              out=call({'message':'Zürich Card – geprüfte Vergünstigungen vom '+day,'branch':'main','sha':src['sha'],'content':base64.b64encode(data).decode()})
+              print('Aktualisiert:',out['commit']['sha'])
+          else:
+              print('Kein neuer Stand.')
