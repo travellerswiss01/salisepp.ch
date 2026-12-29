@@ -20,6 +20,12 @@
       const {id,checked,discount,chf,start,end}=row;
       const days=(Date.parse(today)-Date.parse(checked))/86400000;
       if(days>=7)continue;
+      if(id==='flugtipps'){
+        if(days>=2||!Array.isArray(row.links))continue;
+        const links=row.links.slice(0,10).filter(item=>item&&iso(item.day)&&item.day<=today&&Date.parse(today)-Date.parse(item.day)<=7*86400000&&Array.isArray(item.cities)&&item.cities.length>0&&item.cities.length<=4&&item.cities.every(n=>['Zürich','Basel','Genf','Schweiz'].includes(n))&&typeof item.url==='string'&&/^https:\/\/(?:(?:www\.)?travelfree\.info|www\.fly4free\.com)\/[a-zA-Z0-9_/-]{1,220}$/.test(item.url)&&new URL(item.url).href===item.url);
+        if(links.length){seen.add(id);out.push({id,kind:'flight',checked,links})}
+        continue;
+      }
       if(id==='zurichcard'){
         if(!Array.isArray(row.places)||row.places.length>30)continue;
         const places=row.places.filter(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&/^[\p{L}\p{N} ,–’&.-]{3,75}$/u.test(p[0])&&pct(p[1]));

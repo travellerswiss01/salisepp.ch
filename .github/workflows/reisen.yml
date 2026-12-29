@@ -17,15 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions: {}
+    outputs:
+      links: ${{ steps.rss.outputs.links }}
     steps:
-      - name: Hinweise zu Schweizer Flughäfen aus öffentlichen RSS-Feeds suchen
+      - id: rss
+        name: Hinweise zu Schweizer Flughäfen aus öffentlichen RSS-Feeds suchen
         shell: python
         run: |
           import os, re, html, urllib.request, xml.etree.ElementTree as ET
           from email.utils import parsedate_to_datetime
           from datetime import datetime, timezone, timedelta
           from pathlib import Path
-          feeds=['https://travel-dealz.de/feed/','https://travel-dealz.com/feed/','https://travelfree.info/feed/','https://www.fly4free.com/feed/']
+          feeds=['https://travelfree.info/feed/','https://www.fly4free.com/feed/']
           regions={'Zürich':r'\b(?:Zürich|Zurich|Zuerich|ZRH)\b','Basel':r'\b(?:Basel|Bâle|EuroAirport|BSL|EAP)\b','Genf':r'\b(?:Genf|Geneva|Genève|GVA)\b','Schweiz':r'\b(?:Schweiz|Switzerland|Suisse)\b'}
           entries,valid,n={},0,0
           now=datetime.now(timezone.utc)
@@ -47,7 +50,7 @@ jobs:
               valid+=1
               for item in items:
                   link=(item.findtext('link') or '').strip()
-                  if not re.fullmatch(r'https://(?:travel-dealz\.(?:de|com)|(?:www\.)?travelfree\.info|www\.fly4free\.com)/[a-zA-Z0-9_/-]+/?',link):continue
+                  if not re.fullmatch(r'https://(?:(?:www\.)?travelfree\.info|www\.fly4free\.com)/[a-zA-Z0-9_/-]+/?',link):continue
                   try: stamp=parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(timezone.utc)
                   except Exception:continue
                   if not timedelta(0)<=now-stamp<=timedelta(days=7):continue
@@ -64,8 +67,12 @@ jobs:
           Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(lines))
           print('Gelesene Feeds, aktuelle Einträge, Treffer:',valid,n,len(entries))
           if not valid: raise RuntimeError('Kein Flugfeed verfügbar')
+          import json
+          choice=[{'url':url,'day':day,'cities':cities.split(', ')} for url,(cities,day) in sorted(entries.items(),key=lambda x:x[1][1],reverse=True) if len(url)<=250][:10]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('links='+json.dumps(choice,ensure_ascii=True),file=f)
   angebote:
-    if: github.repository == 'travellerswiss01/salisepp.ch' && github.ref == 'refs/heads/main'
+    needs: flugtipps
+    if: always() && !cancelled() && github.repository == 'travellerswiss01/salisepp.ch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -117,6 +124,7 @@ jobs:
         shell: python
         env:
           GH_TOKEN: ${{ github.token }}
+          NEWS: ${{ needs.flugtipps.outputs.links }}
         run: |
           import base64, json, os, re, urllib.request
           from pathlib import Path
@@ -146,9 +154,18 @@ jobs:
           if more and len(more)<=30 and all(isinstance(n,str) and re.fullmatch(r'[\w äöüÄÖÜéèà,–’&.-]{3,75}',n) and type(p)==int and 1<=p<=100 for n,p in more):
               updated=[r for r in updated if r.get('id')!='zurichcard']
               updated.append({'id':'zurichcard','checked':day,'places':more})
+          raw=os.environ.get('NEWS')
+          if raw:
+              hints=json.loads(raw)
+              if not isinstance(hints,list) or len(hints)>10: raise ValueError('Keine prüfbare Trefferliste')
+              for item in hints:
+                  if set(item)!={'url','day','cities'} or not re.fullmatch(r'https://(?:(?:www\.)?travelfree\.info|www\.fly4free\.com)/[a-zA-Z0-9_/-]{1,220}',item['url']) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',item['day']) or not set(item['cities'])<={'Zürich','Basel','Genf','Schweiz'}:
+                      raise ValueError('Flughinweis übersprungen')
+              updated=[r for r in updated if r.get('id')!='flugtipps']
+              if hints:updated.append({'id':'flugtipps','checked':day,'links':hints})
           if updated!=rows:
               data=(json.dumps(updated,ensure_ascii=False,indent=2)+'\n').encode()
-              out=call({'message':'Zürich Card – geprüfte Vergünstigungen vom '+day,'branch':'main','sha':src['sha'],'content':base64.b64encode(data).decode()})
+              out=call({'message':'Reisen – Flughinweise und Zürich-Card-Vergünstigungen vom '+day,'branch':'main','sha':src['sha'],'content':base64.b64encode(data).decode()})
               print('Aktualisiert:',out['commit']['sha'])
           else:
               print('Kein neuer Stand.')

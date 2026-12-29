@@ -5,7 +5,21 @@
  let chosen='all',loaded=false;
  function draw(){
   grid.replaceChildren();
-  const data=engine.all().filter(x=>chosen==='all'||x.kind===chosen);
+  const selection=engine.all().filter(x=>chosen==='all'||x.kind===chosen);
+  const data=selection.filter(x=>x.id!=='flugtipps');
+  const hints=selection.find(x=>x.id==='flugtipps');
+  const target=el('flightnews');
+  target.replaceChildren();target.hidden=!hints;
+  if(hints){
+   target.append(tag('h3','Neue Flughinweise'),tag('p','Diese externen Beiträge erwähnen die Schweiz oder einen Schweizer Flughafen. Flugrichtung, Preis und Verfügbarkeit sind ungeprüft. Vergleiche die Konditionen direkt bei der Fluggesellschaft.'));
+   const list=tag('ul');
+   hints.links.forEach((news,i)=>{
+    const item=tag('li');
+    item.append(link(news.cities.join(' · ')+' · '+engine.nice(news.day)+' · '+new URL(news.url).hostname.replace(/^www\./,'')+' (Beitrag '+(i+1)+')',news.url));
+    list.append(item);
+   });
+   target.append(list,tag('small','Automatische Suche vom '+engine.nice(hints.checked)+' · keine Preiszusage'));
+  }
   count.textContent=!loaded?'Preisstand konnte nicht geladen werden. Die direkte Suche ist verfügbar.':data.length?data.length+(data.length===1?' Angebot':' Angebote')+' · zuletzt geprüft am '+engine.nice(data.map(x=>x.checked).sort().pop()):'Hier gibt es gerade kein bestätigtes Angebot. Du kannst direkt beim Anbieter suchen.';
   for(const entry of data){
    const box=tag('article',null,'offer'),label=tag('div',null,'label');
