@@ -1,7 +1,7 @@
 'use strict';
 // Bei fehlender Verbindung bleibt der direkte WhatsApp-Chat verfügbar.
 (() => {
-  const endpoint = '';
+  const endpoint = 'https://formspree.io/f/meaknlne';
   const chat='https://wa.me/41762552256';
   const block=q('#rueckmeldung'), form=q('#antwortFeld'), title=q('#headline'), lead=q('.premiere-copy .eyebrow');
   const normalTitle='So schmeckt Grub.', normalLead='Appenzellerland';
@@ -23,7 +23,7 @@
     <a href="mailto:sepp@salisepp.ch?subject=K%C3%A4serei%20Graf%20%C2%B7%20Shop-Entwurf">sepp@salisepp.ch</a></p>`;
   const external='target="_blank" rel="noopener noreferrer"';
   const info=endpoint
-    ? 'Mit dem Klick übermittelt ihr eure Antwort über Formspree an Sepp. Er erhält sie per WhatsApp.'
+    ? 'Eure Antwort geht über Formspree an Sepp. Er wird per WhatsApp benachrichtigt.'
     : 'WhatsApp öffnet sich mit eurer Antwort an Sepp. Tippt dort auf «Senden».';
 
   function group(label,items){
@@ -111,7 +111,7 @@
       });
       if(!result.ok)throw Error('Submission failed');
       const body=await result.json();
-      if(body.ok!==true||body.errors?.length)throw Error('Unconfirmed submission');
+      if(body.ok===false||body.error||body.errors?.length||!(body.ok===true||body.next))throw Error('Unconfirmed submission');
       accepted=true;
     }catch{
       status.textContent='Der Eingang ist unbestätigt. Versucht es erneut oder schreibt Sepp direkt.';
