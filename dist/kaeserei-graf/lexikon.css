@@ -137,3 +137,82 @@
 @media(min-width:1081px) and (max-width:1150px){
  .head nav.wide a[href="#rezepte"]{display:none}
 }
+
+/* Eine Empfehlung pro Steckbrief. Das Graf-Zeichen bleibt in den Originalproportionen. */
+.lx-pick,.lx-original{display:grid;align-items:center;gap:clamp(15px,2.4vw,36px);margin-top:20px;line-height:1.35}
+.lx-pick{grid-template-columns:clamp(126px,14vw,172px) minmax(0,1fr) auto;padding:20px 24px 20px 16px;border:1px solid #e1d4c2;border-radius:6px;background:#fffefa}
+.lx-brandline{display:flex;align-items:center;gap:14px;color:var(--wine);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.lx-brandline img{width:72px;height:auto;flex:none}
+.lx-pic{display:block;width:100%;border-radius:4px;overflow:hidden}
+.lx-pic .photo.cleanPic{display:grid;width:100%;aspect-ratio:1/1;border-radius:4px;background:radial-gradient(closest-side,#f8efdc80,transparent 100%)}
+.lx-pic .stillLife{width:min(90cqw,calc(85cqh * var(--prop)))}
+.lx-pic .lx-counter{display:block;aspect-ratio:1/1;width:100%;height:auto;object-fit:cover}
+.lx-story h3{margin:12px 0 0;color:#361e17;font:400 clamp(1.7rem,2.45vw,2.3rem)/1.04 Cormorant,Georgia,serif;letter-spacing:-.03em}
+.lx-story h3 button{display:inline;text-align:left;overflow-wrap:anywhere;letter-spacing:inherit}
+.lx-story h3 button:hover,.lx-details:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lx-story h3 span{color:var(--wine);font:400 .62em Inter,Arial,sans-serif;vertical-align:middle}
+.lx-sheet .lx-story p{max-width:57ch;margin-top:8px;font-size:.92rem;line-height:1.5}
+.lx-order{display:grid;justify-items:stretch;gap:10px;align-content:center;width:clamp(214px,21vw,260px);text-align:center}
+.lx-price{font-size:.92rem;color:#57463a}
+.lx-price b{font-size:1.09rem;letter-spacing:-.022em;color:#311f17}
+.lx-order small,.lx-original small,.lx-milk{display:block;color:#716257;font-size:.75rem;line-height:1.45}
+.lx-milk{margin-top:5px}
+.lx-buy{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--wine);color:#fffdf6;padding:12px 17px;border-radius:4px;font-size:.95rem;font-weight:700;line-height:1.3;min-height:48px}
+.lx-buy svg{width:20px;height:20px}
+.lx-buy:hover{background:#59181a}
+.lx-original{grid-template-columns:1fr auto auto;border-top:1px solid #e3d6c6;padding-top:16px}
+.lx-details{font-size:.9rem;font-weight:700;color:var(--wine);text-align:left;min-height:44px}
+.lx-own .lx-pick .lx-buy{color:var(--wine);background:#fff;border:1px solid var(--wine)}
+.lx-own .lx-pick .lx-buy:hover{background:#fcf2e7}
+.lx-links{border-top:none;padding-top:0;margin-top:9px}
+.lx-sheet{padding-bottom:10px}
+.lx-back{display:none}
+.lx-single :is(.lx-tools,.lx-photo,.lx-info,.lx-tail,.lx-cover .lx-go,.lx-intro>p){display:none}
+.lx-single .lx-intro{padding:18px 0}
+.lx-single #lex-title{font-size:clamp(2rem,4vw,3rem);margin:0;max-width:none}
+.lx-single .lx-spread{display:block}
+.lx-single .lx-main{padding-top:10px}
+.lx-single .lx-back{display:inline-flex;min-height:42px;align-items:center;font-size:.88rem;color:var(--wine);font-weight:700}
+.lx-single .lx-row[open] .lx-name{font-size:clamp(1.9rem,3vw,2.85rem)}
+.lx-single .lx-row{border:0}
+#kontakt .graf-footer-mark{display:block;align-self:start;max-width:145px}
+#kontakt .graf-footer-mark img{width:100%;height:auto}
+#kontakt .contact{grid-template-columns:clamp(105px,11vw,145px) 1.1fr 1fr 1fr;column-gap:clamp(20px,4vw,56px)}
+@media(max-width:980px){
+ .lx-pick{grid-template-columns:125px minmax(0,1fr);gap:14px 20px;padding:18px}
+ .lx-order{grid-column:1/-1;width:100%;grid-template-columns:auto minmax(180px,1fr);gap:2px 18px;align-items:center;text-align:left}
+ .lx-order small{grid-column:1}
+ .lx-order .lx-buy{grid-column:2;grid-row:1/3}
+ #kontakt .contact{grid-template-columns:1fr 1fr 1fr;gap:20px}
+ #kontakt .graf-footer-mark{grid-column:1/-1;width:120px}
+}
+@media(max-width:720px){
+ #kontakt .contact{grid-template-columns:1fr;gap:24px}
+ #kontakt .graf-footer-mark{width:116px}
+ .lx-sheet{padding:14px 12px 10px}
+ .lx-pick{grid-template-columns:minmax(0,1fr) min(26vw,114px);gap:14px 8px;padding:16px 13px;margin-top:16px}
+ .lx-pic{grid-column:2;grid-row:1;align-self:center}
+ .lx-story{display:contents}
+ .lx-brandline{grid-column:1;grid-row:1;align-self:start;flex-wrap:wrap;gap:8px;font-size:.65rem;letter-spacing:.09em}
+ .lx-brandline img{width:58px}
+ .lx-story h3{grid-column:1/-1;grid-row:2;margin:0;font-size:1.67rem}
+ .lx-sheet .lx-story p,.lx-milk{grid-column:1/-1;margin:-6px 0 0;line-height:1.44}
+ .lx-sheet .lx-story p{font-size:.87rem}
+ .lx-order{grid-template-columns:1fr;text-align:center;gap:6px}
+ .lx-order .lx-buy,.lx-order small{grid-column:auto;grid-row:auto}
+ .lx-order .lx-buy{width:100%}
+ .lx-original{grid-template-columns:1fr auto;gap:9px}
+ .lx-original .lx-buy{grid-column:1/-1}
+ .lx-original>div{text-align:right}
+ .lx-links>a:not(.lx-go){font-size:.78rem}
+ .lx-single .lx-row[open] .lx-name{font-size:1.8rem}
+}
+@media(max-width:420px){
+ .lx-brandline{flex-direction:column;align-items:flex-start;align-self:center}
+ .lx-order small{font-size:.72rem}
+ .lx-sheet .lx-price,.lx-buy,.lx-details{font-size:.86rem}
+ .lx-buy{padding:10px 12px}
+ .lx-original{grid-template-columns:1fr;text-align:left;gap:4px}
+ .lx-original>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;margin-bottom:6px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.lx-pic:hover .stillLife{transform:translateY(-2cqh) scale(1.04)}}

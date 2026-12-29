@@ -7,6 +7,28 @@ const openCheeseIndex=(()=>{
  all('[data-lex-title]').forEach(a=>a.textContent=title);
  q('#kaeseschule .copy')?.insertAdjacentHTML('beforeend',`<a class="lex-school" href="#kaeselexikon">${title} A – Z →</a>`);
  const translate={
+   'Mild bis kräftig':['Mild to strong','Doux à corsé','Da delicato a intenso'],
+   'Ausgewogen':['Balanced','Équilibré','Equilibrato'],'Bärlauch':['Wild garlic','Ail des ours','Aglio orsino'],
+   'Basilikum':['Basil','Basilic','Basilico'],'Butterig':['Buttery','Beurré','Burroso'],
+   'Blauschimmel':['Blue mould','Bleu','Erborinato'],'Chili':['Chilli','Piment','Peperoncino'],
+   'Dezent':['Delicate','Discret','Delicato'],'Erdig':['Earthy','Terreux','Terroso'],
+   'Fichtenrinde':['Spruce bark','Écorce d’épicéa','Corteccia di abete rosso'],
+   'Frisch':['Fresh','Frais','Fresco'],'Hefig':['Yeasty','Levé','Di lievito'],
+   'Herb':['Tart','Âpre','Asprigno'],'Holzig':['Woody','Boisé','Legnoso'],
+   'Knoblauch':['Garlic','Ail','Aglio'],'Kräuter':['Herbs','Herbes','Erbe'],
+   'Kümmel':['Caraway','Carvi','Carvi'],'Leicht':['Light','Léger','Leggero'],
+   'Mittelkräftig':['Medium intensity','Moyennement corsé','Media intensità'],
+   'Nussig':['Nutty','Notes de noix','Note di frutta secca'],'Pfeffer':['Pepper','Poivre','Pepe'],
+   'Pfeffrig':['Peppery','Poivré','Pepato'],'Pikant':['Spicy','Piquant','Piccante'],
+   'Pilzartig':['Mushroom notes','Notes de champignons','Note di funghi'],
+   'Rahmig':['Creamy','Crémeux','Cremoso'],'Rauchig':['Smoky','Fumé','Affumicato'],
+   'Rosmarin':['Rosemary','Romarin','Rosmarino'],'Rustikal':['Rustic','Rustique','Rustico'],
+   'Senf':['Mustard','Moutarde','Senape'],'Sesam':['Sesame','Sésame','Sesamo'],
+   'Speck':['Bacon','Lard','Pancetta'],'Steinpilz':['Porcini','Cèpe','Porcino'],
+   'Säuerlich':['Slightly tangy','Acidulé','Acidulo'],'Tannin':['Tannin','Tanins','Tannino'],
+   'Trüffel':['Truffle','Truffe','Tartufo'],'Waldmeister':['Woodruff','Aspérule','Asperula'],
+   'Ziegenmilchnote':['Goat’s milk note','Note de lait de chèvre','Nota di latte di capra'],
+   'Zirbe':['Stone pine','Arolle','Cirmolo'],
    'Frischkäse':['Fresh cheese','Fromage frais','Formaggio fresco'],
    'Weichkäse':['Soft cheese','Pâte molle','Pasta molle'],
    'Halbweichkäse':['Semi-soft cheese','Pâte mi-molle','Pasta semimolle'],
@@ -96,7 +118,7 @@ const openCheeseIndex=(()=>{
  let built=false, show, lookup;
  function build(){
   const slugs=new Set();
-  const data=grafLexData.map(([name,url,region='',type='',milk='',taste='',maturity='',id])=>{
+  const data=grafLexData.map(([name,url,region='',type='',milk='',taste='',maturity='',id,reference])=>{
     const areas=region.split(', ').filter(Boolean);
     for(const [area,places] of Object.entries(country))if(places.some(p=>areas.includes(p)))areas.push(area);
     const raw=[name,areas.join(', '),type,milk,taste,id!=null?'Käserei Graf Grub AR':''].join(' ');
@@ -107,7 +129,7 @@ const openCheeseIndex=(()=>{
     slugs.add(slug);
     const base=norm(raw+' '+extras+' '+[type,milk,taste,...areas].map(tx).join(' '));
     const text=base+' '+simplify(base)+' '+key.replaceAll(' ','')+' '+simplify(key).replaceAll(' ','');
-    return {name,url:source(url),region,areas,type,milk,taste,maturity,id,key,slug,text};
+    return {name,url:source(url),reference,region,areas,type,milk,taste,maturity,id,key,slug,text};
   }).sort((a,b)=>sort.compare(a.name,b.name));
   const options=values=>Array.from(new Set(values.filter(Boolean))).sort((a,b)=>sort.compare(tx(a),tx(b))).map(v=>`<option value="${e(v)}">${e(tx(v))}</option>`).join('');
   const select=(key,label,values)=>`<label class="lx-control"><select id="lx-${key}" aria-label="${label}"><option value="">${label}</option>${options(values)}</select>${svg('down')}</label>`;
@@ -119,12 +141,13 @@ const openCheeseIndex=(()=>{
     <div class="lx-intro">
      <p class="lx-over"><span class="flag" aria-hidden="true"></span> ${L('Schweizer Käse','Swiss cheese','Fromage suisse','Formaggio svizzero')} &nbsp; / &nbsp; A – Z</p>
      <h1 id="lex-title">${title}</h1>
-     <p>${L('Vom Gruber Mutschli bis zum Sbrinz AOP.','From Gruber Mutschli to Sbrinz AOP.','Du Gruber Mutschli au Sbrinz AOP.','Dal Gruber Mutschli allo Sbrinz DOP.')} ${L('Entdecke','Discover','Découvrez','Scopri')} ${count} ${L('Einträge zu Sorten, Varianten und Mischungen.','entries covering cheeses, varieties and blends.','fiches de fromages, variantes et mélanges.','schede di formaggi, varianti e miscele.')}</p>
+     <p>${count} ${L('Einträge zu Sorten, Varianten und Mischungen. Öffne einen Eintrag und entdecke den passenden Käse aus Grub.','entries covering varieties, versions and blends. Open an entry to discover a cheese from Grub.','fiches de fromages, variantes et mélanges. Ouvrez une fiche pour découvrir une suggestion de Grub.','schede di formaggi, varianti e miscele. Apri una scheda e scopri un formaggio di Grub.')}</p>
      ${catalog}
     </div>
     <div class="lx-photo"><img width="1000" height="400" src="bilder/auswahl.jpg" alt="${L('Käse aus Grub','Cheese from Grub','Fromages de Grub','Formaggi di Grub')}"></div>
   </div></div>
   <div class="inner lx-main">
+   <a class="lx-back" href="#kaeselexikon">← ${L('Alle Einträge','All entries','Toutes les fiches','Tutte le schede')}</a>
    <div class="lx-tools" role="search" aria-label="${title}">
     <div class="lx-top"><label class="lx-find">${svg('search')}<input type="search" id="lx-query" placeholder="${hint}" aria-label="${hint}" maxlength="120" spellcheck="false" autocomplete="off" enterkeyhint="search"></label>
      <button id="lx-shop" aria-pressed="false"><span class="lx-check" aria-hidden="true">✓</span>${graf} <small>${atGraf}</small></button>
@@ -143,7 +166,7 @@ const openCheeseIndex=(()=>{
    <div id="lx-list"></div>
    <div class="lx-tail"><button id="lx-next">${L('Mehr anzeigen','Show more','Afficher plus','Mostra altro')} ↓</button><button id="lx-up">${L('Zur Suche','Back to search','Rechercher','Torna alla ricerca')} ↑</button></div>
    <div class="lx-notes"><details><summary>${L('Woher kommen die Angaben?','About the data','À propos des données','Origine dei dati')}</summary>
-    <p>${L('Grundlage sind der','Sources include the','Les sources incluent le','Le fonti includono il')} <a href="${finder}" target="_blank" rel="noopener noreferrer">Schweizer Käsefinder</a> ${L('und die verlinkten Käsereien und Verzeichnisse. Regionen beziehen sich auf das Produkt oder den Betrieb. Verschiedene Reifestufen und Rezepturen können eigene Einträge haben. Die Liste ist offen für Ergänzungen. Nur «Bei Graf» verweist auf Käse aus dem Sortiment. Die aktuelle Verfügbarkeit erfährst du im Chääs-Lädeli.','and the linked dairies and directories. Regions refer to the product or dairy. Recipes and ages may have separate entries. This list is not exhaustive. Only “At Graf” identifies the shop range. Ask the shop about availability.','et les fromageries et répertoires cités. La région est celle du produit ou de la fromagerie. Les recettes et affinages peuvent avoir des fiches distinctes. Liste non exhaustive. « Chez Graf » indique la gamme de la boutique. Disponibilité sur demande.','e i caseifici e repertori indicati. La regione si riferisce al prodotto o al caseificio. Ricette e stagionature possono avere schede distinte. Elenco non esaustivo. «Da Graf» indica la gamma del negozio. Disponibilità su richiesta.')}</p></details>${catalog}</div>
+    <p>${L('Grundlage sind der','Sources include the','Les sources incluent le','Le fonti includono il')} <a href="${finder}" target="_blank" rel="noopener noreferrer">Schweizer Käsefinder</a> ${L('und die verlinkten Käsereien und Verzeichnisse. Regionen beziehen sich auf das Produkt oder den Betrieb. Verschiedene Reifestufen und Rezepturen können eigene Einträge haben. Der Tipp aus Grub gewichtet Gewürze und Geschmack vor Käsestil und Reife. Ohne klare Geschmacksangabe zeigen wir einen Stiltipp oder eine Kostprobe. Die Liste ist offen für Ergänzungen. Nur «Bei Graf» verweist auf Käse aus dem Sortiment. Die aktuelle Verfügbarkeit erfährst du im Chääs-Lädeli.','and the linked dairies and directories. Regions refer to the product or dairy. Recipes and ages may have separate entries. Recommendations prioritise seasoning and flavour over style and age. If flavour data is missing, we suggest a similar style or a cheese to discover. This list is not exhaustive. Only “At Graf” identifies the shop range. Ask the shop about availability.','et les fromageries et répertoires cités. La région est celle du produit ou de la fromagerie. Les recettes et affinages peuvent avoir des fiches distinctes. Les suggestions privilégient les épices et les saveurs, puis le style et l’affinage. À défaut, une découverte est proposée. Liste non exhaustive. « Chez Graf » indique la gamme de la boutique. Disponibilité sur demande.','e i caseifici e repertori indicati. La regione si riferisce al prodotto o al caseificio. Ricette e stagionature possono avere schede distinte. I suggerimenti privilegiano spezie e sapore, poi stile e stagionatura. In mancanza di dati proponiamo un assaggio. Elenco non esaustivo. «Da Graf» indica la gamma del negozio. Disponibilità su richiesta.')}</p></details>${catalog}</div>
   </div>`;
   const search=el('#lx-query'), shop=el('#lx-shop'), expand=el('#lx-expand'), filters=el('#lx-filters');
   const controls=Array.from(filters.querySelectorAll('select')), abc=Array.from(root.querySelectorAll('[data-alpha]'));
@@ -164,6 +187,45 @@ const openCheeseIndex=(()=>{
    'Weichkäse':L('Auf einer Scheibe knusprigem Brot kommt die weiche Textur besonders gut zur Geltung.','Serve on crusty bread to bring out the soft texture.','Du pain croustillant souligne la texture tendre du fromage.','Il pane croccante mette in risalto la sua morbidezza.'),
    'Mischung':''
   };
+  const badgeLabels={
+   flavour:L('Geschmackstipp','Flavour match','Saveurs proches','Sapori simili'),
+   style:L('Tipp nach Käsestil','Similar cheese style','Un style voisin','Stile simile'),
+   other:L('Auch bei Graf probieren','Also try at Graf','À découvrir chez Graf','Da provare da Graf'),
+   discovery:L('Aus Grub zum Probieren','A taste of Grub','À goûter à Grub','Un assaggio di Grub')
+  };
+  const buyText=tr('In den Warenkorb');
+  const preview=L('Beispielpreis','Sample price','Prix indicatif','Prezzo indicativo');
+  const detailsText=L('Produkt öffnen','View product','Voir le produit','Vedi prodotto');
+  const shopUnit=p=>tr(p.options[0][0]);
+  const showPrice=p=>`<span class="lx-price"><b>${e(price(p.options[0][1]))}</b> · ${e(shopUnit(p))}</span>`;
+  function addButton(p){
+    return `<button type="button" class="lx-buy" data-do="add" data-id="${p.id}" aria-label="${e(buyText+', '+p.name+', '+shopUnit(p))}">${svg('bag')}<span>${e(buyText)}</span></button>`;
+  }
+  function ownProduct(p){
+   if(!p)return '';
+   return `<div class="lx-original"><button class="lx-details" data-do="item" data-id="${p.id}">${detailsText} →</button>
+    <div>${showPrice(p)} <small>${preview}</small></div>${addButton(p)}</div>`;
+  }
+  function grafPick(d){
+   const rec=grafTastePair(d),p=product(rec.id);
+   // No separate product shot exists for the plain Mutschli. Use the actual shop counter.
+   const img=p.id===2?`<img class="lx-counter" width="154" height="154" src="${e(p.photo)}" alt="${e(L('Käsetheke in Grub','Cheese counter in Grub','Comptoir de Grub','Banco dei formaggi di Grub'))}" loading="lazy">`:photo(p);
+   const milkNote=d.milk&&d.milk!=='Kuhmilch'?`<small class="lx-milk">${L('Die Milchart kann abweichen.','The type of milk may differ.','Le lait peut être différent.','Il tipo di latte può variare.')}</small>`:'';
+   return `<aside class="lx-pick" data-graf-pick="${p.id}" aria-label="${e(badgeLabels[rec.basis]+' · '+p.name)}">
+     <button type="button" class="lx-pic" data-do="item" data-id="${p.id}" aria-label="${e(detailsText+' · '+p.name)}">${img}</button>
+     <div class="lx-story"><div class="lx-brandline">
+        <img src="bilder/graf-marke.svg" width="268" height="150" loading="lazy" alt="Käserei Graf AG">
+        <span>${badgeLabels[rec.basis]}</span>
+      </div>
+      <h3><button type="button" data-do="item" data-id="${p.id}">${e(p.name)} <span aria-hidden="true">→</span></button></h3>
+      <p>${e(rec.reason)}</p>${milkNote}
+     </div>
+     <div class="lx-order">${showPrice(p)}
+       ${addButton(p)}
+       <small>${L('Beispielpreis · Abholung auf Anfrage','Sample price · Pickup on request','Prix indicatif · Retrait sur demande','Prezzo indicativo · Ritiro su richiesta')}</small>
+     </div>
+   </aside>`;
+  }
   function row(d,opened=false){
    const {name,url,region,type,milk,taste,maturity,id,slug}=d;
    const p=id!=null?product(id):null;
@@ -176,16 +238,18 @@ const openCheeseIndex=(()=>{
     [L('Reifung','Ageing','Affinage','Stagionatura'),age(maturity)]
    ].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${e(v)}</dd></div>`).join('');
    const tip=p?tr(p.description):tips.find(([re])=>re.test(name))?.[1]||byType[type];
-   const productButton=p?`<button class="lx-product" data-do="item" data-id="${id}">${L('Produkt öffnen','View product','Voir le produit','Vedi prodotto')} →</button>`:'';
    const src=L('Quelle','Source','Source','Fonte'),host=new URL(url).hostname.replace(/^www\./,'');
    const label=L('Direktlink','Direct link','Lien direct','Link diretto');
    return `<details class="lx-row${p?' lx-own':''}" ${opened?'open':''}>
     <summary><span class="lx-name">${e(name)}${p?`<span class="lx-badge">${graf}</span>`:''}</span><span class="lx-meta">${e(info.join(' · '))}</span><span class="lx-plus" aria-hidden="true"></span></summary>
-    <div class="lx-sheet">${p?`<img loading="lazy" src="${e(p.photo)}" width="148" height="148" alt="">`:''}
+    <div class="lx-sheet">
     <div class="lx-facts"><dl>${fields}</dl>
     ${tip?`<p><b>${L('Genusstipp','Serving tip','À déguster','A tavola')}</b> · ${e(tip)}</p>`:''}
-    <div class="lx-links">${productButton}${catalog}
+    ${ownProduct(p)}
+    ${grafPick(d)}
+    <div class="lx-links">${catalog}
       <a target="_blank" rel="noopener noreferrer" href="${e(url)}">${src} · ${e(host)} ↗</a>
+      ${d.reference?`<a target="_blank" rel="noopener noreferrer" href="${e(d.reference)}">${src} · ${e(new URL(d.reference).hostname.replace(/^www\./,''))} ↗</a>`:''}
       ${opened?`<a href="#kaeselexikon">${L('Alle Einträge','All entries','Toutes les fiches','Tutte le schede')}</a>`:`<a href="#kaeselexikon/${slug}">${label}</a>`}
     </div></div></div></details>`;
   }
@@ -199,6 +263,7 @@ const openCheeseIndex=(()=>{
     if(focus)list.children[from]?.querySelector('summary').focus({preventScroll:true});
   }
   function draw(){
+   root.classList.toggle("lx-single",!!detail);
    const [type,milk,area]=controls.map(x=>x.value);
    const txt=norm(search.value), words=txt.split(' ').filter(Boolean);
    const active=controls.filter(x=>x.value).length;
