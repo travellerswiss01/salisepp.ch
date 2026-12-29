@@ -30,10 +30,13 @@ const shopEmbed = document.documentElement.classList.contains('shop-embed') && t
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Keep the measured outline in its original camera space. Only the opening
 // camera changes, so the real glass and its touch target stay registered.
-if(shopEmbed) starts[last]=[-2.62,-14.2];
+const shopFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function sceneFov(index){
  if(!shopEmbed)return matchMedia('(max-width:620px)').matches?70:97;
- return shopFov(pano.clientWidth,pano.clientHeight,index===last);
+ return shopFov(pano.clientWidth,pano.clientHeight,index===last,shopFullscreen());
+}
+function setBottleStart(){
+ starts[last]=[shopBottleYaw(sceneFov(last),shopFullscreen()),-14.2];
 }
 function pin(el,args){if(args.poster==='geschenk'){const link=document.createElement('a');link.className='shop-hotspot gift-shop-hotspot';link.href='https://biottoslaedeli.ch/geschenkkoerbe';link.setAttribute('aria-label',args.label);link.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';const caption=document.createElement('span');caption.textContent=args.label;el.append(link,caption);return}const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.addEventListener('focus',()=>posterTrace?.classList.add('is-preview'));b.addEventListener('blur',()=>posterTrace?.classList.remove('is-preview'));b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',shopEmbed?'quick-buy':'product');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;if(directShop){el.classList.add('poster-shop-cta');b.append(label);el.append(b)}else el.append(b,label)}
 const doorGuide=$('private-door-guide'), doorView={yaw:-77.7,pitch:-1.4}, doorIndex=route.indexOf(2);
@@ -53,6 +56,7 @@ const hashStop=location.hash.match(/^#station-(\d+)$/);
 const initStop=goToDoor?doorIndex:hashStop?Math.min(last,Number(hashStop[1])):0;
 let current=initStop, busy=true, loadFailed=false;
 const pano=$('panorama');
+if(shopEmbed)setBottleStart();
 const touchScreen=matchMedia('(pointer: coarse)').matches;
 if(touchScreen)pano.setAttribute('data-tour-mobile-render','');
 const compact=new URL(location.href).searchParams.get('ansicht')==='kompakt';
@@ -406,8 +410,12 @@ function measureView(){
  const changed=width!==viewWidth||height!==viewHeight;
  viewWidth=width;viewHeight=height;
  if(shopEmbed&&changed&&width&&height){
+   // Follow the new composition only if the visitor hasn't turned away.
+   const atStart=current===last&&Math.abs(viewer.getYaw()-starts[last][0])<.1;
+   setBottleStart();
    viewer.resize();
    viewer.setHfov(sceneFov(current),0);
+   if(atStart)viewer.setYaw(starts[last][0],0);
  }
  alignArrows();
 }

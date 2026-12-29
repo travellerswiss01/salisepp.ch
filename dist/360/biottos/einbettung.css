@@ -15,8 +15,8 @@ header,#minimap,#price-plane,#house-sign,.house-lock-pin,.floor-brand{display:no
 }
 #tour-first-photo{object-position:center 83%}
 #tour-first-photo[src$="4/f.jpg"]{
- inset:calc(var(--view-h) / 2) auto auto 50%;max-width:none;
- width:max(107vw,calc(var(--view-h) * 1.63));height:auto;transform:translate(-47.7%,-64%)
+ inset:calc(var(--view-h) / 2) auto auto min(50vw,calc(var(--view-h) * .245));max-width:none;
+ width:max(155vw,calc(var(--view-h) * 2.25));height:auto;transform:translate(-47.7%,-64%)
 }
 #panorama,#panorama .pnlm-dragfix{touch-action:pan-y pinch-zoom;cursor:grab}
 :fullscreen #panorama,:fullscreen #panorama .pnlm-dragfix{touch-action:none;border-radius:0}
@@ -52,9 +52,10 @@ body:has(.product-bottle button:focus-visible) #bottle-trace #bottle-line{
 #tour-controls #hof-direction button[aria-expanded=true]{background:#ede5da;color:var(--wine)}
 #tour-controls #hof-buy{
  display:inline-flex;align-items:center;justify-content:center;gap:8px;
- height:44px;margin:0;padding:0 clamp(14px,4vw,23px);border:0;border-radius:6px;
- color:white;background:var(--wine);transition:background .16s;white-space:nowrap
+ height:44px;margin:0;padding:0 clamp(10px,3vw,18px);border:1px solid #c9a7a9;border-radius:6px;
+ color:var(--wine);background:var(--paper);transition:background .16s;white-space:nowrap
 }
+#hof-buy>span::first-letter{text-transform:uppercase}
 #hof-buy svg{width:19px;height:19px;flex-shrink:0}
 #tour-controls #tour-toolbar button:focus-visible{
  outline:2px solid var(--wine);outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--paper)
@@ -75,7 +76,16 @@ body:not([data-tour-started]) :is(#feedback[data-state=loading],#feedback[data-s
 @keyframes show-delay{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(hover:hover){
  #tour-controls #hof-direction button:hover{background:#f0e9df;color:var(--wine)}
- #tour-controls #hof-buy:hover{background:#591a29}
+ #tour-controls #hof-buy:hover{background:#f3e8e5;border-color:var(--wine)}
+}
+@media(max-width:355px),(min-width:411px) and (max-width:460px){
+ #tour-controls #hof-buy{font-size:14px;padding-inline:9px;gap:6px}
+}
+@media(max-width:338px),(min-width:411px) and (max-width:433px){
+ #hof-buy svg{display:none}
+}
+@media(max-width:310px){
+ #hof-buy .hof-product{display:none}
 }
 @media(max-width:410px){
  #tour-controls #hof-direction :is(#tour-left,#tour-right){display:none}

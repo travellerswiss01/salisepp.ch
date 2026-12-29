@@ -292,7 +292,7 @@ body :is(.btn,.button,.ss-hello a,#ss-options button,.ss-launch,.ss-paths a):act
 </style>
 <link rel="preload" href="/genussclub/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/genussclub/Fraunces_400Regular_Italic.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/aadorf.css?v=3-tisch">
+<link rel="stylesheet" href="/aadorf.css?v=4-rundgang">
 </head>
 
 <body>
@@ -313,13 +313,23 @@ body :is(.btn,.button,.ss-hello a,#ss-options button,.ss-launch,.ss-paths a):act
   <p class="ss-sales">Ich helfe Firmen, mehr zu verkaufen. Mit einfachen Massnahmen, die das Kässli zum Schwitzen bringen.</p>
 </div>
 <figure id="biottos-rundgang" class="ss-live" aria-label="Biottos Lädeli – 360° mit Onlineshop">
-  <iframe class="tour-frame" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;einbettung=startseite&amp;ansicht=shop#station-4" loading="eager" title="360° bei Biottos Lädeli – zum Drehen wischen und die Flasche zum Bestellen antippen" allowfullscreen></iframe>
   <figcaption>
     <a href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23#station-4" aria-label="Biottos Lädeli – ganzen Rundgang öffnen">Biottos Lädeli <span aria-hidden="true">↗</span></a>
-    <span><span class="ss-touch">Wischen · Flasche antippen</span><span class="ss-pointer">Ziehen · Flasche anklicken</span></span>
+    <span class="ss-gesture">
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h18M7 3 2 8l5 5m8-10 5 5-5 5"/></svg>
+      <span class="ss-touch">Dreh mich mit dem Finger</span><span class="ss-pointer">Zum Drehen mit der Maus ziehen</span>
+    </span>
   </figcaption>
+  <iframe class="tour-frame" src="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;einbettung=startseite&amp;ansicht=shop#station-4" loading="eager" title="360° bei Biottos Lädeli – zum Drehen wischen und die Flasche zum Bestellen antippen" allowfullscreen></iframe>
   <noscript><a href="https://biottoslaedeli.ch/produkte/apfelbalsamico">Öpfelbalsamico im Shop bestellen</a></noscript>
 </figure>
+<details class="tour-request ss-invite" id="standort-anfrage">
+  <summary>
+    <span>Auch so einen Rundgang für Ihren Betrieb?</span>
+    <span class="ss-enquire">360°-Rundgang anfragen<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg></span>
+  </summary>
+  <div data-callback-quiz="tour"><a class="button" href="mailto:sepp@salisepp.ch?subject=360%C2%B0-Rundgang%20anfragen&amp;body=Guten%20Tag%20Sepp%2C%0A%0Awir%20m%C3%B6chten%20einen%20360%C2%B0-Rundgang%20f%C3%BCr%20unseren%20Betrieb%20besprechen.%0A%0ABetrieb%20/%20Website%3A%0AOrt%3A%0A%0A">360°-Rundgang per E-Mail anfragen</a></div>
+</details>
 <div class="ss-actions">
   <a class="ss-contact" href="#kennenlernen" data-open-booking>Gratis Erstgespräch <span aria-hidden="true">↗</span></a>
   <button type="button" class="ss-launch" aria-haspopup="dialog" hidden>Was kostet mein Projekt?</button>
@@ -338,6 +348,12 @@ body :is(.btn,.button,.ss-hello a,#ss-options button,.ss-launch,.ss-paths a):act
 </dialog></div>
 <script>
 (()=>{
+const request=document.getElementById('standort-anfrage');
+request.addEventListener('toggle',()=>{
+  if(request.open && document.activeElement===request.querySelector('summary')){
+    request.scrollIntoView({block:'nearest'});
+  }
+});
 const dlg=document.querySelector('#projektstart'),launch=document.querySelector('.ss-launch');
 if(!dlg.showModal)return;
 const choice=document.querySelector('#ss-options'),heading=document.querySelector('#ss-question'),step=document.querySelector('#ss-step'),back=document.querySelector('#ss-back');
@@ -390,7 +406,7 @@ launch.hidden=false;launch.onclick=()=>{dlg.showModal();show()};
 <details class="ss-more"><summary class="wrap">360° für Betriebe und Immobilien</summary>
 <section class="tour-first wrap" id="hofladen-beispiel" aria-labelledby="biottos-360-title">
 <div class="tour-lead"><div><p class="tour-kicker">BIOTTOS LÄDELI · GUNTERSHAUSEN TG</p><h2 id="biottos-360-title">Vom Hof in den Warenkorb</h2><p class="tour-intro">Den Öpfelbalsamico fülle ich bei uns auf dem Hof selber ab. Für unseren Rundgang habe ich die Flasche auf den Tisch gestellt und sie mit dem Shop verknüpft.</p><a class="tour-prices-link" href="#immobilien-angebote">Immobilienpreise ab CHF 1’180 ansehen</a><p class="pilot-price"><a href="#salisepp-360-angebote">Standort-Pilot ab CHF 3’900</a> · 12 Monate Hosting inklusive</p></div>
-<details class="tour-request" id="standort-anfrage"><summary class="button">Rundgang fürs Unternehmen anfragen</summary><div data-callback-quiz="tour"><a class="button" href="mailto:sepp@salisepp.ch?subject=360%C2%B0-Rundgang%20anfragen&amp;body=Guten%20Tag%20Sepp%2C%0A%0Awir%20m%C3%B6chten%20einen%20360%C2%B0-Rundgang%20f%C3%BCr%20unseren%20Betrieb%20besprechen.%0A%0ABetrieb%20/%20Website%3A%0AOrt%3A%0A%0A">360°-Rundgang per E-Mail anfragen</a></div></details></div>
+<a class="button" href="#standort-anfrage" data-quiz-start="tour">Rundgang fürs Unternehmen anfragen</a></div>
 <figure class="tour-view ss-detail-link">
 <a id="biottos-produktbeispiel" href="/360/biottos/?lang=de&amp;geschenkplakat=0&amp;v=23#station-4">Öpfelbalsamico im ganzen Rundgang ansehen ↗</a>
 </figure>

@@ -64,9 +64,19 @@ test('German hero contains a live iframe outside links and collapsed panels', ()
   const section = read('').split('id="salisepp-positionierung"')[1].split('</section>')[0];
   const frame = section.split('<figure id="biottos-rundgang"')[1].split('</figure>')[0];
   assert.ok(frame.includes('loading="eager"'));
-  assert.doesNotMatch(frame.split('<iframe')[0],/<a\s|<template|<details/);
+  assert.doesNotMatch(frame.split('<iframe')[0].replace(/<figcaption>[\s\S]*?<\/figcaption>/,''),/<a\s|<template|<details/);
   assert.match(frame,/einbettung=startseite.+#station-4/);
   assert.match(source('360/biottos/einbettung.css'),/touch-action:pan-y pinch-zoom/);
+});
+
+test('A single business enquiry opens directly under the real shop, with an email fallback', () => {
+  const html = read('');
+  const hero = html.split('id="salisepp-positionierung"')[1].split('</section>')[0];
+  assert.match(hero, /Dreh mich mit dem Finger[\s\S]*?<\/figcaption>\s*<iframe/);
+  assert.match(hero, /<\/figure>\s*<details [^>]*id="standort-anfrage">\s*<summary>[\s\S]*?360°-Rundgang anfragen[\s\S]*?<\/summary>\s*<div data-callback-quiz="tour"><a [^>]*href="mailto:sepp@salisepp.ch/);
+  assert.equal(html.match(/id="standort-anfrage"/g).length,1);
+  assert.equal(html.match(/data-callback-quiz="tour"/g).length,1);
+  assert.match(html, /href="#standort-anfrage" data-quiz-start="tour"/);
 });
 
 function dragHarness({type='touch', full=false}={}) {
@@ -111,22 +121,37 @@ test('Tapping the bottle opens sizes directly only in the inline shop',()=>{
   scope.shopEmbed=false;scope.activateBottle();assert.equal(scope.opened,'product');
 });
 
-test('The product stays centred and clear of the controls in portrait and landscape', () => {
+test('The garden framing keeps the bottle selectable and fullscreen centres it', () => {
   const scope = {};
   vm.runInNewContext(source('360/biottos/einbettung.js'), scope);
   const hof = source('360/biottos/hof.js');
   const geometry = hof.slice(hof.indexOf('const tracePx'), hof.indexOf('// Ink boundary')) +
     hof.slice(hof.indexOf('function projectObject'), hof.indexOf('function updatePoster'));
-  const [yaw,pitch] = JSON.parse(hof.match(/starts\[last\]=(\[[^\]]+\])/)[1]);
   const outline = vm.runInNewContext(geometry + '\noutline', scope);
-  for (const [width, height] of [[280,314],[352,367],[390,740],[675,525],[844,326]]) {
-    const fov = scope.shopFov(width, height, true);
+  const start = hof.slice(hof.indexOf('function sceneFov('),hof.indexOf('function pin('));
+  Object.assign(scope,{shopEmbed:true,starts:[],last:4});
+  vm.runInNewContext(start,scope);
+  for (const [width, height, full=false] of [[280,314],[320,318],[352,367],[366,361],[625,536],[712,546],[390,740,true],[675,525,true],[844,326,true]]) {
+    scope.pano={clientWidth:width,clientHeight:height};
+    scope.shopFullscreen=()=>full;
+    scope.setBottleStart();
+    const [yaw,pitch] = scope.starts[4];
+    const fov = scope.sceneFov(4);
     const points = scope.projectObject(outline, yaw, pitch, fov, width, height);
     const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
     const fraction = (Math.max(...ys) - Math.min(...ys)) / height;
-    assert.ok(fraction > .52 && fraction < .63);
-    assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - width / 2) < 3);
-    assert.ok(Math.min(...ys) > .16 * height && Math.max(...ys) < .84 * height);
+    if (full) {
+      assert.ok(fraction > .52 && fraction < .63);
+      assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - width / 2) < 3);
+      assert.ok(Math.min(...ys) > .16 * height && Math.max(...ys) < .84 * height);
+    } else {
+      assert.ok(fraction > .75 && fraction < .83);
+      assert.ok(Math.min(...xs) > .12 * width && Math.max(...xs) < .44 * width);
+      assert.ok(Math.min(...ys) > .09 * height && Math.max(...ys) < .93 * height);
+      // The bins end at x=185 on the original 512 px front face.
+      const edge = [260,300].map(y=>[Math.atan2(185-256,256),Math.atan2(256-y,Math.hypot(185-256,256))]);
+      assert.ok(scope.projectObject(edge,yaw,pitch,fov,width,height).every(([x])=>x<0));
+    }
     assert.equal(scope.projectObject(outline, yaw + 180, pitch, fov, width, height), null);
   }
   const css = source('360/biottos/einbettung.css');

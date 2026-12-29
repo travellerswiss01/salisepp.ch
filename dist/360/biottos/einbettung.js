@@ -1,10 +1,16 @@
 'use strict';
-// A constant vertical angle keeps the whole bottle (including the cap and
-// contact shadow) in view as the frame or fullscreen orientation changes.
-function shopFov(width, height, atBottle) {
-  const scale = atBottle ? .57 : .75;
+// Keep cap and shadow in frame. Fullscreen retains the wider, centred view.
+function shopFov(width, height, atBottle, fullscreen = false) {
+  const scale = atBottle ? (fullscreen ? .57 : .42) : .75;
   const degrees = 2 * Math.atan(scale * width / Math.max(1, height)) * 180 / Math.PI;
   return Math.max(30, Math.min(112, degrees));
+}
+
+// Measured from the original front cube face. The garden starts to the
+// right of -13.7 degrees. Move the camera, never the photo or its hit area.
+function shopBottleYaw(hfov, fullscreen = false) {
+  if (fullscreen) return -2.62;
+  return Math.max(-2.62, Math.min(16, hfov / 2 - 13.7));
 }
 
 // The embedded view hands vertical touch gestures to the surrounding page.
@@ -77,7 +83,13 @@ function initShopEmbed({viewer, pano, ready, panoSurface, reset, choose}) {
   order.setAttribute('aria-haspopup', 'dialog');
   order.setAttribute('aria-label', t('buyApple'));
   order.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l1.5 13h-17Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>';
-  order.append(document.createTextNode(TOUR_LANG === 'de' ? 'Bestellen' : t('buy')));
+  if (TOUR_LANG === 'de') {
+    const label = document.createElement('span');
+    label.innerHTML = '<span class="hof-product">Balsamico </span>bestellen';
+    order.append(label);
+  } else {
+    order.append(document.createTextNode(t('buy')));
+  }
   const strip = document.createElement('div');
   strip.id = 'hof-direction';
   strip.append(resetButton, get('tour-left'), gallery, get('tour-right'), fullscreenButton);
