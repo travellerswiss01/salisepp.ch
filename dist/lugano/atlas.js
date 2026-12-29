@@ -62,7 +62,7 @@ function paint(){
  const bio='<div class="where">'+(wide?'<img src="'+image+'.jpg" alt="">':'')+'<div><span>'+caption+'</span><h3>'+name+(done?' ✓':'')+'</h3></div></div>';
  const info='<p>'+tr(selected.slice(-2))+'</p>';
  const ctas='<div class="atlasActs"><a target="_blank" rel="noopener noreferrer" href="'+nav+'">'+ico('pin')+t('Chỉ đường','Fussweg')+'</a><button '+attr+'>'+cta+'</button></div>';
- qs('landmark').innerHTML=bio+info+ctas;
+ qs('landmark').innerHTML=bio+info+photoEntry(wide?(focus?ix+6:0):focus)+ctas;
  body.querySelectorAll('[data-point]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===focus)));
 }
 document.addEventListener('click',e=>{

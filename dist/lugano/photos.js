@@ -1,0 +1,328 @@
+'use strict';
+// Keep the picker outside the game panels. A turn from the other phone may
+// repaint either panel, even while the native camera covers the whole screen.
+(()=>{
+ const dialog=qs('photoBook'), area=qs('pictureContent'), views=qs('pictureViews'), message=qs('pictureMessage');
+ const picker=qs('selectPicture'), camera=qs('takePicture');
+ const places=[...routeStops.map(p=>p.place), ...cities.map(c=>c.title)];
+ const currentSpot=()=>stops[s.ids[s.at]]?.loc??5;
+ const validSpot=n=>Number.isInteger(n)&&n>=0&&n<places.length;
+ const maxBytes=512*1024;
+ let saved=new Map(), spot=0, draft='', tab='local', loading=false, persistent=true;
+ let session=0, poll, identity='', updates=0, fetching=false, busy=false;
+ let shared={mine:null,theirs:null}, chosen='theirs';
+ function status(text=''){message.textContent=text}
+ function button(action,label,cls='picSoft',icon=''){
+  return '<button type="button" class="'+cls+'" data-picture="'+action+'">'+(icon?ico(icon):'')+label+'</button>';
+ }
+ const current=()=>draft||saved.get(spot)||'';
+ const locationLabel=n=>'<div class="picLocation">'+ico('pin')+'<span>'+places[n]+'</span></div>';
+ const pairedNow=()=>paired()&&codeOk(token)&&token===identity&&get(passKey)===identity;
+ const isJPEG=value=>typeof value==='string'&&value.length<=701000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
+ const footerNote=()=>persistent?'':t('Không lưu được trong trình duyệt này. Hãy tải ảnh xuống trước khi rời trang.','Dieser Browser speichert das Album nur vorübergehend. Lade dein Bild vor dem Verlassen herunter.');
+ function dbAction(action,key,value){
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open(mount+'swissduo-pictures',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('pictures',{keyPath:'spot'});
+   open.onblocked=open.onerror=()=>reject(Error('storage'));
+   open.onsuccess=()=>{
+    const db=open.result;
+    try{
+     const tx=db.transaction('pictures',action==='read'?'readonly':'readwrite');
+     const store=tx.objectStore('pictures');
+     const request=action==='read'?store.getAll():action==='save'?store.put({spot:key,value}):store.delete(key);
+     tx.oncomplete=()=>{db.close();resolve(request.result)};
+     tx.onabort=()=>{db.close();reject(Error('storage'))};
+    }catch(e){db.close();reject(e)}
+   };
+  });
+ }
+ let albumLoaded;
+ async function loadAlbum(){
+  try{
+   for(const row of await dbAction('read'))if(validSpot(row.spot)&&isJPEG(row.value))saved.set(row.spot,row.value);
+  }catch{persistent=false}
+ }
+ function readPhoto(blob){
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reader.onabort=()=>reject(Error('file'));
+   reader.readAsDataURL(blob);
+  });
+ }
+ async function compress(file){
+  if(!file?.size||file.size>30*1024*1024)throw Error('size');
+  if(file.type&&!/^image\/(?:jpe?g|png|webp|heic|heif|avif|gif|bmp)$/i.test(file.type))throw Error('format');
+  let picture;
+  try{
+   try{picture=await createImageBitmap(file,{imageOrientation:'from-image'})}
+   catch{
+    picture=new Image();picture.src=await readPhoto(file);
+    await picture.decode();
+   }
+   const width=picture.naturalWidth||picture.width,height=picture.naturalHeight||picture.height;
+   if(!width||!height)throw Error('format');
+   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+   // Re-encode only pixels. Do not retain location tags or the original filename.
+   for(const [limit,quality] of [[1440,.86],[1280,.77],[1024,.73],[800,.66],[600,.6]]){
+    const scale=Math.min(1,limit/Math.max(width,height));
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(picture,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+    if(blob&&blob.size>0&&blob.size<=maxBytes&&blob.type==='image/jpeg')return await readPhoto(blob);
+   }
+   throw Error('size');
+  }finally{picture?.close?.()}
+ }
+ function download(src,n){
+  return '<a class="picSoft" href="'+src+'" download="Swissduo-'+(n+1)+'.jpg">'+ico('download')+t('Tải xuống','Herunterladen')+'</a>'
+ }
+ function framed(src,n){
+  return '<figure class="picPrint"><img src="'+src+'" alt="'+t('Ảnh tại ','Foto bei ')+places[n]+'">'+locationLabel(n)+'</figure>'
+ }
+ function renderLocal(){
+  const src=current(), has=saved.has(spot);
+  let html=src?framed(src,spot):locationLabel(spot);
+  if(src&&draft){
+   html+='<div class="picRow">'+button('keep',has?t('Thay ảnh cũ','Bild ersetzen'):t('Lưu trên máy','Hier speichern'),'picPrimary','ok')+
+    button('discard',t('Bỏ qua','Verwerfen'))+'</div>';
+  }else{
+   html+='<div class="picRow">'+button('take',t('Chụp ảnh','Foto aufnehmen'),'picPrimary','camera')+button('pick',t('Chọn ảnh','Aus Galerie'),'picSoft','gallery')+'</div>';
+  }
+  if(src&&pairedNow()){
+   html+=button('share',t('Chia sẻ với bạn cùng chơi','Mit Duo teilen'),'picShare','pair')+
+   '<p class="picHint">'+t('Ảnh bạn chia sẻ sẽ thay ảnh trước của bạn trong phòng. Chỉ hai bạn xem được cho đến khi bạn xoá hoặc thay ảnh.','Nur ihr zwei seht die geteilte Kopie. Sie ersetzt dein bisheriges Duo-Foto und bleibt, bis du sie löschst oder ersetzt.')+'</p>';
+  }else{
+   html+='<p class="picHint">'+t('Ảnh chỉ ở trên máy này.','Das Foto bleibt auf diesem Gerät.')+(pairedNow()?t(' Bạn tự chọn khi nào chia sẻ.',' Du entscheidest, ob du es teilst.'):'')+'</p>';
+  }
+  if(src)html+='<div class="picTools">'+download(src,spot)+(!draft?button('remove',t('Xoá trên máy','Lokal löschen'),'picRemove','bin'):'')+'</div>';
+  if(!persistent)html+='<p class="picHint">'+footerNote()+'</p>';
+  if(saved.size&&!draft){
+   html+='<div class="picShelf"><h3>'+t('Ảnh trên máy','Auf diesem Gerät')+' · '+saved.size+'</h3><div class="picRoll">';
+   for(const [n,img] of [...saved].sort((a,b)=>a[0]-b[0])){
+    html+='<button type="button" data-local="'+n+'" aria-pressed="'+(n===spot)+'" aria-label="'+places[n]+'"><img alt="" src="'+img+'"></button>';
+   }
+   if(spot!==currentSpot()&&!saved.has(currentSpot()))html+='<button type="button" data-local="'+currentSpot()+'" aria-label="'+places[currentSpot()]+'">'+ico('camera')+'</button>';
+   html+='</div></div>';
+  }
+  return html
+ }
+ function renderShared(){
+  const mine=shared.mine,other=shared.theirs;
+  if(!mine&&!other)return '<div class="picEmpty">'+ico('pair')+'<p>'+t('Chưa có ảnh nào được chia sẻ. Chọn ảnh trên máy rồi nhấn “Chia sẻ với bạn cùng chơi”.','Noch keine gemeinsamen Bilder. Wähle auf deinem Gerät ein Foto und tippe auf «Mit Duo teilen».')+'</p></div>';
+  if(!shared[chosen])chosen=other?'theirs':'mine';
+  const picture=shared[chosen];
+  const who=key=>key==='mine'?t('Ảnh của bạn','Dein Foto'):t('Ảnh của bạn cùng chơi','Vom zweiten Handy');
+  let html='<div class="picPeople">';
+  for(const key of ['mine','theirs'])if(shared[key])html+='<button type="button" data-who="'+key+'" aria-pressed="'+(chosen===key)+'">'+who(key)+'</button>';
+  html+='</div>'+framed(picture.value,picture.spot)+'<div class="picTools">'+download(picture.value,picture.spot);
+  if(chosen==='mine')html+=button('unshare',t('Gỡ ảnh đã chia sẻ','Für beide löschen'),'picRemove','bin');
+  html+='</div><p class="picHint">'+t('Mỗi người có thể chia sẻ một ảnh. Ảnh đã tải về máy vẫn được giữ.','Jede Person kann ein Foto teilen. Bereits heruntergeladene Kopien bleiben erhalten.')+'</p>';
+  return html
+ }
+ function renderBook(){
+  const connected=pairedNow();
+  if(!connected)tab='local';
+  views.innerHTML=connected?'<div class="picTabs">'+button('local',t('Máy này','Mein Handy'),tab==='local'?'selected':'unselected')+button('duo',t('Hai đứa','Unser Duo')+(shared.theirs?' •':''),tab==='duo'?'selected':'unselected')+'</div>':'';
+  area.innerHTML=tab==='duo'?renderShared():renderLocal();
+  dialog.querySelectorAll('button:not(#photoClose)').forEach(b=>b.disabled=busy);
+ }
+ async function request(part,body){
+  if(!pairedNow())throw Error('pair');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+  try{
+   const res=await fetch(apiBase+'/api/photo/'+part,{method:'POST',headers:{'X-Duo-Pass':identity},
+    credentials:'omit',cache:'no-store',signal:controller.signal,body});
+   if(!res.ok)throw Error(String(res.status));
+   return res
+  }finally{clearTimeout(timer)}
+ }
+ async function refresh(){
+  if(!dialog.open||!pairedNow()||document.hidden||busy||fetching)return;
+  const stamp=++updates;
+  fetching=true;
+  try{
+   const list=await (await request('list')).json();
+   const next={mine:null,theirs:null};
+   await Promise.all(['mine','theirs'].map(async key=>{
+    const item=list[key];
+    if(!item||!validSpot(Number(item.spot)))return;
+    if(item.id&&item.id===shared[key]?.id){next[key]=shared[key];return}
+    const blob=await (await request(key)).blob();
+    if(blob.type!=='image/jpeg'||!blob.size||blob.size>maxBytes)throw Error('format');
+    const value=await readPhoto(blob);
+    if(!isJPEG(value))throw Error('format');
+    next[key]={id:item.id,spot:Number(item.spot),value}
+   }));
+   if(stamp!==updates||!dialog.open||!pairedNow())return;
+   const changed=shared.mine?.id!==next.mine?.id||shared.theirs?.id!==next.theirs?.id;
+   shared=next;
+   if(changed&&!busy)renderBook();
+   if(message.dataset.network==='1'){message.dataset.network='';status()}
+  }catch{
+   if(stamp===updates&&tab==='duo'&&dialog.open){
+    message.dataset.network='1';status(t('Không tải được ảnh. Đang thử lại…','Duo-Fotos nicht erreichbar. Neuer Versuch läuft …'));
+   }
+  }finally{if(stamp===updates)fetching=false}
+ }
+ async function openAlbum(n){
+  if(dialog.open)return;
+  const id=++session;spot=validSpot(n)?n:currentSpot();draft='';tab='local';identity=token;
+  shared={mine:null,theirs:null};chosen='theirs';busy=false;fetching=false;loading=false;
+  qs('pictureTitle').textContent=t('Ảnh kỷ niệm','Erinnerungsfotos');
+  qs('photoClose').setAttribute('aria-label',t('Đóng','Schliessen'));
+  message.dataset.network='';status();renderBook();dialog.showModal();dialog.scrollTop=0;
+  await (albumLoaded??=loadAlbum());
+  if(id!==session||!dialog.open)return;
+  if(!busy&&!draft)renderBook();
+  let connected=pairedNow();
+  if(connected)refresh();
+  poll=setInterval(()=>{
+   if(connected!==pairedNow()){
+    connected=pairedNow();
+    if(!connected)shared={mine:null,theirs:null};
+    if(!busy)renderBook()
+   }
+   if(connected)refresh();
+  },5000);
+ }
+ function errorText(error){
+  if(error.message==='size'||error.message==='413')return t('Chọn ảnh nhỏ hơn 30 MB nhé.','Wähle ein Bild unter 30 MB.');
+  if(error.message==='429')return t('Đợi vài giây rồi thử lại nhé.','Versuche es in ein paar Sekunden nochmals.');
+  if(error.message==='format'||error.message==='415'||loading)return t('Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.','Dieses Bild lässt sich nicht öffnen. Probiere ein JPG oder PNG.');
+  return t('Không thực hiện được. Hãy thử lại nhé.','Das hat nicht geklappt. Bitte nochmals versuchen.');
+ }
+ async function run(task){
+  if(busy)return;
+  const id=session;
+  busy=true;updates++;fetching=false;message.dataset.network='';status();
+  dialog.querySelectorAll('button:not(#photoClose)').forEach(b=>b.disabled=true);
+  try{await task(()=>id===session&&dialog.open)}
+  catch(error){if(id===session)status(errorText(error))}
+  finally{if(id===session&&dialog.open){busy=false;loading=false;renderBook()}}
+ }
+ // Mobile devices use the native camera. Desktop browsers often ignore capture
+ // and open a second file picker, so offer a viewfinder when a webcam is available.
+ async function useWebcam(){
+  await run(async alive=>{
+   let stream, stopped=false, cancel;
+   const cancelled=new Promise(resolve=>{cancel=()=>{stopped=true;resolve(null)}});
+   const stop=()=>stream?.getTracks().forEach(track=>track.stop());
+   const hide=()=>{if(document.hidden)cancel()};
+   const failed=()=>status(t('Không mở được camera. Hãy cho phép truy cập hoặc chọn ảnh có sẵn.','Kamera nicht verfügbar. Erlaube den Kamerazugriff oder wähle ein Bild aus der Galerie.'));
+   views.replaceChildren();
+   area.innerHTML=locationLabel(spot)+'<video class="picCamera" muted playsinline autoplay hidden></video><div class="picRow">'+
+    button('shutter',t('Chụp','Auslösen'),'picPrimary','camera')+button('cancelCamera',t('Huỷ','Abbrechen'))+'</div>';
+   const video=area.querySelector('video'),shutter=area.querySelector('[data-picture="shutter"]'),back=area.querySelector('[data-picture="cancelCamera"]');
+   shutter.disabled=true;
+   back.addEventListener('click',cancel,{once:true});
+   dialog.addEventListener('close',cancel);
+   document.addEventListener('visibilitychange',hide);
+   window.addEventListener('pagehide',cancel);
+   try{
+    status(t('Đang mở camera…','Kamera wird geöffnet …'));
+    const request=navigator.mediaDevices.getUserMedia({video:{width:{ideal:1600},height:{ideal:1200}},audio:false}).then(cameraStream=>{
+     stream=cameraStream;
+     if(stopped||!alive()){stop();return null}
+     return stream;
+    });
+    if(!await Promise.race([request,cancelled])||!alive())return;
+    stream.getVideoTracks()[0].addEventListener('ended',cancel,{once:true});
+    video.srcObject=stream;video.hidden=false;video.muted=true;
+    await Promise.race([video.play(),cancelled]);
+    if(stopped||!alive())return;
+    status();shutter.disabled=false;shutter.focus({preventScroll:true});
+    const shoot=new Promise(resolve=>shutter.addEventListener('click',()=>resolve(true),{once:true}));
+    if(!await Promise.race([shoot,cancelled])||!alive())return;
+    shutter.disabled=true;
+    const frame=document.createElement('canvas');
+    frame.width=video.videoWidth;frame.height=video.videoHeight;
+    frame.getContext('2d').drawImage(video,0,0);
+    stop();video.srcObject=null;video.hidden=true;
+    const image=await new Promise(resolve=>frame.toBlob(resolve,'image/png'));
+    if(!image||!alive()||stopped)return;
+    const value=await compress(image);
+    if(alive()&&!stopped&&isJPEG(value)){draft=value;dialog.scrollTop=0}
+   }catch{if(alive()&&!stopped)failed()}
+   finally{
+    if(stopped&&alive())status();
+    stopped=true;stop();video.srcObject=null;
+    dialog.removeEventListener('close',cancel);
+    document.removeEventListener('visibilitychange',hide);
+    window.removeEventListener('pagehide',cancel);
+   }
+  });
+ }
+ for(const input of [camera,picker])input.addEventListener('change',()=>{
+  const file=input.files?.[0];input.value='';
+  if(!file||!dialog.open)return;
+  run(async alive=>{
+   loading=true;status(t('Đang mở ảnh…','Foto wird vorbereitet …'));
+   const src=await compress(file);
+   if(!isJPEG(src))throw Error('format');
+   if(alive()){draft=src;status();dialog.scrollTop=0}
+  })
+ });
+ document.addEventListener('click',event=>{
+  const entry=event.target.closest('button[data-foto]');
+  if(entry&&!entry.disabled)openAlbum(Number(entry.dataset.foto));
+ });
+ dialog.addEventListener('click',event=>{
+  const btn=event.target.closest('button');
+  if(!btn||btn.disabled)return;
+  if(btn.id==='photoClose')return dialog.close();
+  if(busy)return;
+  const action=btn.dataset.picture;
+  if(action==='take'&&globalThis.navigator?.mediaDevices?.getUserMedia&&globalThis.matchMedia?.('(pointer:fine)').matches&&
+     !navigator.userAgentData?.mobile&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return useWebcam();
+  if(action==='pick'||action==='take'){
+   status();const input=action==='take'?camera:picker;input.value='';
+   try{input.click()}catch{status(t('Hãy chọn ảnh trong thư viện.','Bitte wähle ein Foto aus deiner Galerie.'))}
+   return
+  }
+  status();message.dataset.network='';
+  if(btn.dataset.local!==undefined){const n=Number(btn.dataset.local);if(validSpot(n))spot=n}
+  else if(btn.dataset.who&&['mine','theirs'].includes(btn.dataset.who))chosen=btn.dataset.who;
+  else if(action==='local'||action==='duo'){tab=action;if(tab==='duo')refresh()}
+  else if(action==='discard')draft='';
+  else if(action==='keep'&&draft)return run(async alive=>{
+   const value=draft,n=spot;await albumLoaded;
+   if(persistent)try{await dbAction('save',n,value)}catch{persistent=false}
+   saved.set(n,value);
+   if(alive()){draft='';status(persistent?t('Đã lưu trên máy này.','Auf diesem Gerät gespeichert.'):footerNote())}
+  });
+  else if(action==='remove')return run(async alive=>{
+   const n=spot;
+   if(persistent)await dbAction('delete',n);
+   else try{await dbAction('delete',n)}catch{}
+   saved.delete(n);if(alive())status(t('Đã xoá ảnh trên máy.','Lokales Bild entfernt.'))
+  });
+  else if(action==='share'&&current())return run(async alive=>{
+   const n=spot, value=current();
+   status(t('Đang chia sẻ…','Foto wird geteilt …'));
+   const bytes=Uint8Array.from(atob(value.split(',')[1]),x=>x.charCodeAt(0));
+   const result=await (await request('put/'+n,bytes)).json();
+   if(!result.ok)throw Error('share');
+   if(!alive())return;
+   shared.mine={id:result.id,spot:n,value};chosen='mine';tab='duo';dialog.scrollTop=0;
+   status(t('Đã chia sẻ trong phòng của hai bạn.','Mit deinem Duo geteilt.'));
+  });
+  else if(action==='unshare'&&chosen==='mine')return run(async alive=>{
+   const result=await (await request('delete')).json();
+   if(!result.ok)throw Error('delete');
+   if(alive()){shared.mine=null;status(t('Đã gỡ ảnh khỏi phòng.','Aus dem Duo entfernt.'))}
+  });
+  renderBook();dialog.scrollTop=0;
+ });
+ dialog.addEventListener('close',()=>{
+  session++;updates++;clearInterval(poll);identity='';shared={mine:null,theirs:null};draft='';
+  camera.value=picker.value='';area.replaceChildren();views.replaceChildren();status()
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open)refresh()});
+ if(arrival.searchParams.get('foto')==='1'&&!modal.open&&!returned&&(!previousHost||codeOk(token))){
+  const url=new URL(location.href);url.searchParams.delete('foto');history.replaceState(null,'',url);
+  openAlbum(currentSpot())
+ }
+})();

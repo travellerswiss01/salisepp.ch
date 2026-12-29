@@ -2,6 +2,10 @@
 const qs=id=>document.getElementById(id);
 const play=qs('play'), modal=qs('dialog');
 const art={
+ camera:'<path d="M3 6.8h4L9 4h6l2 2.8h4a1.5 1.5 0 0 1 1.5 1.5v10A1.7 1.7 0 0 1 21 20H3a1.7 1.7 0 0 1-1.5-1.7v-10A1.5 1.5 0 0 1 3 6.8Z"/><circle cx="12" cy="13" r="4"/>',
+ gallery:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3.5 18 5-4 3 2 5-6 4.5 5"/>',
+ bin:'<path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4 .3 7m3.7-7-.3 7"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
  pin:'<path d="M20 10c0 5-6 10-8 12C10 20 4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
  user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2Z"/>',
@@ -222,6 +226,7 @@ function toSalisepp(purchase){
  const dest=new URL('https://www.salisepp.ch/lugano/');
  dest.searchParams.set('lang',s.lang);
  if(purchase)dest.searchParams.set('pass','1');
+ if(arrival.searchParams.get('foto')==='1')dest.searchParams.set('foto','1');
  location.replace(dest.href)
 }
 const returned=arrival.searchParams.get('checkout')==='return';
@@ -237,6 +242,9 @@ const save=()=>{if(paired())return;try{localStorage.setItem(key,JSON.stringify(s
 const loc=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((stops[i].map||stops[i].place)+', Lugano, Switzerland');
 const map=(i,body)=>'<a href="'+loc(i)+'" target="_blank" rel="noopener noreferrer" aria-label="'+t('Bản đồ','Karte')+' · '+stops[i].place+'">'+body+'</a>';
 const act=(name,label,css='next')=>'<button class="'+css+'" data-do="'+name+'">'+label+'</button>';
+function photoEntry(spot){
+ return '<button type="button" class="photoEntry" data-foto="'+spot+'">'+ico('camera')+t('Chụp hoặc chọn ảnh','Foto aufnehmen oder auswählen')+'</button>';
+}
 function transition(){render();window.scrollTo(0,0);play.focus({preventScroll:true})}
 function render(){
  save();
@@ -246,6 +254,7 @@ function render(){
  qs('book').title=t('Sổ tay tiếng Ý','Italienisch lernen');qs('book').setAttribute('aria-label',qs('book').title);qs('close').setAttribute('aria-label',t('Đóng','Schliessen'));
  const total=s.ids.length,finished=s.at===total,qi=s.ids[s.at]??17,item=stops[qi],i=item.loc,count=finished?total:s.at+Number(s.solved),wrong=s.wrong[s.at]||[];
  document.querySelector('.lake').style.objectPosition=(finished?50:[42,59,32,49,60,44][i])+'% 55%';
+ qs('openPhotos').innerHTML=ico('camera')+'<span>'+t('Ảnh','Fotos')+'</span>';
  qs('step').textContent=finished?t('Hoàn thành','Geschafft'):t('Trạm ','Ort ')+(i+1)+' / 6';
  qs('segments').innerHTML=routeStops.map((n,j)=>'<i class="'+(finished||j<i?'done':j===i?'now':'')+'"></i>').join('');
  qs('station').innerHTML=finished?'<div class="place"><h2>Bravissime!</h2></div>':'<button class="placewrap" data-do="atlas" data-lu="'+i+'"><span class="place">'+ico('pin')+'<span class="placename">'+item.place+'</span></span></button>';
@@ -259,11 +268,11 @@ function render(){
   html='<div class="line"><span class="tag">'+ico('user')+turnLabel(s.at%2+1)+'</span>'+score+'</div><h1>'+tr(item.q)+'</h1><div class="options">'+s.orders[s.at].map((id,j)=>'<button data-answer="'+id+'" '+(wrong.includes(id)?'disabled class="bad"':yourTurn(s.at%2+1)?'':'disabled class="spectate"')+'><span class="key">'+(wrong.includes(id)?'×':'ABC'[j])+'</span><span>'+tr(item.a[id])+'</span></button>').join('')+'</div>';
   html+=wrong.length?'<p class="help miss">'+ico('bulb')+'<span>'+t('Thử lại nhé! ','Noch ein Versuch! ')+tr(item.hint)+'</span></p>':'<p class="help">'+ico('pair')+'<span>'+clueLine(i,qi)+'</span></p>';
  }else{
-  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div>'+secretCard(secrets[qi],qi+1)+(item.task?'<div class="act"><h3>'+t('Thử thách cho hai đứa','Jetzt seid ihr beide dran')+' · '+(i+1)+' / 6</h3><p>'+tr(item.task)+'</p><b lang="it">'+routeStops[i].phrase+'</b></div>'+letters(i+1):'')+
+  html='<div class="line"><span class="tag good">'+ico('ok')+t('Đúng rồi!','Richtig!')+'</span>'+score+'</div><div class="lesson"><div class="phrase"><b lang="it">'+item.phrase+'</b>'+'</div><p class="translate">'+tr(item.meaning)+'</p><p class="speakstatus" role="status"></p><p class="notes">'+tr(item.why)+'</p></div>'+secretCard(secrets[qi],qi+1)+(item.task?'<div class="act"><h3>'+t('Thử thách cho hai đứa','Jetzt seid ihr beide dran')+' · '+(i+1)+' / 6</h3><p>'+tr(item.task)+'</p><b lang="it">'+routeStops[i].phrase+'</b>'+photoEntry(i)+'</div>'+letters(i+1):'')+
     act('next',s.at===total-1?t('Xem kết quả','Zum Ergebnis'):paired()?t('Câu tiếp theo','Nächste Frage'):t('Lượt tiếp theo · Người chơi ','Weiter mit Spielerin ')+((s.at+1)%2+1));
  }
  if(!finished&&s.solved){stamp('lugano-'+i);stamp('tip-'+qi)}
- if(finished&&total===stops.length)html=finale()+html;
+ if(finished&&total===stops.length)html=finale()+photoEntry(5)+html;
  html=roomBanner()+html;
  if(stamps.some(x=>x.startsWith('tip-')||x.startsWith('citytip-')))html+=act('secrets',ico('pin')+t('Sổ bí mật','Geheimtipps')+' · '+secrets.filter((_,k)=>stamps.includes('tip-'+k)).length+' / 18','collection');
  if(finished)stamp('lugano');
@@ -354,7 +363,7 @@ function show(heading,html,page){
  title.textContent=heading;body.innerHTML=html;body.dataset.page=page;
  if(!modal.open)modal.showModal();modal.scrollTop=0;qs('close').focus({preventScroll:true});
 }
-// The same optional two-person prompt appears on both screens. No answers, photos or voices are recorded.
+// The same optional two-person prompt appears on both screens. No answers or voices are recorded. The photo book is separate.
 function afterParty(){
  if(!owned||!cities[1]?.duel)return '';
  const progress=paired()?room.state.stamps:stamps;
@@ -390,7 +399,7 @@ function cityQuiz(){
  if(j===3){
   stamp(c.id);
   let loc='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.place+', Switzerland');
-  show(c.title,art+(i?afterParty():'')+'<p class="stamp">✓ '+t('Đã nhận dấu ','Stempel für ')+c.title+'</p><h3>'+t('Khi đến đây','Wenn ihr dort seid')+'</h3><p>'+tr(c.tip)+'</p>'+external(loc,t('Mở bản đồ','Ort auf der Karte'))+' · '+external(c.url,t('Khám phá thêm','Mehr entdecken'))+act('passport',t('Chọn thành phố','Städte entdecken'))+act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay'),'win');return;
+  show(c.title,art+(i?afterParty():'')+'<p class="stamp">✓ '+t('Đã nhận dấu ','Stempel für ')+c.title+'</p><h3>'+t('Khi đến đây','Wenn ihr dort seid')+'</h3><p>'+tr(c.tip)+'</p>'+photoEntry(6+i)+external(loc,t('Mở bản đồ','Ort auf der Karte'))+' · '+external(c.url,t('Khám phá thêm','Mehr entdecken'))+act('passport',t('Chọn thành phố','Städte entdecken'))+act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay'),'win');return;
  }
  art+='<div class="line"><span>'+turnLabel((i+j)%2+1)+'</span><span>'+(j+1)+' / 3</span></div><h3>'+tr(q.q)+'</h3>';
  if(!right){
@@ -451,7 +460,7 @@ function playSample(btn){
   const left=Math.ceil((until-Date.now())/1000);
   if(left>0){btn.textContent=t('Bắt đầu!','Los!')+'  '+left;setTimeout(tick,200);return}
   btn.textContent=t('Đổi vai · 5 giây','Rollen tauschen · 5 Sek.');btn.disabled=false;
-  tip.innerHTML='<b>'+t('Góc chụp ở ','Euer Fototipp für ')+cities[scene].title+'</b><p>'+tr(samples[scene][2])+'</p>'
+  tip.innerHTML='<b>'+t('Góc chụp ở ','Euer Fototipp für ')+cities[scene].title+'</b><p>'+tr(samples[scene][2])+'</p>'+photoEntry(6+scene)
  }
  tick()
 }
