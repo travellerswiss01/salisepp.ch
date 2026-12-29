@@ -14,7 +14,13 @@ export async function onRequest({request}) {
   const check = target === 'status' && request.method === 'GET';
   if (!check && !allowed.test(target)) return fail(404);
   if (!check && request.method !== 'POST') return fail(405);
-  const headers = new Headers({'Origin':url.origin});
+  const headers = new Headers({'Origin':url.origin,'Accept':'application/json, image/jpeg'});
+  if(check) {
+    // Look up a fresh, unpaired client. Never create a room or touch a user account.
+    const bytes=crypto.getRandomValues(new Uint8Array(24));
+    headers.set('X-Duo-Pass',Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));
+    headers.set('Content-Type','application/json');
+  }
   if (!check) {
     for(const key of ['content-type','X-Duo-Pass','X-Duo-Checkout']) {
       const field=request.headers.get(key);
@@ -24,18 +30,18 @@ export async function onRequest({request}) {
     if(Number(request.headers.get('content-length'))>limit)return fail(413);
   }
   try {
-    const upstream=await fetch(backend+(check?'pass':target),{
-      method:'POST',headers,body:check?null:request.body,redirect:'error'
+    const upstream=await fetch(backend+(check?'duo':target),{
+      method:'POST',headers,body:check?JSON.stringify({action:'state'}):request.body,redirect:'manual'
     });
     if(check) {
-      // Unauthenticated pass checks are read-only and always rejected by the game.
-      const ok=upstream.status===400&&(await upstream.json()).error==='invalid';
-      return result({service:'Swissduo',online:ok},ok?200:503);
+      const response=await upstream.json().catch(()=>null);
+      const ok=upstream.ok&&response?.role===0;
+      return result({service:'Swissduo',online:ok,status:upstream.status},ok?200:503);
     }
     const type=upstream.headers.get('Content-Type')||'';
     if(!/^application\/json\b|^image\/jpeg\b/i.test(type))return fail(502);
     return new Response(upstream.body,{status:upstream.status,headers:{
       ...privateHeaders,'Content-Type':type,'Content-Security-Policy':"default-src 'none'; sandbox"
     }});
-  }catch{return fail(502)}
+  }catch{return check?result({service:'Swissduo',online:false,status:0},502):fail(502)}
 }
