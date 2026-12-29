@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thurgauer Genussclub – Hofläden, Genussbrief und Partnerschaften</title>
+<meta name="theme-color" content="#fcfaf2">
+<meta name="description" content="Entdecke den Thurgau mit dem kostenlosen Genussbrief. Betriebe können sich für ein Porträt, gemeinsame Degustationen und Geschenkboxen melden.">
+<link rel="canonical" href="https://www.salisepp.ch/genussclub/">
+<meta property="og:title" content="Thurgauer Genussclub">
+<meta property="og:description" content="Ein Brief im Monat. Eine Idee für den Tisch. Und die Menschen, die dahinterstecken.">
+<meta property="og:image" content="https://www.salisepp.ch/genussclub/bluehte.jpg">
+<meta property="og:url" content="https://www.salisepp.ch/genussclub/">
+<meta property="og:type" content="website">
+<link rel="icon" href="smileyapfel.png">
+<link rel="preload" href="Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="club.css">
+<script defer src="club.js"></script>
+</head>
+<body>
+<a class="skip" href="#club">Zum Inhalt</a>
+<header class="wrap"><a class="brand" href="./"><img src="smileyapfel.png" width="60" height="60" alt="">Thurgauer Genussclub</a>
+<nav aria-label="Hauptmenü"><a href="#genussbrief">Genussbrief</a><a href="#ideen">Gemeinsame Ideen</a><a href="#beitrag">Für Betriebe</a></nav>
+<a class="action slim" href="#anfrage" data-form="partner">Partner werden <span aria-hidden="true">↗</span></a></header>
+<main id="club">
+<section class="hero wrap">
+ <div class="lead">
+  <p class="eyebrow"><span class="line"></span> Aus der Ostschweiz</p>
+  <h1>Thurgauer<br><em>Genussclub</em></h1>
+  <p>Wer macht den Most zum Käse? Und wo kann man beides probieren? Im Genussbrief lernst du jeden Monat einen Betrieb aus dem Thurgau kennen.</p>
+  <div class="row"><a href="#genussbrief" class="action">Genussbrief entdecken <span aria-hidden="true">↓</span></a>
+  <a href="#beitrag" class="underline">Ich habe einen Betrieb</a></div>
+ </div>
+ <figure class="orchard"><img src="bluehte.jpg" alt="Weg zwischen zwei Reihen blühender Apfelbäume" width="1024" height="683" fetchpriority="high"><img src="siegel.svg" class="stamp" width="125" height="125" alt="Siegel des Thurgauer Genussclubs"></figure>
+</section>
+<section class="wrap feature" id="genussbrief">
+ <div class="journal">
+  <p class="eyebrow">Eine Kostprobe <span>01</span></p>
+  <h2>Ein Apfel,<br><em>drei Ideen.</em></h2>
+  <div class="picks" role="group" aria-label="Genusstipp wählen">
+   <button type="button" aria-pressed="true" data-taste="0">Käse</button><button type="button" aria-pressed="false" data-taste="1">Nüsslisalat</button><button type="button" aria-pressed="false" data-taste="2">Glace</button>
+  </div>
+  <p id="tip" aria-live="polite">Schneide einen Boskoop in Schnitze. Probier einen mit jungem und einen mit reifem Käse. Bei welchem bleibt dir die Säure des Apfels länger auf der Zunge?</p>
+ </div>
+ <div class="letter">
+  <p class="eyebrow">Post aus dem Thurgau</p>
+  <h2>Der Genussbrief</h2>
+  <p>Eine Geschichte vom Hof, eine Idee für den Tisch und die Adresse dazu. Kostenlos, einmal im Monat, jederzeit abbestellbar.</p>
+  <form id="abo" method="post" action="/api/genussclub/anmelden">
+  <label for="abo-email">Deine E-Mail-Adresse</label>
+  <div class="inputrow"><input id="abo-email" required name="email" type="email" autocomplete="email" maxlength="254" placeholder="name@beispiel.ch"><button class="action" type="submit">Anmelden <span aria-hidden="true">→</span></button></div>
+  <label class="check"><input name="ok" type="checkbox" required>Ich möchte den kostenlosen Genussbrief per E-Mail erhalten.</label>
+  <label class="trap" hidden>Webseite<input name="website" tabindex="-1" autocomplete="off"></label>
+  <p class="msg" role="status"></p></form>
+  <a href="#datenschutz" class="small underline">Datenschutz</a>
+ </div>
+</section>
+<section class="wrap ideas" id="ideen">
+ <p class="eyebrow"><span class="line"></span> Beispiele für die Zusammenarbeit</p>
+ <h2>Was machen wir <em>zusammen?</em></h2>
+ <div class="grid">
+  <article><img src="korb.webp" alt="Geschenkkorb aus dem Familienbetrieb Biottos Lädeli" loading="lazy" width="1152" height="1536"><h3>Eine Apérobox fürs Team</h3><p>Eine Käserei, eine Mosterei und eine Bäckerei stellen eine Box zusammen. Ein Hofladen packt sie und nimmt die Bestellungen entgegen.</p><a class="underline" data-form="partner" data-idea="Geschenkbox" href="#anfrage">Bei der Box mitmachen ↗</a></article>
+  <article><img src="flaschen.webp" alt="Auswahl von Essig und Balsamico in Glasflaschen" loading="lazy" width="1536" height="998"><h3>Zwei Käse, zwei Moste</h3><p>Gemeinsam laden wir zur Degustation ein. Deine Gäste probieren vier Kombinationen und können die Favoriten direkt bei dir kaufen.</p><a class="underline" data-form="partner" data-idea="Degustation" href="#anfrage">Degustation vorschlagen ↗</a></article>
+  <article><img src="markt.webp" alt="Am Verkaufstisch von Biottos Lädeli mit Apfel und Balsamico" loading="lazy" width="1536" height="990"><h3>Dein Betrieb im Porträt</h3><p>Was passiert zwischen der Apfelernte und der ersten Flasche? Wir zeigen deine Arbeit und führen die Leser direkt zu deinem Angebot.</p><a class="underline" data-form="partner" data-idea="Betriebsporträt" href="#anfrage">Meine Geschichte erzählen ↗</a></article>
+ </div>
+</section>
+<section class="dark" id="beitrag"><div class="wrap offer">
+ <div><p class="eyebrow">Für Thurgauer Betriebe</p><h2>Werde <em>Partner.</em></h2>
+ <p class="price">CHF 49 <span>pro Monat und Betrieb</span></p>
+ <a href="#anfrage" data-form="partner" class="action light">Unverbindlich anfragen <span aria-hidden="true">→</span></a>
+ <p class="small">Keine automatische Verlängerung.</p></div>
+ <div class="terms">
+ <p>Ich bin Sepp Zehnder von Biottos Lädeli in Maischhausen. Für den Club suche ich Höfe, Läden, Manufakturen und Gastgeber aus dem Thurgau.</p>
+ <details open><summary>Was ist im Beitrag enthalten?</summary><p>Ein Porträt auf der Clubseite, ein direkter Link zu deinem Angebot und eine Vorstellung im Genussbrief zum Start. Du gibst den Text vor der Veröffentlichung frei. Bezahlte Beiträge kennzeichne ich als Partnerschaft.</p></details>
+ <details><summary>Wie geht es nach der Anfrage weiter?</summary><p>Wir besprechen deine Idee, die gewünschten Bilder und den Starttermin. Erst wenn wir uns einig sind, beginnt dein Partnermonat. Nach einem Monat entscheidest du, ob du weitermachst. Die Anfrage selbst ist kostenlos.</p></details>
+ <details><summary>Was gilt für gemeinsame Aktionen?</summary><p>Ich helfe dir, einen passenden Betrieb zu finden. Produkte, Verpackung und Versand vereinbart ihr separat. Der Club ist im Aufbau. Ich kann keine Bestellzahlen oder Buchungen garantieren.</p></details>
+ <div class="pay">Start schon mit Sepp vereinbart? <a class="underline" href="bezahlen/">CHF 49 per QR-Rechnung bezahlen ↗</a></div>
+ </div>
+</div></section>
+</main>
+<footer class="wrap">
+ <div class="bottom"><a class="brand" href="./"><img src="smileyapfel.png" width="52" height="52" alt="">Thurgauer Genussclub</a>
+ <a href="#kontakt" data-form="service">Kontakt &amp; Abmeldung</a><a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a><button type="button" id="share">Club weiterempfehlen ↗</button></div>
+ <span role="status" id="copied"></span>
+ <details id="datenschutz"><summary>Datenschutz &amp; Impressum</summary>
+ <p>Verantwortlich ist Josef Ignaz Zehnder, Salisepp, Hauptstrasse 90, 8357 Guntershausen TG, Schweiz. <a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a> · <a href="tel:+41762552256">076 255 22 56</a>.</p>
+ <p>Für deine Anfrage speichern wir die eingegebenen Angaben, Zeit und Einwilligung. Wir bearbeiten sie zur Kontaktaufnahme, bei Partnern auch für Absprachen und Gesprächsnotizen. Für den Genussbrief verwenden wir die separat angemeldete E-Mail-Adresse. Wir geben die Adressen unserer Leserinnen und Leser nicht an Partnerbetriebe weiter.</p>
+ <p>Die Website läuft bei Cloudflare. Dort werden auch die Formulare gespeichert. Für die interne Bearbeitung nutzen wir einen geschützten Arbeitsbereich von OpenAI und Cloudflare sowie für die Korrespondenz E-Mail. Daten können dabei auch im Ausland verarbeitet werden. Die QR-Rechnung nutzt dein E-Banking. Wir erfassen auf dieser Seite keine Bankzugangsdaten.</p>
+ <p>Über <a href="#kontakt" data-form="service">Kontakt &amp; Abmeldung</a> oder per E-Mail kannst du dich abmelden, eine Einwilligung widerrufen oder Auskunft, Berichtigung und Löschung verlangen. Wir löschen Anmeldedaten nach Abmeldung und Anfragen nach Abschluss der Bearbeitung, soweit keine Aufbewahrungspflichten bestehen.</p>
+ <p><a href="/datenschutz.html">Weitere Datenschutzhinweise</a> · <a href="/impressum.html">Impressum Salisepp</a> · <a href="https://unsplash.com/photos/v4jQ8T3aaLU" rel="noreferrer">Foto der Apfelblüte</a> · Produktbilder von Biottos Lädeli</p></details>
+ <noscript>Bitte aktiviere JavaScript für die Formulare oder schreibe an <a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a>.</noscript>
+</footer>
+<dialog id="dialog" aria-labelledby="heading">
+ <button class="close" type="button" aria-label="Schliessen">×</button>
+ <p id="step" class="eyebrow">Thurgauer Genussclub</p><h2 id="heading" tabindex="-1">Dein Betrieb</h2>
+ <p id="intro"></p>
+ <form id="contact" action="/api/genussclub/anmelden" method="post">
+ <label class="trap" hidden>Webseite<input name="website" tabindex="-1" autocomplete="off"></label>
+ <fieldset id="company">
+ <label>Betrieb<input name="betrieb" required minlength="2" maxlength="120" autocomplete="organization" placeholder="Name deines Betriebs"></label>
+ <div class="pair"><label>Ort im Thurgau<input name="ort" autocomplete="address-level2" required minlength="2" maxlength="85"></label>
+ <label>Branche<select name="branche" required><option value="">Bitte wählen</option><option>Hofladen</option><option>Käserei</option><option>Mosterei</option><option>Weingut</option><option>Gastronomie</option><option>Manufaktur</option><option>Rösterei</option><option>Bäckerei</option><option>Brennerei</option><option>Sonstiges</option></select></label></div>
+ <label>Was interessiert dich?<select name="projekt"><option>Betriebsporträt</option><option>Geschenkbox</option><option>Degustation</option><option>Genussbrief</option><option>Eigene Idee</option></select></label>
+ <label>Dein Angebot (optional)<textarea name="angebot" rows="2" maxlength="700" placeholder="Was möchtest du vorstellen?"></textarea></label>
+ </fieldset>
+ <fieldset id="service">
+ <label>Anliegen<select name="service"><option>Kontakt</option><option>Genussbrief abbestellen</option><option>Datenauskunft</option><option>Daten löschen</option></select></label>
+ <label>Nachricht (optional)<textarea rows="3" name="nachricht" maxlength="700"></textarea></label>
+ </fieldset>
+ <fieldset id="person">
+ <label>Vor- und Nachname<input name="person" required minlength="2" maxlength="100" autocomplete="name"></label>
+ <label>Telefon (optional)<input name="telefon" type="tel" autocomplete="tel" maxlength="40"></label>
+ </fieldset>
+ <fieldset id="address">
+ <label>Deine E-Mail-Adresse<input name="email" type="email" required autocomplete="email" maxlength="254" placeholder="name@beispiel.ch"></label>
+ <label class="check"><input name="ok" type="checkbox" required><span id="consent"></span></label>
+ </fieldset>
+ <p class="msg" role="status"></p>
+ <div class="buttons"><button id="prev" type="button">Zurück</button><button class="action" type="submit">Weiter</button></div>
+ <a href="#datenschutz" class="small underline" id="privacy">Datenschutz</a>
+ </form>
+ <div id="thanks" hidden><button type="button" class="action">Schliessen</button></div>
+</dialog>
+</body></html>

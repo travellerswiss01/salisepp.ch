@@ -8,12 +8,31 @@ const columns=['betrieb','ort','person','mail','telefon','branche','projekt','an
 const sizes=[120,85,100,254,40,60,120,1200,24,10,350];
 const str=(v,n)=>typeof v==='string'&&v.trim().length<=n?v.trim():'';
 const email=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-async function authorized(request,env){
+const SYNC_HASH='df2299a55b9a630b600be79398492e4c7bedc0e5b25a9a1d633fb9e2616fd715';
+async function authorized(request,env,sync=false){
  const key=request.headers.get('Authorization')||'';
- if(!/^Bearer [a-f0-9]{64}$/.test(key))return false;
+ const expected=sync?(env.GENUSSCLUB_SYNC_HASH||SYNC_HASH):(env.GENUSSCLUB_KEY_HASH||ACCESS)
+ if(sync){
+  if(!/^Bearer [a-zA-Z0-9_-]{43,128}$/.test(key)||!/^[a-f0-9]{64}$/.test(expected))return false
+  if(expected===ACCESS||expected===env.GENUSSCLUB_KEY_HASH)return false
+ }else if(!/^Bearer [a-f0-9]{64}$/.test(key))return false;
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key.slice(7)));
  const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
- return digest===(env.GENUSSCLUB_KEY_HASH||ACCESS)
+ return digest===expected
+}
+// Only original, unedited visitor submissions. No CRM data or notes, even if a
+// private contact happens to use the same address. This route never writes.
+async function inbox(db,url){
+ const after=url.searchParams.get('after')??'0'
+ if(!/^\d{1,16}$/.test(after)||!Number.isSafeInteger(Number(after)))return fail(400)
+ const existing=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind(TABLE).first()
+ if(!existing)return reply([])
+ const result=await db.prepare(`SELECT id,art,zeit,einwilligung,mail,betrieb,ort,person,telefon,branche,projekt,angebot
+  FROM ${TABLE} WHERE id>? AND revision=0
+   AND (art IN ('Partneranfrage','Genussbrief') OR art GLOB 'Service *')
+  ORDER BY id ASC LIMIT 20`).bind(Number(after)).all()
+ if(!Array.isArray(result.results)||result.success===false)return fail(503)
+ return reply(result.results)
 }
 async function initialize(db){
  await db.prepare(`CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -22,17 +41,46 @@ async function initialize(db){
  projekt TEXT DEFAULT '', angebot TEXT DEFAULT '', status TEXT DEFAULT 'neu', datum TEXT DEFAULT '', schritt TEXT DEFAULT '',
  revision INTEGER NOT NULL DEFAULT 0, verlauf TEXT DEFAULT '[]', UNIQUE(art, mail))`).run()
 }
+const branches=['Hofladen','Käserei','Mosterei','Weingut','Gastronomie','Manufaktur','Rösterei','Bäckerei','Brennerei','Sonstiges'];
+const topics=['Betriebsporträt','Geschenkbox','Degustation','Genussbrief','Eigene Idee'];
+const services=['Kontakt','Genussbrief abbestellen','Datenauskunft','Daten löschen'];
+const invalid=()=>fail(400,'Bitte Eingaben und Einwilligung prüfen.');
+function validMail(mail){
+ const [local,domain,...extra]=mail.split('@')
+ return !!local && !!domain && !extra.length && local.length<=64 &&
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) && !/^\.|\.\.|\.$/.test(local) &&
+  domain.includes('.') && domain.split('.').every(part=>/^[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?$/u.test(part))
+}
+function validField(value,limit,multiline=false){
+ if(value===undefined)return true
+ if(typeof value!=='string'||value.trim().length>limit)return false
+ return !/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(multiline?value.replace(/[\r\n\t]/g,''):value)
+}
 async function register(db,d){
- const type=d.art,mail=str(d.email,254).toLowerCase(),projekt=str(d.projekt,120),angebot=str(d.angebot,700);
- if(d.ok!==true||d.website!==''||!email(mail)||!['Partneranfrage','Genussbrief','Service'].includes(type))return fail(400)
- const partner=type==='Partneranfrage',service=type==='Service';
+ const type=d.art,partner=type==='Partneranfrage',service=type==='Service'
+ if(!partner&&!service&&type!=='Genussbrief'||d.ok!==true||d.website!==''||!validField(d.email,254))return invalid()
+ const mail=str(d.email,254).toLowerCase()
+ if(!validMail(mail))return fail(400,'Bitte eine gültige E-Mail-Adresse eingeben.')
+ if((partner||service)&&(!validField(d.projekt,120)||!validField(d.angebot,700,true)))return invalid()
+ const projekt=str(d.projekt,120),angebot=str(d.angebot,700)
  const person=str(d.person,100),betrieb=str(d.betrieb,120),ort=str(d.ort,85),telefon=str(d.telefon,40),branche=str(d.branche,60)
- if(partner&&([person,betrieb,ort].some(v=>v.length<2)||!['Hofladen','Käserei','Mosterei','Weingut','Gastronomie','Manufaktur','Rösterei','Bäckerei','Brennerei','Sonstiges'].includes(branche)||!['Betriebsporträt','Geschenkbox','Degustation','Genussbrief','Eigene Idee'].includes(projekt)||!/^[0-9+() .\/-]*$/.test(telefon)))return fail(400)
- if(service&&!['Kontakt','Genussbrief abbestellen','Datenauskunft','Daten löschen'].includes(projekt))return fail(400)
+ if(partner){
+  if(!validField(d.person,100)||!validField(d.betrieb,120)||!validField(d.ort,85)||!validField(d.telefon,40)||!validField(d.branche,60))return invalid()
+  if([person,betrieb,ort].some(v=>v.length<2)||!branches.includes(branche)||!topics.includes(projekt))return invalid()
+  if(telefon&&(!/^[0-9+() .\/-]+$/.test(telefon)||telefon.replace(/\D/g,'').length<5))return fail(400,'Bitte die Telefonnummer prüfen oder das Feld leer lassen.')
+ }
+ if(service&&!services.includes(projekt))return invalid()
  const art=service?'Service '+crypto.randomUUID():type
- const consent=partner?'Unverbindliche Partneranfrage mit Kontaktaufnahme, CHF 49 pro Monat.':service?'Anliegen bearbeiten.':'Monatlicher Genussbrief per E-Mail.'
+ const consent=partner?'Unverbindliche Partneranfrage mit Kontaktaufnahme. CHF 49 pro Monat bei Abschluss. Keine Bestellung oder Zahlung.':service?'Anliegen bearbeiten.':'Monatlicher Genussbrief per E-Mail.'
  const values=[art,mail,now(),consent,partner?betrieb:service?projekt:'',partner?ort:'',partner?person:'',partner?telefon:'',partner?branche:'',service||partner?projekt:'',service||partner?angebot:'',partner?'Anfrage persönlich beantworten':service?'Anliegen bearbeiten':'']
- await db.prepare(`INSERT INTO ${TABLE} (art,mail,zeit,einwilligung,betrieb,ort,person,telefon,branche,projekt,angebot,schritt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(art,mail) DO NOTHING`).bind(...values).run()
+ await initialize(db)
+ // Never overwrite an earlier request or reveal whether the address is known.
+ // A retry of the same service request should not create multiple tasks.
+ const insert='INSERT INTO '+TABLE+' (art,mail,zeit,einwilligung,betrieb,ort,person,telefon,branche,projekt,angebot,schritt)'
+ const result=service
+  ?await db.prepare(insert+' SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM '+TABLE+" WHERE art LIKE 'Service %' AND mail=? AND projekt=? AND angebot=? AND zeit>=?)").bind(...values,mail,projekt,angebot,new Date(Date.now()-120000).toISOString()).run()
+  :await db.prepare(insert+' VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(art,mail) DO NOTHING').bind(...values).run()
+ if(result.success===false)throw new Error('D1')
  return ok()
 }
 async function save(db,d){
@@ -58,32 +106,50 @@ async function save(db,d){
  const inserted=await db.prepare(`INSERT INTO ${TABLE} (${columns.join(',')},art,zeit,einwilligung,verlauf,revision) VALUES (${columns.map(()=>'?').join(',')},?,?,?,?,1) ON CONFLICT(art,mail) DO NOTHING`).bind(...v,art,time,'Intern erfasst',JSON.stringify(history)).run()
  return inserted.meta.changes?reply({id:inserted.meta.last_row_id}):conflict()
 }
+// Enforce the byte limit even on streamed requests without Content-Length.
+async function readJson(request,max){
+ if(Number(request.headers.get('Content-Length'))>max)return fail(413)
+ if(!request.body)return invalid()
+ const reader=request.body.getReader(),bytes=new Uint8Array(max)
+ let length=0
+ try{
+  while(true){
+   const {done,value}=await reader.read()
+   if(done)break
+   if(value.length>max-length){await reader.cancel();return fail(413)}
+   bytes.set(value,length)
+   length+=value.length
+  }
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,length)))
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:invalid()
+ }catch{return invalid()}finally{reader.releaseLock()}
+}
 export async function onRequest({request,env,params}){
  try{
- const {action}=params
- const url=new URL(request.url)
- if(!['status','anmelden','intern'].includes(action))return fail(404)
- if(request.headers.get('Sec-Fetch-Site')==='cross-site'||request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)return fail(403)
- if(action==='intern'&&!await authorized(request,env))return fail(401)
- const db=env.GENUSSCLUB_DB||env.HOUSE_SHORT_DB
- if(!db)return fail(503)
- if(action==='status'&&request.method==='GET'){
- await db.prepare('SELECT 1').first()
- return ok()
- }
- if(action==='intern'&&request.method==='GET'){
- await initialize(db)
- const {results}=await db.prepare(`SELECT id,art,zeit,${columns.join(',')},verlauf,revision FROM ${TABLE} WHERE art!='Genussbrief' ORDER BY id DESC`).all()
- return reply(results)
- }
- if(request.method!=='POST'||action==='status')return fail(405)
- if(!request.headers.get('Content-Type')?.startsWith('application/json'))return fail(415)
- const max=action==='intern'?16000:6000
- if(Number(request.headers.get('Content-Length'))>max)return fail(413)
- const body=await request.text();if(body.length>max)return fail(413)
- let d;try{d=JSON.parse(body)}catch{return fail(400)}
- if(!d||typeof d!=='object')return fail(400)
- await initialize(db)
- return action==='intern'?await save(db,d):await register(db,d)
- }catch{return fail(503)}
+  const {action}=params
+  const url=new URL(request.url)
+  if(!['status','anmelden','intern','eingang'].includes(action))return fail(404)
+  if(request.headers.get('Sec-Fetch-Site')==='cross-site'||request.headers.has('Origin')&&request.headers.get('Origin')!==url.origin)return fail(403)
+  if(action==='intern'&&!await authorized(request,env))return fail(401)
+  if(action==='eingang'&&!await authorized(request,env,true))return fail(401)
+  const db=env.GENUSSCLUB_DB||env.HOUSE_SHORT_DB
+  if(!db)return fail(503)
+  if(action==='eingang')return request.method==='GET'?await inbox(db,url):fail(405)
+  if(action==='status'&&request.method==='GET'){
+   await db.prepare('SELECT 1').first()
+   return ok()
+  }
+  if(action==='intern'&&request.method==='GET'){
+   await initialize(db)
+   const {results}=await db.prepare(`SELECT id,art,zeit,einwilligung,${columns.join(',')},verlauf,revision FROM ${TABLE} WHERE art!='Genussbrief' ORDER BY id DESC`).all()
+   return reply(results)
+  }
+  if(request.method!=='POST'||action==='status')return fail(405)
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return fail(415)
+  const data=await readJson(request,action==='intern'?16000:6000)
+  if(data instanceof Response)return data
+  if(action==='anmelden')return await register(db,data)
+  await initialize(db)
+  return await save(db,data)
+ }catch{return fail(503,'Speichern oder Abrufen zurzeit nicht möglich. Bitte später nochmals versuchen.')}
 }
