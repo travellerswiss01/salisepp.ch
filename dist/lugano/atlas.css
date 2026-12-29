@@ -49,3 +49,5 @@ dialog:has(#modalbody[data-page=atlas]){width:min(94vw,900px);max-height:96dvh;m
 }
 @media(max-width:470px){.placewrap .maptext{padding:10px 12px;gap:5px}.place .placename{font-size:1.37rem}.placewrap .maptext svg{height:16px;width:16px}.country .spot{padding:0 8px;font-size:.8rem;height:31px}}
 @media(max-width:375px){.country .spot{padding:0 6px;font-size:.76rem}.local .spot{height:35px;min-width:35px}.lago{font-size:.92rem}.place .placename{font-size:1.28rem}.atlasActs>*{font-size:.9rem}}
+@media(max-width:740px){#modalbody[data-page=atlas] .spot{touch-action:manipulation}.modhead:has(+[data-page=atlas]){background:var(--milk)}.scope button{min-height:43px}}
+@media(max-width:380px){.local .spot{height:34px;min-width:34px}.scope{margin-bottom:7px}.carto.local{max-width:min(100%,45dvh)}}

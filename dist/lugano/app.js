@@ -2,6 +2,7 @@
 const qs=id=>document.getElementById(id);
 const play=qs('play'), modal=qs('dialog');
 const art={
+ card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
  pin:'<path d="M20 10c0 5-6 10-8 12C10 20 4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
  user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2Z"/>',
  ok:'<path d="m5 12 4.5 5L19 7" stroke-width="3"/>',
@@ -247,7 +248,7 @@ function render(){
  document.querySelector('.lake').style.objectPosition=(finished?50:[42,59,32,49,60,44][i])+'% 55%';
  qs('step').textContent=finished?t('Hoàn thành','Geschafft'):t('Trạm ','Ort ')+(i+1)+' / 6';
  qs('segments').innerHTML=routeStops.map((n,j)=>'<i class="'+(finished||j<i?'done':j===i?'now':'')+'"></i>').join('');
- qs('station').innerHTML=finished?'<div class="place"><h2>Bravissime!</h2></div>':'<button class="placewrap" data-do="atlas" data-lu="'+i+'"><span class="place">'+ico('pin')+'<span class="placename">'+item.place+'</span></span><span class="maptext">'+ico('fold')+t('Bản đồ','Karte')+'</span></button>';
+ qs('station').innerHTML=finished?'<div class="place"><h2>Bravissime!</h2></div>':'<button class="placewrap" data-do="atlas" data-lu="'+i+'"><span class="place">'+ico('pin')+'<span class="placename">'+item.place+'</span></span></button>';
  const score='<span class="score">'+ico('choco')+count+' / '+total+'</span>';
  let html='';
  if(finished){
@@ -266,16 +267,23 @@ function render(){
  html=roomBanner()+html;
  if(stamps.some(x=>x.startsWith('tip-')||x.startsWith('citytip-')))html+=act('secrets',ico('pin')+t('Sổ bí mật','Geheimtipps')+' · '+secrets.filter((_,k)=>stamps.includes('tip-'+k)).length+' / 18','collection');
  if(finished)stamp('lugano');
+ if(!get(feedbackKey)&&(finished||s.solved&&qi===2))html+=act('feedback',t('Chơi có vui không? Góp ý cho Sepp','Wie läuft’s? Gib Sepp Feedback'),'linkbutton');
+ qs('feedbackLink').textContent=t('Góp ý','Feedback');
  qs('sources').innerText=t('Ảnh & nguồn tham khảo','Fotos und Quellen');
  const opened=unlocked();
  let promo=t('Khám phá Thụy Sĩ','Schweiz entdecken');
  if(finished)promo=t('Mở hộ chiếu Thụy Sĩ','Schweizer Reisepass öffnen');
- else if(s.solved)promo=(i===0||owned?t('Đã mở khóa · ','Freigeschaltet · '):t('Khám phá · ','Entdecken · '))+cities[i].title;
+ else if(s.solved)promo=(i===0||owned?t('Đã mở khóa · ','Freigeschaltet · '):t('Chơi thử · ','Ausprobieren · '))+cities[i].title;
  else if(!opened)promo=t('Trả lời đúng để mở khóa Luzern','Mit der richtigen Antwort Luzern freischalten');
  else promo=t('Hộ chiếu Thụy Sĩ','Schweizer Reisepass');
  const action=s.solved&&!finished?'city'+i:'passport';
  html+='<button class="passbtn" data-do="'+action+'"><img alt="" src="'+cities[s.solved&&!finished?i:0].id+'.jpg"><span>'+promo+'</span><b>'+(s.solved&&!finished?(i?(owned?t('Đã mua','Gekauft'):'CHF 4.90'):t('Miễn phí','Gratis')):(opened?Number(owned?6:1):0)+' / 6')+'</b></button>';
- if(!owned&&!pending&&!guest())html+=act('prepare',t('5 thành phố cho cả hai · CHF 4.90','5 Städte für beide · CHF 4.90'),'passSale');
+ if(!owned&&!pending&&!btcQuote?.seen&&(finished||s.solved&&item.task))html+=tryCard(finished?5:[5,1,3,4,2,5][i]);
+ if(!owned&&!guest()){
+  if(pending)html+=act('check',t('Kiểm tra thanh toán','Zahlungsstatus prüfen'),'passSale');
+  else if(btcQuote?.seen)html+=act('btcView',t('Đã thấy BTC · Xem trạng thái','BTC erkannt · Status ansehen'),'passSale');
+  else html+=act('prepare',ico('card')+t('5 thành phố cho cả hai · CHF 4.90','5 Städte für beide · CHF 4.90'),'passSale');
+ }
  play.innerHTML=html;play.classList.remove('appear');void play.offsetWidth;play.classList.add('appear');
 }
 function book(){
@@ -298,7 +306,10 @@ document.addEventListener('click',e=>{
  }
  if(b.id==='book')return book();
  if(b.id==='sources')return credits();
- if(b.id==='close')return modal.close();
+ if(b.id==='close'){
+  if(['atlas','feedback','feedbackDone'].includes(body.dataset.page)&&paired()&&room.state.city&&quiz)return cityQuiz();
+  return modal.close()
+ }
 
  if(b.dataset.answer!==undefined&&!s.solved&&s.at<s.ids.length){
   const v=Number(b.dataset.answer);
@@ -309,7 +320,7 @@ document.addEventListener('click',e=>{
  switch(b.dataset.do){
   case 'passport':return passport();
   case 'next':if(s.solved){s.at++;s.solved=false;transition()}break;
-  case 'back':modal.close();break;
+  case 'back':if(['atlas','feedback','feedbackDone'].includes(body.dataset.page)&&paired()&&room.state.city&&quiz)return cityQuiz();modal.close();break;
   case 'phrases':book();break;
   case 'restart':restart();break;
   case 'new':if(modal.open)modal.close();s=initial(s.lang);transition();break;
@@ -343,18 +354,27 @@ function show(heading,html,page){
  title.textContent=heading;body.innerHTML=html;body.dataset.page=page;
  if(!modal.open)modal.showModal();modal.scrollTop=0;qs('close').focus({preventScroll:true});
 }
+// The same optional two-person prompt appears on both screens. No answers, photos or voices are recorded.
+function afterParty(){
+ if(!owned||!cities[1]?.duel)return '';
+ const progress=paired()?room.state.stamps:stamps;
+ const earned=cities.slice(1).filter(c=>progress.includes(c.id)).length;
+ const [vi,de]=cities[1].duel[Math.min(5,earned)];
+ return '<section class="duel"><div><b>'+t('Ai trong hai đứa?','Wer von euch …?')+'</b><span>'+t('Thưởng','Bonus')+' '+(earned+1)+' / 6</span></div><p>'+t(vi,de)+'</p><small>'+t('Đếm đến ba rồi cùng chỉ tay. Trùng ý hay đổ cho nhau đây?','Zählt bis drei und zeigt gleichzeitig auf eure Wahl. Seid ihr euch einig?')+'</small>'+
+ (earned<5?'<small>'+t('Thêm một dấu ở thành phố mới để mở câu tiếp theo.','Der nächste Stempel aus einer der fünf Städte öffnet die nächste Frage.')+'</small>':'')+'</section>'
+}
 function passport(justPaid=false){
  let header=t('Mỗi thành phố có 3 câu hỏi và một thử thách.','Jede Stadt hat drei Fragen und eine Aufgabe für euch.');
  if(!unlocked())header=t('Trả lời đúng câu đầu ở Lugano để mở khóa Luzern miễn phí.','Beantwortet die erste Frage in Lugano richtig, dann öffnet sich Luzern gratis.');
  const list=cities.map((city,i)=>{
-  let state=stamps.includes(city.id)&&(!i||owned)?t('✓ Đã đóng dấu','✓ Gestempelt'):i>0?(owned?t('Chơi ngay','Jetzt spielen'):'Swiss City Pass'):(unlocked()?t('Miễn phí','Gratis'):t('Chơi ở Lugano','In Lugano starten'));
+  let state=stamps.includes(city.id)&&(!i||owned)?t('✓ Đã đóng dấu','✓ Gestempelt'):i>0?(owned?t('Chơi ngay','Jetzt spielen'):t('Chơi thử miễn phí','Gratis ausprobieren')):(unlocked()?t('Miễn phí','Gratis'):t('Chơi ở Lugano','In Lugano starten'));
   return '<button class="postcard" data-do="city'+i+'"><img alt="" src="'+city.id+'.jpg"><b>'+city.title+'</b><span>'+state+'</span></button>';
  }).join('');
  const total=cities.filter((c,i)=>stamps.includes(c.id)&&(!i||owned)).length;
- const unlockedNotice=justPaid&&owned?'<p role="status" class="stamp">✓ '+t('Đã mở khóa 5 thành phố! Chọn một nơi để chơi.','Alle fünf Städte sind offen. Wählt eure nächste Stadt!')+'</p>':'';
- show(t('Hộ chiếu Thụy Sĩ','Schweizer Reisepass'),unlockedNotice+'<button class="atlasTease" data-do="wideAtlas">'+ico('fold')+'<span>'+t('Khám phá bản đồ Thụy Sĩ','Schweizer Karte entdecken')+'</span><b>→</b></button><p>'+header+'</p><p class="stamp">'+t('Dấu thành phố','Stadtstempel')+' · '+total+' / 6</p><div class="grid">'+list+'</div>'+
+ const unlockedNotice=justPaid&&owned?'<p role="status" class="stamp">✓ '+t('Đã mở khóa 5 thành phố! Chơi ngay nhé!','Alle fünf Städte sind offen. Los geht’s!')+'</p>':'';
+ show(t('Hộ chiếu Thụy Sĩ','Schweizer Reisepass'),unlockedNotice+afterParty()+'<button class="atlasTease" data-do="wideAtlas">'+ico('fold')+'<span>'+t('Khám phá bản đồ Thụy Sĩ','Schweizer Karte entdecken')+'</span><b>→</b></button><p>'+header+'</p><p class="stamp">'+t('Dấu thành phố','Stadtstempel')+' · '+total+' / 6</p><div class="grid">'+list+'</div>'+
  act('room',paired()?t('Đang chơi cùng nhau','Zu zweit verbunden'):t('Chơi trên 2 điện thoại','Auf zwei Handys spielen'),'replay')+(guest()?guestInfo():owned?act('access',t('Xem mã khôi phục','Zugangscode anzeigen'),'linkbutton'):act('prepare',t('Mua vé 5 thành phố · CHF 4.90','5 Städte kaufen · CHF 4.90')))+
- act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay')+(!owned&&!room?act('restore',t('Đã mua? Khôi phục','Schon gekauft? Pass wiederherstellen'),'linkbutton'):''),'passport')
+ act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay')+(!get(feedbackKey)?act('feedback',feedbackTitle(),'linkbutton'):'')+(!owned&&!room?act('restore',t('Đã mua? Khôi phục','Schon gekauft? Pass wiederherstellen'),'linkbutton'):''),'passport')
 }
 let quiz=null;
 function openCity(i){
@@ -370,7 +390,7 @@ function cityQuiz(){
  if(j===3){
   stamp(c.id);
   let loc='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.place+', Switzerland');
-  show(c.title,art+'<p class="stamp">✓ '+t('Đã nhận dấu ','Stempel für ')+c.title+'</p><h3>'+t('Khi đến đây','Wenn ihr dort seid')+'</h3><p>'+tr(c.tip)+'</p>'+external(loc,t('Mở bản đồ','Ort auf der Karte'))+' · '+external(c.url,t('Khám phá thêm','Mehr entdecken'))+act('passport',t('Chọn thành phố','Städte entdecken'))+act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay'),'win');return;
+  show(c.title,art+(i?afterParty():'')+'<p class="stamp">✓ '+t('Đã nhận dấu ','Stempel für ')+c.title+'</p><h3>'+t('Khi đến đây','Wenn ihr dort seid')+'</h3><p>'+tr(c.tip)+'</p>'+external(loc,t('Mở bản đồ','Ort auf der Karte'))+' · '+external(c.url,t('Khám phá thêm','Mehr entdecken'))+act('passport',t('Chọn thành phố','Städte entdecken'))+act('back',t('Quay lại Lugano','Zurück nach Lugano'),'replay'),'win');return;
  }
  art+='<div class="line"><span>'+turnLabel((i+j)%2+1)+'</span><span>'+(j+1)+' / 3</span></div><h3>'+tr(q.q)+'</h3>';
  if(!right){
@@ -407,20 +427,54 @@ function ensureToken(){
 }
 function codePanel(){return '<div class="ticket"><p class="small">'+t('Mã khôi phục riêng. Lưu lại và đừng chia sẻ mã này.','Persönlichen Zugangscode sichern und geheim halten.')+'</p><input aria-label="'+t('Mã khôi phục','Zugangscode')+'" readonly value="'+(codeOk(token)?token:'')+'">'+act('copy',t('Sao chép mã','Code kopieren'),'linkbutton')+'</div>'}
 function access(){show('Swiss City Pass','<p class="stamp">✓ '+t('Đã mở khóa 5 thành phố!','Fünf Städte freigeschaltet!')+'</p>'+codePanel()+act('passport',t('Khám phá Thụy Sĩ','Schweiz entdecken')),'access')}
-function offer(){return prepare()}
+// Five short, free warm-ups. The 15 paid questions stay in the worker.
+const samples=[
+ null,
+ [['Gương bên sông','Spiegelduell'],['Một đứa nháy mắt, chu môi, nhướng mày. Đứa kia làm gương. Theo kịp không?','Eine zwinkert, spitzt die Lippen und hebt eine Braue. Die andere ist der Spiegel. Kommt sie mit?'],['Ra bờ đối diện Grossmünster lúc trời chạng vạng. Thử chụp hai tòa tháp dưới nước trước nhé!','Geht in der Dämmerung ans Ufer gegenüber dem Grossmünster. Fotografiert zuerst nur die Spiegelung der Türme.']],
+ [['Đồng hồ biết đi','Das lebende Uhrwerk'],['Nghĩ thầm một giờ đúng. Khi hết giờ, dùng hai tay làm kim đồng hồ. Hai đứa có trùng giờ không?','Denkt euch eine volle Stunde aus. Beim Stopp zeigt ihr sie mit den Armen. Habt ihr dieselbe Zeit gewählt?'],['Đến Zytglogge trước giờ tròn và nhìn sang bên cạnh mặt đồng hồ. Có ai đó sắp cử động!','Seid kurz vor der vollen Stunde am Zytglogge. Beobachtet die Figuren neben dem Zifferblatt.']],
+ [['Phà không tiếng','Die lautlose Fähre'],['Một đứa giả vờ chèo thuyền. Đứa kia làm sóng to gió lớn. Cấm phát ra tiếng!','Eine rudert, die andere spielt den schlimmsten Sturm der Welt. Schafft ihr das lautlos?'],['Từ bến Münsterfähre phía Kleinbasel, canh chiếc phà lọt giữa hai tháp nhà thờ trong ảnh.','Am Steg der Münsterfähre in Kleinbasel bekommt ihr das Boot und das Münster aufs gleiche Bild.']],
+ [['Cấm cười!','Kichern verboten!'],['Nhìn thẳng vào mắt nhau. Một đứa làm mặt xấu nhất có thể. Đứa kia mà bật cười là thua!','Schaut euch an. Eine zieht ihre frechste Grimasse. Die andere darf auf keinen Fall lachen!'],['Trong sân tu viện, lùi máy ra xa cho tới khi mỗi đứa đội một tòa tháp làm mũ.','Geht im Klosterhof mit der Kamera zurück, bis jede von euch einen Kirchturm als Hut trägt.']],
+ [['Siêu năng lực','Die Superkraft'],['Một đứa xòe tay như sắp phun nước. Đứa kia diễn cảnh vừa bị tạt ướt. Càng lố càng tốt!','Eine streckt die Hand wie eine Wasserkanone aus. Die andere spielt, als würde sie klatschnass. Schön übertreiben!'],['Canh bàn tay khớp với chân vòi phun Jet d’Eau. Bấm máy lúc bạn kia giả vờ né nước!','Richtet die Hand am unteren Ende des Jet d’Eau aus. Drückt ab, wenn die andere dem Wasser ausweicht!']]
+];
+let sampleCity=5;
+function sampleScene(){
+ const c=cities[sampleCity],lines=samples[sampleCity];
+ return '<div class="cityPreview"><img src="'+c.id+'.jpg" alt=""><b>'+c.title+'</b></div>'+
+ '<div class="chooseCity">'+cities.slice(1).map((city,k)=>'<button data-trycity="'+(k+1)+'" aria-pressed="'+(k+1===sampleCity)+'">'+city.title+'</button>').join('')+'</div>'+
+ '<section class="tryRound"><b>'+tr(lines[0])+'</b><p>'+tr(lines[1])+'</p>'+act('tryNow',t('Chơi thử miễn phí · 5 giây','Gratis ausprobieren · 5 Sek.'),'tryNow')+'<div role="status" id="sampleTip"></div></section>'
+}
+function playSample(btn){
+ const scene=sampleCity,tip=qs('sampleTip'),until=Date.now()+5000;
+ tip.textContent='';btn.disabled=true;
+ function tick(){
+  if(!btn.isConnected||!modal.open||scene!==sampleCity)return;
+  const left=Math.ceil((until-Date.now())/1000);
+  if(left>0){btn.textContent=t('Bắt đầu!','Los!')+'  '+left;setTimeout(tick,200);return}
+  btn.textContent=t('Đổi vai · 5 giây','Rollen tauschen · 5 Sek.');btn.disabled=false;
+  tip.innerHTML='<b>'+t('Góc chụp ở ','Euer Fototipp für ')+cities[scene].title+'</b><p>'+tr(samples[scene][2])+'</p>'
+ }
+ tick()
+}
+function tryCard(i){
+ const c=cities[i];
+ return '<button data-do="taste'+i+'" class="tryCard"><img alt="" src="'+c.id+'.jpg"><span><small>'+c.title+' · '+t('Chơi thử miễn phí','Gratis ausprobieren')+'</small><b>'+tr(samples[i][0])+' · '+t('5 giây','5 Sek.')+'</b></span><strong>›</strong></button>'
+}
+function offer(i){
+ if(samples[i])sampleCity=i;
+ return prepare()
+}
 async function prepare(switching=false){
- if(guest())return roomDialog();
+ if(guest()&&!owned)return show(t('Chơi thử cùng nhau','Zusammen ausprobieren'),'<div id="previewBody">'+sampleScene()+'</div>'+guestInfo()+act('back',t('Chơi tiếp','Weiterspielen')),'sample');
  if(owned)return passport();
  if(pending)return waiting();
  if(!ensureToken())return show('Swiss City Pass','<p>'+t('Hãy cho phép trình duyệt lưu mã khôi phục trước khi mua.','Zum Kauf muss der Browser den Zugangscode speichern können.')+'</p>'+act('back','Lugano'),'error');
- const photos=cities.slice(1).map(c=>'<img alt="" src="'+c.id+'.jpg">').join('');
- const names=t('Zürich, Bern, Basel, St. Gallen và Genève','Zürich, Bern, Basel, St. Gallen und Genf');
  const saveCode='<details class="keepCode"><summary>'+t('Lưu mã để chơi trên thiết bị khác','Code für ein anderes Gerät sichern')+'</summary>'+codePanel()+'</details>';
- show('Swiss City Pass','<div class="cityStrip">'+photos+'</div><h3>'+t('Cùng nhau khám phá 5 thành phố','Gemeinsam fünf Städte entdecken')+'</h3><p>'+names+'</p>'+
- '<p class="small">'+t('15 câu hỏi, 5 thử thách và 5 con dấu. Đây là trò chơi trên điện thoại, không bao gồm vé tàu hay vé tham quan.','15 Fragen, fünf Aufgaben und fünf Stempel. Nur das Handyspiel, ohne Fahrkarten oder Eintritte.')+'</p>'+
+ show(t('Đi đâu tiếp nhỉ?','Wohin zu zweit?'),'<div id="previewBody">'+sampleScene()+'</div>'+
+ '<div class="includes"><b>'+t('Mở cả 5 thành phố cho hai đứa','Alle 5 Städte für euch beide')+'</b><p>'+t('15 câu hỏi, 15 bí mật có bản đồ, 5 thử thách và trò “Ai trong hai đứa?”','15 Fragen, 15 Tipps mit Karte, 5 Aufgaben und «Wer von euch …?»')+'</p></div>'+
  '<p class="passPrice"><strong>CHF 4.90</strong><span>'+t('Một lần cho cả hai<br>Không gia hạn','Einmal für beide<br>Kein Abo')+'</span></p>'+
- '<p class="small">'+t('Trên Stripe, vé có tên “Lugano Duo · Swiss City Pass”.','Bei Stripe heisst der Pass «Lugano Duo · Swiss City Pass».')+'</p>'+act('pay',t('Thanh toán qua Stripe','Mit Stripe bezahlen'))+'<div id="otherPay"></div><p id="issue" role="status"></p>'+
- '<p class="small">'+t('Dùng thẻ Visa hoặc Mastercard có bật thanh toán quốc tế. Sau khi thanh toán, cả 5 thành phố sẽ mở trên hai máy cùng phòng.','Mit einer für Onlinekäufe freigeschalteten Visa oder Mastercard bezahlen. Die fünf Städte öffnen sich auf beiden Handys im selben Raum.')+'</p>'+
+ '<p class="sharePrice">'+t('Chia đôi là CHF 2.45 mỗi người.','Geteilt sind das CHF 2.45 pro Person.')+'</p>'+
+ act('pay',ico('card')+'<span>'+t('Trả bằng thẻ','Mit Karte bezahlen')+' · CHF 4.90</span>')+'<p id="issue" role="status"></p><div id="otherPay"></div>'+
+ '<p class="small">'+t('Visa hoặc Mastercard có thanh toán quốc tế. Stripe hiển thị “Lugano Duo · Swiss City Pass”. Mở trên cả hai máy cùng phòng sau khi xác nhận. Không gồm vé đi lại hay vé tham quan.','Visa oder Mastercard für Onlinekäufe. Bei Stripe steht «Lugano Duo · Swiss City Pass». Nach Bestätigung auf beiden Handys im selben Raum spielbar. Ohne Fahrkarten oder Eintritte.')+'</p>'+
  (paired()?'<p class="stamp">'+t('✓ Hai máy đã kết nối','✓ Beide Handys verbunden')+'</p>':act('room',t('Kết nối máy thứ hai','Zweites Handy verbinden'),'replay'))+saveCode+'<div class="purchaseLinks">'+act('back',t('Chơi miễn phí','Gratis spielen'),'linkbutton')+(room?'':act('restore',t('Đã mua? Khôi phục','Pass wiederherstellen'),'linkbutton'))+'</div>','prepare');
  const button=body.querySelector('[data-do="pay"]');
  button.disabled=true;
@@ -431,12 +485,17 @@ async function prepare(switching=false){
   if(grant(result))return passport(false);
   if(result.pending){pending=true;set(waitKey,'yes');return waiting()}
   if(previousHost&&get(bitcoinKey)!=='yes')return toSalisepp(true);
+  if(result.bitcoinSeen)return openBitcoin(result.btc);
   if(new URL(result.url).origin!=='https://buy.stripe.com')throw Error('unavailable');
   if(result.invoice&&!switching)return displayInvoice(result.invoice);
   if(result.lightning)qs('otherPay').innerHTML=act('lnPay',result.invoice?t('Mở lại hóa đơn Lightning','Lightning-Rechnung öffnen'):t('Thanh toán bằng Bitcoin Lightning','Mit Bitcoin Lightning bezahlen'),'replay');
   if(result.bitcoin){
-   if(get(bitcoinKey)==='yes'&&!switching)return resumeBitcoin();
-   qs('otherPay').innerHTML+=act('btcPay',t('Thanh toán bằng Bitcoin','Mit Bitcoin bezahlen'),'replay')+'<p class="small btcNote">'+t('Mạng Bitcoin · Có phí mạng và thời gian chờ xác nhận.','Bitcoin-Hauptnetz · Netzwerkgebühr und Wartezeit.')+'</p>';
+   if(result.bitcoinOpen){
+    button.dataset.switchBtc='1';
+    button.innerHTML=ico('card')+t('Chưa gửi BTC · Dùng thẻ','Keine BTC gesendet · Mit Karte zahlen');
+    qs('issue').textContent=t('Đã gửi BTC? Hãy kiểm tra Bitcoin, đừng thanh toán bằng thẻ.','Schon BTC gesendet? Dann bitte den Bitcoin-Status prüfen und nicht zusätzlich mit Karte zahlen.');
+   }
+   qs('otherPay').innerHTML+=act('btcPay',result.bitcoinOpen?t('Kiểm tra Bitcoin','Bitcoin-Status prüfen'):t('Thanh toán bằng Bitcoin','Mit Bitcoin bezahlen'),'replay')+'<p class="small btcNote">'+t('Mạng Bitcoin · Có phí mạng và thời gian chờ xác nhận.','Bitcoin-Hauptnetz · Netzwerkgebühr und Wartezeit.')+'</p>';
   }
   button.disabled=false
  }catch{
@@ -472,7 +531,7 @@ function waiting(){
  if(owned)return passport(true);
  if(!codeOk(token)){endWait();return restore()}
  clearTimeout(pollTimer);checkCount=0;showPurchase=true;
- show('Swiss City Pass','<h3>'+t('Đang chờ xác nhận','Zahlungsbestätigung ausstehend')+'</h3><p>'+t('Đừng trả tiền lần nữa. Khi Stripe xác nhận, các trò chơi sẽ tự mở.','Bitte nicht nochmals bezahlen. Sobald Stripe den Kauf bestätigt, öffnen sich die Stadtspiele.')+'</p><p id="issue" role="status"></p>'+act('check',t('Kiểm tra lại','Status prüfen'))+act('restore',t('Nhập mã khôi phục','Zugangscode eingeben'),'linkbutton')+act('back',t('Chơi tiếp ở Lugano','Weiter in Lugano'),'replay'),'waiting')
+ show('Swiss City Pass','<h3>'+t('Đang chờ xác nhận','Zahlungsbestätigung ausstehend')+'</h3><p>'+t('Đừng trả tiền lần nữa. Khi Stripe xác nhận, các trò chơi sẽ tự mở.','Bitte nicht nochmals bezahlen. Sobald Stripe den Kauf bestätigt, öffnen sich die Stadtspiele.')+'</p><p id="issue" role="status"></p>'+act('check',t('Kiểm tra lại','Status prüfen'))+act('restore',t('Nhập mã khôi phục','Zugangscode eingeben'),'linkbutton')+act('back',t('Chơi tiếp ở Lugano','Weiter in Lugano'),'replay')+mapButton(true),'waiting')
  check();
 }
 const retryTimes=[250,400,700,1100,1600,2200,3200,4500];
@@ -484,22 +543,25 @@ async function check(manual=false){
   const result=await requestPass('pass');
   if(initialCode!==token||owned)return;
   if(result.pairedGuest&&!room)syncRoom();
+  if(result.bitcoinOpen&&!pending&&!recentDeparture()){
+   set(bitcoinKey,'yes');watchBitcoin();return
+  }
   if(result.invoice){
    if(get(lightningFlag)==='yes'&&!modal.open&&!pending)return displayInvoice(result.invoice);
    if(!pending)return;
   }
   if(result.failed){
-   endWait();
+   endWait();render();
    if(modal.open&&body.dataset.page==='waiting')show('Swiss City Pass','<p>'+t('Thanh toán không thành công. Bạn có thể thử lại.','Die Zahlung ist fehlgeschlagen. Ihr könnt es nochmals versuchen.')+'</p>'+act('offer',t('Thử lại','Erneut versuchen'))+act('back','Lugano','replay'),'failed');
    return;
   }
   const goToPassport=get(lightningFlag)==='yes'||showPurchase||recentDeparture()||manual||(modal.open&&['waiting','offer','prepare'].includes(body.dataset.page));
   if(grant(result)){
-   if(goToPassport)passport(true);
+   if(goToPassport&&(!modal.open||!['room','atlas','feedback','feedbackDone'].includes(body.dataset.page)))passport(true);
    else if(modal.open&&body.dataset.page==='passport')passport();
    return
   }
-  if(result.pending){pending=true;showPurchase=true;set(waitKey,'confirmed')}
+  if(result.pending){if(!pending){pending=true;render()}showPurchase=true;set(waitKey,'confirmed')}
   if(manual&&qs('issue'))qs('issue').textContent=t('Chưa nhận được xác nhận.','Bisher fehlt die Bestätigung.');
  }catch{if(manual&&qs('issue'))qs('issue').textContent=t('Kiểm tra kết nối mạng.','Verbindung prüfen.')}
  finally{checking=false}
@@ -580,17 +642,44 @@ async function refreshInvoice(){
 }
 
 const bitcoinKey=mount+'lugano-duo-btc';
-let btcTimer,btcBusy=false,btcQuote=null;
+let btcTimer,btcBusy=false,btcQuote=null,btcWatcher=0,btcIdleBusy=false;
 function onBitcoin(){return modal.open&&body.dataset.page==='btc'}
-function stopBitcoin(){clearTimeout(btcTimer);btcQuote=null;set(bitcoinKey,'')}
+function stopBitcoin(){btcWatcher++;clearTimeout(btcTimer);btcQuote=null;set(bitcoinKey,'')}
+// Read an existing invoice without taking over a map, team invitation, or game.
+function nextBitcoinCheck(){
+ clearTimeout(btcTimer);
+ if(document.hidden||owned||guest()||pending||get(bitcoinKey)!=='yes')return;
+ const delay=btcQuote?.expired&&!btcQuote.seen?180000:btcQuote?.seen?25000:40000;
+ btcTimer=setTimeout(()=>{if(!document.hidden){if(onBitcoin())bitcoin();else watchBitcoin()}},delay)
+}
+async function watchBitcoin(){
+ if(owned||btcBusy||btcIdleBusy||guest()||!codeOk(token)||pending||get(bitcoinKey)!=='yes')return;
+ const active=token,seq=btcWatcher;btcIdleBusy=true;
+ try{
+  const result=await requestPass('bitcoin/status');
+  if(seq!==btcWatcher||active!==token||owned||guest()||btcBusy)return;
+  if(grant(result)){
+   if(modal.open&&['btc','passport','prepare'].includes(body.dataset.page))passport(true);
+   return
+  }
+  if(result.pending||result.pairedGuest)return;
+  if(!result.btc){stopBitcoin();return}
+  const changed=!!btcQuote?.seen!==!!result.btc.seen;
+  btcQuote=result.btc;
+  if(changed)render();
+  if(btcQuote.seen&&modal.open&&body.dataset.page==='prepare')openBitcoin(btcQuote);
+ }catch{/* No network is not evidence that a transfer failed. */}
+ finally{btcIdleBusy=false;if(seq===btcWatcher)nextBitcoinCheck()}
+}
 function satBTC(sats){return (sats/100000000).toFixed(8)}
 function openBitcoin(row){
  if(!/^bc1q[a-z0-9]{38}$/.test(row.address)||!Number.isSafeInteger(row.sats)||row.sats<1||!Number.isSafeInteger(row.expires))throw Error('invalid quote');
  const due=row.expires*1000>Date.now()&&!row.expired;
  const amount=satBTC(row.sats);
- const link='bitcoin:'+row.address+'?amount='+amount+'&label=Lugano%20Duo';
+ const link='bitcoin:'+row.address+'?amount='+amount+'&label=Swissduo';
  const until=new Date(row.expires*1000).toLocaleTimeString(s.lang==='vi'?'vi-VN':'de-CH');
  let html='<h3>CHF 4.90 · '+row.sats+' sat</h3>';
+ if(!row.seen)html+=act('btcBack',ico('card')+t('Chưa gửi BTC? Dùng thẻ','Noch keine BTC gesendet? Zur Karte'),'backToCard');
  if(row.seen)html+='<p class="stamp">'+t('Đã thấy giao dịch. Đang chờ xác nhận trên mạng Bitcoin. Đừng gửi lại.','Transaktion gesehen. Die Bestätigung im Bitcoin-Netzwerk steht noch aus. Bitte nicht erneut senden.')+'</p>';
  else if(due)html+='<p class="small">'+t('Gửi đúng số BTC trước ','Exakten BTC-Betrag senden bis ')+until+'. '+t('Phí mạng trả riêng. Chỉ dùng mạng Bitcoin, không dùng Lightning.','Netzwerkgebühr separat bezahlen. Nur Bitcoin-Hauptnetz, kein Lightning.')+'</p>'+
    '<div id="lnQR" role="img" aria-label="Bitcoin QR"></div><a class="next" href="'+link.replace('&','&amp;')+'">'+t('Mở ví Bitcoin','Bitcoin-Wallet öffnen')+'</a>'+
@@ -600,10 +689,10 @@ function openBitcoin(row){
     act('btcNew',t('Chưa gửi BTC? Lấy báo giá mới','Noch nicht gesendet? Neuen Kurs holen'),'replay');
  html+='<p class="small">'+t('Sau lần xác nhận đầu tiên, 5 thành phố sẽ tự mở. Có thể mất hơn 10 phút. Không gửi tiền lần hai.','Alle fünf Städte öffnen sich nach der ersten Bestätigung. Das kann länger als 10 Minuten dauern. Bitte nur einmal bezahlen.')+'</p>'+
    '<p role="status" id="issue"></p>'+act('btcStatus',t('Kiểm tra thanh toán','Zahlung prüfen'),'replay')+
-   (row.seen?'':act('btcBack',t('Chưa thanh toán? Quay lại','Noch nicht bezahlt? Zurück'),'linkbutton'))+
+   act('back',t('Chơi tiếp','Weiterspielen'),'linkbutton')+act('atlas',t('Bản đồ Lugano','Karte von Lugano'),'linkbutton')+
    '<details class="keepCode"><summary>'+t('Lưu mã khôi phục','Zugangscode sichern')+'</summary>'+codePanel()+'</details>';
  show('Bitcoin · BTC',html,'btc');
- btcQuote=row;set(bitcoinKey,'yes');
+ btcQuote=row;set(bitcoinKey,'yes');nextBitcoinCheck();
  if(!row.seen&&due)previewInvoice(link,true)
 }
 async function bitcoin(action='bitcoin/status',manual=false){
@@ -611,33 +700,29 @@ async function bitcoin(action='bitcoin/status',manual=false){
  const buying=action!=='bitcoin/status';
  const current=token;
  const priorPage=body.dataset.page;
- btcBusy=true;clearTimeout(btcTimer);
+ btcBusy=true;btcWatcher++;clearTimeout(btcTimer);
  const buttons=body.querySelectorAll('[data-do="btcPay"],[data-do="btcStatus"],[data-do="btcNew"],[data-do="pay"]');
  buttons.forEach(b=>b.disabled=true);
  if(qs('issue')&&(buying||manual))qs('issue').textContent=t('Đang kiểm tra…','Wird geprüft…');
  try{
   const result=await requestPass(action);
   if(current!==token||owned)return;
-  if(grant(result))return passport(true);
-  if(result.pending){pending=true;set(waitKey,'yes');return waiting()}
-  if(priorPage!==body.dataset.page||!modal.open)return;
+  const currentPage=priorPage===body.dataset.page&&modal.open;
+  if(grant(result)){if(currentPage)passport(true);return}
+  if(result.pending){pending=true;set(waitKey,'yes');if(currentPage)waiting();else check();return}
+  if(result.btc)set(bitcoinKey,'yes');
+  if(!currentPage)return;
   if(!result.btc){stopBitcoin();return prepare(true)}
   if(!onBitcoin()||!btcQuote||btcQuote.sats!==result.btc.sats||result.btc.seen!==btcQuote.seen||result.btc.expired!==btcQuote.expired)openBitcoin(result.btc);
-  else if(qs('issue'))qs('issue').textContent=t('Đang chờ xác nhận.','Bestätigung ausstehend.');
+  else if(qs('issue'))qs('issue').textContent=result.btc.seen?t('Đang chờ xác nhận trên mạng Bitcoin.','Die Netzwerkbestätigung steht noch aus.'):t('Chưa thấy giao dịch. Nếu đã gửi BTC, đừng gửi lại.','Bisher wurde keine Transaktion erkannt. Falls ihr schon gesendet habt, bitte nicht nochmals zahlen.');
  }catch{
-  if(current===token&&qs('issue'))qs('issue').textContent=onBitcoin()?t('Chưa kiểm tra được giao dịch. Đừng gửi lại.','Eingang gerade nicht prüfbar. Bitte nicht nochmals senden.'):t('Hiện chưa có báo giá Bitcoin. Bạn có thể thanh toán qua Stripe.','Zurzeit gibt es keinen Bitcoin-Kurs. Ihr könnt mit Stripe bezahlen.')
+  if(current===token&&priorPage===body.dataset.page&&modal.open&&qs('issue'))qs('issue').textContent=onBitcoin()?t('Chưa kiểm tra được giao dịch. Đừng gửi lại.','Eingang gerade nicht prüfbar. Bitte nicht nochmals senden.'):t('Hiện chưa có báo giá Bitcoin. Bạn có thể thanh toán qua Stripe.','Zurzeit gibt es keinen Bitcoin-Kurs. Ihr könnt mit Stripe bezahlen.')
  }finally{
   btcBusy=false;
   buttons.forEach(b=>b.disabled=false);
-  if(onBitcoin()&&!owned)btcTimer=setTimeout(()=>{if(onBitcoin()&&!document.hidden)bitcoin()},20000)
+  nextBitcoinCheck()
  }
 }
-async function resumeBitcoin(){
- if(owned||btcBusy||!codeOk(token))return;
- show('Bitcoin · BTC','<p id="issue" role="status">'+t('Đang kiểm tra giao dịch…','Zahlung wird geprüft…')+'</p>'+act('btcStatus',t('Kiểm tra lại','Erneut prüfen'),'replay')+act('back','Lugano','linkbutton'),'btc');
- await bitcoin()
-}
-
 async function payment(b,mode){
  if(busy)return;busy=true;b.disabled=true;
  try{
@@ -650,7 +735,9 @@ async function payment(b,mode){
    if(!seat.role||!set(passKey,value)){qs('issue').textContent=t('Không tìm thấy phòng. Kiểm tra mã riêng của bạn.','Kein Raum gefunden. Bitte den persönlichen Code prüfen.');return}
    token=value;resetRoom();modal.close();applyRoom(seat,'restore');scheduleRoom();if(!seat.paired)roomDialog();return
   }
-  let result=await requestPass(recovery?'pass':mode==='lnPay'?'lightning':'checkout',value);
+  const switching=mode==='pay'&&b.dataset?.switchBtc==='1';
+  if(mode==='pay'&&qs('issue'))qs('issue').textContent=switching?t('Đang kiểm tra Bitcoin…','Bitcoin-Eingang wird geprüft …'):t('Đang mở Stripe…','Stripe wird geöffnet …');
+  let result=await requestPass(recovery?'pass':mode==='lnPay'?'lightning':'checkout',value,switching?{switchFromBitcoin:true}:undefined);
   if(!modal.open||!b.isConnected)return;
   if(recovery&&!result.paid&&!result.pending&&result.bitcoinOpen){
    result=await requestPass('bitcoin/status',value);
@@ -659,12 +746,15 @@ async function payment(b,mode){
   if(result.paid&&grant(result)){token=value;set(passKey,token);if(recovery&&!room){resetRoom();syncRoom()}passport(true);return}
   if(recovery){qs('issue').textContent=t('Chưa có thanh toán được xác nhận cho mã này.','Für diesen Code liegt keine bestätigte Zahlung vor.');return}
   if(result.pending){pending=true;set(waitKey,'yes');waiting();return}
+  if(result.pairedGuest){await syncRoom();return roomDialog()}
+  if(result.bitcoinSeen)return openBitcoin(result.btc);
+  if(mode==='pay'&&result.bitcoinOpen&&!switching)return prepare();
   if(mode==='lnPay')return displayInvoice(result.invoice);
   if(previousHost)return toSalisepp(true);
   const url=new URL(result.url);if(url.origin!=='https://buy.stripe.com')throw Error('unavailable');
   if(!/^ld_[a-f0-9]{64}$/.test(url.searchParams.get('client_reference_id')||''))throw Error('missing reference');
   url.searchParams.set('locale',s.lang==='vi'?'vi':'de');
-  markDeparture(true);location.assign(url.href)
+  clearTimeout(btcTimer);btcWatcher++;markDeparture(true);location.assign(url.href)
  }catch{if(qs('issue'))qs('issue').textContent=t('Không kết nối được. Hãy thử lại sau.','Verbindung fehlgeschlagen. Bitte später nochmals versuchen.')}
  finally{busy=false;b.disabled=false}
 }
@@ -676,16 +766,23 @@ document.addEventListener('click',async e=>{
    let a=Number(b.dataset.cityanswer);if(a===0)quiz.right=true;else quiz.miss.add(a);return cityQuiz()
  }
  if(d==='citynext'&&quiz?.right){quiz.j++;quiz.right=false;quiz.miss.clear();quiz.order=shuffle([0,1,2]);return cityQuiz()}
+ if(b.dataset.trycity&&samples[Number(b.dataset.trycity)]){
+  sampleCity=Number(b.dataset.trycity);qs('previewBody').innerHTML=sampleScene();
+  body.querySelector('[data-trycity][aria-pressed="true"]')?.focus({preventScroll:true});return
+ }
+ if(d==='tryNow')return playSample(b);
+ if(/^taste[1-5]$/.test(d))return offer(Number(d.slice(-1)));
  if(d==='offer')offer();
  if(d==='prepare')prepare();
  if(d==='access')access();
  if(d==='restore')restore();
- if(d==='check')check(true);
+ if(d==='check'){if(pending&&!modal.open)waiting();else check(true)}
  if(d==='pay'||d==='restoreNow'||d==='lnPay')payment(b,d);
  if(d==='btcPay')return bitcoin('bitcoin',true);
  if(d==='btcNew')return bitcoin('bitcoin/renew',true);
  if(d==='btcStatus')return bitcoin('bitcoin/status',true);
- if(d==='btcBack'){stopBitcoin();return prepare(true)}
+ if(d==='btcBack')return prepare(true);
+ if(d==='btcView'&&btcQuote)return openBitcoin(btcQuote);
  if(['btcAddress','btcAmount'].includes(d)&&btcQuote&&onBitcoin()){
   try{await navigator.clipboard.writeText(d==='btcAddress'?btcQuote.address:satBTC(btcQuote.sats));b.textContent=t('Đã sao chép','Kopiert')}
   catch{qs('issue').textContent=t('Hãy quét mã QR.','Bitte den QR-Code scannen.')}
@@ -735,14 +832,53 @@ function collection(){
  show(t('Sổ bí mật','Eure Geheimtipps'),html+act('back',t('Chơi tiếp','Weiterspielen')),'collection')
 }
 // Invitations use a one-use code in the URL fragment. Never send a purchaser's recovery code.
+const feedbackKey=mount+'swissduo-feedback';
+let feedbackStars=0,feedbackSending=false,feedbackId='';
+const feedbackTitle=()=>t('Góp ý cho Swissduo','Feedback zu Swissduo');
+function feedbackDone(){
+ show(t('Cảm ơn bạn!','Danke dir!'),'<p class="stamp">'+t('Đã gửi góp ý riêng cho Sepp.','Dein Feedback wurde privat für Sepp gespeichert.')+'</p>'+act('back',t('Chơi tiếp','Weiterspielen')),'feedbackDone')
+}
+function feedback(){
+ if(get(feedbackKey)==='sent')return feedbackDone();
+ feedbackStars=0;
+ const ratings=[['Chưa vui','Gar nicht'],['Tạm được','Eher wenig'],['Ổn','Okay'],['Vui','Gut'],['Mê luôn!','Super!']];
+ const stars=ratings.map((label,i)=>'<button data-stars="'+(i+1)+'" aria-label="'+(i+1)+' · '+tr(label)+'" aria-pressed="false">★</button>').join('');
+ const options=arr=>arr.map(([k,a,b])=>'<option value="'+k+'">'+t(a,b)+'</option>').join('');
+ show(feedbackTitle(),'<div class="feedbackForm"><b>'+t('Chơi có vui không?','Wie viel Spass hattest du?')+'</b><div class="rating">'+stars+'</div>'+
+ '<label>'+t('CHF 4.90 cho hai người, bạn thấy sao?','Wie findest du CHF 4.90 für zwei?')+'<select id="fair">'+options([['skip','Bỏ qua','Überspringen'],['fair','Hợp lý','Fair'],['high','Hơi đắt','Zu teuer'],['unsure','Chưa biết','Noch unsicher']])+'</select></label>'+
+ '<label>'+t('Bạn muốn góp ý về phần nào?','Worum geht es dir?')+'<select id="feedbackTopic">'+options([['game','Trò chơi','Spiel'],['map','Bản đồ','Karte'],['payment','Thanh toán','Bezahlung'],['team','Chơi trên hai máy','Zwei Handys'],['other','Khác','Sonstiges']])+'</select></label>'+
+ '<label>'+t('Bạn thích gì, có chỗ nào bị vướng không?','Was hat dir gefallen? Wo hat es gehakt?')+'<textarea id="feedbackNote" maxlength="350" rows="3" placeholder="'+t('Không bắt buộc','Freiwillig')+'"></textarea></label>'+
+ '<p class="small">'+t('Chỉ gửi riêng cho Sepp. Đừng ghi tên, mã phòng hay thông tin thanh toán nhé.','Nur für Sepp, nicht öffentlich. Bitte keine Namen, Codes oder Zahlungsdaten eingeben.')+'</p>'+
+ '<p id="feedbackResult" role="status"></p>'+act('sendFeedback',t('Gửi góp ý','Feedback senden'))+act('back',t('Bỏ qua','Überspringen'),'linkbutton')+'</div>','feedback')
+}
+async function submitFeedback(btn){
+ if(feedbackSending||body.dataset.page!=='feedback'||!modal.open)return;
+ const result=qs('feedbackResult');
+ if(!feedbackStars){result.textContent=t('Chọn số sao trước nhé.','Bitte zuerst Sterne auswählen.');return}
+ if(!feedbackId)feedbackId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ const packet={submission:feedbackId,stars:feedbackStars,lang:s.lang,value:qs('fair').value,topic:qs('feedbackTopic').value,note:qs('feedbackNote').value.trim()};
+ feedbackSending=true;btn.disabled=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+ try{
+  const res=await fetch(apiBase+'/api/feedback',{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,body:JSON.stringify(packet)});
+  if(res.status===400){result.textContent=t('Đừng ghi mã riêng hoặc dữ liệu thanh toán.','Bitte private Codes und Zahlungsdaten entfernen.');return}
+  if(!res.ok||!(await res.json()).saved)throw Error('offline');
+  set(feedbackKey,'sent');
+  if(btn.isConnected&&modal.open)feedbackDone()
+ }catch{result.textContent=t('Chưa nhận được xác nhận. Thử lại nhé.','Keine Bestätigung erhalten. Bitte nochmals versuchen.')}
+ finally{clearTimeout(timer);feedbackSending=false;btn.disabled=false}
+}
 const roomKey=mount+'lugano-duo-room',ticketKey=roomKey+'-ticket';
 let roomSeq=0,roomFetching=false,ticket=get(ticketKey),invite='';
 const ticketValid=v=>/^[A-HJ-NP-Z2-9]{10}$/.test(v);
 const roomTitle=()=>t('Hai máy, một đội','Zwei Handys, ein Team');
 const guestInfo=()=>'<p class="small">'+(owned?t('Cả hai đã có vé.','Euer gemeinsamer Pass ist aktiv.'):t('Chỉ người tạo phòng mua vé cho cả hai. Bạn không cần thanh toán.','Nur die Gastgeberin kauft den Pass für beide. Du musst nichts bezahlen.'))+'</p>';
 const roomLabel=()=>roomOffline?t('Mất kết nối · Thử lại','Verbindung fehlt · Erneut verbinden'):paired()?t('Bạn là số ','Du bist Nr. ')+room.role+' · '+t('Đã kết nối','Verbunden'):roomPaused?t('Quay lại chơi chung','Zurück ins Team'):room?t('Mời bạn vào phòng','Freundin einladen'):t('Chơi trên 2 điện thoại','Auf zwei Handys spielen');
+function mapButton(long=false){
+ return act('atlas','<span class="pinPic">'+ico('pin')+'</span><span>'+t('Bản đồ','Karte')+(long?' · Lugano':'')+'</span>'+(long?'<b>›</b>':''),'mapOpen'+(long?' large':''))
+}
 function roomBanner(){
- return '<button class="team'+(paired()?' connected':'')+'" data-do="room">'+ico('pair')+'<span>'+roomLabel()+'</span><b>›</b></button>'
+ return '<div class="gameNav"><button class="team'+(paired()?' connected':'')+'" data-do="room">'+ico('pair')+'<span>'+roomLabel()+'</span><b>›</b></button>'+mapButton()+'</div>'
 }
 function roomLink(){
  const u=new URL('.',location.href);u.searchParams.set('lang',s.lang);u.hash='join='+ticket;return u.href
@@ -772,7 +908,7 @@ function roomDialog(error=''){
     '<p class="small">'+t('Lugano và Luzern miễn phí. Thêm 5 thành phố chỉ CHF 4.90 cho cả hai. Ai đã có vé thì tạo phòng nhé.','Lugano und Luzern gratis. Fünf weitere Städte kosten einmal CHF 4.90 für beide. Wer schon einen Pass hat, erstellt den Raum.')+'</p>'+
     (invite?form+create:create+form)+'<div class="joinLinks">'+act('back',t('Chơi trên một máy','Auf einem Handy spielen'),'linkbutton')+(!owned&&!pending?act('recoverRoom',t('Vào lại đội','Team wiederherstellen'),'linkbutton'):'')+'</div>';
  }
- show(roomTitle(),html+'<p class="sync" id="roomIssue" role="status">'+error+'</p>','room');
+ show(roomTitle(),html+'<p class="sync" id="roomIssue" role="status">'+error+'</p>'+mapButton(true),'room');
  if(room&&!room.paired&&qs('lnQR'))previewInvoice(roomLink(),true)
 }
 function resetRoom(){
@@ -789,6 +925,15 @@ function showNetwork(offline){
 }
 function applyRoom(data,action,move){
  if(data.problem){
+  if(data.problem==='quote'){
+   const join=body.querySelector('[data-do="joinRoom"]');
+   if(join&&modal.open&&body.dataset.page==='room'){
+    join.dataset.noBtc='1';
+    join.textContent=t('Chưa gửi BTC · Vào phòng','Keine BTC gesendet · Beitreten');
+    qs('roomIssue').textContent=t('Đã gửi BTC? Hãy tạo phòng bằng máy này.','Schon BTC gesendet? Dann erstelle den Raum auf diesem Handy.');
+   }
+   return
+  }
   const issue=data.problem==='buyer'?t('Bạn đã có vé. Hãy tạo phòng rồi mời bạn kia nhé.','Du hast schon einen Pass. Erstelle selbst den Raum und lade deine Freundin ein.'):data.problem==='member'?t('Máy này đã có phòng.','Dieses Handy gehört schon zu einem Raum.'):t('Mã sai, đã dùng hoặc hết hạn. Xin mã mới nhé.','Der Code ist falsch, abgelaufen oder bereits verwendet. Bitte um einen neuen Code.');
   roomDialog(issue);return
  }
@@ -799,7 +944,7 @@ function applyRoom(data,action,move){
   return
  }
  const was=room,oldCity=was?.state?.city,first=data.paired&&!was?.paired,justPaid=!owned&&data.paid;
- room=data;set(roomKey,'yes');
+ room=data;set(roomKey,'yes');if(guest()&&get(bitcoinKey))stopBitcoin();
  if(data.code||data.paired){ticket=data.code||'';set(ticketKey,ticket)}
  if(owned&&!data.paid){owned=false;cities.splice(1,5,...baseCities);if(modal.open&&body.dataset.page!=='room')modal.close()}
  if(justPaid)grant(data);
@@ -821,13 +966,13 @@ function applyRoom(data,action,move){
  if(active){
   if(active.i&&!owned){if(!data.paid)setTimeout(()=>roomMove('home'),30);return}
   quiz={...active,miss:new Set(active.miss)};
-  if(!['waiting','btc','lightning'].includes(page)||owned){cityQuiz();body.insertAdjacentHTML('beforeend','<p id="moveIssue" role="status"></p>')}
+  if(!['atlas','feedback','feedbackDone'].includes(page)&&(!['waiting','btc','lightning'].includes(page)||owned)){cityQuiz();body.insertAdjacentHTML('beforeend','<p id="moveIssue" role="status"></p>')}
  }else{
   quiz=null;
   if((page==='room'&&first)||['city','win'].includes(page)||move?.kind==='restart')modal.close();
   if(move?.kind==='home'&&move.passport)passport();
-  else if(justPaid&&(page==='waiting'||page==='prepare'||page==='passport'||page==='btc'||page==='lightning'||guest()&&!!was))passport(true);
-  else if(page==='passport'&&oldCity)passport();
+  else if(justPaid&&(page==='waiting'||page==='prepare'||page==='passport'||page==='btc'||page==='lightning'||guest()&&!!was&&!['feedback','feedbackDone','atlas'].includes(page)))passport(true);
+  else if(page==='passport'&&(oldCity||first))passport(!!body.querySelector('.stamp[role=status]'));
   else if(!modal.open&&(first||move||was?.rev!==data.rev))window.scrollTo(0,0);
  }
 }
@@ -882,6 +1027,13 @@ document.addEventListener('click',e=>{
  const take=fn=>{e.stopImmediatePropagation();fn()};
  if(d==='room')return take(()=>{roomDialog();if(codeOk(token)&&!roomPaused)syncRoom()});
  if(d==='secrets')return take(collection);
+ if(d==='feedback')return take(feedback);
+ if(d==='sendFeedback')return take(()=>submitFeedback(b));
+ if(b.dataset.stars)return take(()=>{
+   feedbackStars=Number(b.dataset.stars);
+   body.querySelectorAll('[data-stars]').forEach(x=>{x.setAttribute('aria-pressed',String(Number(x.dataset.stars)===feedbackStars));x.classList.toggle('filled',Number(x.dataset.stars)<=feedbackStars)});
+   qs('feedbackResult').textContent=b.getAttribute('aria-label')
+ });
  if(d==='recoverRoom')return take(restoreSeat);
  if(d==='createRoom')return take(()=>{invite='';syncRoom('create')});
  if(d==='cancelRoom')return take(()=>syncRoom('cancel'));
@@ -892,8 +1044,8 @@ document.addEventListener('click',e=>{
  if(d==='joinRoom')return take(()=>{
   const code=qs('roomCode').value.toUpperCase().replace(/[-\s]/g,'');
   if(!ticketValid(code)){qs('roomIssue').textContent=t('Nhập đủ 10 ký tự của mã phòng nhé.','Bitte alle zehn Zeichen eingeben.');return}
-  if(owned||pending||recentDeparture()||get(bitcoinKey)||get(lightningFlag)){roomDialog(t('Bạn mua vé thì hãy tạo phòng nhé.','Bitte als Käuferin selbst den Raum erstellen.'));return}
-  invite=code;syncRoom('join',{code})
+  if(owned||pending||recentDeparture()||btcQuote?.seen||get(lightningFlag)){roomDialog(t('Bạn mua vé thì hãy tạo phòng nhé.','Bitte als Käuferin selbst den Raum erstellen.'));return}
+  invite=code;syncRoom('join',{code,noBTC:b.dataset.noBtc==='1'})
  });
  if(d==='restore'&&room)return take(()=>roomDialog());
  if(guest()&&['prepare','offer','restore','access','pay','btcPay','lnPay'].includes(d))return take(()=>roomDialog());
@@ -906,7 +1058,7 @@ document.addEventListener('click',e=>{
  if(d==='new'||d==='practice')return take(()=>roomMove('restart'));
 },true);
 function bootRoom(){
- modal.addEventListener?.('cancel',e=>{if(paired()&&room.state.city){e.preventDefault();roomMove('home')}});
+ modal.addEventListener?.('cancel',e=>{if(paired()&&room.state.city){e.preventDefault();if(['atlas','feedback','feedbackDone'].includes(body.dataset.page)&&quiz)cityQuiz();else roomMove('home')}});
  const fragment=arrival.hash.slice(1);
  if(fragment.startsWith('join=')){
   const value=fragment.slice(5).toUpperCase();
@@ -917,7 +1069,7 @@ function bootRoom(){
  if(open){
   arrival.searchParams.delete('duo');
   history.replaceState(null,'',arrival.pathname+arrival.search);
-  if(!modal.open&&!pending)roomDialog()
+  if(!modal.open&&!returned)roomDialog()
  }
  if(get(roomKey)&&codeOk(token))syncRoom();
  document.addEventListener('visibilitychange',()=>{
@@ -927,14 +1079,14 @@ function bootRoom(){
  window.addEventListener('pageshow',e=>{if(e.persisted&&!roomPaused&&get(roomKey))syncRoom()});
 }
 render();
-if(pending)waiting();
+if(pending&&returned)waiting();
+else if(pending)check();
 else if(previousHost&&!returned&&!codeOk(token))toSalisepp(arrival.searchParams.get('pass')==='1');
 else if(arrival.searchParams.get('pass')==='1'&&!returned){
  arrival.searchParams.delete('pass');
  history.replaceState(null,'',arrival.pathname+arrival.search+arrival.hash);
  prepare()
 }
-else if(codeOk(token)&&get(bitcoinKey)==='yes'&&!returned&&!recentDeparture())resumeBitcoin();
 else if(codeOk(token))check();
 function resumeCheckout(){
  if(owned||!codeOk(token))return;
@@ -943,7 +1095,9 @@ function resumeCheckout(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)resumeCheckout()});
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&onBitcoin())return bitcoin();
+ if(document.hidden){clearTimeout(btcTimer);return}
+ if(onBitcoin())return bitcoin();
+ if(!pending&&!recentDeparture()&&get(bitcoinKey)==='yes')watchBitcoin();
  if(!document.hidden&&invoiceOpen())return refreshInvoice();
  if(!document.hidden&&(recentDeparture()||pending||get(lightningFlag)==='yes'))resumeCheckout()
 });
@@ -953,3 +1107,4 @@ window.addEventListener('storage',e=>{
 });
 
 bootRoom();
+if(!modal.open&&!returned&&arrival.searchParams.get('feedback')==='1')feedback();

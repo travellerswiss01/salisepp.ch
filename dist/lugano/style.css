@@ -181,3 +181,68 @@ img[src="basel.jpg"]{object-position:50% 34%}img[src="stgallen.jpg"]{object-posi
 #modalbody .roomSave p{font-size:.92rem}
 #modalbody .joinLinks{display:flex;flex-wrap:wrap;justify-content:space-between}
 #modalbody .joinLinks .linkbutton{margin:3px 4px 0 0;font-size:.925rem}
+.gameNav,.mapOpen,.pinPic,.backToCard,#modalbody button[data-do=pay],.passSale{display:flex;align-items:center;gap:8px}
+.gameNav{margin:0 0 12px}.gameNav .team{margin:0;flex:1;min-width:0;align-self:stretch}
+.mapOpen{min-height:48px;color:var(--ink);font-weight:800;border-radius:14px;padding:4px 12px 4px 4px;background:#fff2c9;border:1px solid #e8c67b}
+.pinPic{width:44px;min-height:39px;border-radius:10px;justify-content:center;background:linear-gradient(#123b4033,#123b4055),url(atlas-lugano.jpg) 45% 45% / cover}
+.pinPic svg{fill:#cf3b2e;stroke:#fff;width:25px;height:25px;filter:drop-shadow(0 1px 2px #09283288)}
+.pinPic svg circle{fill:#fff}.mapOpen.large{width:100%;margin-top:14px;gap:12px}.large .pinPic{width:62px}.mapOpen b{margin-left:auto;font-size:1.28rem}
+.passSale{justify-content:center;line-height:1.25;min-height:46px}.passSale svg{width:20px}
+.backToCard{padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--blue);font-weight:800}
+#modalbody[data-page=btc]>.linkbutton{margin:5px 16px 6px 0;min-height:44px}
+#modalbody button[data-do=pay]{gap:9px;font-size:1.02rem;justify-content:center;padding:11px 14px}
+#modalbody[data-page=btc] #issue{color:var(--blue);font-size:.94rem}
+@media(max-width:850px){.gameNav{margin-bottom:9px}.team{font-size:.93rem;gap:7px}.mapOpen{font-size:.94rem}}
+@media(max-width:390px){.gameNav{gap:6px}.gameNav .team{padding:7px 8px;gap:6px;font-size:.86rem}.gameNav .team b{display:none}.gameNav .mapOpen{padding-right:8px;font-size:.88rem;gap:5px}.gameNav .pinPic{width:34px}}
+.cityPreview{position:relative;isolation:isolate;border-radius:16px;overflow:hidden;height:clamp(90px,18dvh,154px);background:#124b4a}
+.cityPreview img,.cityPreview:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.cityPreview:after{content:'';background:linear-gradient(180deg,transparent 28%,#00232fcc)}
+.cityPreview b{position:absolute;bottom:10px;left:15px;color:white;font:700 1.65rem Fra,Georgia,serif;text-shadow:0 2px 6px #00242c}
+.chooseCity{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:9px 0}
+.chooseCity button{font-weight:bold;font-size:clamp(.76rem,3.55vw,.9rem);background:#e6efe8;line-height:1.04;min-height:44px;border-radius:10px;padding:4px 1px;overflow-wrap:anywhere}
+.chooseCity [aria-pressed=true]{color:white;background:var(--ink)}
+.tryRound{padding:10px 14px;border:1px solid #e6d19f;background:#fff2c9;color:#533417;border-radius:14px}
+.tryRound>b{font:700 1.17rem Fra,Georgia,serif}
+#modalbody .tryRound p,#modalbody .includes p{margin:4px 0 7px;font-size:.965rem;line-height:1.3}
+.tryNow{width:100%;min-height:41px;border-radius:10px;color:white;background:#115f60;font-weight:bold}
+#modalbody .tryNow:disabled{opacity:1;background:var(--ink)}
+#sampleTip:not(:empty){border-top:1px dashed #c3a35f;padding-top:8px;margin-top:10px}
+.includes{margin-top:13px;font-size:1.065rem}
+#modalbody .passPrice{margin:10px 0 3px;padding-top:9px}
+#modalbody .sharePrice{font-size:.9rem;color:var(--blue);font-weight:bold;line-height:1.25}
+.tryCard{display:flex;align-items:center;gap:12px;background:#fff1c6;border-radius:14px;border:1px solid #eac578;text-align:left;padding:7px;margin:12px 0 0;width:100%}
+.tryCard span{display:grid;gap:3px}.tryCard img{width:65px;height:60px;border-radius:10px;object-fit:cover}
+.tryCard small{color:#884529;font-size:.86rem;font-weight:bold}.tryCard b{font-size:1.02rem}
+.tryCard strong{margin-left:auto;font-size:1.5rem;padding-right:6px;color:#764721}
+#modalbody[data-page=prepare] #issue{font-size:.94rem;margin-bottom:12px}
+@media(max-height:740px){.cityPreview{height:94px}.tryRound{padding:8px 11px}.includes{margin-top:9px}.chooseCity{margin:6px 0}}
+.duel{padding:13px 15px;background:#ffedc5;border-radius:16px;margin:12px 0 16px;color:#563619}
+.duel>div{display:flex;align-items:center;justify-content:space-between;font-size:.94rem;color:#873621;gap:8px}
+.duel>div span{font-size:.77rem;white-space:nowrap;font-weight:bold}
+#modalbody .duel p{font:700 1.26rem/1.23 Fra,Georgia,serif;margin:7px 0}
+.duel small{display:block;font-size:.905rem;line-height:1.28}.duel small+small{font-size:.8rem;margin-top:8px;border-top:1px dashed #c99e56;padding-top:7px}
+@media(prefers-reduced-motion:no-preference){.duel{animation:reveal .32s ease-out}}
+@media(max-width:600px){
+ dialog:has(#modalbody[data-page=prepare]){max-height:94dvh;width:96vw}
+ .modhead:has(+[data-page=prepare]){padding:10px 15px 8px}
+ .modhead:has(+[data-page=prepare]) h2{font-size:1.35rem}
+ #modalbody[data-page=prepare]{padding:0 14px 18px}
+ .cityPreview{height:clamp(78px,14dvh,118px)}
+ #modalbody[data-page=prepare] .next{margin-top:11px;font-size:.97rem}
+ #modalbody .sharePrice{margin:4px 0 8px}
+ #modalbody .tryRound p,#modalbody .includes p{font-size:.93rem}
+}
+@media(max-height:700px) and (max-width:600px){
+ .cityPreview{height:74px}.modhead:has(+[data-page=prepare]){padding-top:7px;padding-bottom:5px}
+ .tryRound{padding:6px 10px}.chooseCity button{min-height:40px}
+ #modalbody .passPrice{margin-top:6px;padding-top:5px}
+ #modalbody .includes p,#modalbody .tryRound p{font-size:.89rem;line-height:1.25}
+}
+#feedbackLink{margin-right:12px;font-weight:bold;color:var(--blue)}
+.feedbackForm label,.feedbackForm b{display:block;font-weight:bold;margin:10px 0 6px}
+.feedbackForm select,.feedbackForm textarea{background:white;border:1px solid #a7c3ba;color:var(--ink);font:400 1rem/1.35 Nun,system-ui,sans-serif;width:100%;padding:11px 12px;border-radius:12px;margin:6px 0 2px}
+.rating{display:flex;justify-content:space-between;gap:6px}
+.rating button{background:#e5eee7;border-radius:12px;min-height:50px;flex:1;font-size:1.75rem;color:#536969}
+.rating .filled{background:#ffde84;color:#7e410e}
+.rating button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #8f521c}
+#feedbackResult{font-weight:bold;color:#934026}#feedbackResult:empty{display:none}

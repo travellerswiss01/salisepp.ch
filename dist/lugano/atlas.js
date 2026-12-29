@@ -23,7 +23,7 @@ const country=[
  [47.42275,9.37646,83,27,'St. Gallen','Stiftsbibliothek','Thử tìm đủ 20 tượng em bé trong thư viện nhé!','Findet ihr alle 20 kleinen Kinderfiguren in der Bibliothek?'],
  [46.20738,6.15589,19,80,'Genève','Jet d’Eau','Chụp sao cho tia nước phun từ tay bạn nhé!','Lasst den Wasserstrahl auf dem Foto aus eurer Hand schiessen!']
 ];
-let wide=0,focus=0,fromPass=false;
+let wide=0,focus=0,fromPass=false,fromRoom=false;
 const here=()=>stops[s.ids[s.at]]?.loc??0;
 const dataset=()=>wide?country:local;
 const point=([lat,lon])=>{
@@ -42,7 +42,7 @@ function draw(){
  const tabs='<div class="scope"><button data-area="0" aria-pressed="'+!wide+'">Lugano</button><button data-area="1" aria-pressed="'+!!wide+'">'+t('Thụy Sĩ','Schweiz')+'</button></div>';
  const im='<div class="carto '+(wide?'country':'local')+'"><img class="base" src="atlas-'+v.id+'.jpg" alt="'+(wide?t('Bản đồ Thụy Sĩ','Schweizer Landeskarte'):t('Lugano nhìn từ trên cao','Luftbild von Lugano'))+'"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+marks+(!wide?'<span class="lago">Lago di Lugano</span>':'')+'<a class="provider" href="https://www.swisstopo.admin.ch/en/conditions-geodata" target="_blank" rel="noopener noreferrer">© swisstopo</a></div>';
  const tray='<div class="travel"><div class="flip"><button data-flip="-1" aria-label="'+t('Địa điểm trước','Vorheriger Ort')+'">‹</button><button class="surprise" data-mix="1">'+t('Chọn ngẫu nhiên','Überrascht uns')+'</button><button data-flip="1" aria-label="'+t('Địa điểm sau','Nächster Ort')+'">›</button></div><div id="landmark" aria-live="polite"></div></div>';
- show(t('Đi đâu tiếp nhỉ?','Wohin als Nächstes?'),tabs+'<div class="expedition">'+im+tray+'</div>','atlas');
+ show(t('Bản đồ','Karte')+' · '+(wide?t('Thụy Sĩ','Schweiz'):'Lugano'),tabs+'<div class="expedition">'+im+tray+'</div>','atlas');
  paint();
 }
 function paint(){
@@ -53,9 +53,10 @@ function paint(){
  let cta=t('Tiếp tục chơi','Weiterspielen'),attr='data-do="back"';
  if(wide&&focus===0){cta=t('6 điểm ở Lugano','6 Orte in Lugano');attr='data-area="0"'}
  if(wide&&focus){
-  cta=ix&&!owned?'5 '+t('thành phố','Städte')+' · CHF 4.90':!ix&&!unlocked()?t('Mở khóa Luzern','Luzern freispielen'):t('Chơi ngay','Jetzt spielen');
+  cta=ix&&!owned?t('Chơi thử miễn phí','Gratis ausprobieren'):!ix&&!unlocked()?t('Mở khóa Luzern','Luzern freispielen'):t('Chơi ngay','Jetzt spielen');
   attr='data-do="city'+ix+'"';
  }
+ if(!wide&&fromRoom){cta=t('Vào phòng','Zum Team');attr='data-do="room"'}
  if(!wide&&fromPass){cta=t('Hộ chiếu','Reisepass');attr='data-do="passport"'}
  const nav='https://www.google.com/maps/dir/?api=1&destination='+lat+'%2C'+lng+'&travelmode=walking';
  const bio='<div class="where">'+(wide?'<img src="'+image+'.jpg" alt="">':'')+'<div><span>'+caption+'</span><h3>'+name+(done?' ✓':'')+'</h3></div></div>';
@@ -68,7 +69,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.do==='atlas'||d.do==='wideAtlas'){
-  fromPass=d.do==='wideAtlas';wide=Number(fromPass);focus=wide?0:here();return draw()
+  fromRoom=modal.open&&body.dataset.page==='room';fromPass=d.do==='wideAtlas';wide=Number(fromPass);focus=wide?0:here();return draw()
  }
  if(!modal.open||body.dataset.page!=='atlas')return;
  if(d.area!==undefined){
