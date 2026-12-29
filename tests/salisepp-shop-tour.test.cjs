@@ -17,7 +17,7 @@ test('Public marketing links and social cards use the photographed tour', () => 
     const src = '/360/biottos/?lang=' + lang + '&amp;geschenkplakat=0&amp;v=23#station-4';
     assert.ok(html.includes('href="'+src+'"'), dir);
     if (markets.includes(dir)) {
-      const shopUrl = src.replace('v=23','einbettung=startseite&amp;ansicht=kompakt');
+      const shopUrl = src.replace('v=23','einbettung=startseite&amp;ansicht=shop');
       assert.ok(html.includes('src="'+shopUrl+'"'), dir);
       assert.equal((html.match(/<iframe[^>]+einbettung=startseite/g)||[]).length, 1, dir);
       assert.doesNotMatch(html,/<template class="tour-embed">/);
@@ -109,4 +109,42 @@ test('Tapping the bottle opens sizes directly only in the inline shop',()=>{
   vm.runInNewContext(code.slice(code.indexOf('function activateBottle()'),code.indexOf('function setTracePath(')),scope);
   scope.activateBottle();assert.equal(scope.opened,'sizes');
   scope.shopEmbed=false;scope.activateBottle();assert.equal(scope.opened,'product');
+});
+
+test('The product stays centred and clear of the controls in portrait and landscape', () => {
+  const scope = {};
+  vm.runInNewContext(source('360/biottos/einbettung.js'), scope);
+  const hof = source('360/biottos/hof.js');
+  const geometry = hof.slice(hof.indexOf('const tracePx'), hof.indexOf('// Ink boundary')) +
+    hof.slice(hof.indexOf('function projectObject'), hof.indexOf('function updatePoster'));
+  const [yaw,pitch] = JSON.parse(hof.match(/starts\[last\]=(\[[^\]]+\])/)[1]);
+  const outline = vm.runInNewContext(geometry + '\noutline', scope);
+  for (const [width, height] of [[280,314],[352,367],[390,740],[675,525],[844,326]]) {
+    const fov = scope.shopFov(width, height, true);
+    const points = scope.projectObject(outline, yaw, pitch, fov, width, height);
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const fraction = (Math.max(...ys) - Math.min(...ys)) / height;
+    assert.ok(fraction > .52 && fraction < .63);
+    assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - width / 2) < 3);
+    assert.ok(Math.min(...ys) > .16 * height && Math.max(...ys) < .84 * height);
+    assert.equal(scope.projectObject(outline, yaw + 180, pitch, fov, width, height), null);
+  }
+  const css = source('360/biottos/einbettung.css');
+  assert.match(css, /#bottle-line,#bottle-gloss,#bottle-spark\{visibility:hidden\}/);
+  assert.doesNotMatch(css, /#bottle-edge[^}]*display:none/);
+});
+
+test('The embedded product uses the original front tiles through 2048 px', () => {
+  const index = JSON.parse(source('360/biottos/packs/index.json'));
+  const root = path.join(__dirname, '../dist/360/biottos');
+  const packs = new Map();
+  for (const level of [2,3]) {
+    const side = 2 ** (level-1);
+    for(let y=0;y<side;y++) for(let x=0;x<side;x++){
+      const key = level+'/f'+y+'_'+x+'.jpg';
+      const [id,offset,bytes] = index['4/'+key];
+      if (!packs.has(id)) packs.set(id, fs.readFileSync(path.join(root, 'packs/tiles-'+String(id).padStart(2,'0')+'.bin')));
+      assert.deepEqual(fs.readFileSync(path.join(root,'tisch',key)),packs.get(id).subarray(offset,offset+bytes));
+    }
+  }
 });

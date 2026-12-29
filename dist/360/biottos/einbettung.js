@@ -1,4 +1,12 @@
 'use strict';
+// A constant vertical angle keeps the whole bottle (including the cap and
+// contact shadow) in view as the frame or fullscreen orientation changes.
+function shopFov(width, height, atBottle) {
+  const scale = atBottle ? .57 : .75;
+  const degrees = 2 * Math.atan(scale * width / Math.max(1, height)) * 180 / Math.PI;
+  return Math.max(30, Math.min(112, degrees));
+}
+
 // The embedded view hands vertical touch gestures to the surrounding page.
 // The standalone viewer retains Pannellum's own pan, pinch and zoom handlers.
 function bindShopDrag(surface, camera, isReady, isSurface, fullscreen) {
@@ -41,17 +49,27 @@ function initShopEmbed({viewer, pano, ready, panoSurface, reset, choose}) {
 
   // Reuse the tour's accessible controls and station picker rather than starting a second viewer.
   const toolbar = get('tour-toolbar');
-  const top = document.createElement('div');
-  top.id = 'hof-top';
   const resetButton = document.createElement('button');
   resetButton.type = 'button';
   resetButton.id = 'hof-origin';
-  resetButton.innerHTML = '<b>360°</b> Biottos Lädeli';
-  resetButton.title = t('bottle');
-  resetButton.setAttribute('aria-label','Biottos Lädeli · 360° · '+t('bottle'));
-  resetButton.onclick = reset;
-  top.append(resetButton, get('tour-fullscreen'));
-  document.body.append(top);
+  resetButton.innerHTML = '<span>360°</span><svg aria-hidden="true" viewBox="0 0 42 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2C-6 10 39 14 40 5.5Q40 3 35 2M17 6l4 4-4 2"/></svg>';
+  resetButton.title = TOUR_LANG === 'de' ? 'Zurück zur Flasche' : t('bottle');
+  resetButton.setAttribute('aria-label', '360° · '+resetButton.title);
+  const gallery = get('tour-gallery');
+  const fullscreenButton = get('tour-fullscreen');
+  gallery.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  fullscreenButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></svg>';
+  const closeGallery = () => {
+    if (!get('stops').hidden) gallery.click();
+  };
+  resetButton.onclick = () => { closeGallery(); reset(); };
+  get('stops').addEventListener('click', event => {
+    if (event.target.closest('button:not(:disabled)')) {
+      closeGallery();
+      gallery.focus({preventScroll:true});
+    }
+  }, true);
+  pano.addEventListener('pointerdown', closeGallery);
   const order = document.createElement('button');
   order.type = 'button';
   order.id = 'hof-buy';
@@ -62,10 +80,10 @@ function initShopEmbed({viewer, pano, ready, panoSurface, reset, choose}) {
   order.append(document.createTextNode(TOUR_LANG === 'de' ? 'Bestellen' : t('buy')));
   const strip = document.createElement('div');
   strip.id = 'hof-direction';
-  strip.append(get('tour-left'),get('tour-gallery'),get('tour-right'));
+  strip.append(resetButton, get('tour-left'), gallery, get('tour-right'), fullscreenButton);
   // Keep the remaining controls in the DOM for scene updates and keyboard navigation.
   for (const group of toolbar.querySelectorAll('.tour-control-group')) group.hidden = true;
   toolbar.append(strip, order);
-  order.onclick = choose;
-  get('quick-buy').addEventListener('close', () => {if (get('stops').hidden === false) get('tour-gallery').click();});
+  order.onclick = () => { closeGallery(); choose(); };
+  get('quick-buy').addEventListener('close', closeGallery);
 }

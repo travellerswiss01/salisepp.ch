@@ -81,4 +81,9 @@ async function fixture(respond) {
   assert.equal(first.img.src, base + 'startbilder/0/f.jpg');
   assert.equal(f.requests.length, 0);
   console.log('PASS first-resolution tile retains direct fast-loading image');
+
+  const product = await f.load('sz/4/3/f2_1.jpg');
+  assert.equal(product.img.src, base + 'tisch/3/f2_1.jpg');
+  assert.equal(f.requests.length, 0);
+  console.log('PASS label detail loads without index or byte ranges');
 })().catch(error => { console.error(error); process.exitCode = 1; });

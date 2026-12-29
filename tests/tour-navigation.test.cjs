@@ -72,7 +72,7 @@ test('station four starts final scene once; loading is synchronous and failed sc
   const scope = {
     current: 3, busy: false, loadFailed: false,
     names: ['A', 'B', 'C', 'D', 'E'], starts: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]],
-    route: [0, 1, 2, 4, 5], floorMarks: [], fov: 70, reduced: false,
+    route: [0, 1, 2, 4, 5], floorMarks: [], sceneFov: () => 70, reduced: false,
     cancelBottle() {}, alignArrows() {}, t: value => value,
     tourState: state => events.push(state),
     viewer: {loadScene: id => events.push(id), lookAt: () => events.push('lookAt')}

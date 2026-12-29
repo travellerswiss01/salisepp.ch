@@ -48,6 +48,11 @@
    const key=p.pathname.slice(prefix.length);
    const base=key.match(/^([0-5])\/(?:1\/([frblud])0_0|fallback\/([frblud]))\.jpg$/);
    if(base){img.src=new URL('startbilder/'+base[1]+'/'+(base[2]||base[3])+'.jpg',root).href;return;}
+   // The shop opens on this face. Serve its original JPEGs directly so a
+   // mobile first view needs neither the index nor a multi-megabyte range fallback.
+   if(/^4\/(?:2|3)\/f\d_\d\.jpg$/.test(key)){
+     img.src=new URL('tisch/'+key.slice(2),root).href;return;
+   }
    tile(key).then(url=>{
      const free=()=>{img.removeEventListener('load',free);img.removeEventListener('error',free);URL.revokeObjectURL(url);};
      img.addEventListener('load',free);img.addEventListener('error',free);img.src=url;

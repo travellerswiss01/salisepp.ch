@@ -27,9 +27,14 @@ versionBtn.textContent=t(giftsVisible?'hide':'show');
 versionBtn.setAttribute('aria-pressed',String(giftsVisible));
 versionBtn.onclick=()=>{const mode=giftsVisible?'0':'1';try{localStorage.setItem(modeKey,mode)}catch{};const url=new URL(location.href);url.searchParams.set('geschenkplakat',mode);const next=mode==='1'?[0,1,2,3,4,5]:[0,1,2,4,5];const physical=route[current];url.hash='station-'+next.indexOf(physical===3&&mode==='0'?4:physical);location.assign(url.href)};
 const shopEmbed = document.documentElement.classList.contains('shop-embed') && typeof initShopEmbed === 'function';
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, fov=shopEmbed
- ? Math.max(56, Math.min(108, 2 * Math.atan(0.75 * innerWidth / Math.max(1,innerHeight)) * 180 / Math.PI))
- : matchMedia('(max-width:620px)').matches?70:97;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Keep the measured outline in its original camera space. Only the opening
+// camera changes, so the real glass and its touch target stay registered.
+if(shopEmbed) starts[last]=[-2.62,-14.2];
+function sceneFov(index){
+ if(!shopEmbed)return matchMedia('(max-width:620px)').matches?70:97;
+ return shopFov(pano.clientWidth,pano.clientHeight,index===last);
+}
 function pin(el,args){if(args.poster==='geschenk'){const link=document.createElement('a');link.className='shop-hotspot gift-shop-hotspot';link.href='https://biottoslaedeli.ch/geschenkkoerbe';link.setAttribute('aria-label',args.label);link.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';const caption=document.createElement('span');caption.textContent=args.label;el.append(link,caption);return}const directShop=args.poster==='essig';const b=document.createElement(directShop?'a':'button');if(directShop){b.addEventListener('focus',()=>posterTrace?.classList.add('is-preview'));b.addEventListener('blur',()=>posterTrace?.classList.remove('is-preview'));b.className='shop-hotspot';b.href='https://biottoslaedeli.ch/sortiment';b.target='_blank';b.rel='noopener noreferrer';}else b.type='button';b.setAttribute('aria-label',args.label);if(directShop){b.innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 21 21 7M11 7h10v10" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>'}else{b.textContent='+';b.onclick=()=>args.poster?openPoster(args.poster):activateBottle();if(!args.poster){el.classList.add('product-bottle');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',shopEmbed?'quick-buy':'product');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>';b.addEventListener('pointerenter',previewBottle);b.addEventListener('pointerleave',leaveBottle);b.addEventListener('focus',previewBottle);b.addEventListener('blur',leaveBottle)}}const label=document.createElement('span');label.textContent=args.label;if(directShop){el.classList.add('poster-shop-cta');b.append(label);el.append(b)}else el.append(b,label)}
 const doorGuide=$('private-door-guide'), doorView={yaw:-77.7,pitch:-1.4}, doorIndex=route.indexOf(2);
 // World-space anchors traced on the door photos, not screen offsets.
@@ -51,10 +56,13 @@ const pano=$('panorama');
 const touchScreen=matchMedia('(pointer: coarse)').matches;
 if(touchScreen)pano.setAttribute('data-tour-mobile-render','');
 const compact=new URL(location.href).searchParams.get('ansicht')==='kompakt';
+const levels=compact?1:shopEmbed?3:4;
+if(shopEmbed&&!compact)pano.setAttribute('data-shop-detail','');
+const fov=sceneFov(initStop);
 document.getElementById('feedback').textContent=t('loading');
 for(const option of document.getElementById('quantity').options)option.textContent=option.value+' '+t(option.value==='1'?'singular':'plural');
 languageSelect.onchange=()=>{const url=new URL(location.href);url.searchParams.set('lang',languageSelect.value);url.hash='station-'+current;try{localStorage.setItem('biottos-hof-sprache',languageSelect.value)}catch{};location.assign(url.href)};
-const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];const doorLock=doorLocks[assetIndex[i]];if(doorLock&&window.biottosPrivateDoorPin){hotSpots.push({...doorLock,cssClass:'house-lock-pin',createTooltipFunc:window.biottosPrivateDoorPin,createTooltipArgs:{side:assetIndex[i]!==2}});}if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[13,-25]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:8,pitch:-16,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:compact?1:4,cubeResolution:compact?512:4096},hotSpots}]}));
+const scenes=Object.fromEntries(names.map((label,i)=>{const [yaw,pitch]=starts[i],hotSpots=[];const doorLock=doorLocks[assetIndex[i]];if(doorLock&&window.biottosPrivateDoorPin){hotSpots.push({...doorLock,cssClass:'house-lock-pin',createTooltipFunc:window.biottosPrivateDoorPin,createTooltipArgs:{side:assetIndex[i]!==2}});}if(route[i]===2||route[i]===3){const poster=route[i]===2?'essig':'geschenk';const [yaw,pitch]=route[i]===2?[13,-25]:[-16,-18];hotSpots.push({yaw,pitch,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t(route[i]===2?'posterShop':'posterGift'),poster}})}if(i===last){hotSpots.push({yaw:8,pitch:-16,cssClass:'bottle',createTooltipFunc:pin,createTooltipArgs:{label:t('bottle')}});}return ['s'+i,{type:'multires',yaw,pitch,multiRes:{basePath:(compact?'startbilder/':'sz/')+assetIndex[i],path:compact?'/%s':'/%l/%s%y_%x',fallbackPath:compact?'/%s':'/fallback/%s',extension:'jpg',tileResolution:512,maxLevel:levels,cubeResolution:512*2**(levels-1)},hotSpots}]}));
 const viewer=pannellum.viewer('panorama',{default:{firstScene:'s'+initStop,autoLoad:false,showControls:false,draggable:!shopEmbed,mouseZoom:!shopEmbed,doubleClickZoom:!shopEmbed,sceneFadeDuration:(reduced||touchScreen||compact)?0:450,hfov:fov,minHfov:28,maxHfov:115,multiResMinHfov:true,friction:.16,escapeHTML:true,strings:{genericWebGLError:t('error')}},scenes});
 // Approximate panorama positions derived from each scene and a north-up SWISSIMAGE crop.
 const coordinates=[[51.3,19.5],[62.3,34.3],[57,51.8],[50.8,64.3],[45,77.5],[38.8,92.8]];
@@ -189,7 +197,8 @@ function hitPath(path,e){
  const contains=(x,y)=>path.isPointInFill(new DOMPoint(x,y).matrixTransform(inverse));
  if (contains(e.clientX,e.clientY)) return true;
  if (shopEmbed && path===edge && e.pointerType==='touch') {
-  return contains(e.clientX-8,e.clientY) || contains(e.clientX+8,e.clientY);
+  // Include the narrow neck on small screens without blocking horizontal drags.
+  return [6,12,16].some(dx=>contains(e.clientX-dx,e.clientY)||contains(e.clientX+dx,e.clientY));
  }
  return false;
 }
@@ -392,13 +401,23 @@ const mobileLayout=matchMedia('(max-width: 620px), (pointer: coarse) and (orient
 function alignArrows(){const yaw=viewer.getYaw();if(document.hidden||!Number.isFinite(yaw)||!viewWidth||!viewHeight)return;const state=[current,busy,yaw,viewer.getPitch(),viewer.getHfov(),viewWidth,viewHeight,mobileLayout.matches].join('|');if(state===aligned)return;aligned=state;if(!mobileLayout.matches)mapFacing(yaw);projectSurface(yaw,houseSign,signRays,420,99,current===0&&!busy);projectSurface(yaw,pricePlane,priceRays,226,178,current===last&&!busy);updateTrace(yaw);updateFloor(yaw)}
 // Update overlays after the panorama has rendered, not in a separate permanent loop.
 viewer.on('viewrender',alignArrows);
-function measureView(){viewWidth=pano.clientWidth;viewHeight=pano.clientHeight;alignArrows()}
+function measureView(){
+ const width=pano.clientWidth,height=pano.clientHeight;
+ const changed=width!==viewWidth||height!==viewHeight;
+ viewWidth=width;viewHeight=height;
+ if(shopEmbed&&changed&&width&&height){
+   viewer.resize();
+   viewer.setHfov(sceneFov(current),0);
+ }
+ alignArrows();
+}
 if(typeof ResizeObserver==='function')new ResizeObserver(measureView).observe(pano);
 else window.addEventListener('resize',measureView);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelBottle();else measureView()});
 function go(i,fromFloor=false){
  cancelBottle();
  if(i<0||i>=names.length||(busy&&!loadFailed))return;
+ const fov=sceneFov(i);
  if(current===i&&!loadFailed){viewer.lookAt(starts[i][1],starts[i][0],fov,reduced?0:500);return;}
  const [yaw,pitch]=starts[i];
  const backward=fromFloor&&i<current;
