@@ -48,10 +48,40 @@ function bindShopDrag(surface, camera, isReady, isSurface, fullscreen) {
   camera.on('scenechange', clear);
 }
 
-function initShopEmbed({viewer, pano, ready, panoSurface, reset, choose}) {
+// Pannellum's non-WebGL viewer uses 512 px faces. Keep its camera, CSS size
+// and padded seam intact. Swap only after all original tiles are decoded.
+async function loadShopFace(pano, atBottle) {
+  if (!atBottle() || navigator.connection?.saveData) return;
+  const face = pano.querySelector('canvas.pnlm-fface');
+  if (!face || face.width !== 516 || face.dataset.detail) return;
+  face.dataset.detail = 'loading';
+  try {
+    const tiles = await Promise.all(Array.from({length:16}, async (_, i) => {
+      const tile = new Image();
+      tile.src = 'tisch/3/f' + Math.floor(i / 4) + '_' + (i % 4) + '.jpg';
+      await tile.decode();
+      return tile;
+    }));
+    if (!atBottle() || !face.isConnected) return;
+    const detail = face.cloneNode(false);
+    detail.width = detail.height = face.width * 4;
+    const ctx = detail.getContext('2d');
+    ctx.drawImage(face, 0, 0, detail.width, detail.height);
+    tiles.forEach((tile, i) => ctx.drawImage(tile, 8 + (i % 4) * 512, 8 + Math.floor(i / 4) * 512));
+    detail.dataset.detail = 'ready';
+    face.replaceWith(detail);
+  } catch {
+    // A missing tile must never interrupt the working low-resolution tour.
+  } finally {
+    delete face.dataset.detail;
+  }
+}
+
+function initShopEmbed({viewer, pano, ready, panoSurface, reset, choose, atBottle}) {
   const get = id => document.getElementById(id);
   const fullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   bindShopDrag(pano, viewer, ready, panoSurface, fullscreen);
+  viewer.on('load', () => loadShopFace(pano, atBottle));
 
   // Reuse the tour's accessible controls and station picker rather than starting a second viewer.
   const toolbar = get('tour-toolbar');

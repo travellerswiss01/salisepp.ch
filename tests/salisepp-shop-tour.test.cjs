@@ -18,7 +18,7 @@ test('Public marketing links and social cards use the photographed tour', () => 
     assert.ok(html.includes('href="'+src+'"'), dir);
     if (markets.includes(dir)) {
       const shopUrl = src.replace('v=23','einbettung=startseite&amp;ansicht=shop');
-      assert.ok(html.includes('src="'+shopUrl+'"'), dir);
+      assert.ok(html.replace(/&amp;v=[\w-]+#station-4/g,'#station-4').includes('src="'+shopUrl+'"'), dir);
       assert.equal((html.match(/<iframe[^>]+einbettung=startseite/g)||[]).length, 1, dir);
       assert.doesNotMatch(html,/<template class="tour-embed">/);
     } else if (embeds.includes(dir)) {
@@ -157,6 +157,41 @@ test('The garden framing keeps the bottle selectable and fullscreen centres it',
   const css = source('360/biottos/einbettung.css');
   assert.match(css, /#bottle-line,#bottle-gloss,#bottle-spark\{visibility:hidden\}/);
   assert.doesNotMatch(css, /#bottle-edge[^}]*display:none/);
+});
+
+test('Non-WebGL viewers keep their current face on failure or navigation and use real tiles on success', async () => {
+  const drawn = [];
+  let replacement, fail = true, active = true;
+  const face = {
+    width:516, dataset:{}, isConnected:true,
+    cloneNode:()=>({dataset:{},getContext:()=>({drawImage:(...args)=>drawn.push(args)})}),
+    replaceWith:node=>{replacement=node;}
+  };
+  const pano={querySelector:()=>face};
+  const scope={navigator:{connection:{}},Image:class {
+    async decode(){if(fail && this.src==='tisch/3/f2_1.jpg')throw Error('offline');}
+  }};
+  vm.runInNewContext(source('360/biottos/einbettung.js'),scope);
+  const load=()=>scope.loadShopFace(pano,()=>active);
+  await load();
+  assert.equal(replacement,undefined);
+  fail=false;
+  const pending=load();
+  active=false;
+  await pending;
+  assert.equal(replacement,undefined);
+  active=true;
+  scope.navigator.connection.saveData=true;
+  await load();
+  assert.equal(replacement,undefined);
+  scope.navigator.connection.saveData=false;
+  await load();
+  assert.equal(replacement.width,2064);
+  assert.equal(drawn.length,17);
+  assert.equal(drawn[0][0],face);
+  for (const [image,x,y] of drawn.slice(1)) {
+    assert.equal(image.src,'tisch/3/f'+((y-8)/512)+'_'+((x-8)/512)+'.jpg');
+  }
 });
 
 test('The embedded product uses the original front tiles through 2048 px', () => {

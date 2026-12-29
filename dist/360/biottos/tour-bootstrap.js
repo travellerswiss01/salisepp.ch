@@ -11,8 +11,8 @@
   }
   for (const src of ['preise.js','tour-recovery.js?v=4-compact','packed-tiles.js?v=4-tisch',
     'tour-controls.js?v=2-loading',
-    ...(document.documentElement.classList.contains('shop-embed') ? ['einbettung.js?v=3-garten'] : []),
-    'hof.js?v=44-garten','tiny-world.js?v=1','tag-nacht.js?v=2']) {
+    ...(document.documentElement.classList.contains('shop-embed') ? ['einbettung.js?v=4-garten'] : []),
+    'hof.js?v=45-garten','tiny-world.js?v=1','tag-nacht.js?v=2']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;

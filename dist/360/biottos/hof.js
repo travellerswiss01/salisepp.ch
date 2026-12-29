@@ -516,7 +516,7 @@ function chooseSize(){
  if (!$('quick-buy').open) $('quick-buy').showModal();
 }
 $('buy-fast').onclick=chooseSize;
-if (shopEmbed) initShopEmbed({viewer,pano,ready:()=>!busy,panoSurface,reset:()=>go(last),choose:chooseSize});
+if (shopEmbed) initShopEmbed({viewer,pano,ready:()=>!busy,panoSurface,reset:()=>go(last),choose:chooseSize,atBottle:()=>current===last&&!compact});
 function openProduct(){if($('product').open)return;for(const q of $('quantity').options)q.hidden=Number(q.value)>max-n;$('quantity').value='1';$('add').disabled=n===max;$('limit').hidden=n!==max;$('product').showModal()}
 $('add').onclick=()=>{if(!$('product').open||n>=max)return;n=Math.min(max,n+(Number($('quantity').value)||1));sync();$('product').close();showCart()};
 function showCart(){$('line').textContent=n?n+' × '+t('bottle'):t('empty');$('total').textContent=n?t('subtotal')+': CHF '+(n*36.90).toFixed(2):'';$('remove').hidden=$('checkout').hidden=!n;if(n)$('checkout').href='https://biottoslaedeli.myshopify.com/cart/53952274071818:'+n;if(!$('basket').open)$('basket').showModal()}
