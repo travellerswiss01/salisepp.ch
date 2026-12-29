@@ -10,7 +10,9 @@
     return;
   }
   for (const src of ['preise.js','tour-recovery.js?v=4-compact','packed-tiles.js?v=3-pilot',
-    'tour-controls.js?v=2-loading','hof.js?v=41-loading','tiny-world.js?v=1','tag-nacht.js?v=2']) {
+    'tour-controls.js?v=2-loading',
+    ...(document.documentElement.classList.contains('shop-embed') ? ['einbettung.js?v=1'] : []),
+    'hof.js?v=42-shop','tiny-world.js?v=1','tag-nacht.js?v=2']) {
     const script = document.createElement('script');
     script.async = false;
     script.src = src;

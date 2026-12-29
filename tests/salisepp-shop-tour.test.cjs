@@ -16,7 +16,12 @@ test('Public marketing links and social cards use the photographed tour', () => 
     const lang = markets.includes(dir) && dir ? dir.slice(0,-1) : 'de';
     const src = '/360/biottos/?lang=' + lang + '&amp;geschenkplakat=0&amp;v=23#station-4';
     assert.ok(html.includes('href="'+src+'"'), dir);
-    if (embeds.includes(dir)) {
+    if (markets.includes(dir)) {
+      const shopUrl = src.replace('v=23','einbettung=startseite&amp;ansicht=kompakt');
+      assert.ok(html.includes('src="'+shopUrl+'"'), dir);
+      assert.equal((html.match(/<iframe[^>]+einbettung=startseite/g)||[]).length, 1, dir);
+      assert.doesNotMatch(html,/<template class="tour-embed">/);
+    } else if (embeds.includes(dir)) {
       assert.ok(html.includes('src="'+src+'"'), dir);
       assert.ok(html.includes('/360/biottos/startbilder/4/f.jpg'),dir);
       assert.ok(html.includes('/tour-entry.js'),dir);
@@ -26,7 +31,7 @@ test('Public marketing links and social cards use the photographed tour', () => 
   assert.match(read(''),/Kässli zum Schwitzen/);
 });
 
-test('Touch screens keep a full-page tour link, desktop mounts the same tour only once', () => {
+test('Property pages keep their separate cover behaviour', () => {
   let onChange, mounted = 0;
   const wide = {matches:false, addEventListener(type, cb){onChange=cb}};
   const cover = {hidden:false};
@@ -53,4 +58,55 @@ test('The pictured 500 ml bottle, cart and fallback all lead to Biottos', () => 
   assert.ok(page.includes('https://biottoslaedeli.ch/produkte/apfelbalsamico?variant='+bottle.id+'#bestellen'));
   assert.ok(page.includes('https://biottoslaedeli.myshopify.com/cart/'+bottle.id+':1'));
   assert.match(source('360/biottos/bilder.html'), /https:\/\/biottoslaedeli\.ch\/produkte\/apfelbalsamico/);
+});
+
+test('German hero contains a live iframe outside links and collapsed panels', () => {
+  const section = read('').split('id="salisepp-positionierung"')[1].split('</section>')[0];
+  const frame = section.split('<figure id="biottos-rundgang"')[1].split('</figure>')[0];
+  assert.ok(frame.includes('loading="eager"'));
+  assert.doesNotMatch(frame.split('<iframe')[0],/<a\s|<template|<details/);
+  assert.match(frame,/einbettung=startseite.+#station-4/);
+  assert.match(source('360/biottos/einbettung.css'),/touch-action:pan-y pinch-zoom/);
+});
+
+function dragHarness({type='touch', full=false}={}) {
+  const handlers = {}, camera = {
+    x:0, y:0, getYaw(){return this.x},getHfov:()=>72,getPitch(){return this.y},
+    setPitch(y){this.y=y},setYaw(x){this.x=x},stopMovement(){},on(){},
+  };
+  const pano = {clientWidth:360,classList:{remove(){},add(){}},addEventListener(key,fn){handlers[key]=fn}};
+  const ctx={window:{addEventListener(){}}};
+  vm.runInNewContext(source('360/biottos/einbettung.js'),ctx);
+  ctx.bindShopDrag(pano,camera,()=>true,()=>true,()=>full);
+  const event=(name,x=0,y=0)=>handlers[name]({pointerId:5,isPrimary:true,button:0,pointerType:type,clientX:x,clientY:y});
+  event('pointerdown',100,100);
+  return {event,camera};
+}
+test('A tap or vertical scroll does not rotate. A swipe turns the tour, then releasing stops it.', () => {
+  const {event,camera}=dragHarness();
+  event('pointermove',105,102); event('pointerup',105,102);
+  assert.equal(camera.x,0);
+  event('pointerdown',100,100); event('pointermove',101,148);event('pointermove',200,201);
+  assert.equal(camera.x,0); assert.equal(camera.y,0);
+  event('pointerdown',100,100);event('pointermove',250,105);
+  assert.equal(camera.x,-30);assert.equal(camera.y,0);
+  event('pointercancel');event('pointermove',320,100);assert.equal(camera.x,-30);
+  event('pointerdown',200,100);event('pointermove',50,110);event('pointerup');event('pointermove',20,100);
+  assert.equal(camera.x,0);
+});
+test('Fullscreen and mouse drag permit vertical rotation',()=>{
+  for (const options of [{type:'mouse'},{full:true}]) {
+    const {event,camera}=dragHarness(options);
+    event('pointermove',200,200);
+    assert.equal(camera.x,-20);assert.equal(camera.y,20);
+  }
+});
+test('Tapping the bottle opens sizes directly only in the inline shop',()=>{
+  const code=source('360/biottos/hof.js');
+  const scope={shopEmbed:true,bottleFocusing:false,busy:false,current:4,last:4,
+    document:{hidden:false,querySelector:()=>null}, reduced:true,
+    chooseSize:()=>scope.opened='sizes',openProduct:()=>scope.opened='product'};
+  vm.runInNewContext(code.slice(code.indexOf('function activateBottle()'),code.indexOf('function setTracePath(')),scope);
+  scope.activateBottle();assert.equal(scope.opened,'sizes');
+  scope.shopEmbed=false;scope.activateBottle();assert.equal(scope.opened,'product');
 });

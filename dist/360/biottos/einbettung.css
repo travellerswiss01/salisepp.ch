@@ -1,0 +1,51 @@
+/* Only loaded inside the shop tour on the home pages. */
+body{background:#31261c}
+header,#minimap,#price-plane,#house-sign,.house-lock-pin,.floor-brand{display:none!important}
+#tour-first-photo{object-position:center 83%}
+#panorama,#panorama .pnlm-dragfix{touch-action:pan-y pinch-zoom;cursor:grab}
+:fullscreen #panorama,:fullscreen #panorama .pnlm-dragfix{touch-action:none}
+#panorama.dragging .pnlm-dragfix{cursor:grabbing}
+#panorama.over-bottle:not(.dragging) .pnlm-dragfix{cursor:pointer}
+#hof-top,#tour-controls{--inset:clamp(10px,2.7vw,18px);position:fixed;inset:auto var(--inset) var(--inset);width:auto;margin:0;padding:0;pointer-events:none;z-index:6}
+#hof-top{inset:var(--inset) var(--inset) auto;display:flex;align-items:center;justify-content:space-between;direction:ltr}
+#hof-top button,#tour-controls button{pointer-events:auto;font-family:system-ui,sans-serif;transition:background .15s}
+#hof-origin,#tour-fullscreen,#hof-direction{background:#201c18c9;color:#fff;border:1px solid #fff4;box-shadow:0 2px 6px #0001;backdrop-filter:blur(8px)}
+#hof-origin{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:1;border-radius:6px;min-height:44px;padding:0 14px;letter-spacing:-.02em}
+#hof-origin b{padding-inline-end:10px;border-inline-end:1px solid #ffffff73;font-size:16px;line-height:1.15;font-variant-numeric:tabular-nums}
+#tour-fullscreen{display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:6px}
+#tour-fullscreen svg{width:24px;height:24px}
+#tour-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;box-shadow:none}
+#hof-direction{display:flex;align-items:center;border-radius:6px}
+#tour-controls #hof-direction .tour-control{display:inline-grid;width:clamp(40px,12.4vw,47px);height:44px;border-radius:5px}
+#hof-direction .tour-control svg{width:29px;height:29px;filter:none}
+#hof-direction #tour-gallery svg{width:24px;height:24px}
+#hof-buy{background:#fffaf2;color:#612034;font-size:15px;font-weight:650;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px clamp(11px,3vw,20px);height:46px;border:0;border-radius:6px;box-shadow:0 2px 10px #2416153b}
+#hof-buy svg{width:20px;height:20px}
+#tour-controls #stops:not([hidden]){background:#201c18e8;padding:10px;border-radius:6px}
+@media(hover:hover){
+ #hof-origin:hover,#tour-fullscreen:hover{background:#231c1b}
+ #hof-buy:hover{background:#fff}
+ #hof-direction button:hover{background:#ffffff30}
+}
+#quick-buy{width:min(calc(100vw - 24px),410px);max-width:100%;max-height:calc(100dvh - 26px);border:0;border-radius:10px;background:#fffbf4;color:#241e19;overflow:auto;box-shadow:0 10px 38px #21150c30}
+#quick-buy::backdrop{background:#17100a5c}
+#quick-buy .sheet{padding:clamp(14px,4vw,23px)}
+#quick-buy h2{color:#241e19;letter-spacing:-.04em;font:normal clamp(23px,5vw,29px)/1.07 Georgia,serif;overflow-wrap:anywhere;padding-inline-end:37px}
+#quick-buy .close{top:6px;inset-inline-end:6px;inset-inline-start:auto;border:0;font:normal 25px/1 system-ui;background:none;color:#542034}
+#quick-buy p{font-size:14px;line-height:1.32;margin:9px 0 13px;color:#62584f}
+#buy-sizes{display:grid;gap:7px}
+#quick-buy .buy-size{display:grid;grid-template-columns:31px minmax(0,1fr) max-content max-content;gap:9px;align-items:center;min-height:56px;padding:5px 9px;margin:0;border:1px solid #dcd1c4;border-radius:6px;color:#281d18;background:#fff;font-size:15px;line-height:1.3}
+#quick-buy .buy-size:focus-visible,#quick-buy .close:focus-visible{outline:2px solid #80283b;outline-offset:1px}
+#quick-buy .buy-size:hover{border-color:#80283b}
+#quick-buy .buy-size img{width:30px;height:45px}
+.buy-go{color:#80283b;font-size:14px;text-decoration:none}
+@media(max-width:392px){
+ #quick-buy .buy-size{font-size:14px;grid-template-columns:minmax(0,1fr) auto auto;gap:7px}
+ #quick-buy .buy-size img{display:none}
+}
+@media(max-width:328px){
+ #hof-buy svg{display:none}#hof-buy{padding-inline:10px;font-size:14px}
+ #quick-buy .buy-size{font-size:13px;padding:4px 7px;gap:5px}
+ .buy-go{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#hof-top button,#tour-controls button{transition:none}}
