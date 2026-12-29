@@ -93,7 +93,10 @@ function navigate(hash,initial=false){
   const lex=hash.match(/^#(?:kaeselexikon|lexikon)(?:\/((?:suche\/)?[a-z0-9-]+))?$/);
   q('#kaeselexikon').hidden=!lex;
   if(lex&&typeof openCheeseIndex==='function')openCheeseIndex(lex[1]);
-  const dedicated=!!lex||press||catalog||!!recipes||!!compass;
+  const priceCheck=hash==='#preischeck' && !!q('#preischeck');
+  if(q('#preischeck'))q('#preischeck').hidden=!priceCheck;
+  q('#handel').hidden=priceCheck;
+  const dedicated=priceCheck||!!lex||press||catalog||!!recipes||!!compass;
   q('#home').hidden=dedicated;
   q('#more').hidden=dedicated;
   q('#rezepte').hidden=!recipes;
@@ -107,7 +110,8 @@ function navigate(hash,initial=false){
     else el.removeAttribute('aria-current');
   });
   document.title=(catalog?'Sortiment':'Chääs-Lädeli')+' · Käserei Graf in Grub AR';
-  if(lex)document.title=q('#lex-title').textContent+' · Käserei Graf AG';
+  if(priceCheck)document.title='Ladenpreise · Käserei Graf in Grub AR';
+  else if(lex)document.title=q('#lex-title').textContent+' · Käserei Graf AG';
   else if(press)document.title=pressName+' · Käserei Graf AG';
   else if(recipes||compass)document.title=tr(recipes?'Rezepte':'Käsekompass')+' · Käserei Graf AG';
   else if(ix)document.title=tr(document.title);

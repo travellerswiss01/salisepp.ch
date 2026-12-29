@@ -1,7 +1,24 @@
 'use strict';
 // Bei fehlender Verbindung bleibt der direkte WhatsApp-Chat verfügbar.
+const grafReplyEndpoint='https://formspree.io/f/meaknlne';
+async function sendGrafReply(data){
+  const endpoint=grafReplyEndpoint;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const result=await fetch(endpoint,{
+      method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'origin',
+      headers:{Accept:'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({Projekt:'Käserei Graf · Shop-Entwurf',...data,_gotcha:''}),
+      signal:controller.signal
+    });
+    if(!result.ok)throw Error('Submission failed');
+    const body=await result.json();
+    if(body.ok===false||body.error||body.errors?.length||!(body.ok===true||body.next))throw Error('Unconfirmed submission');
+  }finally{clearTimeout(timeout)}
+}
 (() => {
-  const endpoint = 'https://formspree.io/f/meaknlne';
+  const endpoint=grafReplyEndpoint;
   const chat='https://wa.me/41762552256';
   const block=q('#rueckmeldung'), form=q('#antwortFeld'), title=q('#headline'), lead=q('.premiere-copy .eyebrow');
   const normalTitle='So schmeckt Grub.', normalLead='Appenzellerland';
@@ -59,6 +76,8 @@
   function sync(){
     const send=q('.zustimmen',form);
     const data=response();
+    const prices=q('#pc-link',form);
+    if(prices)prices.hidden=!choices.has('Preise korrigieren');
     if(endpoint){
       send.disabled=sending||!data;
     }else if(data){
@@ -100,18 +119,8 @@
     q('#grafErsatz',form).hidden=true;
     status.textContent='Eure Antwort wird übermittelt …';
     action.setAttribute('aria-busy','true');
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),15000);
     try{
-      const result=await fetch(endpoint,{
-        method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'origin',
-        headers:{Accept:'application/json','Content-Type':'application/json'},
-        body:JSON.stringify({Projekt:'Käserei Graf · Shop-Entwurf',...data,_gotcha:''}),
-        signal:controller.signal
-      });
-      if(!result.ok)throw Error('Submission failed');
-      const body=await result.json();
-      if(body.ok===false||body.error||body.errors?.length||!(body.ok===true||body.next))throw Error('Unconfirmed submission');
+      await sendGrafReply(data);
       accepted=true;
     }catch{
       status.textContent='Der Eingang ist unbestätigt. Versucht es erneut oder schreibt Sepp direkt.';
@@ -120,7 +129,6 @@
       alternative.hidden=false;
       form.querySelectorAll('button,input,textarea,select').forEach(el=>{el.disabled=false});
     }finally{
-      clearTimeout(timeout);
       sending=false;
       action.removeAttribute('aria-busy');
     }
@@ -137,6 +145,7 @@
     const options=editing?`
       <p>Wählt so viele Punkte aus, wie ihr möchtet.</p>
       ${group('Das möchten wir anpassen',corrections)}
+      <a href="#preischeck" id="pc-link" class="under" hidden>Ladenpreise für Sepp eintragen oder fotografieren</a>
       ${group('Dafür möchten wir eine Offerte',extras)}
       <p class="grafHinweis">Sepp schickt euch zuerst eine unverbindliche Offerte. Die Anfrage ist kostenlos.</p>
       <label class="srChoice" for="aenderung">Eigene Notiz <span>(optional)</span></label>

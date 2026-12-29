@@ -1,0 +1,48 @@
+/* Preisrückmeldung zum Shop-Entwurf */
+#preischeck{background:var(--paper);color:#32251e;line-height:1.55}
+.pc-wrap{width:min(980px,100% - var(--gap)*2);margin:auto;padding:clamp(24px,4vw,60px) 0}
+.pc-top{display:grid;grid-template-columns:1.32fr 1fr;gap:6%;align-items:stretch}
+.pc-top>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:44% center;border-radius:3px}
+.pc-kicker{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:bold;color:var(--claret)}
+#pc-title{margin:9px 0 14px;font:400 clamp(2.5rem,5vw,4.6rem)/1 var(--serif);letter-spacing:-.043em}
+#preischeck .pc-action{display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:13px 22px;min-height:50px;margin-top:20px;background:var(--claret);color:white;border-radius:4px;font-size:.95rem;font-weight:bold;text-align:center}
+#preischeck .pc-action:hover{background:#591a1e}
+#preischeck #pc-photo{background:#214c38}
+#preischeck #pc-photo:hover{background:#153928}
+.pc-top small,.pc-info{display:block;color:var(--soft);font-size:.85rem;margin-top:9px}
+#pc-form{border-block:1px solid #d6c6b5;padding:30px 0;margin:clamp(28px,4vw,48px) 0 22px}
+#pc-fields{min-width:0;padding:0;border:none}
+#pc-fields legend{font:400 clamp(2rem,4vw,3rem)/1.1 var(--serif);letter-spacing:-.035em;margin-bottom:12px;padding:0}
+#pc-fields>p{max-width:72ch}
+#pc-rows{margin:24px 0;border-top:1px solid #e6d9cd}
+.pc-row{display:grid;grid-template-columns:minmax(0,1fr) 145px 220px;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e6d9cd}
+.pc-row>label{display:flex;align-items:center;gap:16px;font-weight:bold;cursor:text;line-height:1.3}
+.pc-row img{width:66px;height:50px;object-fit:cover;border-radius:2px;flex:none}
+.pc-entry{position:relative}
+.pc-entry span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.78rem;color:#716154;pointer-events:none}
+#pc-form :is(input,textarea,select){width:100%;min-width:0;display:block;font:400 1rem/1.35 Inter,Arial,sans-serif;letter-spacing:-.02em;color:#2c231e;background-color:white;border:1px solid #c9b9a9;border-radius:4px;padding:10px;min-height:47px}
+#pc-form input{padding-left:46px;font-variant-numeric:tabular-nums}
+#pc-form [aria-invalid]{border-color:#9b1818;background-color:#fff5ee}
+#pc-form textarea{resize:vertical}
+.pc-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin-bottom:18px}
+.pc-details label{font-size:.91rem;font-weight:bold;min-width:0}
+.pc-details label:last-child{grid-column:1/-1}
+.pc-details label span{font-weight:400}
+.pc-details :is(textarea,select){margin-top:5px}
+#pc-state:not(:empty){font-weight:bold;font-size:1rem;margin:16px 0;color:var(--claret)}
+#pc-link{font-size:.93rem;line-height:1.45;display:inline-block;margin:12px 0 4px;white-space:normal}
+@media(max-width:770px){
+ .pc-top{grid-template-columns:1fr}
+ .pc-top>img{display:none}
+ .pc-row{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;padding-block:16px}
+ .pc-row>label{grid-column:1/-1;gap:12px}
+ .pc-row img{width:52px;height:39px}
+ #pc-form select{padding-inline:7px}
+ .pc-details{grid-template-columns:1fr}
+ #preischeck .pc-action{width:100%;padding-inline:10px}
+ .pc-top small{text-align:center}
+}
+@media(max-width:380px){
+ .pc-row{grid-template-columns:1fr}
+ #pc-title{font-size:2.28rem}
+}

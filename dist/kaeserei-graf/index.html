@@ -40,7 +40,7 @@ if (location.pathname === '/kaeserei-graf') {
 <link rel="stylesheet" href="atelier.css?v=17">
 <script defer src="languages.js?v=17"></script>
 <script defer src="sortiment.js?v=17"></script>
-<script defer src="laden.js?v=21"></script>
+<script defer src="laden.js?v=23"></script>
 <script defer src="welt.js?v=17"></script>
 <script defer src="rezepte.js?v=17"></script>
 <script defer src="anfrage.js?v=17"></script>
@@ -55,7 +55,8 @@ if (location.pathname === '/kaeserei-graf') {
 <script defer src="kaesetipp.js?v=22"></script>
 <script defer src="lexikon.js?v=22"></script>
 <script defer src="kompass.js?v=17"></script>
-<script defer src="vorschau.js?v=20"></script>
+<script defer src="vorschau.js?v=23"></script>
+<script defer src="preischeck.js?v=23"></script>
 <link rel="stylesheet" href="menu.css?v=17">
 <script defer src="menu.js?v=21"></script>
 <link rel="stylesheet" href="maison.css?v=17">
@@ -64,6 +65,7 @@ if (location.pathname === '/kaeserei-graf') {
 <script defer src="grub.js?v=17"></script>
 <link rel="stylesheet" href="angebote.css?v=17">
 <link rel="stylesheet" href="lexikon.css?v=22">
+<link rel="stylesheet" href="preischeck.css?v=23">
 </head>
 <body>
 <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -253,6 +255,37 @@ if (location.pathname === '/kaeserei-graf') {
    <div class="catalog-notes"><a href="#kompass"><span data-icon="compass"></span><span>Zum Käsekompass</span></a><p class="demo">Vorschau · Preise und Gewichte sind Beispiele.</p></div>
    <div id="products" class="grid"></div>
    <nav class="grubLinks" aria-label="Entdecken"><a href="#kaeselexikon" data-lex-title>Käselexikon</a><a href="#raclette">Raclette</a><a href="#fondue">Fondue</a><a href="#milchprodukte">Milchprodukte</a><a href="#geschenke">Geschenkkörbe</a><a href="#kaeseplatten">Käseplatten</a></nav>
+ </section>
+ <section id="preischeck" lang="de-CH" data-raw hidden aria-labelledby="pc-title">
+  <div class="pc-wrap">
+   <div class="pc-top">
+    <div><p class="pc-kicker">Für Christian und Thomas</p>
+     <h1 id="pc-title">Eure Ladenpreise</h1>
+     <p>Hoi zäme, schickt mir doch ein Foto eurer aktuellen Preisliste. Dann übernehme ich die Preise und Gewichte für den Shop. Merci, Sepp</p>
+     <a id="pc-photo" class="pc-action" href="https://wa.me/41762552256?text=Hoi%20Sepp%2C%20hier%20ist%20unsere%20aktuelle%20Preisliste%20aus%20Grub." target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 011 1V19a1 1 0 01-1 1H3a1 1 0 01-1-1V7.5a1 1 0 011-1Z"/><circle cx="12" cy="13" r="4"/></svg>WhatsApp mit Sepp öffnen</a>
+     <small>Foto in WhatsApp anhängen und dort senden.</small>
+    </div>
+    <img src="bilder/theke.jpg" alt="Käsetheke in Grub" width="1920" height="500" loading="lazy">
+   </div>
+   <form id="pc-form" autocomplete="off" novalidate>
+    <fieldset id="pc-fields">
+     <legend>Oder direkt eintragen</legend>
+     <p>Auch einzelne Sorten helfen. Bitte gebt den Verkaufspreis in CHF inkl. MWST an. Wählt bei jedem Preis, ob ihr abwägt oder zum Fixpreis verkauft.</p>
+     <div id="pc-rows"></div>
+     <div class="pc-details">
+      <label>Wer antwortet?<select id="pc-who"><option value="">Ohne Namen</option><option>Christian</option><option>Thomas</option><option>Christian und Thomas</option></select></label>
+      <label>Wie nutzt ihr TWINT?<select id="pc-twint"><option value="">Keine Angabe</option><option>Nur im Laden</option><option>Online-Zahlungslink vorhanden</option><option>Anderer Online-Anbieter</option><option>Noch kein TWINT</option><option>Noch offen</option></select></label>
+      <label>Weitere Angaben <span>(optional)</span><textarea rows="2" maxlength="400" id="pc-note" placeholder="Weitere Packungsgrössen, Spezialpreise oder Gültigkeit"></textarea></label>
+     </div>
+     <input type="text" name="_gotcha" tabindex="-1" hidden aria-hidden="true">
+     <p class="pc-info">Die Angaben gehen über Formspree an Sepp. Ihr ändert damit keine Shoppreise und löst keinen Auftrag aus.</p>
+     <button class="pc-action" type="submit">Angaben an Sepp senden</button>
+    </fieldset>
+    <p id="pc-state" tabindex="-1" role="status"></p>
+    <a class="under" id="pc-alt" target="_blank" rel="noopener noreferrer" hidden>In WhatsApp prüfen und senden</a>
+   </form>
+   <a class="under" href="#entwurf">Zum Shop-Entwurf</a>
+  </div>
  </section>
  <section id="kaeselexikon" data-raw hidden aria-labelledby="lex-title"><h1 id="lex-title">Käselexikon</h1><a href="#sortiment">Zum Sortiment der Käserei Graf</a></section>
  <section class="inner jump" id="kompass" aria-labelledby="finder-title" hidden></section>
