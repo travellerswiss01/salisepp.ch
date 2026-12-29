@@ -1,0 +1,10 @@
+.servicePanel .serviceIntro{font-size:.96rem;text-wrap:pretty;color:var(--soft)}
+.servicePanel #enquiryForm .tourTasting{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:44px;cursor:pointer}
+.servicePanel #enquiryForm .tourTasting input{width:21px;height:21px;min-height:0;margin:0;flex:none;accent-color:var(--graf)}
+.servicePanel .servicePreview{margin-top:16px;border-top:1px solid var(--stroke)}
+.servicePanel .servicePreview summary{font-size:.94rem;padding:13px 0;cursor:pointer;font-weight:700}
+.servicePanel .servicePreview p{font-size:.83rem;color:var(--soft);overflow-wrap:anywhere}
+.servicePanel .servicePreview .message{margin:10px 0 0;padding:14px}
+.servicePanel .servicePreview .under{min-height:44px}
+.servicePanel #email{cursor:pointer}
+@media(max-width:425px){.servicePanel .enquiryPair{grid-template-columns:1fr}}

@@ -1,0 +1,40 @@
+#panel.grafDrawer{--wine:#751e28;background:#fcfaf5;color:#28221c}
+.grafDrawer .top{padding:14px 20px;border:0}
+.grafDrawer .top img{display:block;width:78px}
+.grafDrawer .top .ico{color:var(--wine);border:1px solid #dfd6c9;border-radius:50%;width:44px;height:44px}
+.grafDrawer .scroll{padding:0 20px}
+.grafDrawer .grubNav a{padding:0;border:0}
+.grafDrawer svg{width:26px;height:26px;flex-shrink:0}
+.grafDrawer .grubNav .dinner{display:flex;position:relative;isolation:isolate;align-items:end;justify-content:space-between;padding:18px 16px;color:white;height:clamp(128px,23dvh,215px);margin-bottom:12px;font:400 clamp(24px,7vw,34px)/1.08 Cormorant,serif;letter-spacing:-.03em}
+.dinner img,.dinner:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;z-index:-2}
+.dinner:before{content:'';background:linear-gradient(transparent 15%,#1d0c03ce);z-index:-1}
+.dinner small,.byGraf{display:block;font:600 10px/1.3 sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.dinner small{margin-bottom:5px}
+.grubNav details{border-bottom:1px solid #ded6cb}
+.grubNav summary{display:flex;align-items:center;gap:12px;min-height:clamp(56px,8.6dvh,80px);cursor:pointer;font:400 clamp(20px,5.9vw,26px)/1.1 Cormorant,serif;letter-spacing:-.025em}
+.grubNav summary::-webkit-details-marker{display:none}
+.grubNav summary svg,.grubNav details[open] summary{color:var(--wine)}
+.grubNav summary:after{content:'';width:14px;height:14px;flex:none;margin:0 6px 0 auto;background:linear-gradient(var(--wine),var(--wine)) center/100% 1px no-repeat,linear-gradient(var(--wine),var(--wine)) center/1px 100% no-repeat;transition:transform .22s}
+.grubNav details[open] summary:after{transform:rotate(45deg)}
+.grafDrawer .grubNav details a{display:flex;align-items:center;min-height:44px;padding-left:38px;font-size:16px}
+.grubNav .aux{display:flex;justify-content:space-around;flex-wrap:wrap;padding:9px 0}
+.grafDrawer .grubNav .aux a{font-size:14px;padding:14px 4px}
+.grafDrawer .bottom{padding:12px 20px max(4px,env(safe-area-inset-bottom));background:inherit;border:0;box-shadow:none}
+.grafDrawer .discover{background:var(--wine);color:white;display:flex;align-items:center;justify-content:center;gap:18px;min-height:54px;font-weight:600;text-decoration:none}
+.grafDrawer .byGraf{text-align:center;color:var(--wine);padding:14px;text-decoration:none}
+@media(max-height:700px){.grafDrawer .top{padding-block:7px}.grafDrawer .bottom{padding-top:4px}.grafDrawer .grubNav .dinner{height:110px}.grubNav summary{min-height:49px}}
+.genusscredit,.photoNote,.school figure figcaption,.lesson+figure figcaption{display:none!important}
+#home .film-actions .explore,#home .hotOrder .btn{background:#751e28;color:white;border:0;border-radius:3px}
+#home .film-actions{justify-content:center;gap:12px}
+#home .filmline{display:none}
+@media(max-width:700px){
+ #home nav.quicknav,#home .premiere-copy>.eyebrow{display:none}
+ #home .premiere-copy{padding-block:26px}
+ #home .premiere-copy h1{margin:0 0 16px}
+ #home .film-actions .explore{min-width:60%;min-height:48px}
+}
+.grafDrawer .top .ico{border:0}
+.grafDrawer .top .ico:focus:not(:focus-visible){outline:none}
+.grafDrawer .scroll{scrollbar-width:none}
+#kaeseschule figure figcaption{display:none}
+.grafDrawer .top .ico:focus-visible{outline-color:var(--wine)}

@@ -1,0 +1,119 @@
+:root,body{--paper:#fcfaf5;--wine:#751e28;--ink:#28221c;--soft:#665d53;--stroke:#ded6cb;--graf:var(--wine);--swiss:var(--wine);--curve:2px;--serif:Cormorant,Georgia,serif;color:var(--ink);background:var(--paper)}
+:focus-visible{outline:2px solid #aa7348;outline-offset:3px}
+body .welcome{background:#42151c;min-height:38px}
+#panel,#panel .top,#panel .bottom{background:var(--paper);color:var(--ink);box-shadow:none}
+.head nav a[aria-current]{color:var(--wine)}
+.head nav a{font-weight:400}
+body :is(.btn,.choices button,.step,.actions .ico,input,textarea,.finder-links a){border-radius:3px}
+body :is(.btn.dark,.btn:not(.light):not(.outline),.choices button[aria-pressed=true],.quick:hover){color:white;background:var(--wine);border-color:var(--wine);box-shadow:none}
+body .btn{font-size:.95rem;letter-spacing:0;font-weight:600;min-height:48px}
+body :is(.btn,button,a){transition:background-color .2s,color .2s,opacity .2s,transform .2s}
+body :is(.btn,button):active{opacity:.76}
+body .btn:hover{filter:brightness(1.14)}
+main :is(h1,h2),#panel .top h2,#panel .scroll h3,footer h2{font-family:var(--serif);font-weight:400;letter-spacing:-.035em;line-height:1.04}
+main .eyebrow,#panel .eyebrow{font:600 .68rem/1.5 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--wine)}
+#home :is(.hotCopy,.invite,.rolling-feature .copy),#more .feature,.listing,.picks{color:var(--ink);background:var(--paper)}
+#home :is(.hotCopy,.invite,.rolling-feature .copy) p:not(.eyebrow){color:var(--soft)}
+#home :is(.hotCopy,.invite,.rolling-feature .copy) .under{color:var(--wine)}
+#home .hotCopy h2,#home .invite h2,#more .copy h2,.picks h2,#genusswelt h2{font:400 clamp(36px,4vw,70px)/1.04 var(--serif);letter-spacing:-.036em}
+#home .hotCopy .btn,#home .invite .btn{background:var(--wine);color:white}
+main :is(.under,.grubLinks a),#panel .under{color:var(--wine);font-weight:400;text-underline-offset:5px;text-decoration-thickness:1px}
+#catalog{padding-block:32px 60px}
+#catalog>.under{font-size:14px;text-decoration:none}
+#catalog>.under:before{content:'←';margin-right:8px}
+#catalog .sectionhead{margin:12px 0 16px;align-items:center;gap:12px}
+#catalogtitle,#rezepte h1,#kompass h1,#presse h1{font:400 clamp(39px,5vw,76px)/1.03 var(--serif);letter-spacing:-.04em}
+#catalog .sorting{color:var(--wine);font-size:14px;min-height:44px}
+#sort{font-size:14px;font-weight:400}
+#facets{border-block:1px solid var(--stroke);gap:0 24px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#facets button{border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);border-radius:0;font-size:15px;white-space:nowrap;min-height:48px;padding:2px 0 0;flex:none}
+#facets button[aria-pressed=true]{color:var(--wine);border-color:currentColor;font-weight:700}
+#catalog .catalog-notes{margin:16px 0 24px;gap:8px}
+#catalog .catalog-notes a{color:var(--wine);font-size:14px}
+#catalog .demo,.picks .demo{font-size:13px;color:var(--soft);margin:0}
+:is(#products,#featured) .card{background:none;box-shadow:none;border:0}
+:is(#products,#featured) .productname{font:400 clamp(21px,2vw,32px)/1.08 var(--serif);margin:14px 0 8px;letter-spacing:-.025em}
+:is(#products,#featured) .price{margin-top:auto;font-size:15px;font-weight:500;line-height:1.35;color:var(--wine)}
+.card .unit,.info .unit{color:var(--soft);font-weight:400}
+.card .like,.detail .full-photo>span:last-child{background:#fcfaf5ed;color:var(--wine);box-shadow:none;border:0;border-radius:50%}
+.card .quick{color:var(--wine);border-color:#cdbdb1}
+.card .quick:hover{color:white}
+#panel .top h2{font-size:clamp(28px,3vw,42px)}
+#panel .top .ico,.detail .actions .ico,.step button{color:var(--wine)}
+#panel.modal{border-radius:3px}
+#panel .detailHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#amount .price{font:400 27px/1.15 var(--serif);color:var(--wine)}
+#amount .unit{font:400 14px Inter,sans-serif}
+#panel .detail .info p{line-height:1.55;color:var(--soft)}
+#panel .detail .info .note{font-size:13px;margin:12px 0}
+#panel .item-links{gap:8px 18px;margin:0 0 16px}
+#panel .item-links .under{font-size:14px}
+#panel .choices button{flex:1;padding:10px 6px;min-height:44px}
+#panel .fieldname{font-size:15px;font-weight:500}
+#panel .detail .qty{justify-content:space-between;margin:14px 0 0}
+#panel .detail .actions{margin-top:16px}
+#panel .step button{min-width:42px}
+#panel .actions .btn{min-height:50px}
+#panel .scroll .row .meta>button{font:400 22px/1.12 var(--serif)}
+#kontakt .studioLink{border-radius:0}
+@media(max-width:850px){
+ #home :is(.hotCopy,.invite){padding:32px 22px 40px}
+ #catalog{padding-top:18px}
+ #catalog .sectionhead{display:flex;justify-content:space-between;flex-wrap:wrap;margin:8px 0 12px;gap:2px 8px}
+ #catalog .sectionhead h1{flex:0 1 auto;font-size:clamp(30px,8.5vw,42px)}
+ #catalog .sorting{gap:4px}
+ #catalog .sorting [data-icon]{display:none}
+ #facets{gap:18px}
+ #facets button{font-size:14px}
+ #catalog .catalog-notes{margin:14px 0 18px}
+ #catalog .catalog-notes .demo{font-size:12px}
+ #products,#featured{gap:30px 15px}
+ .card .photo{aspect-ratio:1}
+ .card .quick{height:38px;width:38px;bottom:0}
+ .card .like{width:36px;height:36px}
+ #panel.modal{height:100dvh;max-height:100dvh;inset:0;border-radius:0;width:100%}
+ #panel.modal .top{padding:12px 12px 12px 20px}
+ #panel.modal .detail{display:block;padding:0 20px 24px}
+ #panel .detail .full-photo{max-width:none;width:calc(100% + 40px);margin:0 -20px 20px}
+ #panel .detail .full-photo .photo{aspect-ratio:auto;width:100%;height:clamp(204px,32dvh,360px);border-radius:0}
+ #panel .detail .full-photo img{object-position:center}
+ #panel .detail .full-photo>span:last-child{right:16px;bottom:16px;width:40px;height:40px}
+ #panel .detail .info p{font-size:15px}
+}
+@media(max-width:360px){#catalog .sectionhead h1{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){body :is(.btn,button,a){transition:none}}
+#schmelz .orderHint,#schmelz .guestCount{color:var(--wine)}
+#schmelz .guestCount{border:1px solid var(--stroke);border-radius:3px}
+#schmelz .steam:after,#home .occasion:after{display:none}
+#schmelz .hotCopy{padding-top:36px}
+#home .occasion{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+#home .occasion>img{position:static;width:100%;height:auto;aspect-ratio:1.55;object-fit:cover;z-index:auto}
+#home .occasion .invite{width:100%;padding-top:26px}
+#home .invite h2{text-shadow:none}
+#home .invite .eyebrow{color:var(--wine)}
+#panel .detail .full-photo .photo{background:#f4efe6}
+#panel .detail .full-photo .photo:not(.full) img{mix-blend-mode:multiply}
+#panel .detail .full-photo .photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:850px){
+ #catalog .sorting{width:111px;justify-content:end}
+ #catalog .sorting select{width:100%;padding:8px 18px 8px 0;text-align:right;font-size:13px}
+ #catalog .sorting:after{content:"";position:absolute;right:3px;top:17px;width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0;pointer-events:none}
+ #catalog .sorting span{display:none}
+ #catalog .sectionhead h1{font-size:clamp(28px,8vw,40px)}
+ #facets{gap:0 14px;flex-wrap:wrap;justify-content:space-between}
+ #facets button{font-size:13px;min-height:44px}
+ #panel .detail .full-photo .photo{max-width:none}
+ #home .hotCopy,#home .occasion .invite{text-align:left}
+ #home .steam{aspect-ratio:1.55}
+}
+@media(max-width:410px){#facets{gap:0 8px}#facets button{font-size:12px}}
+@media(max-width:359px){#facets{justify-content:flex-start;column-gap:17px}}
+#panel .top .ico:focus-visible{outline-color:var(--wine);outline-width:1px}
+#panel .top .ico:focus:not(:focus-visible){outline:0}
+#home .rolling-feature,#besichtigung,#kaeserei,#kaeseschule,#handel,#kontakt{background:var(--paper);color:var(--ink)}
+#kontakt :is(.contact,.legal,.fine-links){color:var(--ink)}
+#kontakt h3,.finder-options legend,#rezepte .kochkarte h2,#presse h2{font:400 clamp(24px,2.4vw,36px)/1.12 var(--serif);letter-spacing:-.02em}
+#kontakt a:hover,#rezepte .recipe-count,.schoolButtons button[aria-pressed=true]{color:var(--wine)}
+#kompass button[aria-pressed=true],#rezepte button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:white}
+#panel .choices button[aria-pressed=true]{background:var(--wine);color:white}
+#panel .detail .full-photo .photo:not(.full) img{object-fit:cover}

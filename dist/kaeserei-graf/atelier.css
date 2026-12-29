@@ -1,0 +1,256 @@
+/* Gestaltung der persönlichen Vorführung */
+.welcome{background:#161310;color:#fff9ed;border:none;min-height:50px;justify-content:center}
+.welcome .flag{display:none}
+.welcome .locale select{color:#fff7e7;font-weight:700}
+.welcome .locale option{color:#161310;background:white}
+.seppTop,.studioSignature,.studioBy{display:flex;align-items:center}
+.seppTop{position:absolute;left:max(var(--gap),calc((100vw - 1456px)/2));gap:7px;min-height:44px}
+.seppTop strong,.studioSignature strong{font:700 clamp(1.48rem,1.9vw,2rem)/1 Inter,Arial,sans-serif;letter-spacing:-.068em}
+.seppTop strong span,.studioSignature strong span{color:#ffc474}
+.welcome .probeBack{font-size:.865rem;letter-spacing:-.012em;min-height:44px}
+.welcome .probeBack .namen{color:#f3e7d8}
+.welcome .probeBack span{color:#ffe0ac;text-decoration-thickness:1px;text-underline-offset:5px}
+.welcome .probeBack:hover span{color:white}
+.studio{position:relative;isolation:isolate;overflow:hidden;background:#171312;color:#fffaf0}
+.studio>img,.studio::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:-2}
+.studio::before{content:'';z-index:-1;background:linear-gradient(100deg,#181009cd,#130c05a0 60%,#170e035e),linear-gradient(0deg,#0b060341,transparent 65%)}
+.studioLink{display:block;padding-block:clamp(34px,5vw,97px)}
+.studioBy{font-size:clamp(.65rem,.92vw,1.1rem);color:#fff6e8;text-transform:uppercase;letter-spacing:.13em;font-weight:700;gap:18px}
+.studioBy i{background:#ffc474;width:56px;height:1px}
+.studioSignature{justify-content:center;margin-top:clamp(18px,2.4vw,36px)}
+.studioSignature strong{font-size:min(16.65vw,260px);line-height:1.04;letter-spacing:-.082em}
+@media(max-width:835px){
+ .welcome,.welcome.hasBack{padding-left:14%;justify-content:center}
+ .welcome .probeBack .namen{display:none}
+ .welcome .hello{display:none}
+ .welcome .hello-mobile{display:inline}
+}
+@media(max-width:700px){
+ .welcome,.welcome.hasBack{min-height:46px;justify-content:space-between;padding:0 12px 0 var(--gap);gap:8px}
+ .welcome .probeBack,.welcome.hasBack .probeBack{order:1;font-size:.76rem}
+ .seppTop{position:static;gap:4px}
+ .seppTop strong{font-size:clamp(1.23rem,5.75vw,1.58rem)}
+ .welcome .locale{position:relative;order:2;font-size:.765rem;inset:auto}
+ .welcome .locale select{padding-inline:6px 16px}
+ .welcome .hello-mobile{font-size:.76rem}
+ .studioBy{font-size:clamp(.59rem,2.55vw,.8rem);letter-spacing:.08em;gap:10px}
+ .studioBy i{width:6vw}
+}
+@media(max-width:360px){
+ .welcome,.welcome.hasBack{padding-left:12px;gap:5px}
+ .welcome .probeBack,.welcome.hasBack .probeBack,.welcome .hello-mobile{font-size:.70rem}
+ .studioBy{gap:7px;letter-spacing:.035em}
+}
+/* Menü und Film */
+.head .brand{display:grid;place-items:center}
+.head .brand img{width:90%}
+.head .brand{background:#be2716}
+#schmelz{border-top:2px solid #fff}
+@media(min-width:1081px) and (max-width:1230px){
+ nav.wide{gap:1.2vw;font-size:.82rem}.headrow{gap:1.8vw}
+}
+@media(min-width:1081px) and (max-width:1320px){
+ html:not([lang^=de]) nav.wide a[href="#genusswelt"]{display:none}
+}
+@media(max-width:1080px){
+ .quicknav a{font-size:.9rem;min-height:48px}
+ .quicknav a:nth-child(n+7){display:none}
+}
+@media(max-width:700px){
+ .quicknav{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:7px}
+ .quicknav a{font-size:.88rem;min-height:45px;padding:2px;text-align:center;letter-spacing:-.025em}
+ .quicknav a:nth-child(-n+2){font-weight:700;color:var(--graf)}
+ .quicknav a:nth-child(n+5){display:none}
+ .quicknav a:nth-child(-n+2){border-bottom:1px solid var(--stroke)}
+ .film-actions .explore{padding-inline:15px}
+}
+@media(max-width:415px){
+ .film-actions{gap:6px}
+ .film-actions .explore{padding-inline:12px;font-size:.88rem}
+}
+@media(max-width:385px){
+ .film-tools{gap:3px}
+ .film-tools .ico{width:36px;height:38px}
+ .film-actions .explore{font-size:.805rem;padding-inline:10px}
+}
+/* Geschenk und Käseplatte */
+.genussduo{background:#f9f6f0;gap:0;padding:clamp(38px,4.5vw,80px) max(var(--gap),calc((100vw - 1456px)/2))}
+.genussduo .occasion{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;color:#271a11;min-height:unset;padding:0 min(2.4vw,39px);text-align:center}
+.genussduo .occasion::after{display:none}
+.genussduo .occasion>img{display:block;position:static;width:100%;max-width:435px;height:auto;aspect-ratio:1.505;object-fit:cover;z-index:0}
+.genussduo #kaeseplatten{border-left:1px solid #67462633}
+.genussduo .occasion .invite{display:flex;flex-direction:column;align-items:center;flex:1;padding:clamp(22px,2.3vw,40px) 0 0}
+.genussduo .invite .eyebrow{color:#992619;line-height:1.5;letter-spacing:.1em}
+.genussduo .invite h2{text-shadow:none;font-size:clamp(2.17rem,3.54vw,4.3rem)}
+.genussduo .invite p:not(.eyebrow){text-wrap:balance;margin-bottom:20px;max-width:39ch;color:#493d31}
+.genussduo .invite .pair{margin-top:auto;justify-content:center;align-items:center;gap:8px 20px}
+.genussduo .invite .btn{color:#fffbf6;background:#221a12}
+.genussduo .invite .btn:hover{background:#9e291c}
+.genussduo .invite .under{display:inline-flex;min-height:44px;padding-inline:3px;font-size:.92rem}
+.genussduo #geschenke{padding-bottom:26px}
+@media(max-width:1100px){
+ .genussduo .invite .pair{flex-direction:column;gap:0}
+ .genussduo .invite .btn{width:100%;min-width:220px}
+}
+@media(max-width:830px){
+ .genussduo{grid-template-columns:minmax(0,1fr);padding-block:32px}
+ .genussduo .occasion{padding-inline:0}
+ .genussduo #kaeseplatten{border:0;border-top:1px solid #67462633;padding-top:30px}
+ .genussduo #geschenke{padding-bottom:22px}
+ .genussduo .invite .pair{flex-direction:row;gap:4px 20px}
+ .genussduo .invite .btn{width:auto;min-width:0}
+ .genussduo .invite h2{font-size:clamp(2.36rem,7.1vw,3rem);margin-block:9px 13px}
+ .genussduo .invite p:not(.eyebrow){margin-bottom:16px}
+ .genussduo .invite .under{font-size:.85rem}
+}
+@media(max-width:396px){
+ .genussduo .invite .pair{flex-direction:column;gap:1px;width:100%}
+ .genussduo .invite .btn{min-width:min(100%,276px)}
+}
+/* Rezeptübersicht */
+#rezepte .backHome{display:inline-flex;align-items:center;gap:8px;font-size:.86rem;color:#584838;min-height:40px}
+.backHome:hover{color:var(--graf)}
+#rezepte .recipe-header{margin-block:14px 28px}
+#rezepte .recipe-header .eyebrow{letter-spacing:.105em}
+#rezepte .recipe-choice select{background:#fffaf3;border-color:#cfc6ba}
+#rezepte .recipe-count{font-weight:400;color:#6c5a45}
+#rezepte .recipe-list .dazupasst{font-size:.925rem}
+#rezepte .rezLink{display:flex;gap:10px;align-items:center;min-height:44px}
+@media(max-width:800px){
+ #rezepte{padding-top:6px;position:relative}
+ #rezepte .recipe-header{gap:14px;margin:6px 0 18px}
+ #rezepte .recipe-header .eyebrow,#rezepte .recipe-header p{display:none}
+ #rezepte .recipe-header h1{margin:0;line-height:1.06;font-size:clamp(2.42rem,10vw,3.35rem)}
+ #rezepte .recipe-filter{display:flex;align-items:center;gap:14px;max-width:100%;width:100%;font-size:.84rem}
+ #rezepte .recipe-choice{flex:1;min-width:0;margin:0}
+ #rezepte .recipe-choice select{padding:10px 31px 10px 13px;font-size:.93rem;min-height:46px}
+ #rezepte .recipe-count{position:absolute;right:0;top:17px;border:none;padding:0;margin:0;font-size:.8rem}
+ #rezepte .kochkarte p{margin-block:10px}
+}
+
+/* Die ersten sechs Ziele bleiben direkt erreichbar. */
+@media(max-width:700px){
+ .quicknav a:nth-child(5),.quicknav a:nth-child(6){display:inline-flex}
+ .quicknav a:nth-child(3),.quicknav a:nth-child(4){border-bottom:1px solid var(--stroke)}
+}
+.scroll .grafmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.scroll .grafmenu a{display:flex;align-items:center;font-size:.95rem;line-height:1.28;min-height:53px;padding:12px 0;overflow-wrap:anywhere;hyphens:auto}
+.scroll .grafmenu a:first-child,.scroll .grafmenu a:nth-child(2){font-weight:700}
+.scroll .grafmenu a:nth-child(3),.scroll .grafmenu a:nth-child(4){color:var(--graf)}
+.scroll .grafmenu a:hover,.scroll .grafmenu a[aria-current]{color:var(--graf)}
+.scroll .grafmenu a:nth-child(n+9){font-size:.875rem;min-height:48px}
+.scroll .grafmenu a:last-child{grid-column:span 2}
+@media(max-width:410px){
+ .scroll .grafmenu a{font-size:.86rem}
+ .scroll .grafmenu a:nth-child(n+9){font-size:.82rem}
+ .scroll .grafmenu svg{width:16px;height:16px}
+}
+
+.studioLink{width:min(90vw,1420px)}
+.studioSignature{justify-content:flex-start}
+.studioBy{margin-left:.5vw}
+.studioLink:hover .studioSignature strong{color:#ffe7c0}
+.studioSignature strong{transition:color .25s ease}
+.seppTop:hover{color:#ffdcab}
+#rezepte .backHome{text-decoration:underline;text-underline-offset:4px}
+#geschenke,#kaeseplatten{scroll-margin-top:clamp(14px,2.4vw,36px)}
+.filmline{display:none}
+:is(#auftaktPause,#steamToggle,#rollPlay):not(:focus-visible){
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px;border:none;pointer-events:none
+}
+:is(#auftaktPause,#steamToggle,#rollPlay):focus-visible{outline:2px solid #ffc474}
+.opening .logoPanel>div,.wheel-tools{gap:0}
+.logoPanel .ico,.wheel-tools .ico{background:#1b10072e}
+.film-actions .explore{min-width:min(44vw,200px);font-weight:700}
+@media(max-width:700px){.film-actions .explore{font-size:.92rem}}
+@media(max-width:360px){.film-actions .explore{font-size:.83rem}}
+
+/* Übersicht */
+@media(min-width:1081px){
+ .headrow{gap:clamp(16px,1.7vw,32px)}
+ nav.wide{gap:clamp(16px,1.7vw,32px);margin-left:clamp(5px,1.4vw,36px)}
+ .moreMenu{display:flex;align-items:center;gap:4px;min-height:44px;font-size:.92rem}
+ .moreMenu svg{width:16px;height:16px}
+ .moreMenu:hover{color:var(--graf)}
+}
+@media(min-width:1081px) and (max-width:1220px){
+ .headrow,nav.wide{gap:1.28vw}
+ nav.wide{margin-left:0}
+ nav.wide,.moreMenu{font-size:.865rem}
+ html:not([lang^=de]) nav.wide a[href="#kaeseplatten"]{display:none}
+}
+@media(max-width:1080px){.moreMenu{display:none}}
+.quicknav a{font-weight:400}
+@media(max-width:700px){
+ .quicknav.inner{width:100%;margin:0;padding:12px var(--gap);row-gap:0;border-bottom:0}
+ .quicknav.inner a:nth-child(n){border:0;min-height:43px;letter-spacing:-.01em}
+ .quicknav.inner a:nth-child(odd){border-right:1px solid #ebe7e0}
+}
+#schmelz{border:0;gap:0}
+#schmelz .hot{border:none}
+#schmelz .orderHint output{font-size:clamp(.895rem,1.2vw,1.13rem);font-weight:400}
+.hotCopy h2{margin-top:-.23em}
+.bestellLink{gap:12px 26px}
+.hotCopy .bestellLink .under{text-decoration-color:#c49c64;text-underline-offset:6px}
+.bestellLink a{min-height:44px}
+.genussduo .invite h2{margin-top:0}
+@media(min-width:831px){.genussduo #geschenke{padding-bottom:0}}
+.genussduo .invite p:not(.eyebrow){max-width:37ch}
+#genusswelt .genussIntro h2{margin-bottom:13px}
+#genusswelt .genussIntro p:not(.eyebrow){max-width:none}
+.auswahlKueche article h3,#rezepte .kochkarte h2{margin-top:clamp(15px,1.5vw,25px)}
+#rezepte .kochkarte p{font-size:1rem}
+#rezepte .dazupasst .under{font-weight:400}
+#rezepte .rezLink{font-size:1rem;color:#972114}
+#rezepte .recipe-header h1{margin:0}
+#rezepte .recipe-header p{margin-top:12px}
+#rezepte .recipe-count{font-size:.875rem}
+.allDishes{text-align:center;margin-top:clamp(20px,2.2vw,34px)}
+.allDishes a{display:inline-flex;align-items:center;min-height:46px;color:#8f2014;font-weight:700;font-size:1rem;text-decoration-thickness:1px;text-underline-offset:6px}
+#catalog .grubLinks{margin-top:40px;padding-top:14px;border-top:1px solid var(--stroke)}
+#catalog .catalog-notes{margin:14px 0 22px}
+#catalog .grid{margin-top:0}
+#catalog .grubLinks a{color:#5d352d;font-weight:400}
+#featured .price,#products .price{margin-top:8px}
+#featured .productname{min-height:unset}
+#kontakt .contact{padding-block:46px 32px}
+#kontakt .fine-links{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:start;gap:26px;padding-block:25px;border-top:1px solid var(--stroke)}
+#kontakt .fine-links>div{display:flex;flex-direction:column;align-items:start}
+#kontakt .fine-links :is(button,a){font:400 .93rem/1.35 Inter,Arial,sans-serif;letter-spacing:-.012em;min-height:39px;display:inline-flex;align-items:center;margin:0;text-align:left;color:#514941}
+#kontakt .fine-links :is(button,a):first-child{color:#251e18;font-weight:700;margin-bottom:4px}
+#kontakt .fine-links :is(button,a):hover{color:var(--graf)}
+#kontakt .legal{padding-block:16px;min-height:60px;font-size:.86rem}
+#kontakt .legal button,#kontakt .legal a{min-height:36px;display:inline-flex;align-items:center}
+.recipeSources{border-block:1px solid var(--stroke);margin-block:15px}
+.recipeSources summary{font-weight:700;padding:14px 0}
+#panel .recipeSources a{display:block;min-height:42px;padding:8px 0;line-height:1.45}
+@media(max-width:700px){
+ #kontakt .contact{grid-template-columns:minmax(0,1fr);gap:20px;padding:30px 0}
+ #kontakt .contact p{margin:4px 0}
+ #kontakt .fine-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:18px 0}
+ #kontakt .fine-links .filmLinks{grid-column:span 2;display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:12px;border-top:1px solid var(--stroke);padding-top:12px}
+ #kontakt .fine-links :is(button,a){min-height:43px;font-size:.88rem;hyphens:auto}
+ #kontakt .fine-links .filmLinks :is(button,a){font-size:.84rem;margin:0}
+ #kontakt .fine-links .filmLinks a[href="#schriftzug"]{display:none}
+ #kontakt .legal{display:flex;justify-content:space-between;gap:0 12px;padding-block:12px;font-size:.82rem}
+ #kontakt .legal>span{display:none}
+ .genussduo .invite h2{font-size:2.55rem}
+ .bestellLink{margin-top:18px}
+}
+#schriftzug.logoPanel{display:grid;place-items:center;position:relative;overflow:hidden;background:#be2716;isolation:isolate}
+#schriftzug #signature{width:100%;height:auto;position:relative;inset:auto;display:block;aspect-ratio:5/4;overflow:visible}
+#signature path{shape-rendering:geometricPrecision}
+#signature mask path{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+#signature .inkShape{fill:#fff;fill-rule:evenodd}
+#signature .inkReady{fill:#fff;fill-rule:evenodd}
+#home .premiere-copy .film-actions{position:relative}
+#home .premiere-copy .film-tools{position:absolute;right:0}
+#home .premiere-copy .explore{min-width:0;padding-inline:clamp(24px,2.4vw,42px)}
+@media(max-width:700px){
+ .premiere-copy{padding-block:22px 26px}
+ #home .premiere-copy .explore{min-height:46px}
+ .premiere .eyebrow{font-size:.73rem}
+}
+#schriftzug.logoPanel:not(.inkBackup) #signature,
+#schriftzug.inkBackup #linienfilm{display:none}
+#schriftzug #linienfilm{width:100%;height:auto;aspect-ratio:5/4;object-fit:contain;pointer-events:none}

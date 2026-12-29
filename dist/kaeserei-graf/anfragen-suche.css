@@ -1,0 +1,28 @@
+#searchResults .shopResult {
+  display:flex;
+  align-items:center;
+  min-height:54px;
+  padding:12px 0;
+  color:#751e28;
+  font-size:1rem;
+  border-bottom:1px solid var(--stroke);
+  text-decoration-color:#751e2866;
+  text-underline-offset:5px;
+}
+#searchResults .shopResult:is(:hover,:focus-visible,:active) {
+  text-decoration-color:currentColor;
+  background:#fbf6ef;
+}
+#panel.hotReview .orderLine {gap:12px 16px}
+#panel.hotReview .guestCount {border-color:#d6c6b6}
+#panel.hotReview .guestCount button {
+  min-width:44px;
+  min-height:44px;
+  color:#751e28;
+  border-radius:50%;
+}
+#panel.hotReview .guestCount button:enabled:is(:active,:hover) {background:#f7ede8}
+#panel.hotReview .orderHint {color:#612024}
+#panel.hotReview .orderHint output {font-size:1rem;font-variant-numeric:tabular-nums}
+#panel.hotReview .under {min-height:44px}
+#panel.hotReview .bottom .under {margin-top:5px}

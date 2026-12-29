@@ -1,0 +1,65 @@
+.enquiryPanel .top h2{overflow-wrap:anywhere}
+.enquiryPanel .scroll{scroll-padding-block:20px}
+.enquiryIntro{display:flex;align-items:center;gap:16px;margin-bottom:21px}
+.enquiryIntro img{width:26%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:var(--curve);flex:none}
+.enquiryIntro p{font-size:.94rem;text-wrap:pretty}
+.enquiryPair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:14px}
+.enquiryWide{grid-column:1/-1}
+#enquiryForm label{min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+#enquiryForm>label:last-child{margin-bottom:0}
+#enquiryForm fieldset{border:0;min-width:0;padding:0}
+#enquiryForm small{font-weight:400;font-size:.81rem;color:var(--soft)}
+#enquiryForm .enquiryCustomer{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;margin-bottom:16px;border-radius:12px;background:#f1f1ed}
+#enquiryForm .enquiryCustomer label{position:relative;margin:0;cursor:pointer}
+#enquiryForm .enquiryCustomer span{min-height:42px;display:grid;place-items:center;border-radius:9px;font-weight:400;color:var(--soft)}
+#enquiryForm .enquiryCustomer input{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0;opacity:0;cursor:pointer}
+#enquiryForm .enquiryCustomer input:checked+span{color:var(--ink);font-weight:700;background:white;box-shadow:0 1px 5px #2427191c}
+#enquiryForm .enquiryCustomer input:focus-visible+span{outline:2px solid #19774f;outline-offset:1px}
+#enquiryCompany{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.enquiryTotal{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:.95rem;margin-bottom:6px}
+.enquiryTotal output{font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.enquiryTotal+.note{font-size:.82rem;margin-bottom:12px}
+#enquiryForm input,#enquiryForm select{min-width:0;max-width:100%}
+#enquiryForm input[type=date]{-webkit-appearance:none;text-align:left}
+#enquiryForm input[type=date]::-webkit-date-and-time-value{text-align:left}
+#enquiryForm textarea{margin-top:6px;min-height:76px;height:76px;font-weight:400;font-size:1rem}
+.enquiryMoney{position:relative;margin-top:6px}
+.enquiryMoney span{position:absolute;top:50%;left:14px;transform:translateY(-50%);pointer-events:none;color:var(--soft);font-size:.875rem;font-weight:400}
+#enquiryForm .enquiryMoney input{margin-top:0;padding-left:54px}
+.enquiryRecipient h3{margin-bottom:5px}
+.enquiryRecipient span{font-size:.875rem;color:var(--soft);overflow-wrap:anywhere}
+.enquiryPanel .message{margin-top:16px;line-height:1.55}
+.enquiryPanel .bottom .note{margin-top:0}
+.basketEnquiry .enquiryIntro{margin-bottom:16px}
+.basketEnquiry .enquiryIntro img{width:20%;max-width:76px}
+.basketEnquiry .basketBudgets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:-7px 0 16px}
+.basketBudgets button{min-height:44px;background:#faf9f5;border:1px solid #e3ded3;border-radius:10px;font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums}
+.basketBudgets button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+@media(hover:hover){.basketBudgets button:hover{border-color:var(--ink)}}
+.basketPersonal{border-top:1px solid var(--stroke)}
+.basketPersonal summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;padding:12px 0;min-height:50px;font-weight:700;font-size:.93rem}
+.basketPersonal summary::-webkit-details-marker{display:none}
+.basketPersonal summary:focus-visible{outline:2px solid #19774f;outline-offset:2px}
+.basketPersonal summary svg{width:18px;height:18px}
+.basketPersonal[open] summary svg{transform:rotate(180deg)}
+.basketPersonal label:last-child{margin-bottom:0}
+@media(max-width:355px){
+  .basketEnquiry .basketBudgets{gap:5px}
+  .basketBudgets button{font-size:.84rem}
+}
+@media(max-width:420px){
+  #enquiryCompany{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+  .enquiryIntro{gap:12px}
+  .enquiryIntro img{width:23%;aspect-ratio:1}
+  .enquiryPair{gap:0 10px}
+  .enquiryPair label:last-child{grid-column:1/-1}
+  .enquiryPair label:first-child:nth-last-child(2){grid-column:1/-1}
+}
+@media(max-height:500px){
+  dialog.enquiryPanel[open]{display:block;overflow-y:auto;overscroll-behavior:contain}
+  .enquiryPanel .scroll{overflow:visible}
+}
+
+@media (max-width:350px){.basketEnquiry .basketBudgets{grid-template-columns:repeat(2,minmax(0,1fr))}}
