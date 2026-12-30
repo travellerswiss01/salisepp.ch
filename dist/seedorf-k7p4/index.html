@@ -1,0 +1,41 @@
+<!doctype html><html lang="de-CH"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=robots content="noindex,nofollow,noarchive"><meta name=referrer content="no-referrer"><title>Deine Meinung zur Klosterwebsite</title>
+<style>
+body{background:#faf7ef;color:#352a25;font:18px/1.45 Georgia;margin:0}main{max-width:590px;margin:auto;padding:20px}h1,header,legend{color:#4b101b}header{letter-spacing:1px;border-bottom:1px solid #bc9d65;padding-bottom:12px}h1{font-size:30px;font-weight:400;margin:16px 0 6px}fieldset{border:0;padding:0;margin:20px 0}legend{padding:0 0 9px;font-size:20px}section{display:flex;flex-wrap:wrap;gap:6px}label,button,textarea,small{font:16px/1.4 Arial,sans-serif}section label{display:flex;align-items:center;background:white;border:1px solid #d5c8af;border-radius:6px;padding:10px;flex:1 1 36%;cursor:pointer}section label:has(:checked){background:#efe3d2;outline:2px solid #784252}input{flex-shrink:0;accent-color:#4b101b;vertical-align:middle;width:18px;height:18px;margin:0 6px 0 0}textarea,button{box-sizing:border-box;width:100%;padding:12px;border:1px solid #c5b9ab;border-radius:5px}button{background:#4b101b;color:white;cursor:pointer;margin:16px 0 8px}small{font-size:14px}#copy{margin-top:15px}
+</style><main><header>✝ &nbsp; KLOSTER Seedorf</header><h1>Wie geht’s dir mit der neuen Website?</h1>Liebe Schwester Imelda, auch wenn etwas mühsam ist, sag es mir bitte ganz offen. Das hilft mir sehr. Herzlich, Joseph
+<form method=post id=f><fieldset><legend>1. Wie zufrieden bist du insgesamt?</legend><section>
+<label><input required type=radio name=q value="Sehr zufrieden">Sehr zufrieden</label><label><input type=radio name=q value="Zufrieden">Zufrieden</label><label><input type=radio name=q value="Teils, teils">Teils, teils</label><label><input type=radio name=q value="Unzufrieden">Unzufrieden</label><label><input type=radio name=q value="Sehr unzufrieden">Sehr unzufrieden</label></section></fieldset>
+<fieldset><legend>2. Wie leicht fällt es dir, selbst Beiträge und Fotos zu veröffentlichen?</legend><section>
+<label><input required type=radio name=r value="Sehr leicht">Sehr leicht</label><label><input type=radio name=r value="Eher leicht">Eher leicht</label><label><input type=radio name=r value="Eher schwer">Eher schwer</label><label><input type=radio name=r value="Sehr schwer">Sehr schwer</label><label><input type=radio name=r value="Noch nicht ausprobiert">Noch nicht ausprobiert</label></section></fieldset>
+<fieldset><legend>3. Was klappt gut und wo kann ich es dir noch einfacher machen?</legend><textarea aria-label="Kommentar" name=c maxlength=450 rows=3 placeholder="Ein Beispiel genügt (freiwillig)."></textarea></fieldset>
+<label><input type=checkbox name=ok>Joseph darf meinen Kommentar aus Frage 3 mit «Äbtissin Imelda Zehnder, Kloster Seedorf» auf salisepp.ch und in Offerten zitieren. (Freiwillig)</label>
+<input hidden autocomplete=off name=website tabindex=-1>
+<p><small>Nur mit deinem Häkchen darf ich den Kommentar zitieren. Deine Bewertungen bleiben privat. Salisepp speichert deine Antwort intern und leitet sie über FormSubmit an mich weiter. Bitte keine vertraulichen Angaben eintragen. <a href="/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></small></p>
+<button type=submit disabled>Antwort abschicken</button>
+<noscript>Bitte aktiviere JavaScript zum Abschicken.</noscript>
+</form><p id=result role=status tabindex=-1></p>
+<style>button{margin:0 0 12px;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}a{color:#4b101b}section label:has(:focus-visible){outline:3px solid #774412}main{padding-bottom:32px}small{color:#584d44}fieldset{margin:22px 0}#result{color:#4b101b}textarea{resize:vertical}body{overflow-wrap:anywhere}</style>
+<script>
+const form=document.querySelector('form'),btn=form.querySelector('button'),statusLine=document.querySelector('#result');
+let last='',id='';
+btn.disabled=false;
+form.onsubmit=async event=>{
+ event.preventDefault();
+ if(btn.disabled)return;
+ const a=new FormData(form),c=a.get('c').trim();
+ const data={q:a.get('q'),r:a.get('r'),c,ok:!!c&&a.has('ok'),website:a.get('website')};
+ if(data.website)return;
+ const fingerprint=JSON.stringify(data);
+ if(last!==fingerprint){id=crypto.randomUUID();last=fingerprint}
+ for(const el of form.elements)el.disabled=true;
+ btn.textContent='Wird übermittelt …';statusLine.textContent='';
+ const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),18000);
+ try{
+ const res=await fetch('https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/seedorf',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id}),signal:ctl.signal});
+ if(!res.ok||(await res.json()).received!==true)throw Error();
+ form.reset();document.querySelector('main').innerHTML='<header>✝ &nbsp; KLOSTER Seedorf</header><h1 tabindex="-1">Vergelt’s Gott!</h1><p>Deine Rückmeldung ist angekommen. Du kannst diese Seite jetzt schliessen.</p><p>Herzliche Grüsse<br>Joseph</p>';document.querySelector('h1').focus();
+ }catch{
+ for(const el of form.elements)el.disabled=false;
+ btn.textContent='Erneut versuchen';statusLine.textContent='Der Eingang konnte nicht bestätigt werden. Deine Angaben sind noch da. Bitte prüfe die Internetverbindung und versuche es erneut.';statusLine.focus();
+ }finally{clearTimeout(timeout)}
+};
+</script></main></html>
