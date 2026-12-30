@@ -6,7 +6,7 @@
 <meta name="description" content="Propuesta de Salisepp para un catálogo y flujo de solicitudes de viaje de Almas Viajeras.">
 <title>Almas Viajeras | Propuesta de reservas</title>
 <link rel="stylesheet" href="./styles.css?v=9">
-<script type="module" src="./app.mjs?v=7"></script>
+<script type="module" src="./app.mjs?v=8"></script>
 </head>
 <body>
 <a class="skip" href="#catalog">Ir a los viajes</a>
@@ -91,7 +91,7 @@
 <form id="request-form"><div class="split"><div><label for="trip-date">Fecha deseada</label><input id="trip-date" type="date" required></div><div><label for="people">Personas</label><input id="people" type="number" min="1" max="30" value="2" required></div></div>
 <span id="availability" class="muted"></span>
 <div class="payment-mini" aria-label="Métodos de pago de muestra"><strong>Pago en MXN · solo demostración</strong><p>Tarjeta de crédito o débito · Transferencia SPEI · Efectivo en OXXO</p><p>Esta demo no cobra.</p></div>
-<div class="actions"><button class="primary" value="test" type="submit">Probar solicitud</button><button id="real" class="secondary" value="whatsapp" type="submit">Ver mensaje de WhatsApp</button></div>
+<div class="actions"><button class="primary" value="test" type="submit">Probar solicitud</button><button id="real" class="secondary" value="whatsapp" type="submit">Ver mensaje con forma de pago</button></div>
 <div id="message-preview" hidden><label for="sample-message">Mensaje de ejemplo</label><textarea id="sample-message" rows="4" readonly></textarea></div>
 <output id="request-feedback" class="feedback" role="status"></output>
 <p class="muted small">Aquí puedes ver cómo quedaría el mensaje de WhatsApp. La demo no envía mensajes ni confirma lugares.</p>
