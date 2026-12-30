@@ -29,11 +29,11 @@
   {
     "id": "wow",
     "discount": 10,
-    "checked": "2026-12-29"
+    "checked": "2026-12-30"
   },
   {
     "id": "zurichcard",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "places": [
       [
         "Bruno Weber Park – Fantasielandschaft mit Kunst zum Anfassen",
@@ -103,18 +103,11 @@
   },
   {
     "id": "flugtipps",
-    "checked": "2026-12-29",
+    "checked": "2026-12-30",
     "links": [
       {
         "url": "https://travelfree.info/flights-from-european-cities-to-new-york-usa/",
         "day": "2026-12-29",
-        "cities": [
-          "Zürich"
-        ]
-      },
-      {
-        "url": "https://travelfree.info/cheap-flights-from-european-cities-to-los-cabos-mexico/",
-        "day": "2026-12-26",
         "cities": [
           "Zürich"
         ]
