@@ -19,7 +19,7 @@ const find=s=>card.querySelector(s)
 function priceBox(name,host,save){
  const l=document.createElement('label');l.textContent=name;host.append(l)
  const row=document.createElement('div');row.className='row';host.append(row)
- const [val,unit]=prices.get(name)||['','€/mese']
+ const [val,unit]=prices.get(name)||['',['Booking.com','Hostelworld','Airbnb','Expedia'].includes(name)?'%':'€/mese']
  const input=document.createElement('input');input.placeholder='Importo';input.inputMode='decimal';input.maxLength=12;input.value=val;input.setAttribute('aria-label',name)
  const sel=document.createElement('select');sel.setAttribute('aria-label','Unità '+name)
  for(const u of ['€/mese','€/anno','%','€/prenot.','gratis','incluso','non so'])sel.add(new Option(u,u,false,u===unit))
@@ -42,7 +42,7 @@ function handover(){
  lines.push(tips[a[2]],'','Prima della consegna','□ Per ogni servizio, segna referente, rinnovo e modalità di subentro.','□ Verifica le prenotazioni future e gli acconti ancora aperti.','□ Predisponi accessi personali per chi subentra, senza condividere password.')
  if(a[3])lines.push('','Cambio di software: '+q[3][a[3]].split('|')[0])
  const main=document.querySelector('main');main.innerHTML='<b>GENOVA</b><h2>Grazie! Risposte ricevute.</h2><p>Ecco la tua lista. Copiala prima di chiudere.</p><button id="copy">Copia la lista</button><div id="list"></div>'
- const list=document.querySelector('#list'),copy=document.querySelector('#copy');list.textContent=lines.join('\\n')
+ const list=document.querySelector('#list'),copy=document.querySelector('#copy');list.textContent=lines.join('\n')
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(list.textContent);copy.textContent='Copiata ✓'}catch{const range=document.createRange();range.selectNodeContents(list);getSelection().removeAllRanges();getSelection().addRange(range);copy.textContent='Seleziona Copia'}}
  window.scrollTo(0,0)
 }
@@ -77,7 +77,7 @@ card.innerHTML='<h2>'+pair(r[0])+'</h2><p>Seleziona tutti quelli che usate. Alla
 if(n===1){
  card.innerHTML='<h2>Quanto spendete?<small>Wie viel bezahlt ihr?</small></h2><p>Puoi indicare solo il totale oppure i singoli costi. Anche una stima va bene. Per le commissioni scegli %.</p><div id="total"></div><div id="each"></div><label>Note facoltative<input id="comment" maxlength="140" placeholder="Es. IVA inclusa, costo per letto…"></label><p id="warn"></p><nav><button onclick="go(0)">←</button><button id="next">Avanti →</button></nav>'
  const c=find('#comment'),next=find('#next');c.value=comment
- function sync(){comment=c.value.trim();notes[1]=[...costLines(),comment].filter(Boolean).join('; ');next.disabled=notes[1].length>300;find('#warn').textContent=next.disabled?'Abbrevia le note o indica solo il totale.':'';next.textContent=notes[1]?'Avanti →':'Salta →'}
+ function sync(){comment=c.value.trim();notes[1]=[...costLines(),comment].filter(Boolean).join('; ');if(notes[1].length>300){notes[1]=items().map((name,i)=>{const [v,u]=prices.get(name)||['',''];return v||['gratis','incluso','non so'].includes(u)?(i+1)+') '+v+u:''}).concat(costLines().filter(x=>x.startsWith('Totale dichiarato')),comment).filter(Boolean).join('; ')}next.disabled=notes[1].length>300;find('#warn').textContent=next.disabled?'Abbrevia le note o indica solo il totale.':'';next.textContent=notes[1]?'Avanti →':'Salta →'}
  priceBox('Totale dichiarato',find('#total'),sync)
  for(const name of items())priceBox(name,find('#each'),sync)
  c.oninput=sync;next.onclick=()=>go(2);sync();return}
