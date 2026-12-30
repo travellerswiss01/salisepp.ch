@@ -34,6 +34,61 @@ function renderFilters(){ $('filters').replaceChildren(...categories.map(c=>butt
 $('more').addEventListener('click',()=>{limit+=9;render()});
 $('search').addEventListener('input',()=>{limit=9;render()});
 $('profile').href=operator.profile;
+
+// Public fixed-total deposit links only. Verify agency, MXN total, capacity,
+// provider expiry and terms before publishing. Never use demo inventory.
+// Fields: tour, date (YYYY-MM-DD), people, centavos, expires (ISO), url.
+// No private references, customer data or API keys. Reconcile at provider.
+const deposits=[];
+function approvedDeposit(entries,tour,date,people,now){
+  const matches=entries.filter(d=>d.tour===tour && d.date===date && d.people===people);
+  if(matches.length!==1 || !Number.isInteger(people) || people<1 || people>30)return null;
+  const d=matches[0];
+  if(!Number.isSafeInteger(d.centavos)||d.centavos<=0||!(Date.parse(d.expires)>now))return null;
+  try{
+    const url=new URL(d.url);
+    if(url.protocol!=='https:'||url.port||url.username||url.password||url.pathname==='/'||
+      !['mpago.la','link.mercadopago.com.mx','conekta.link'].includes(url.hostname))return null;
+    return {href:url.href,host:url.hostname,centavos:d.centavos};
+  }catch{return null}
+}
+const paymentBox=document.querySelector('#request-form .payment-mini');
+const method=create('select');
+method.id='deposit-method';
+for(const label of ['Tarjeta de crédito o débito','Transferencia SPEI','Efectivo en OXXO']){
+  method.append(new Option(label,label));
+}
+const methodLabel=create('label','','¿Cómo te gustaría pagar?');
+methodLabel.htmlFor=method.id;
+const instructions=create('p');
+instructions.setAttribute('aria-live','polite');
+const checkout=button('','primary',()=>{
+  const entry=currentDeposit();
+  if(!entry){renderPayment();return}
+  if(confirm('Verifica el cupo con la agencia antes de pagar. Revisa el beneficiario y el importe en '+entry.host+'. ¿Continuar por '+pesos(entry.centavos)+' MXN?'))location.assign(entry.href);
+});
+const pesos=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n/100);
+function currentDeposit(){
+  const date=$('trip-date').value;
+  return selected&&dateOK(date)&&date>=today()?approvedDeposit(deposits,selected.id,date,$('people').valueAsNumber,Date.now()):null;
+}
+function renderPayment(){
+  const entry=currentDeposit();
+  const guide=[
+    'Una vez confirmado el cupo, pagarías el anticipo en la página del proveedor. Nunca envíes los datos de tu tarjeta por WhatsApp.',
+    'La agencia te indicaría el importe y la referencia para tu transferencia.',
+    'Recibirías una referencia para pagar en efectivo en OXXO. La referencia por sí sola no confirma el pago.'
+  ];
+  instructions.textContent=entry?'Anticipo total para el grupo. Comprueba los métodos disponibles con el proveedor. La agencia confirma tu reserva al verificar el pago.':'Demo sin cobro. '+guide[method.selectedIndex];
+  checkout.hidden=!entry;
+  checkout.style.display=entry?'':'none';
+  checkout.textContent=entry?'Pagar anticipo · '+pesos(entry.centavos)+' MXN':'';
+  $('message-preview').hidden=true;
+}
+paymentBox.setAttribute('aria-label','Preferencia de pago en MXN');
+paymentBox.replaceChildren(methodLabel,method,instructions,checkout);
+for(const field of [method,$('trip-date'),$('people')])field.addEventListener('input',renderPayment);
+
 function open(t){
   if(!ready.has(t.id))return;
   selected=t;
@@ -50,7 +105,7 @@ function open(t){
   $('detail-date').textContent=t.referenceDate||'La publicación no indica fecha.';
   $('detail-source').href=t.source;
   $('trip-date').min=today();$('trip-date').value='';$('people').value='2';
-  feedback('request-feedback','');$('message-preview').hidden=true;showAvailability();$('detail').showModal();
+  feedback('request-feedback','');$('message-preview').hidden=true;showAvailability();method.selectedIndex=0;renderPayment();$('detail').showModal();
 }
 $('close').addEventListener('click',()=>$('detail').close());
 function showAvailability(){
@@ -65,7 +120,7 @@ $('request-form').addEventListener('submit',e=>{
   try{
     if(!dateOK(date)||!Number.isInteger(people)||people<1||people>30)throw Error('Elige una fecha válida y de 1 a 30 personas.');
     if(e.submitter?.value==='whatsapp'){
-      $('sample-message').value=waMessage(selected,date,people);
+      $('sample-message').value=waMessage(selected,date,people)+'\nMe gustaría pagar con '+method.value+'. ¿Me confirman el cupo, el anticipo en MXN y cómo pagarlo?';
       $('message-preview').hidden=false;
       feedback('request-feedback','Mensaje de ejemplo. No se envió.');
       $('sample-message').focus();return;
