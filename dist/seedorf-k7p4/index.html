@@ -30,8 +30,13 @@ form.onsubmit=async event=>{
  btn.textContent='Wird übermittelt …';statusLine.textContent='';
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),18000);
  try{
- const res=await fetch('https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/seedorf',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id}),signal:ctl.signal});
- if(!res.ok||(await res.json()).received!==true)throw Error();
+ const res=await fetch('https://salisepp-projektanfrage.biottoslaedeli.chatgpt.site/api/seedorf',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id,delivery:"browser"}),signal:ctl.signal});
+ const receipt=await res.json();
+ if(!res.ok||receipt.received!==true)throw Error();
+ if(receipt.notify){
+ const message=['Zufriedenheit: '+data.q,'Beiträge und Fotos: '+data.r,'Kommentar: '+(data.c||'–'),'Zitat: '+(data.ok?'Kommentar unter Äbtissin Imelda Zehnder, Kloster Seedorf für salisepp.ch und Offerten erlaubt. Identität ungeprüft.':'Nein, privat.')].join('\n');
+ try{await fetch('https://formspree.io/f/meaobywo',{method:'POST',credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({subject:'Salisepp – Kloster Seedorf '+id.slice(0,8),message}),signal:ctl.signal,keepalive:true})}catch{}
+ }
  form.reset();document.querySelector('main').innerHTML='<header>✝ &nbsp; KLOSTER Seedorf</header><h1 tabindex="-1">Vergelt’s Gott!</h1><p>Deine Rückmeldung ist angekommen. Du kannst diese Seite jetzt schliessen.</p><p>Herzliche Grüsse<br>Joseph</p>';document.querySelector('h1').focus();
  }catch{
  for(const el of form.elements)el.disabled=false;
