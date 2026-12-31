@@ -17,24 +17,31 @@ label,legend{display:block;font-size:13px;font-weight:bold;margin:13px 0 5px}inp
 [hidden]{display:none!important}
 
 body{background:var(--ivory);color:#392417;padding:0 4vw 28px;max-width:1640px;margin:auto}
-header,nav,.credit,.ad,footer{display:flex;align-items:center;justify-content:space-between}
+header,nav,.credit,footer{display:flex;align-items:center;justify-content:space-between}
 header{gap:16px;padding:20px 0}header img{width:85px}h1{margin-right:auto}.kicker,a{color:var(--wine)}header .kicker{display:block;margin-bottom:5px}
 nav{padding:4px;border:1px solid #d5c6b3;border-radius:30px}nav button{padding:12px 23px;border-radius:30px;font-weight:bold}button[aria-pressed=true]{background:var(--wine);color:white}
 main{display:grid;grid-template-columns:2.2fr 1fr;gap:22px}
 iframe{width:100%;height:clamp(546px,72svh,900px);border:0;display:block;background:#efe7d9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40'%3E%3Ctext x='120' y='24' text-anchor='middle' font-family='Arial' fill='%23791e28'%3EPanorama wird geladen …%3C/text%3E%3C/svg%3E") center no-repeat}
 .credit,footer{font-size:13px;color:#705b48;min-height:44px}
-aside{display:grid;grid-template-rows:repeat(3,1fr);gap:14px;padding-bottom:44px}
-.ad{position:relative;text-align:left;overflow:hidden;background:#28180e;color:white;align-items:end;padding:22px;isolation:isolate}
-.ad img,.ad:before{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;z-index:-2}
-.ad:before{content:'';background:linear-gradient(20deg,#150a04ed,transparent 90%);z-index:-1}
-.ad .name{display:block;font-size:clamp(30px,3vw,49px);margin-bottom:8px}.ad b{font-size:14px}.arrow{background:var(--ivory);color:var(--wine);border-radius:50%;width:40px;height:40px;text-align:center;font:23px/40px Arial}
+
+main{display:block}#stage{position:relative;container-type:size;height:clamp(470px,calc(100svh - 188px),1000px)}
+iframe,#tour{height:100%}#cards{position:absolute;inset:0;pointer-events:none;--w:min(31cqw,34cqh,245px)}
+.ad{display:block;position:absolute;pointer-events:auto;background:#fff9e9;box-shadow:0 6px 12px #160b04aa,0 1px 0 2px #704528;padding:4px;width:var(--w);color:#361d12;transform:perspective(620px) rotateY(22deg);left:4%;top:24%;transition:scale .18s}
+.ad:nth-child(2){left:auto;right:max(12%,56px);transform:perspective(620px) rotateY(-22deg)}
+.ad:nth-child(3){top:57%}
+.ad:hover,.ad:focus-visible{scale:1.04}
+.ad img{display:block;width:100%;height:min(21cqw,13cqh);object-fit:cover}
+.ad .name{display:block;font-size:clamp(17px,min(5.8cqw,4cqh),39px);line-height:1.16;margin:3px 0}
+.ad b{display:block;background:var(--wine);color:#fff;font-size:clamp(10px,min(3.2cqw,2.2cqh),17px);padding:6px 0}
+#toggle{font-weight:bold;padding:11px 16px;border:1px solid var(--wine);color:var(--wine);border-radius:24px}
+#toggle[aria-pressed=true]{color:white}
+@media(min-aspect-ratio:6/5) and (min-width:800px){.ad,.ad:nth-child(3){left:10%}.ad:nth-child(2){left:auto;right:13%;top:35%}}
 footer{border-top:1px solid #d5c6b3}#help{color:var(--wine);text-decoration:underline;min-height:44px}
-@media(max-width:900px){main{display:block}header{flex-wrap:wrap;gap:10px;padding:12px 0}header img{width:64px}h1{font-size:29px}nav{width:100%}nav button{width:50%;padding:10px 0}iframe{height:clamp(280px,44svh,510px)}aside{gap:10px;padding-bottom:18px}.ad{height:clamp(126px,18svh,190px);padding:17px}.ad .name{font-size:35px}.credit,footer{font-size:12px}.body{padding:16px}.row{grid-template-columns:1fr 1.2fr}}
+@media(max-width:900px){main{display:block}header{flex-wrap:wrap;gap:10px;padding:12px 0}header img{width:64px}h1{font-size:29px}nav{width:100%}#toggle{font-size:13px;width:100%;padding:10px}#stage{height:clamp(505px,calc(100svh - 235px),870px)}nav button{width:50%;padding:10px 0}.credit,footer{font-size:12px}.body{padding:16px}.row{grid-template-columns:1fr 1.2fr}}
 </style></head><body>
 <header><img src="graf.png" alt="Käserei Graf AG"><h1><span class="kicker">Käserei Graf · Grub AR</span>360°-Rundgang</h1>
-<nav aria-label="Standort"><button id="cellar">Käsekeller</button><button id="store">Lädeli</button></nav></header>
-<main><div><div id="tour"></div><div class="credit"><span>3D Swiss Media · Dez. 2021</span><a id="maps" target="_blank" rel="noopener">In Google Maps öffnen ↗︎</a></div></div>
-<aside aria-label="Zur Abholung vorbestellen" id="cards"></aside></main>
+<nav aria-label="Standort"><button id="cellar">Käsekeller</button><button id="store">Lädeli</button></nav><button id="toggle" aria-controls="cards">Frei umsehen</button></header>
+<main><div><div id="stage"><div id="tour"></div><aside aria-label="Zur Abholung vorbestellen" id="cards"></aside></div><div class="credit"><span>3D Swiss Media · Dez. 2021</span><a id="maps" target="_blank" rel="noopener">In Google Maps öffnen ↗︎</a></div></div></main>
 <footer><button id="help">So funktioniert’s</button><a href="modell.html">3D-Modell mit Plakaten →</a></footer>
 <dialog id="sheet" aria-label="Vorbestellung">
 <img id="food" class="hero" alt=""><button class="close" aria-label="Schliessen" id="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
@@ -51,7 +58,7 @@ footer{border-top:1px solid #d5c6b3}#help{color:var(--wine);text-decoration:unde
 <p>Die Anfrage geht an die Käserei Graf in Grub AR. Erst mit «Senden» in deiner E-Mail-App wird sie verschickt.</p>
 <a class="primary" id="mail">E-Mail öffnen →</a><button class="minor" id="copy">Anfrage kopieren</button><button class="minor" id="edit">Angaben ändern</button>
 <p class="fine">Keine E-Mail-App? <a href="tel:+41718771185">071 877 11 85</a> · bestellung@kaeserei-grub.ch</p></section>
-<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Rundgang &amp; Abholung</h2><p>Wische im Bild, um dich umzusehen. Oben wechselst du zwischen Käsekeller und Lädeli. Falls das Bild leer bleibt, öffne Google Maps über den Link darunter.</p><p>Tippe auf ein Produkt und wähle Personenzahl und Abholdatum. Schicke die Anfrage über deine E-Mail-App ab. Die Käserei bestätigt Preis und Abholung.</p><p class="fine">Panoramen via Google Maps. Produktbilder zeigen Serviervorschläge.</p><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
+<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Rundgang &amp; Abholung</h2><p>Die Plakate erscheinen in der Startansicht des Käsekellers. Mit «Frei umsehen» blendest du sie aus. «Zurück zu den Plakaten» öffnet die Startansicht erneut. Oben wechselst du zwischen Käsekeller und Lädeli. Falls das Bild leer bleibt, öffne Google Maps über den Link darunter.</p><p>Tippe auf ein Produkt und wähle Personenzahl und Abholdatum. Schicke die Anfrage über deine E-Mail-App ab. Die Käserei bestätigt Preis und Abholung.</p><p class="fine">Panoramen via Google Maps. Produktbilder zeigen Serviervorschläge.</p><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),sheet=$('sheet');let product=0;
@@ -63,14 +70,24 @@ const items=[
 const views=[
 ['Käsekeller','CIHM0ogKEICAgIDG48f0cw',140,'https://www.google.com/maps/embed?pb=!4v1798703348108!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJREc0OGYwY3c.!2m2!1d47.43999048990751!2d9.487509645282168!3f140!4f0!5f0.7820865974627469'],
 ['Lädeli','CIHM0ogKEICAgIDG48fEGA',240,'https://www.google.com/maps/embed?pb=!4v1798703422954!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJREc0OGZFR0E.!2m2!1d47.43994657416955!2d9.487350172076408!3f240!4f0!5f0.7820865974627469']];
+function posters(on){
+ $('cards').hidden=!on;$('toggle').setAttribute('aria-pressed',on);
+ $('toggle').textContent=on?'Frei umsehen':'Zurück zu den Plakaten';
+}
+$('toggle').onclick=()=>{
+ if(!$('cards').hidden) posters(false);
+ else if(location.hash==='#laedeli')location.hash='kaesekeller';
+ else show()
+};
+window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===$('tour').firstChild)posters(false)},0));
 function show(){
  const shop=location.hash==='#laedeli',[name,id,heading,url]=views[+shop];
  $('cellar').setAttribute('aria-pressed',!shop);$('store').setAttribute('aria-pressed',shop);
  $('maps').href='https://www.google.com/maps/@?api=1&map_action=pano&pano='+id+'&heading='+heading+'&pitch=0&fov=75';
- const frame=document.createElement('iframe');frame.title=name+' – Google Street View';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=url;$('tour').replaceChildren(frame)
+ const frame=document.createElement('iframe');frame.title=name+' – Google Street View';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';posters(!shop);frame.onfocus=()=>posters(false);frame.src=url;$('tour').replaceChildren(frame)
 }
 $('cellar').onclick=()=>location.hash='kaesekeller';$('store').onclick=()=>location.hash='laedeli';onhashchange=show;show();
-items.forEach(([name,img],i)=>{const a=document.createElement('button');a.className='ad';a.innerHTML='<img alt="" src="'+img+'.webp"><span><span class="name">'+name+'</span><b>Vorbestellen</b></span><span class="arrow" aria-hidden="true">→</span>';a.onclick=()=>order(i);$('cards').append(a)});
+items.forEach(([name,img],i)=>{const a=document.createElement('button');a.className='ad';a.innerHTML='<img alt="" src="'+img+'.webp"><span><span class="name">'+name+'</span><b>Vorbestellen ›</b></span>';a.onclick=()=>order(i);$('cards').append(a)});
 function panel(id){
  ['about','review','order'].forEach(x=>$(x).hidden=x!==id);$('food').hidden=id!=='order';
  sheet.setAttribute('aria-label',id==='about'?'Informationen':'Vorbestellung');
