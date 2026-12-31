@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fffaf0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9HPSnj4l4E806arYHv8k2ueXiBmOjXYwaW39P0OkpCM='; connect-src 'none'; frame-src https://www.google.com/maps/embed; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+sBLtPkqohmXwa2WENusJBP0dU9jmMYVmFWYsVleyQk='; connect-src 'none'; frame-src https://www.google.com/maps/embed; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <title>Shop-Vorschau · Käserei Graf AG</title>
 <link rel="icon" href="graf.png">
 <style>
@@ -29,12 +29,13 @@ header,footer,.credit,nav{display:flex;justify-content:space-between;align-items
 .credit{color:#fff;font-size:12px;background:#21190f;padding-block:8px}.credit span{font-size:11px}footer{min-height:56px;font-size:14px}footer button{min-height:40px;text-decoration:underline}footer a{color:var(--wine);font-weight:bold}#cart article{padding:12px 0;border-bottom:1px solid #cbb;overflow-wrap:anywhere}#cart button{color:var(--wine);text-decoration:underline;padding:10px 0}.minor{text-align:center}.hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#221a12dd;color:white;border-radius:28px;padding:9px 16px;font-size:13px}
 @media(max-width:540px){header img{width:54px}.body{padding:14px}.row{grid-template-columns:1fr 1.15fr;gap:6px}header button{font-size:13px}nav button{padding:6px 10px;font-size:14px}.credit{gap:4px}footer{padding-block:3px}input{max-width:100%}}
 @media(max-height:520px){header,footer{padding-block:3px}header img{width:46px}nav{position:absolute;right:4px;top:56px;z-index:2;background:transparent;gap:5px}nav button{background:#28190dec;font-size:12px;min-height:36px}#window{min-height:240px}footer{min-height:35px}.hint{display:none}}
-body{margin:auto;max-width:1480px;height:100dvh}#window{overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;max-height:512px;min-height:240px;flex:1 0 240px;direction:ltr}#window::-webkit-scrollbar{display:none}#world{will-change:auto;position:relative}#world .pin{touch-action:pan-x pan-y}.hint{position:static;background:#30251d;color:#fff;transform:none;text-align:center;padding:8px 0;border-radius:0}.credit a{padding:9px 0}.credit{gap:14px}.pin img{pointer-events:none}footer{min-height:48px}#basket{white-space:nowrap}header h1{font-size:clamp(19px,4vw,36px)}@media(max-height:520px){#window{min-height:230px}.credit{padding:0 12px}} </style></head><body>
+body{margin:auto;max-width:1480px;height:100dvh}#window{overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;max-height:512px;min-height:240px;flex:1 0 240px;direction:ltr}#window::-webkit-scrollbar{display:none}#world{will-change:auto;position:relative}#world .pin{touch-action:pan-x pan-y}.hint{position:static;background:#30251d;color:#fff;transform:none;text-align:center;padding:8px 0;border-radius:0}.credit a{padding:9px 0}.credit{gap:14px}.pin img{pointer-events:none}footer{min-height:48px}#basket{white-space:nowrap}header h1{font-size:clamp(19px,4vw,36px)}@media(max-height:520px){#window{min-height:230px}.credit{padding:0 12px}} #review h2,#done h2{padding-right:36px}fieldset{padding:0;border:none;margin:15px 0;min-width:0}legend{font-size:16px}label.pay{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #bba993;border-radius:10px;background:#fff;margin:3px 0;cursor:pointer;font-size:16px}label.pay:has(:checked){border-color:var(--wine);box-shadow:0 0 0 1px var(--wine);background:#fff5ee}.pay input{width:21px;height:21px;min-height:0;flex:none;margin:0;accent-color:var(--wine)}.pay small{display:block;font-weight:400;margin-top:4px;line-height:1.35}.body .minor{text-align:center}.body .kicker{padding-right:38px}#done .kicker{color:#346340}#done .message{margin:16px 0}#checkout button{padding:12px}#checkout button:disabled{background:#70675d;cursor:default}#cart button{min-height:40px}#cart article{line-height:1.45}#receipt{overflow-wrap:anywhere}.body .fine{font-size:13px}@media(max-width:355px){.row{grid-template-columns:1fr}.body h2{font-size:28px}}
+</style></head><body>
 <header><img src="graf.png" alt="Käserei Graf AG"><h1>Käsekeller</h1><button id="basket">Warenkorb (0)</button></header>
 <nav aria-label="Zum Regal"></nav>
 <div id="window" tabindex="0" role="region" aria-label="Käsekeller. Mit Pfeiltasten oder durch Wischen das Regal wählen."><div id="world"></div></div><div class="hint">Zum Käse wischen und ein Plakat auswählen</div>
-<div class="credit"><span>Google Street View · © 3D Swiss Media</span><a href="./#frei">360° ohne Plakate ↗</a></div>
-<footer><button id="help">Hilfe</button><span>Demo ohne Kauf</span><a href="../offerte/#keller">Zur Offerte</a></footer>
+<div class="credit"><span>Google Street View · © 3D Swiss Media</span><a target="_top" href="./#frei">360° ohne Plakate ↗</a></div>
+<footer><button id="help">Hilfe</button><span>Demo ohne Kauf</span><a target="_top" href="../offerte/#keller">Zur Offerte</a></footer>
 <dialog id="sheet" aria-label="Vorbestellung">
 <img id="food" class="hero" alt=""><button class="close" aria-label="Schliessen" id="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
 <div class="body">
@@ -46,8 +47,17 @@ body{margin:auto;max-width:1480px;height:100dvh}#window{overflow:auto;touch-acti
 <button class="primary">In den Demo-Warenkorb <span>→</span></button>
 <p class="fine">Beispiel ohne Kauf oder Zahlung. Datum frei wählbar, keine Prüfung der Öffnungszeiten.</p>
 </form>
-<section id="review" hidden><div class="kicker">Shop-Vorschau · keine Bestellung</div><h2>Euer Warenkorb</h2><div id="cart"></div><p>Im eingerichteten Shop folgt hier die Kasse. In dieser Vorschau gibt es keine Zahlung oder Reservierung.</p><button class="primary" id="moreItems">Weitere Produkte ansehen</button><a class="minor" href="../offerte/#shop">Zur Offerte</a></section>
-<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Vom Regal in den Warenkorb</h2><p>Wische durch den aufgenommenen Ausschnitt oder wähle oben den Käse. Tippe auf das Plus beim Käse. Du kannst die Produkte in einen Demo-Warenkorb legen. Der Link «360° ohne Plakate» öffnet die vollständige Aufnahme.</p><a class="minor" href="../offerte/#shop">Zur Offerte</a><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
+<section id="review" hidden><div class="kicker">Shop-Vorschau · keine Bestellung</div><h2>Euer Warenkorb</h2><div id="cart"></div><form id="checkout">
+<fieldset><legend>Wie möchtest du bezahlen?</legend>
+<label class="pay"><input type="radio" name="payment" id="cash" required value="cash"><span>Vor Ort bezahlen<small>Bar bei der Abholung in der Käserei Graf in Grub AR</small></span></label></fieldset>
+<p class="fine">Nur zum Ausprobieren. Es wird nichts reserviert, verschickt oder belastet.</p>
+<button class="primary" id="finish" disabled>Demo-Bestellung abschliessen →</button></form>
+<button class="minor" id="moreItems">Weitere Produkte ansehen</button></section>
+<section id="done" hidden><div class="kicker">✓ Demo abgeschlossen</div><h2>So sieht deine Bestellung aus</h2>
+<div id="receipt" class="message"></div><p><strong>Vor Ort bezahlen</strong><br>Du bezahlst bar, wenn du deine Bestellung in Grub AR abholst.</p>
+<p>Das war ein Test. Bei der Käserei ist keine Bestellung eingegangen. Es ist nichts zu bezahlen.</p>
+<button class="primary" id="again">Nochmals ausprobieren</button><a class="minor" target="_top" href="../offerte/#barzahlung">Zurück zur Offerte</a></section>
+<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Vom Regal in den Warenkorb</h2><p>Wische durch den aufgenommenen Ausschnitt oder wähle oben den Käse. Tippe auf das Plus beim Käse. Lege ein Produkt in den Warenkorb und wähle «Vor Ort bezahlen». Die Bestellung bleibt ein Test. Der Link «360° ohne Plakate» öffnet die vollständige Aufnahme.</p><a class="minor" href="../offerte/#shop">Zur Offerte</a><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),sheet=$('sheet');let product=0;
@@ -81,8 +91,8 @@ area.onpointermove=e=>{if(!drag||!e.buttons)return;const dx=e.clientX-drag[0],dy
 addEventListener('pointerup',()=>drag=null);area.onpointercancel=()=>drag=null;
 new ResizeObserver(()=>focusPin(current,true)).observe(area);
 function panel(id){
- ['about','review','order'].forEach(x=>$(x).hidden=x!==id);$('food').hidden=id!=='order';
- sheet.setAttribute('aria-label',id==='about'?'Informationen':id==='review'?'Demo-Warenkorb':'Produktvorschau');
+ ['about','review','order','done'].forEach(x=>$(x).hidden=x!==id);$('food').hidden=id!=='order';
+ sheet.setAttribute('aria-label',id==='done'?'Demo abgeschlossen':id==='about'?'Informationen':id==='review'?'Demo-Warenkorb':'Produktvorschau');
  if(!sheet.open)sheet.showModal();sheet.scrollTop=0
 }
 $('close').onclick=$('back').onclick=()=>sheet.close();$('help').onclick=()=>panel('about');
@@ -98,6 +108,8 @@ $('less').onclick=()=>$('count').stepDown();$('more').onclick=()=>$('count').ste
 const cart=[];
 function renderCart(){
  $('basket').textContent='Warenkorb ('+cart.length+')';
+ $('checkout').hidden=!cart.length;
+ $('checkout').reset();$('finish').disabled=true;
  $('cart').replaceChildren();
  if(!cart.length)$('cart').textContent='Noch keine Produkte ausgewählt.';
  cart.forEach((v,i)=>{
@@ -112,5 +124,15 @@ function renderCart(){
 $('order').onsubmit=e=>{e.preventDefault();$('date').min=today();if(!e.target.reportValidity())return;
  cart.push({name:items[product][0],count:$('count').valueAsNumber,style:$('style').value,date:$('date').value.split('-').reverse().join('.'),note:$('note').value.trim()});renderCart()};
 $('basket').onclick=renderCart;$('moreItems').onclick=()=>sheet.close();
+$('cash').onchange=()=>{$('finish').disabled=!$('cash').checked};
+$('checkout').onsubmit=e=>{
+ e.preventDefault();
+ if(!cart.length||!$('cash').checked)return;
+ $('receipt').textContent=cart.map(v=>v.name+' für '+v.count+(v.count===1?' Person':' Personen')+' · '+v.style+'\nAbholung am '+v.date+(v.note?'\n'+v.note:'')).join('\n\n');
+ cart.length=0;$('basket').textContent='Warenkorb (0)';
+ $('order').reset();$('checkout').reset();$('finish').disabled=true;
+ panel('done');$('again').focus({preventScroll:true})
+};
+$('again').onclick=()=>order(product);
 const initial=keys.indexOf(location.hash.slice(1));focusPin(initial<0?2:initial,true);if(initial>=0)order(initial);
 </script></body></html>
