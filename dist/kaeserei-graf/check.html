@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><style>body{display:flex;margin:0}iframe{border:0}</style><script type=module>
+for(let [width,height,file] of [[360,800,'kaesekeller/shop'],[390,844,'offerte/'],[320,660,'kaesekeller/shop']]){
+let f=document.createElement('iframe');f.width=width;f.height=height;f.src=file;document.body.append(f);f.onload=()=>{let d=f.contentDocument,w=f.contentWindow;f.title='width-'+width;let s=d.querySelector('#window');if(!s){f.dataset.test=d.body.scrollWidth;return}requestAnimationFrame(()=>{
+let pin=d.querySelector('.pin'),world=d.querySelector('#world');const offset=()=>pin.getBoundingClientRect().left-world.getBoundingClientRect().left;let x=offset(),before=world.getBoundingClientRect().left;
+for(let i=0;i<5;i++)s.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}));
+f.dataset.test=JSON.stringify({width:d.body.scrollWidth,height:d.body.scrollHeight,error:x-offset(),move:world.getBoundingClientRect().left-before});})}}
+</script>
