@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#22190e">
+<title>Im Käsekeller · Käserei Graf AG</title>
+<link rel="icon" href="graf.png"><link rel="preload" href="rack-4.webp" as="image">
+<style>
+@font-face{font-family:Graf;src:url(titel.woff);font-display:swap}
+*{box-sizing:border-box}body{margin:0;color:#fffbef;background:#24180f;font:15px Arial,sans-serif;overscroll-behavior:none;--wine:#791e28;--ivory:#fffaf0}button,input,textarea,select{font:inherit;color:inherit}button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}button{border:none;background:none;padding:0}button:focus-visible,a:focus-visible{outline:3px solid #ecb858;outline-offset:3px}button:hover{filter:brightness(1.09)}button:active{opacity:.86}h1,h2,h3,p{margin:0}h1,h2,.name{font:normal 36px/.97 Graf,Georgia,serif}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#view,main,.shade,#loading{position:fixed;inset:0;overflow:hidden}main{isolation:isolate}#view{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}#view:active{cursor:grabbing}
+#world{position:absolute;left:50%;top:50%;width:2px;height:2px;transform-style:preserve-3d}
+.face,.ad,.way{position:absolute;backface-visibility:hidden;transform-origin:center}
+.face{pointer-events:none;width:1002px;height:1002px;left:-501px;top:-501px}
+.ad{width:324px;height:409px;left:-162px;top:-204px;background:var(--ivory);color:#392417;padding:10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 12px 30px #130a0580,0 0 0 3px #ab8151,0 0 0 8px #3b2514;overflow:hidden}
+.ad img{width:100%;height:207px;object-fit:cover;pointer-events:none}
+.ad small,.kicker{font:bold 11px/1.2 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.ad small{margin:20px auto 7px;color:var(--wine)}.name{font-size:44px}.ad .line{font-size:15px;margin-top:8px}.cta,.primary{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--wine);color:white;min-height:51px;width:100%;font-weight:600;text-decoration:none}
+.cta{margin-top:auto;font-size:18px}.ad:hover .cta{background:#97283b}
+.way{left:-96px;top:-36px;width:192px;height:92px;text-shadow:0 1px 5px #000;font-weight:bold;font-size:17px}
+.way span{display:grid;place-items:center;margin:auto auto 9px;width:56px;height:56px;border-radius:50%;background:#fffaee;color:#591820;box-shadow:0 0 0 6px #ffffff45,0 3px 12px #160c06a8}.way svg{width:30px;height:30px}
+.shade{pointer-events:none;background:linear-gradient(#130c06d9,transparent 21%,transparent 71%,#140d06e8 100%)}
+header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;pointer-events:none}header{top:0;padding:max(20px,env(safe-area-inset-top)) 4% 0;gap:18px}header img{width:94px;display:block}header button,footer button,footer nav,header a{pointer-events:auto}
+h1{font-size:clamp(25px,3vw,39px);text-shadow:0 1px 6px #221207}header .kicker{font-size:10px;color:#ffdfa8;letter-spacing:1.6px;margin:0 0 5px}
+.round,.change,nav,.info{background:#241811c9;border:1px solid #fff5dc5e;backdrop-filter:blur(12px);border-radius:50px}
+.round{height:44px;width:44px;display:grid;place-items:center;flex:none}.change{margin-left:auto;display:flex;gap:8px;align-items:center;padding:0 17px;font-size:14px;height:44px;font-weight:bold}
+footer{bottom:0;flex-direction:column;gap:14px;padding:0 10px max(21px,env(safe-area-inset-bottom))}
+nav{display:flex;gap:3px;padding:5px;max-width:100%}nav button{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;padding:4px 17px 4px 4px;border-radius:50px;height:51px}nav button img{width:43px;height:43px;object-fit:cover;border-radius:50%}nav button[aria-pressed=true]{background:var(--ivory);color:#431d1c}
+#tip{font-size:14px;text-shadow:0 1px 6px #000;transition:opacity .3s;display:flex;align-items:center;gap:8px}#tip svg{width:25px}#tip.hide{opacity:0}
+#loading{z-index:10;background:#24180f;display:grid;place-items:center;text-align:center;transition:opacity .32s;pointer-events:none}#loading.done{opacity:0}#loading p{font:30px Graf,Georgia;margin:14px}
+dialog{border:none;padding:0;max-height:92dvh;background:var(--ivory);color:#2e2119;width:min(440px,96%);border-radius:18px;overscroll-behavior:contain}
+dialog::backdrop{background:#1d100aa8;backdrop-filter:blur(4px)}
+.close{position:absolute;right:14px;top:14px;border-radius:50%;background:var(--ivory);color:#291c12;width:42px;height:42px}.hero{width:100%;height:clamp(75px,16vh,160px);object-fit:cover;display:block}
+.body{padding:21px 23px 24px}.body .kicker{color:var(--wine);margin-bottom:8px;font-size:10px}.body h2{margin-bottom:14px;font-size:32px}.body p{line-height:1.45;font-size:14px;color:#5a4739;margin:11px 0}
+label,legend{display:block;font-size:13px;font-weight:bold;margin:13px 0 5px}input,textarea,select,.stepper{display:flex;width:100%;padding:10px;border:1px solid #cfc3b1;border-radius:7px;background:white;font-size:16px;min-height:43px;min-width:0}textarea{resize:vertical}.row{display:grid;grid-template-columns:1fr 1.26fr;gap:12px}.row>div{min-width:0}.stepper{padding:0;align-items:center;overflow:hidden}.stepper button{min-width:38px;height:43px;background:#efe8dd;font-size:21px}.stepper input{text-align:center;border:none;padding:0;appearance:textfield;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}
+.primary{border-radius:8px;margin-top:16px}.minor{display:block;padding:13px;color:var(--wine);font-weight:bold;width:100%}.body .fine{font-size:12px}.message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;padding:14px;background:#f1e9dc;border-radius:7px}.body a:not(.primary){color:var(--wine)}
+[hidden]{display:none!important}
+@media(max-width:650px){header{gap:9px;padding-left:14px;padding-right:14px}header img{width:65px}header .kicker{font-size:8px;letter-spacing:1px}h1{font-size:24px}.round{width:38px;height:38px}.change{padding:0 10px;height:38px;font-size:12px;gap:4px}.change svg{width:16px}nav{width:min(100%,390px);justify-content:space-between}nav button{gap:5px;font-size:12px;padding:3px 9px 3px 3px;height:43px}nav button img{width:34px;height:34px}#tip{font-size:13px}footer{gap:9px}}
+@media(max-width:375px){header img{width:51px}h1{font-size:20px}nav button{font-size:11px;padding-right:6px}nav button img{width:28px;height:28px}}
+@media(max-height:500px){header{padding-top:8px;gap:8px}header img{width:53px}h1{font-size:23px}.kicker,#tip{display:none}footer{padding-bottom:7px}nav button{height:34px;font-size:12px}nav button img{height:28px;width:28px}nav{width:auto}.change,.round{height:37px}.round{width:37px}}
+@media(max-height:500px){header .kicker{display:block;font-size:8px}}@media(max-width:365px){header{gap:6px}.change{font-size:11px;padding:0 7px}}.ad small{font-size:14px}.ad .line{font-size:18px}.cta{font-size:21px}</style></head>
+<body>
+<main>
+<div id="view" tabindex="0" aria-label="Käsekeller, mit Wischen oder Pfeiltasten umsehen"><div id="world"></div></div>
+<div class="shade"></div>
+<header><img src="graf.png" alt="Käserei Graf AG"><div><div class="kicker" id="mark">360° · Modell</div><h1>Käsekeller</h1></div>
+<button class="change" id="walk">Pause</button>
+<button class="round" id="help" aria-label="Hilfe und Informationen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button></header>
+<footer><div id="tip"><svg viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/></svg>Wischen oder Plakat antippen</div><nav id="nav" aria-label="Zum Plakat drehen"></nav></footer>
+<div id="loading"><div><img src="graf.png" width="100" alt=""><p id="loadText">Der Keller öffnet sich …</p></div></div>
+</main>
+<dialog id="sheet" aria-label="Vorbestellung">
+<img id="food" class="hero" alt=""><button class="close" aria-label="Schliessen" id="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<div class="body">
+<form id="order">
+<div class="kicker">Vorbestellung · Abholung in Grub AR</div><h2 id="dish"></h2>
+<div class="row"><div><label for="count">Personen</label><div class="stepper"><button type="button" id="less" aria-label="Weniger Personen">−</button><input id="count" type="number" inputmode="numeric" min="1" max="999" required value="4"><button type="button" id="more" aria-label="Mehr Personen">+</button></div></div><div><label for="date">Abholdatum</label><input id="date" type="date" required></div></div>
+<label for="style" id="q">Anlass</label><select id="style"></select>
+<label for="note">Wünsche und Abholzeit (optional)</label><textarea rows="2" maxlength="400" id="note" placeholder="Zum Beispiel am Vormittag"></textarea>
+<button class="primary">Anfrage prüfen <span>→</span></button>
+<p class="fine">Unverbindlich. Die Käserei bestätigt Preis, Menge und Abholzeit. Du entscheidest erst im nächsten Schritt, ob du die Anfrage versenden möchtest.</p>
+</form>
+<section id="review" hidden><div class="kicker">Noch nicht gesendet</div><h2>Deine Anfrage</h2><div class="message" id="msg"></div>
+<p>Die Anfrage geht an die Käserei Graf in Grub AR. Erst mit «Senden» in deiner E-Mail-App wird sie verschickt.</p>
+<a class="primary" id="mail">E-Mail öffnen →</a><button class="minor" id="copy">Anfrage kopieren</button><button class="minor" id="edit">Angaben ändern</button>
+<p class="fine">Keine E-Mail-App? <a href="tel:+41718771185">071 877 11 85</a> · bestellung@kaeserei-grub.ch</p></section>
+<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Im Käsekeller</h2><p>Ziehe das Bild mit dem Finger, um dich umzusehen. Mit «Schwenk» startest du die Kamerafahrt. Unten wählst du ein Plakat aus. Tippe darauf, um eine Vorbestellung vorzubereiten.</p><p>Dieses 360°-Modell zeigt die Funktionsweise der Regalplakate. <a href="./#frei">Zum echten Käsekeller</a>. Die Bilder zeigen Serviervorschläge. Es findet keine Onlinezahlung statt.</p><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine"><a href="https://salisepp.ch/">salisepp.ch</a> · Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section>
+</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),view=$('view'),world=$('world'),sheet=$('sheet'),nav=$('nav');
+const items=[
+ ['Käseplatte',7,'Frisch für deinen Apéro','Anlass',['Apéro','Hauptgang','Dessert']],
+ ['Fondue',15,'Für einen Abend am Caquelon','Auswahl',['Empfehlung der Käserei','Mild','Würzig']],
+ ['Raclette',16,'Käse für die ganze Runde','Auswahl',['Empfehlung der Käserei','Nature','Gemischt']]];
+let station=0,yaw=55,pitch=0,anim=0,busy=false,drag=null,dist=300,lastDrag=-200,product=0,angles=[-27,-82,55],zoom=1;
+const clamp=(v,l,h)=>Math.min(h,Math.max(l,v)),delta=a=>((a+540)%360+360)%360-180;
+const faces=['rotateY(-90deg)','rotateY(90deg)','rotateX(-90deg)','rotateX(90deg)','rotateY(0deg)','rotateY(180deg)'].map(t=>{
+ const el=document.createElement('img');el.className='face';el.alt='';el.draggable=false;el.style.transform=t+' translateZ(-500px)';world.append(el);return el
+});
+const ads=items.map(([name,img,line],i)=>{
+ const btn=document.createElement('button');btn.className='ad';btn.innerHTML='<img alt="" draggable="false" src="'+img+'.webp"><small>Chäsi-Online-Shop</small><span class="name">'+name+'</span><span class="line">'+line+'</span><span class="cta">Jetzt vorbestellen <span>→</span></span>';btn.onclick=()=>order(i);world.append(btn);
+ const n=document.createElement('button');n.innerHTML='<img alt="" src="'+img+'.webp">'+name;n.onclick=()=>Math.abs(delta(yaw-angles[i]))<4&&Math.abs(pitch)<7?order(i):turn(angles[i]);nav.append(n);return btn
+});
+let running=false;
+function stop(){running=false;cancelAnimationFrame(anim);$('walk').textContent='Schwenk'}
+function sweep(){
+ stop();running=true;$('walk').textContent='Pause';
+ const start=performance.now(),from=yaw;
+ const keys=[[0,from],[.9,from],[4,from+delta(-27-from)],[5.6,from+delta(-27-from)],[8,from+delta(-27-from)-55],[9.4,from+delta(-27-from)-55],[14.5,from+delta(-27-from)+82],[16,from+delta(-27-from)+82]];
+ const p=pitch;
+ function frame(now){
+ if(!running)return;
+ const t=Math.min(16,(now-start)/1000);
+ let j=1;while(keys[j][0]<t)j++;
+ const [a,x]=keys[j-1],[b,y]=keys[j];
+ yaw=x+(y-x)*(.5-.5*Math.cos(Math.PI*(t-a)/(b-a)));pitch=p*Math.max(0,1-t);
+ paint();if(t<16)anim=requestAnimationFrame(frame);else stop()
+ }
+ anim=requestAnimationFrame(frame)
+}
+$('walk').onclick=()=>running?stop():sweep();
+function layout(){
+ const w=innerWidth,h=innerHeight;dist=Math.min(w*.91,h*.66,w/h>1.3?w*.365:Infinity);view.style.perspective=dist*zoom+'px';
+ const scale=Math.min(1.03,Math.max(.7,(h-188)*.8*438/(409*dist)),w/h>1.3?.76:1);
+ ads.forEach((a,i)=>a.style.transform='rotateY('+(-angles[i])+'deg) translateZ(-438px) rotateY(' + [26,4,-16][i]+'deg) scale('+scale+')');
+ paint()
+}
+function paint(){
+ world.style.transform='translateZ('+(dist*zoom)+'px) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+ angles.forEach((a,i)=>{const d=Math.abs(delta(a-yaw));nav.children[i].setAttribute('aria-pressed',String(d<26));ads[i].tabIndex=d<53?0:-1});
+}
+function turn(a,t=0){
+ stop();const start=performance.now(),from=yaw,amount=delta(a-yaw),v=pitch;
+ function frame(now){const f=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-Math.pow(1-clamp((now-start)/650,0,1),3);yaw=from+amount*f;pitch=v+(t-v)*f;paint();if(f<1)anim=requestAnimationFrame(frame)}
+ anim=requestAnimationFrame(frame)
+}
+async function init(){
+ try{
+ await Promise.all(faces.map(async(f,i)=>{f.src='rack-'+i+'.webp';await f.decode()}));layout();
+ $('loading').classList.add('done');$('loading').style.pointerEvents='none';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)sweep();else stop()
+ }catch(e){$('loadText').textContent='Keller neu laden ↻';$('loading').onclick=()=>location.reload()}
+}
+addEventListener('resize',layout);
+view.onpointerdown=e=>{
+ if(!e.isPrimary||busy)return;stop();drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw,p:pitch,moved:false}
+};
+view.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+ if(!drag.moved){drag.moved=true;view.setPointerCapture(e.pointerId);$('tip').classList.add('hide')}
+ yaw=drag.a-dx*53/(dist*zoom);pitch=clamp(drag.p+dy*53/(dist*zoom),-85,85);paint()
+};
+view.onpointerup=view.onpointercancel=e=>{if(drag&&drag.id===e.pointerId){if(drag.moved)lastDrag=performance.now();drag=null}};
+view.addEventListener('click',e=>{if(e.detail&&performance.now()-lastDrag<120){e.preventDefault();e.stopPropagation()}},true);
+view.addEventListener('click',e=>{if(e.target.closest('.ad'))return;const idx=ads.findIndex((a,i)=>{if(Math.abs(delta(angles[i]-yaw))>48)return false;const r=a.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});if(idx>=0)order(idx)});
+view.onwheel=e=>{stop();zoom=clamp(zoom-e.deltaY*.0006,.85,1.35);layout()};
+addEventListener('keydown',e=>{if(sheet.open)return;const k=e.key;if(k.startsWith('Arrow')){e.preventDefault();turn(yaw+(k==='ArrowLeft'?-32:k==='ArrowRight'?32:0),clamp(pitch+(k==='ArrowUp'?-20:k==='ArrowDown'?20:0),-85,85))}});
+function panel(id){stop();
+ ['about','review','order'].forEach(x=>$(x).hidden=x!==id);$('food').hidden=id!=='order';
+ sheet.setAttribute('aria-label',id==='about'?'Informationen':'Vorbestellung');
+ if(!sheet.open)sheet.showModal();sheet.scrollTop=0
+}
+$('close').onclick=$('back').onclick=()=>sheet.close();$('help').onclick=()=>panel('about');
+sheet.onclick=e=>{const r=sheet.getBoundingClientRect();if(e.target===sheet&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))sheet.close()};
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date());
+function order(i){
+ const [name,img,_,question,values]=items[i];$('dish').textContent=name+' vorbestellen';$('food').src=img+'.webp';$('q').textContent=question;
+ if(product!==i){$('note').value='';$('style').replaceChildren()}
+ product=i;if(!$('style').children.length)values.forEach(s=>$('style').add(new Option(s,s)));
+ $('date').min=today();panel('order')
+}
+$('less').onclick=()=>$('count').stepDown();$('more').onclick=()=>$('count').stepUp();
+$('order').onsubmit=e=>{
+ e.preventDefault();$('date').min=today();if(!e.target.reportValidity())return;
+ const [name,,,question]=items[product],day=$('date').value.split('-').reverse().join('.');
+ const msg=['Grüezi miteinander','','Ich möchte '+name+' für '+$('count').value+' Personen zur Abholung in Grub vorbestellen.','Wunschdatum: '+day,question+': '+$('style').value,$('note').value.trim(),'','Könnt ihr mir bitte Preis, Menge und Abholzeit bestätigen?','','Freundliche Grüsse'].join('\n');
+ $('msg').textContent=msg;$('mail').href='mailto:bestellung@kaeserei-grub.ch?subject='+encodeURIComponent('Vorbestellung '+name+' · '+day)+'&body='+encodeURIComponent(msg);$('copy').textContent='Anfrage kopieren';panel('review')
+};
+$('edit').onclick=()=>panel('order');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Anfrage kopiert'}catch{const s=getSelection();s.selectAllChildren($('msg'));$('copy').textContent='Text markiert – bitte kopieren'}};
+layout();init();
+</script></body></html>
