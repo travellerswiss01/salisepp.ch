@@ -11,7 +11,7 @@ const langTag={de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'}[lang];
 document.documentElement.lang=langTag;
 const langLabel=t('Sprache','Language','Langue','Lingua'),share=t('Einladung teilen','Share invitation','Partager l’invitation','Condividi invito'),copy=t('Link kopieren','Copy link','Copier le lien','Copia link');
 const studio=t('Künstlerbereich','Artist access','Espace artiste','Area artista'), invite=t('Einladung','Invitation','Invitation','Invito'), tickets=t('Tickets kaufen','Buy tickets','Billetterie','Acquista biglietti');
-const nav={home:t('Start','Home','Accueil','Inizio'),music:t('Musik','Music','Musique','Musica'),klavier:t('Klavier','Piano','Piano','Piano'),concert:'Tickets',offers:t('Anfragen','Booking','Contact','Richieste'),invite,studio,live:'360° & VIP'};
+const nav={home:t('Start','Home','Accueil','Inizio'),music:t('Musik','Music','Musique','Musica'),klavier:t('Klavier','Piano','Piano','Piano'),concert:t('Konzerte','Concerts','Concerts','Concerti'),offers:t('Anfragen','Booking','Contact','Richieste'),invite,studio,live:'360° & VIP'};
 const paths={home:'start',music:'musik',klavier:'klavier',concert:'konzerte',offers:'anfragen',invite:'einladung',studio:'studio',live:'360'};
 const findView=()=>Object.entries(paths).find(([,v])=>v===new URLSearchParams(location.search).get('view'))?.[0]||((valid||params.has('ref'))?'invite':'home');
 const first=findView();
@@ -22,15 +22,62 @@ const editorRef='';
 const launchName=(new URLSearchParams(location.hash.slice(1)).get('for')||'').replace(/[\x00-\x1f\u202a-\u202e]/g,'').trim().slice(0,40);
 const upcoming=()=>Season.shows.filter(s=>Date.parse(s.end)>Date.now());
 const liveHeading=t('Von zu Hause','From home','Depuis chez vous','Da casa');
-const timed=s=>new Intl.DateTimeFormat(langTag,{timeZone:'Europe/Zurich',weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(s.date));
-const sale=s=>Date.now()<Date.parse(s.until);
+const isFestival=s=>s.kind==='festival';
+function timed(s) {
+ const tz={timeZone:'Europe/Zurich'};
+ if(isFestival(s)) {
+  const fmt=new Intl.DateTimeFormat(langTag,{...tz,day:'numeric',month:'long',year:'numeric'});
+  const dates=[s.fromDay,s.toDay].map(day=>new Date(day+'T12:00Z'));
+  return fmt.formatRange?.(...dates) || dates.map(date=>fmt.format(date)).join(' – ');
+ }
+ return new Intl.DateTimeFormat(langTag,{...tz,weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(s.date));
+}
+const sale=s=>!isFestival(s)&&Date.now()<Date.parse(s.until);
 const external=(href,label,cl='cs-gold')=>`<a href="${esc(href)}" class="cs-button ${cl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-const shop=s=>external(s.href,sale(s)?t('Tickets bei ','Tickets at ','Billets sur ','Biglietti su ')+s.shop:t('Zum Veranstalter','Event information','Infos concert','Info evento'),sale(s)?'cs-gold':'');
-const desc={planet:t('Klavier und mobiles Planetarium','Piano and mobile planetarium','Piano et planétarium mobile','Pianoforte e planetario mobile'),cello:t('Mit Florian Rohn am Cello','With Florian Rohn on cello','Avec Florian Rohn au violoncelle','Con Florian Rohn al violoncello'),basel:'Spalenberg 12 · CHF 35 / 45'};
+const shop=s=>isFestival(s)
+ ?external(s.href,t('Festivalprogramm','Festival programme','Programme du festival','Programma del festival'),'')
+ :external(s.href,sale(s)?t('Tickets bei ','Tickets at ','Billets sur ','Biglietti su ')+s.shop:t('Zum Veranstalter','Event information','Infos concert','Info evento'),sale(s)?'cs-gold':'');
+const desc={
+ planet:t('Klavier und mobiles Planetarium','Piano and mobile planetarium','Piano et planétarium mobile','Pianoforte e planetario mobile'),
+ cello:t('Mit Florian Rohn am Cello','With Florian Rohn on cello','Avec Florian Rohn au violoncelle','Con Florian Rohn al violoncello'),
+ festival:t('Chantal ist im Hauptprogramm. Ihr genauer Auftrittstermin ist noch offen.','Chantal is in the main programme. Her exact performance date is yet to be announced.','Chantal figure au programme principal. La date de son concert reste à préciser.','Chantal è nel programma principale. La data della sua esibizione è ancora da definire.'),
+ basel:'Classic bis Pop · Spalenberg 12 · CHF 35 / 45'
+};
+const notice=s=>isFestival(s)?'':s.kind==='basel'
+ ?`<a href="tel:+41612612610">${t('Theaterkasse','Box office','Billetterie','Biglietteria')} · +41 61 261 26 10</a>`
+ :sale(s)?'Klosterstrasse 14 · '+t('Einlass ab 19.00 Uhr','Doors open at 19:00','Ouverture à 19 h','Ingresso dalle 19:00')+'<br>A · CHF 48  /  B · CHF 32<br>TWINT · Visa · Mastercard'
+ :t('Vorverkauf beendet','Presale closed','Prévente terminée','Prevendita terminata');
+const shareEvent=t('Termin teilen','Share event','Partager la date','Condividi evento');
+function concertCard(s){
+ const info=notice(s);
+ const date=isFestival(s)?`<div class="cs-code">${timed(s)}</div>`:`<time datetime="${s.date}">${timed(s)}</time>`;
+ return `<article><img src="${esc(s.photo)}" alt=""><div class="cs-inside">${date}
+ <h2>${esc(s.title)}</h2><p>${esc(s.place)}<br>${desc[s.kind]}</p>
+ <div class="cs-sale">${shop(s)}${info?`<small>${info}</small>`:''}
+ <button type="button" class="cs-share-event" data-share-show="${s.kind}" data-show-link="${esc(s.href)}" aria-label="${esc(shareEvent+' · '+s.title)}">${shareEvent}</button>
+ <div class="cs-share-result" role="status"></div></div></div></article>`;
+}
+function attachSharing(){
+ document.querySelectorAll('[data-share-show]').forEach(button=>{
+  const show=Season.shows.find(s=>s.href===button.dataset.showLink);
+  if(!show)return;
+  button.onclick=async()=>{
+   const title='Chantal Largier · '+show.title;
+   const text=[title,timed(show),show.place,desc[show.kind]].join('\n');
+   const out=button.nextElementSibling;
+   out.textContent='';
+   if(navigator.share){
+    try{await navigator.share({title,text,url:show.href});return}
+    catch(err){if(err.name==='AbortError')return}
+   }
+   await clip(text+'\n'+show.href,out);
+  };
+ });
+}
 const topTitle=t('Jetzt im Vorverkauf','Tickets on sale','Billets en vente','Prevendita aperta');
 function next(){
  const s=upcoming()[0];
- return s?`<section class="cs-next"><img src="${esc(s.photo)}" alt=""><div><span class="cs-over">${sale(s)?topTitle:nav.concert}</span><h2>${s.title}</h2><p>${timed(s)}<span class="show-city"> · ${s.place.split(' · ').pop()}</span></p></div>${btn('concert',t('Konzerte','Concerts','Concerts','Concerti'))}</section>`:'';
+ return s?`<section class="cs-next"><img src="${esc(s.photo)}" alt=""><div><span class="cs-over">${isFestival(s)?'Festival':sale(s)?topTitle:nav.concert}</span><h2>${s.title}</h2><p>${timed(s)}<span class="show-city"> · ${s.place.split(' · ').pop()}</span></p></div>${btn('concert',t('Konzerte','Concerts','Concerts','Concerti'))}</section>`:'';
 }
 const accessLabel=t('360° erleben','Explore 360°','Découvrir la 360°','Scopri il 360°');
 function options(){
@@ -40,7 +87,7 @@ function concerts(film){
  const list=upcoming();
  const intro=t('Konzerte vor Ort','In concert','En concert','Dal vivo');
  return `<section class="cs-section"><div class="cs-line"><div><span class="cs-over">${t('Vor Ort · Schweizer Zeit','In person · Swiss time','En salle · Heure suisse','In sala · Ora svizzera')}</span><h1>${intro}</h1></div>${btn('live','360° & VIP')}</div>
- <div class="cs-events">${list.map(s=>`<article><img src="${esc(s.photo)}" alt=""><div class="cs-inside"><time datetime="${s.date}">${timed(s)}</time><h2>${s.title}</h2><p>${s.place}<br>${desc[s.kind]}</p><div class="cs-sale">${shop(s)}<small>${sale(s)?'TWINT · Visa · Mastercard':t('Vorverkauf beendet','Presale closed','Prévente terminée','Prevendita terminata')}</small></div></div></article>`).join('')||`<p>${t('Neue Termine folgen.','New dates coming soon.','Dates à venir.','Nuove date in arrivo.')}</p>`}</div>
+ <div class="cs-events">${list.map(concertCard).join('')||`<p>${t('Neue Termine folgen.','New dates coming soon.','Dates à venir.','Nuove date in arrivo.')}</p>`}</div>
  <p class="cs-muted">${t('Preis, Plätze und Zahlung siehst du im jeweiligen Ticketshop. Das Saalticket enthält keinen digitalen Zugang.','See each box office for prices, seats and payment. Venue tickets do not include online access.','Prix, places et paiement auprès de chaque billetterie. Le billet en salle ne comprend pas l’accès en ligne.','Prezzi, posti e pagamento in biglietteria. Il biglietto in sala non include l’accesso online.')}</p></section>
  ${film}<div class="cs-next cs-sky"><div><span class="cs-over">${liveHeading}</span><h2>${t('Eine andere Perspektive','Another perspective','Une autre perspective','Un’altra prospettiva')}</h2><p>${t('Interesse an 360°, einer Aufzeichnung oder einem VIP-Erlebnis?','Interested in 360°, a replay or VIP?','Intéressé par la 360°, un replay ou une expérience VIP ?','Ti interessa il 360°, il replay o un’esperienza VIP?')}</p></div>${btn('live','360° & VIP')}</div>`
 }
@@ -49,7 +96,7 @@ const types={
  replay:[t('Live und Replay','Live and replay','Direct et replay','Diretta e replay'),t('Das Konzert auch später nochmals sehen.','Watch again after the concert.','Revoir le concert plus tard.','Rivedi il concerto in seguito.')],
  vip:[t('VIP mit Videogruss','VIP video message','Message vidéo VIP','Videomessaggio VIP'),t('Eine persönliche Widmung von Chantal anfragen.','Ask for a personal dedication from Chantal.','Demande une dédicace de Chantal.','Chiedi una dedica personale a Chantal.')]
 };
-let edition='live', cleanSphere=null;
+let edition='live', cleanSphere=null, priceOffline=false;
 function action(){
  const item=Season.offers[edition],href=item?.url;
  return href&&/^https:\/\//.test(href)?external(href,t('Zum Shop','Open shop','Boutique','Negozio')+' · CHF '+esc(item.price)):`<button class="cs-button cs-gold" data-ask="${edition}">${actionAsk}</button>`;
@@ -62,6 +109,7 @@ function live(){
  <div id="cs-buy">${action()}</div><p class="cs-muted" id="cs-availability">${availability()}</p></div></div></section>`
 }
 function availability(){
+ if(priceOffline)return t('Preise sind gerade nicht abrufbar. Du kannst direkt bei Chantal anfragen.','Prices are temporarily unavailable. You can contact Chantal directly.','Tarifs indisponibles. Contacte directement Chantal.','Prezzi non disponibili. Scrivi direttamente a Chantal.');
  return Season.offers[edition]?.url?new URL(Season.offers[edition].url).hostname+' · '+t('Verfügbarkeit und Bedingungen im Shop.','Check availability and terms in the shop.','Disponibilité et conditions en boutique.','Disponibilità e condizioni nel negozio.'):t('Unverbindlicher Wunsch. Termin, Preis und Verfügbarkeit sind offen. Keine Zahlung.','Enquiry only. Date, price and availability are unconfirmed. No payment.','Demande sans engagement. Date, tarif et disponibilité à confirmer. Aucun paiement.','Richiesta senza impegno. Data, prezzo e disponibilità da confermare. Nessun pagamento.')
 }
 
@@ -77,18 +125,19 @@ async function refresh(){
   const data=await r.json();if(!data.offers)throw Error();online=true;
   for(const key of Object.keys(types)){
    const v=data.offers?.[key];if(!v||!/^\d{1,7}\.\d{2}$/.test(v.price)||Number(v.price)<=0)continue;
-   const dest=new URL(v.url);
+   if(typeof v.url!=='string'||!/^https:\/\//i.test(v.url))continue;
+   let dest;try{dest=new URL(v.url)}catch{continue}
    if(dest.protocol==='https:'&&!dest.username&&!dest.password)matrix[key]={price:v.price,url:dest.href}
   }
  }catch{matrix={};online=false}finally{clearTimeout(timeout)}
  if(generation!==refreshId||!$('cs-buy'))return;
- const prev=Season.offers[edition];Season.offers=matrix;
+ const prev=Season.offers[edition];Season.offers=matrix;priceOffline=!online;
  document.querySelectorAll('[data-edition]').forEach(b=>{
   const price=b.querySelector('small');const current=matrix[b.dataset.edition];
   if(price)price.textContent=current?'CHF '+current.price:online?t('Auf Anfrage','Enquire','Sur demande','Su richiesta'):'';
  });
  const status=$('cs-availability');
- status.textContent=online?availability():t('Preise sind gerade nicht abrufbar. Du kannst direkt bei Chantal anfragen.','Prices are temporarily unavailable. Contact Chantal directly.','Tarifs indisponibles pour le moment. Contacte Chantal.','Prezzi momentaneamente non disponibili. Contatta Chantal.');
+ status.textContent=availability();
  if(prev?.price!==matrix[edition]?.price||prev?.url!==matrix[edition]?.url){
   $('cs-buy').innerHTML=action();
  }
@@ -96,10 +145,11 @@ async function refresh(){
 document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 function setupPlayer(){
  const box=$('cs-player-box');if(!box)return;
- const sync=()=>{if(box.open&&!cleanSphere)cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});else if(!box.open)unmount()};
+ const sync=()=>{if(box.open&&!cleanSphere)cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});else if(!box.open)closeSphere()};
  box.addEventListener('toggle',sync);sync();
 }
-function unmount(){clearInterval(timer);refreshId++;Season.offers={};if(cleanSphere){cleanSphere();cleanSphere=null}}
+function closeSphere(){if(cleanSphere){cleanSphere();cleanSphere=null}}
+function unmount(){clearInterval(timer);refreshId++;Season.offers={};priceOffline=false;closeSphere()}
 const chooseName=t('Für wen ist die Einladung?','Who is the invitation for?','À qui est destinée l’invitation ?','Per chi è l’invito?');
 const greeting=n=>t('Für ','For ','Pour ','Per ')+esc(n||t('dich','you','toi','te'));
 const personalLink=name=>location.origin+'/chantal/?ref='+code+'&lang='+lang+(name?'#for='+encodeURIComponent(name):'');
@@ -136,10 +186,18 @@ const dayPrompts=[
  t('Wähle das Datum deiner Veranstaltung.','Choose the date of your event.','Choisis la date de ton événement.','Scegli la data del tuo evento.')
 ];
 let intent=0;
+const drafts=Array.from({length:bookingTypes.length},()=>({}));
+function requestType(index) {
+ intent=index;
+ saved=drafts[index];
+}
+function openEnquiry(index){
+ requestType(index ?? (intent<3?intent:0));
+}
 const address='info@chantallargier.com';
 const swissDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).format(new Date());
 const labels=[t('Name','Name','Nom','Nome'),t('Wunschdatum','Preferred date','Date souhaitée','Data desiderata'),t('Ort','Location','Lieu','Luogo'),t('Deine Nachricht','Your message','Ton message','Messaggio')], names=['guest','day','place','note'];
-let saved={};
+let saved=drafts[0];
 const preview=t('Anfrage prüfen','Review enquiry','Vérifier la demande','Controlla la richiesta');
 const help=t('Du entscheidest in deiner Mail-App, ob du die Anfrage an Chantal sendest.','You decide whether to send your enquiry to Chantal in your email app.','À toi de décider si tu souhaites envoyer la demande à Chantal dans ta messagerie.','Decidi tu se inviare la richiesta a Chantal nella tua app di posta.');
 const occasion=t('Chantal für deinen Anlass.','Chantal for your occasion.','Chantal pour ton événement.','Chantal per il tuo evento.');
@@ -179,7 +237,7 @@ function booking(){
 }
 function handleForm(){
  const f=$('cs-form');if(!f)return;
- const update=()=>{saved=Object.fromEntries(new FormData(f))};
+ const update=()=>{Object.assign(saved,Object.fromEntries(new FormData(f)))};
  f.oninput=update;f.onchange=update;
  const details=$('cs-details-toggle');
  details.onclick=()=>{
@@ -193,7 +251,12 @@ function handleForm(){
  };
  const choices=$('cs-choices');
  function choose(k){
-  intent=k;edit();
+  update();requestType(k);edit();
+  for(const name of names)f.elements.namedItem(name).value=saved[name]||'';
+  const expanded=!!(saved.guest||saved.place||saved.note);
+  $('cs-extra').hidden=!expanded;
+  details.setAttribute('aria-expanded',String(expanded));
+  details.textContent=expanded?lessDetails:moreDetails;
   for(const button of choices.children)button.setAttribute('aria-pressed',String(Number(button.dataset.enquiry)===intent));
   $('cs-location').hidden=intent>=3;
   $('cs-intent').textContent=bookingTypes[intent];
@@ -237,11 +300,12 @@ function go(v){
  if(u.href!==location.href)history.pushState(null,'',u.href);
 }
 function connect(tab,switchTab){
+ if(tab==='concert')attachSharing();
  if(tab==='studio'){location.replace('/chantal/atelier/');return}
  if(tab==='live'){
   setupPlayer();refresh();timer=setInterval(refresh,45000);
   document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{edition=x.dataset.edition;document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));$('cs-buy').innerHTML=action();$('cs-availability').textContent=availability()});
-  $('cs-buy').onclick=e=>{if(!e.target.closest('[data-ask]'))return;intent=Object.keys(types).indexOf(edition)+3;switchTab('offers')};
+  $('cs-buy').onclick=e=>{if(!e.target.closest('[data-ask]'))return;switchTab('offers',true,Object.keys(types).indexOf(edition)+3)};
  }
  if(tab==='offers')handleForm();
  if(tab==='invite'){
@@ -258,8 +322,8 @@ function init(){
  $('cs-head').querySelector('select').onchange=e=>{const u=new URL(location.href);u.searchParams.set('lang',e.target.value);location.assign(u.href)};
  $('installBtn').textContent=t('Installieren','Install','Installer','Installa');$('fullBtn').textContent=t('Vollbild','Full screen','Plein écran','Schermo intero');
  $('subtitle').textContent=sub;
- $('cs-footer').innerHTML=`<a href="/chantal/atelier/">${studio}</a><a href="/chantal/?view=360&lang=${lang}${valid?'&ref='+code:''}">360° & VIP</a><a href="https://chantallargier.com/" target="_blank" rel="noopener">chantallargier.com</a><button type="button" id="cs-mobile-install" class="cs-button">${$('installBtn').textContent}</button>`;
+ $('cs-footer').innerHTML=`<a href="/chantal/atelier/">${studio}</a><a href="/chantal/?view=360&lang=${lang}${valid?'&ref='+code:''}">360° & VIP</a><a href="https://chantallargier.com/" target="_blank" rel="noopener">chantallargier.com</a><a href="https://instagram.com/chantal_largier_" target="_blank" rel="noopener noreferrer">Instagram</a><button type="button" id="cs-mobile-install" class="cs-button">${$('installBtn').textContent}</button>`;
  $('cs-mobile-install').onclick=()=>$('installBtn').click();
 }
-return {first,nav,t,lang,go,init,page,next,options,connect,findView,unmount,slug,valid,code};
+return {first,nav,t,lang,go,init,openEnquiry,page,next,options,connect,findView,unmount,slug,valid,code};
 })();
