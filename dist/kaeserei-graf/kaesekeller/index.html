@@ -40,7 +40,7 @@ footer{border-top:1px solid #d5c6b3}#help{color:var(--wine);text-decoration:unde
 @media(max-width:900px){main{display:block}header{flex-wrap:wrap;gap:10px;padding:12px 0}header img{width:64px}h1{font-size:29px}nav{width:100%}#toggle{font-size:13px;width:100%;padding:10px}#stage{height:clamp(505px,calc(100svh - 235px),870px)}nav button{width:50%;padding:10px 0}.credit,footer{font-size:12px}.body{padding:16px}.row{grid-template-columns:1fr 1.2fr}}
 .sign{font-size:clamp(11px,3vw,13px);color:#705b48;text-decoration:none;padding:14px 0}.sign strong{color:var(--wine)}.sign:hover strong{text-decoration:underline}footer{flex-wrap:wrap}</style></head><body>
 <header><img src="graf.png" alt="Käserei Graf AG"><h1><span class="kicker">Käserei Graf · Grub AR</span>360°-Rundgang</h1>
-<nav aria-label="Standort"><button id="cellar">Käsekeller</button><button id="store">Lädeli</button></nav><button id="toggle" aria-controls="cards">Frei umsehen</button></header>
+<nav aria-label="Standort"><button id="cellar">Käsekeller</button><button id="store">Lädeli</button></nav><button id="toggle" aria-controls="cards">Plakate ausblenden</button></header>
 <main><div><div id="stage"><div id="tour"></div><aside aria-label="Zur Abholung vorbestellen" id="cards"></aside></div><div class="credit"><span>3D Swiss Media · Dez. 2021</span><a id="maps" target="_blank" rel="noopener">In Google Maps öffnen ↗︎</a></div></div></main>
 <footer><button id="help">So funktioniert’s</button><a class="sign" href="https://salisepp.ch/" target="_blank" rel="noopener">360°-Umsetzung · <strong>salisepp.ch</strong></a></footer>
 <dialog id="sheet" aria-label="Vorbestellung">
@@ -58,7 +58,7 @@ footer{border-top:1px solid #d5c6b3}#help{color:var(--wine);text-decoration:unde
 <p>Die Anfrage geht an die Käserei Graf in Grub AR. Erst mit «Senden» in deiner E-Mail-App wird sie verschickt.</p>
 <a class="primary" id="mail">E-Mail öffnen →</a><button class="minor" id="copy">Anfrage kopieren</button><button class="minor" id="edit">Angaben ändern</button>
 <p class="fine">Keine E-Mail-App? <a href="tel:+41718771185">071 877 11 85</a> · bestellung@kaeserei-grub.ch</p></section>
-<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Rundgang &amp; Abholung</h2><p>Die Plakate erscheinen in der Startansicht des Käsekellers. Mit «Frei umsehen» blendest du sie aus. «Zurück zu den Plakaten» öffnet die Startansicht erneut. Oben wechselst du zwischen Käsekeller und Lädeli. Falls das Bild leer bleibt, öffne Google Maps über den Link darunter.</p><p>Tippe auf ein Produkt und wähle Personenzahl und Abholdatum. Schicke die Anfrage über deine E-Mail-App ab. Die Käserei bestätigt Preis und Abholung.</p><p class="fine"><a href="modell.html">3D-Modell mit Plakaten →</a></p><p class="fine">Panoramen via Google Maps. Produktbilder zeigen Serviervorschläge.</p><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
+<section id="about" hidden><div class="kicker">Käserei Graf AG · Grub AR</div><h2>Rundgang &amp; Abholung</h2><p>Im Käsekeller bleiben die Plakate beim Umsehen am Bildschirmrand. Du kannst sie jederzeit aus- und wieder einblenden. Oben wechselst du zwischen Käsekeller und Lädeli. Falls das Bild leer bleibt, öffne Google Maps über den Link darunter.</p><p>Tippe auf ein Produkt und wähle Personenzahl und Abholdatum. Schicke die Anfrage über deine E-Mail-App ab. Die Käserei bestätigt Preis und Abholung.</p><p class="fine"><a href="modell.html">3D-Modell mit Plakaten →</a></p><p class="fine">Panoramen via Google Maps. Produktbilder zeigen Serviervorschläge.</p><button class="primary" id="back">Zurück zum Rundgang</button><p class="fine">Bilder aus der <a href="../#kontakt">Website der Käserei</a> · <a href="https://www.schweizerkaese.ch/storyroom/tipps-tricks/kaeseplatten">Schweizer Käse / © hurrah.ch</a> · <a href="https://www.swissmilk.ch/">Swissmilk</a></p></section></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),sheet=$('sheet');let product=0;
@@ -72,19 +72,18 @@ const views=[
 ['Lädeli','CIHM0ogKEICAgIDG48fEGA',240,'https://www.google.com/maps/embed?pb=!4v1798703422954!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJREc0OGZFR0E.!2m2!1d47.43994657416955!2d9.487350172076408!3f240!4f0!5f0.7820865974627469']];
 function posters(on){
  $('cards').hidden=!on;$('toggle').setAttribute('aria-pressed',on);
- $('toggle').textContent=on?'Frei umsehen':'Zurück zu den Plakaten';
+ $('toggle').textContent=on?'Plakate ausblenden':location.hash==='#laedeli'?'Zum Käsekeller mit Plakaten':'Plakate einblenden';
 }
 $('toggle').onclick=()=>{
  if(!$('cards').hidden) posters(false);
  else if(location.hash==='#laedeli')location.hash='kaesekeller';
- else show()
+ else posters(true)
 };
-window.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===$('tour').firstChild)posters(false)},0));
 function show(){
  const shop=location.hash==='#laedeli',[name,id,heading,url]=views[+shop];
  $('cellar').setAttribute('aria-pressed',!shop);$('store').setAttribute('aria-pressed',shop);
  $('maps').href='https://www.google.com/maps/@?api=1&map_action=pano&pano='+id+'&heading='+heading+'&pitch=0&fov=75';
- const frame=document.createElement('iframe');frame.title=name+' – Google Street View';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';posters(!shop);frame.onfocus=()=>posters(false);frame.src=url;$('tour').replaceChildren(frame)
+ const frame=document.createElement('iframe');frame.title=name+' – Google Street View';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';posters(!shop);frame.src=url;$('tour').replaceChildren(frame)
 }
 $('cellar').onclick=()=>location.hash='kaesekeller';$('store').onclick=()=>location.hash='laedeli';onhashchange=show;show();
 items.forEach(([name,img],i)=>{const a=document.createElement('button');a.className='ad '+['platte','fondue','raclette'][i];a.innerHTML='<img alt="" src="'+img+'.webp"><span><span class="name">'+name+'</span><b>Vorbestellen ›</b></span>';a.onclick=()=>order(i);$('cards').append(a)});
