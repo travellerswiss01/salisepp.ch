@@ -146,7 +146,9 @@ const types={
  replay:[t('Mit Replay','With replay','Avec replay','Con replay'),t('Erlebe das Konzert live und schau dir deine Lieblingsmomente später noch einmal an.','Watch live and revisit your favourite moments later.','Suis le direct et revis tes moments préférés plus tard.','Segui la diretta e rivivi i tuoi momenti preferiti.')],
  vip:[t('VIP-Videogruss','VIP video message','Vidéo VIP','Video VIP'),t('Überrasche jemanden mit einer persönlichen Videobotschaft von Chantal.','Surprise someone with a personal video message from Chantal.','Offre un message vidéo personnel de Chantal.','Regala un videomessaggio personale di Chantal.')]
 };
-let edition='live', cleanSphere=null, priceOffline=false;
+const selectedFormat=()=>new URLSearchParams(location.search).get('angebot');
+let edition=Object.hasOwn(types,selectedFormat())?selectedFormat():'live', cleanSphere=null, priceOffline=false;
+let publicSeller=null, receiptPending=false;
 const drawIcon=paths=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const iconButton=(key,title,path)=>`<button type="button" class="view-key" data-hall="${key}" title="${title}" aria-label="${title}">${drawIcon(path)}</button>`;
 let buying=false,confirmTimer;
@@ -162,6 +164,7 @@ const savedRef=(k,forget=false)=>{
  return ref
 };
 function action(){
+ if(receiptPending)return '';
  const item=Season.offers[edition],href=item?.url;
  const ask=`<button type="button" class="cs-button cs-gold" data-ask="${edition}">${t('Chantal anfragen','Ask Chantal','Contacter Chantal','Contatta Chantal')} ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button>`;
  if(!item||item.end&&Date.now()>=item.end)return ask;
@@ -172,19 +175,21 @@ function action(){
  return href?external(href,(new URL(href).hostname==='buy.stripe.com'?t('Zur Kasse','Checkout','Payer','Paga'):t('Zum Shop','Open shop','Boutique','Negozio'))+' · CHF '+esc(item.price)):ask
 }
 function showDeal(){
+ displayFormat();
  const v=Season.offers[edition];
  const item=(!v?.end||Date.now()<v.end)?v:null;
- const target=$('cs-buy');if(!target)return;
+ const target=$('cs-buy');if(!target||buying)return;
  const html=action();
  if(target.dataset.rendered!==html){target.innerHTML=html;target.dataset.rendered=html}
- $('cs-availability').textContent=availability(item);
+ $('cs-availability').textContent=receiptPending?'':availability(item);
  const title=$('cs-offer-title'),copy=$('hall-description');
  title.hidden=!item?.title;title.textContent=item?.title||'';
  copy.textContent=item?.delivery||types[edition][1];
- const terms=$('cs-seller');terms.hidden=!item?.native;
- if(item?.native){
-  terms.querySelector('span').textContent=item.seller.legal;
-  terms.querySelector('[data-terms]').href=item.seller.terms
+ const terms=$('cs-seller'), profile=item?.seller||publicSeller;
+ terms.hidden=!profile;
+ if(profile){
+  terms.querySelector('span').textContent=profile.legal;
+  terms.querySelector('[data-terms]').href=profile.terms
  }else{terms.querySelector('span').textContent='';terms.querySelector('[data-terms]').removeAttribute('href')}
 }
 async function shopPost(endpoint,body){
@@ -198,8 +203,8 @@ async function shopPost(endpoint,body){
 }
 async function buy(button){
  const chosen=button.dataset.buy,offer=Season.offers[chosen];
- if(buying||!offer?.native||chosen!==edition||!button.isConnected)return;
- if(offer.end<=Date.now()){showDeal();refresh();return}
+ if(receiptPending||buying||!offer?.native||chosen!==edition||!button.isConnected)return;
+ if(offer.end&&offer.end<=Date.now()){showDeal();refresh();return}
  const key=chosen+'-'+offer.rev;
  buying=true;button.disabled=true;
  const status=$('cs-availability');
@@ -207,21 +212,25 @@ async function buy(button){
  try{
   const ref=savedRef(key);
   const out=await shopPost('checkout',{ref,version:offer.rev,price:offer.price,edition:chosen,locale:lang});
-  if(new URL(out.url).origin!=='https://checkout.stripe.com')throw Error('origin');
-  if(button.isConnected&&chosen===edition&&Season.offers[chosen]?.rev===offer.rev)location.assign(out.url)
+  const destination=new URL(out.url);
+  if(destination.origin!=='https://checkout.stripe.com'||destination.username||destination.password)throw Error('origin');
+  if(button.isConnected&&chosen===edition&&Season.offers[chosen]?.rev===offer.rev)location.assign(out.url);else if(button.isConnected)throw Object.assign(Error('Changed'),{status:409})
  }catch(e){
   if(e.status===409)savedRef(key,true);
   if(button.isConnected){
    status.textContent=e.status===409
     ?t('Angebot aktualisiert. Bitte erneut prüfen.','Offer updated. Please check again.','Offre mise à jour. Vérifie le prix.','Offerta aggiornata. Controlla il prezzo.')
     :t('Kasse nicht erreichbar. Bitte später nochmals versuchen.','Checkout unavailable. Please try later.','Paiement indisponible. Réessaie plus tard.','Pagamento non disponibile. Riprova più tardi.');
-   if(e.status===409){Season.offers={};showDeal();refresh()}
+   if(e.status===409){Season.offers={};buying=false;showDeal();refresh()}
   }
  }finally{buying=false;button.disabled=false;if($('cs-buy'))for(const b of $('cs-buy').querySelectorAll('[data-buy]'))b.disabled=false}
 }
 function receipt(){
  const note=$('cs-receipt');
  if(!note||!resultHash||location.hash!==resultHash[0])return;
+ receiptPending=true;showDeal();
+ const lockChoices=value=>{for(const b of document.querySelectorAll('[data-edition]'))b.disabled=value};
+ lockChoices(true);
  const [,route,ref]=resultHash;
  const paint=(heading,body,showRetry=false)=>{
   if(!note.isConnected)return;
@@ -237,13 +246,23 @@ function receipt(){
   try{r=await shopPost('payment-status',{ref})}catch{}
   if(!note.isConnected)return;
   retry.disabled=false;
+  receiptPending=!(r?.state==='closed'||route==='cancel'&&r?.state==='open');
+  lockChoices(receiptPending);
   if(r&&Object.hasOwn(types,r.edition)){
+   if(['paid','closed'].includes(r.state)&&Number.isSafeInteger(r.rev))savedRef(r.edition+'-'+r.rev,true);
    edition=r.edition;
    for(const b of document.querySelectorAll('[data-edition]'))b.setAttribute('aria-pressed',String(b.dataset.edition===edition));
    showDeal()
   }
   if(r?.state==='paid'){
    paint(t('Zahlung bestätigt','Payment confirmed','Paiement confirmé','Pagamento confermato')+' · CHF '+(r.amount/100).toFixed(2),r.title+' · '+r.delivery);
+   if(r.edition==='vip'&&!r.fulfilled){
+    const contact=note.querySelector('a');
+    contact.textContent=t('Widmung per E-Mail vereinbaren','Arrange the dedication by email','Préciser la dédicace par e-mail','Concorda la dedica via e-mail');
+    contact.href='mailto:info@chantallargier.com?subject='+encodeURIComponent('VIP · '+ref.slice(0,10))+'&body='+encodeURIComponent(t(
+      'Liebe Chantal, mein Videogruss ist für …','Hello Chantal, my greeting is for …','Bonjour Chantal, mon message est pour …','Ciao Chantal, il mio saluto è per …'
+    ))
+   }
   }else if(r?.state==='review'){
    paint(t('Rückfrage zur Zahlung','Payment under review','Paiement en révision','Pagamento in verifica'),t('Bitte wende dich an Chantal.','Please contact Chantal.','Contacte Chantal.','Contatta Chantal.'));
   }else if(r?.state==='closed'||route==='cancel'&&r?.state==='open'){
@@ -279,23 +298,38 @@ function hall(){
  ${iconButton('home',t('Zur Bühne','Face the stage','Vers la scène','Verso il palco'),'<path d="M3 4v6h6M3.3 9.5A9 9 0 1 1 4 16"/>')}
  </div></div></section>`
 }
+function displayFormat(){
+ const banner=$('cs-vip'),hall=$('cs-player-box'),vip=edition==='vip';
+ if(!banner||!hall)return;
+ banner.hidden=!vip;hall.hidden=vip;
+ const credit=$('cs-photo-credit');if(credit)credit.hidden=vip;
+ $('cs-concert-heading').hidden=vip;
+ $('cs-gift-heading').hidden=!vip;
+ if(!vip&&!cleanSphere)setupPlayer()
+}
 function live(){
  const title=t('Dein Platz','Your seat','Ta place','Il tuo posto');
  return `<div class="hall-page">
- <section id="cs-receipt" role="status" hidden><h2></h2><p></p><button type="button" data-recheck>${t('Erneut prüfen','Check again','Vérifier','Verifica')}</button> <a href="mailto:info@chantallargier.com">info@chantallargier.com</a></section>
+ <section id="cs-receipt" role="status" hidden><h2></h2><p></p><button type="button" data-recheck>${t('Erneut prüfen','Check again','Vérifier','Verifica')}</button> <a href="mailto:info@chantallargier.com">info@chantallargier.com</a> · <a href="/chantal/?view=start&amp;lang=${lang}">${nav.home}</a></section>
+ <section class="vip-portrait" id="cs-vip" hidden>
+  <div><p>Chantal Largier</p>
+  <h1>${t('Ein Gruss','A message','Un message','Un saluto')} <em>${t('nur für dich.','just for you.','rien que pour toi.','solo per te.')}</em></h1>
+  <span>${t('Zum Geburtstag, als Dankeschön oder einfach so. Chantal nimmt ein persönliches Video für deinen Lieblingsmenschen auf.','For a birthday, a thank you or just because. Chantal records a personal video for someone you love.','Un anniversaire, un merci ou une simple attention. Chantal enregistre une vidéo pour la personne de ton choix.','Un compleanno, un grazie o un pensiero speciale. Chantal registra un video per la persona che ami.')}</span></div>
+ </section>
  ${Season.public360?'<div id="cs-player-box"><div id="cs-sphere-host"></div></div>':hall()}
  <div class="concierge">
-  <div class="concierge-title"><h2>${title} <em>${t('zu Hause','at home','à la maison','a casa')}</em></h2></div>
+  <div class="concierge-title"><h2 id="cs-gift-heading" hidden>${t("Dein","Your","Ta","Il tuo")} <em>${t("Videogruss","video greeting","vidéo VIP","video VIP")}</em></h2><h2 id="cs-concert-heading">${title} <em>${t('zu Hause','at home','à la maison','a casa')}</em></h2></div>
   <div class="editions">
   <div class="ed-tabs" role="group" aria-label="${t('Konzertformat','Concert format','Format du concert','Formato del concerto')}">${Object.entries(types).map(([k,[name]])=>`<button type="button" data-edition="${k}" aria-label="${esc(name)}" aria-pressed="${edition===k}"><span>${name}</span><span class="short-name">${['360° Live','Replay','VIP'][Object.keys(types).indexOf(k)]}</span></button>`).join('')}</div>
   <strong id="cs-offer-title" hidden></strong><p id="hall-description" aria-live="polite">${types[edition][1]}</p></div>
   <div class="concierge-action"><div id="cs-buy">${action()}</div><p id="cs-availability" role="status">${availability()}</p></div>
  </div>
  <div id="cs-seller" hidden><span></span> · <a href="mailto:info@chantallargier.com">info@chantallargier.com</a> · <a data-terms target="_blank" rel="noopener noreferrer">${t('Geschäftsbedingungen','Terms of sale','Conditions de vente','Condizioni di vendita')}</a></div>
- ${Season.public360?'':`<div class="hall-credit">${t('Saalfoto','Hall photo','Photographie','Foto')} · <a target="_blank" rel="noopener noreferrer" href="https://polyhaven.com/a/music_hall_01">Music Hall 01 · Sergej Majboroda</a></div>`}</div>`
+ ${Season.public360?'':`<div class="hall-credit" id="cs-photo-credit">${t('Saalfoto','Hall photo','Photographie','Foto')} · <a target="_blank" rel="noopener noreferrer" href="https://polyhaven.com/a/music_hall_01">Music Hall 01 · Sergej Majboroda</a></div>`}</div>`
 }
 function availability(item){
  if(item?.native)return t('Karte oder TWINT · Lieferung per E-Mail','Card or TWINT · Email delivery','Carte ou TWINT · Envoi par e-mail','Carta o TWINT · Invio via e-mail');
+ if(item?.url&&new URL(item.url).hostname==='buy.stripe.com')return t('Zahlung bei Stripe · Lieferung per E-Mail','Stripe checkout · Email delivery','Paiement Stripe · Envoi par e-mail','Pagamento Stripe · Invio via e-mail');
  if(priceOffline)return t('Preise aktuell auf Anfrage','Contact for pricing','Tarifs sur demande','Prezzi su richiesta');
  return item?.url?new URL(item.url).hostname:t('Unverbindlich · kein Kauf','Enquiry only','Sans engagement','Senza impegno')
 }
@@ -304,12 +338,13 @@ let refreshId=0,timer;
 async function refresh(){
  if(!$('cs-buy')||document.hidden)return;
  const generation=++refreshId;
- let matrix={},online=false;
- const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),9000);
+ let matrix={},online=false,publicInfo=null;
+ const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),15500);
  try{
   const r=await fetch('/api/chantal/offers',{cache:'no-store',credentials:'omit',signal:abort.signal});
   if(!r.ok)throw Error();
   const data=await r.json();if(!data.offers)throw Error();online=true;
+  if(data.seller?.legal&&/^https:\/\//.test(data.seller.terms||''))publicInfo=data.seller;
   for(const key of Object.keys(types)){
    const v=data.offers?.[key];if(!v||!/^\d{1,7}\.\d{2}$/.test(v.price)||Number(v.price)<=0)continue;
    const title=String(v.title||''),delivery=String(v.delivery||'');
@@ -317,7 +352,7 @@ async function refresh(){
    if(v.salesEnd&&(!Number.isFinite(end)||end<=Date.now()))continue;
    const basic={title,delivery,price:v.price,end,rev:data.version};
    if(v.native===true){
-    if(title&&delivery&&end&&Number.isSafeInteger(data.version)&&v.seller?.legal&&/^https:\/\//.test(v.seller?.terms||'')){
+    if(title&&delivery&&(end||key==='vip')&&Number.isSafeInteger(data.version)&&v.seller?.legal&&/^https:\/\//.test(v.seller?.terms||'')){
      matrix[key]={...basic,native:true,seller:v.seller}
     }
     continue
@@ -328,19 +363,19 @@ async function refresh(){
   }
  }catch{matrix={};online=false}finally{clearTimeout(timeout)}
  if(generation!==refreshId||!$('cs-buy'))return;
- Season.offers=matrix;priceOffline=!online;
- if(!buying)showDeal();
+ Season.offers=matrix;publicSeller=publicInfo;priceOffline=!online;
+ showDeal();
 
 }
 document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 function setupPlayer(){
- const box=$('cs-player-box');if(!box)return;
+ const box=$('cs-player-box');if(!box||box.hidden||cleanSphere)return;
  if(!Season.public360) {
   cleanSphere=window.ConcertHall?.mount(box,{t})||null;
  }else cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});
 }
 function closeSphere(){if(cleanSphere){cleanSphere();cleanSphere=null}}
-function unmount(){clearInterval(timer);clearTimeout(confirmTimer);refreshId++;Season.offers={};priceOffline=false;closeSphere()}
+function unmount(){clearInterval(timer);clearTimeout(confirmTimer);refreshId++;Season.offers={};priceOffline=false;publicSeller=null;receiptPending=false;closeSphere()}
 const chooseName=t('Für wen ist die Einladung?','Who is the invitation for?','À qui est destinée l’invitation ?','Per chi è l’invito?');
 const greeting=n=>t('Für ','For ','Pour ','Per ')+esc(n||t('dich','you','toi','te'));
 const personalLink=name=>location.origin+'/chantal/?ref='+code+'&lang='+lang+(name?'#for='+encodeURIComponent(name):'');
@@ -481,16 +516,22 @@ function go(v){
  if(v==='invite'&&!valid)u.searchParams.set('ref',code);
  if(v==='studio'&&(!editorRef||editorRef===code))u.searchParams.set('ref',code);
  if(v!=='invite')u.hash='';
+ if(v!=='live')u.searchParams.delete('angebot');
+ else if(edition!=='live')u.searchParams.set('angebot',edition);
  if(u.href!==location.href)history.pushState(null,'',u.href);
 }
 function connect(tab,switchTab){
  if(tab==='concert')attachSharing();
  if(tab==='studio'){location.replace('/chantal/atelier/');return}
  if(tab==='live'){
-  setupPlayer();refresh();receipt();timer=setInterval(refresh,45000);
+  if(Object.hasOwn(types,selectedFormat()))edition=selectedFormat();
+  showDeal();refresh();receipt();timer=setInterval(refresh,45000);
   document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{
-   if(buying)return;
+   if(buying||receiptPending)return;
    edition=x.dataset.edition;
+   const dest=new URL(location.href);
+   dest.searchParams.set('angebot',edition);
+   history.replaceState(null,'',dest.href);
    document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));
    showDeal()
   });

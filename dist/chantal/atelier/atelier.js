@@ -45,7 +45,7 @@
       title:String(item.title||''),delivery:String(item.delivery||''),salesEnd:String(item.salesEnd||'')
     }];
   }));
-  function mount(host, {initial, save, logout, fanUrl}={}) {
+  function mount(host, {initial, save, logout, fanUrl, embedded=false}={}) {
     mounts.get(host)?.();
     let version = initial?.version ?? 0;
     let original = normalized(initial);
@@ -135,6 +135,10 @@
           </aside>
         </div>
       </form>`;
+    if(embedded){
+      node.className='ca-advanced';
+      node.querySelector('.ca-top').hidden=true;
+    }
     host.replaceChildren(node);
     const get = selector => node.querySelector(selector);
     const form = get('.ca-form');
@@ -156,6 +160,8 @@
       mounts.delete(host);
       if(node.parentNode===host)node.remove();
     }
+    teardown.dirty=()=>dirty;
+    teardown.busy=()=>busy;
     mounts.set(host, teardown);
     function lock(value){
       busy=value;
@@ -181,7 +187,7 @@
         errors.price=native?'Der Preis muss zwischen CHF 0.50 und CHF 5’000.00 liegen.':'Gib einen Preis über CHF 0 mit höchstens zwei Nachkommastellen ein.';
       if((end&&(!salesEnd||localTime(salesEnd)!==end)) || field('salesEnd').validity?.badInput)
         errors.salesEnd='Prüfe Datum und Uhrzeit des Verkaufsendes.';
-      else if(active&&native&&(!salesEnd || at<=Date.now()+35*60000))
+      else if(active&&native&&((id!=='vip'&&!salesEnd) || (salesEnd&&at<=Date.now()+35*60000)))
         errors.salesEnd='Wähle ein Verkaufsende, das mehr als 35 Minuten in der Zukunft liegt.';
       else if(active&&salesEnd&&at<=Date.now())
         errors.salesEnd='Das Verkaufsende ist verstrichen. Pausiere das Angebot oder passe das Datum an.';
@@ -207,12 +213,12 @@
         panel.querySelector('.ca-state').textContent=state;
         get('[data-edit="'+id+'"] small').textContent=state;
         panel.querySelector('.ca-link').hidden=data.native;
-        panel.querySelector('[data-optional]').hidden=data.native;
+        panel.querySelector('[data-optional]').hidden=data.native&&id!=='vip';
         panel.querySelector('.ca-native').hidden=!ready&&!original[id].native;
         const notice=panel.querySelector('.ca-notice');
         notice.hidden=ready&&!data.native;
         notice.textContent=data.native ? (ready
-          ? 'Stripe öffnet die Kasse zum Preis in der App. Neue Zahlungen sind bis 35 Minuten vor Verkaufsende möglich.'
+          ? 'Stripe öffnet die Kasse zum Preis in der App.'+(data.salesEnd||id!=='vip'?' Neue Zahlungen sind bis 35 Minuten vor Verkaufsende möglich.':'')
           : 'Die Kasse ist nicht verbunden. Deine Angaben bleiben als Entwurf erhalten, wenn du das Angebot pausierst.')
           : 'Für den Verkauf kannst du hier einen Zahlungslink aus deinem eigenen Stripe-Konto eintragen.';
         target.hidden=!data.url;

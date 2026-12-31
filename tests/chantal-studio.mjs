@@ -30,7 +30,7 @@ class TestDate extends Date { constructor(...args){super(...(args.length?args:[n
 const env={Date:TestDate,console,document,URL,URLSearchParams,FormData,AbortController,Event:W.Event,
  HTMLVideoElement:W.HTMLVideoElement,matchMedia:mql,setTimeout,clearTimeout,setInterval:()=>1,clearInterval(){},
  location:origin,navigator:{userAgent:'Mozilla/5.0 (Android)',share:async v=>{shared=v}},
- history:{pushState(a,b,u){origin.href=u}},addEventListener:on,scrollTo(){},
+ history:{pushState(a,b,u){origin.href=u},replaceState(a,b,u){origin.href=u}},addEventListener:on,scrollTo(){},
  fetch:async()=>({ok:online,json:async()=>({offers})})};
 env.window=env;
 const ctx=vm.createContext(env);
@@ -128,3 +128,95 @@ now=Date.parse('2027-04-15T12:00:00+02:00');tab('home');assert.match(q('.cs-next
 now=Date.parse('2027-04-23T12:00:00+02:00');tab('concert');assert.equal(all('.cs-events article').length,1);
 now=Date.parse('2027-04-29T12:00:00+02:00');tab('home');tab('concert');assert.equal(all('.cs-events article').length,0);
 console.log('Chantal Studio',language,'passed');
+
+// Private VIP activation and OAuth redirect handling, isolated from the fan view.
+{
+ const {document:studio}=parseHTML('<main id="host"></main>');
+ const host=studio.querySelector('#host'),calls=[],navigations=[];
+ const proto=Object.getPrototypeOf(studio.createElement('form'));
+ const previous=Object.getOwnPropertyDescriptor(proto,'elements');
+ Object.defineProperty(proto,'elements',{configurable:true,get(){
+  const nodes=[...this.querySelectorAll('input,textarea,button')];
+  nodes.namedItem=n=>this.querySelector('[name="'+n+'"]');return nodes;
+ }});
+ const c={document:studio,URL,URLSearchParams,addEventListener(){},removeEventListener(){},confirm:()=>true,
+  location:{assign:dest=>navigations.push(dest)}};
+ c.window=c;
+ const run=vm.createContext(c);
+ for(const name of ['atelier.js','vip.js'])vm.runInContext(read('atelier/'+name),run,{filename:name});
+ const find=sel=>host.querySelector(sel),field=n=>find('[name="'+n+'"]');
+ const fill=values=>Object.entries(values).forEach(([name,value])=>{
+  const input=field(name);
+  if(typeof value==='boolean')input.checked=value;else input.value=value;
+  input.closest('form').oninput({target:input})
+ });
+ const send=(sel='.cv-form')=>find(sel).onsubmit({preventDefault(){}});
+ const start={version:3,offers:{live:{},replay:{},vip:{}},stripe:{configured:false,issue:'setup'},checkoutReady:false};
+ const ok={...start,checkoutReady:true,stripe:{configured:true,connected:true,details:true,card:true,twint:true,payouts:true,issue:'ready'}};
+ let cleanup,stored,fail=0,authUrl='',refreshed;
+ function open(initial,result=''){
+  cleanup?.();stored=structuredClone(initial);calls.length=0;fail=0;
+  cleanup=c.VipStudio.mount(host,{initial,result,orderList:n=>n.append('Direct orders'),logout:async()=>{},
+   request:async(path,payload)=>{
+    calls.push({path,payload});
+    if(fail)throw {status:fail};
+    if(path==='connect')return {url:authUrl};
+    if(path==='session')return refreshed||stored;
+    if(path==='profile')return {...stored,stripe:{...stored.stripe,details:true,profile:payload}};
+    assert.equal(path,'vip');
+    const vp=payload.action==='pause'?stored.offers.vip:payload;
+    stored={...stored,version:stored.version+1,offers:{...stored.offers,vip:{...vp,active:payload.action==='publish'}}};
+    return stored
+   }
+  })
+ }
+ open(start,'connected');
+ assert.match(find('.cv-banner').textContent,/nicht bestätigt/);
+ assert(find('[data-connect]').hidden&&find('.cv-route').hidden&&!find('[data-link]').hidden);
+ fill({price:'9,50',days:'3'});
+ for(const url of ['https://buy.stripe.com/test_abc','https://checkout.stripe.com/c/pay/mock','https://buy.stripe.com.unknown.invalid/order']){
+  fill({url,confirmed:true});await send();assert.equal(calls.length,0);
+ }
+ const url='https://buy.stripe.com/fixtureOnly';
+ fill({url});await send();assert.equal(calls.length,0);
+ fill({confirmed:true});await send();
+ assert.deepEqual(JSON.parse(JSON.stringify(calls[0])),{path:'vip',payload:{version:3,action:'publish',price:'9.50',days:3,native:false,url,confirmed:true}});
+ assert(find('[data-draft]').hidden);await find('[data-draft]').onclick();assert.equal(calls.length,1);
+ await find('[data-pause]').onclick();
+ assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).payload)),{version:4,action:'pause'});
+ open(ok);assert(find('[data-link]').hidden);assert.equal(find('.cv-checks').children.length,4);
+ fill({price:'0.49',days:'7',confirmed:true});await send();assert.equal(calls.length,0);
+ fill({price:'5000.01',confirmed:true});await send();assert.equal(calls.length,0);
+ fill({price:'0.50',days:'91',confirmed:true});await send();assert.equal(calls.length,0);
+ fill({days:'1'});await find('[data-draft]').onclick();
+ assert.equal(calls[0].payload.action,'draft');assert.equal(calls[0].payload.confirmed,false);
+ assert.match(find('[data-delivery]').textContent,/1 Tag per E-Mail/);
+ fill({confirmed:true});await send();
+ assert.equal(calls.length,2);assert.equal(calls[1].payload.native,true);assert.equal(calls[1].payload.url,'');
+ find('[data-screen=all]').onclick();find('[data-edit=vip]').onclick();
+ assert(!find('[data-id=vip] [data-optional]').hidden);assert(!find('[data-id=vip]').hidden);
+ find('[data-screen=orders]').onclick();assert.match(host.textContent,/Direct orders/);
+ open({...start,offers:{vip:{price:'25.00',title:'Special',delivery:'Custom',active:true,url}}});
+ fill({days:'3',confirmed:true});await send();assert.equal(calls.length,0);
+ fill({overwrite:true});await send();assert.equal(calls.length,1);
+ const connectable={...start,stripe:{configured:true,connected:false,issue:'connect'}};
+ open(connectable);
+ assert(!find('[data-connect]').hidden);assert(!find('.cv-profile').hidden);
+ fill({legal:'Private Testdaten, Musterstrasse 1, 1234 Testort',terms:'https://example.org/?test=1',profileConfirmed:true});
+ await send('.cv-pro-form');assert.equal(calls.length,0);
+ fill({terms:'https://example.org/terms',profileConfirmed:true});await send('.cv-pro-form');
+ assert.equal(calls[0].path,'profile');assert.equal(calls[0].payload.confirmed,true);
+ for(const u of ['https://connect.stripe.com.invalid/oauth/authorize','http://connect.stripe.com/oauth/authorize','https://connect.stripe.com/other']){
+  authUrl=u;await find('[data-connect]').onclick();assert.equal(navigations.length,0)
+ }
+ authUrl='https://connect.stripe.com/oauth/authorize?state=mock';
+ await find('[data-connect]').onclick();assert.deepEqual(navigations,[authUrl]);
+ open(connectable,'cancelled');assert.match(find('.cv-banner').textContent,/abgebrochen/);
+ refreshed=ok;await find('[data-refresh]').onclick();assert(find('[data-link]').hidden);
+ fill({days:'7',price:'19.90',confirmed:true});fail=409;await send();
+ assert(find('[data-publish]').disabled&&!find('[data-reload]').hidden);
+ cleanup();assert(!host.firstChild);
+ if(previous)Object.defineProperty(proto,'elements',previous);else delete proto.elements;
+ console.log('Private VIP, seller profile, link fallback, OAuth and conflict handling passed.');
+}
+

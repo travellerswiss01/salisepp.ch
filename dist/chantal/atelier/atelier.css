@@ -354,3 +354,140 @@ input[aria-invalid=true] { border-color: var(--error) }
 .ca-orders article>div:last-child{display:flex;flex-direction:column;align-items:flex-start;flex-shrink:0}
 .ca-orders .ca-text{min-height:44px}
 @media(max-width:680px){.ca-orders article{display:block}.ca-orders article>div:last-child{padding-top:10px}}
+
+/* Chantal Studio · Artist workspace */
+@font-face { font-family:StudioDisplay;src:url(../bodoni.woff) format("woff");font-display:swap }
+@font-face { font-family:StudioDisplay;src:url(../bodoni-i.woff) format("woff");font-style:italic;font-display:swap }
+@font-face { font-family:StudioText;src:url(../dm.woff) format("woff");font-display:swap }
+@font-face { font-family:StudioText;src:url(../dm-b.woff) format("woff");font-weight:700;font-display:swap }
+.ca-shell {
+  --serif:StudioDisplay,Georgia,serif;
+  --sans:StudioText,system-ui,sans-serif;
+  font-family:var(--sans);
+  padding-inline:max(18px,4vw,env(safe-area-inset-left)) max(18px,4vw,env(safe-area-inset-right));
+}
+.ca-shell em { color:var(--gold);font-weight:400 }
+.ca-shell .ca-brand { font-size:clamp(1.45rem,2.4vw,2.05rem) }
+.ca-shell .ca-top { gap:8px 18px;padding:4px 0 14px }
+.cv-menu { display:flex;gap:clamp(14px,3.8vw,48px);border-bottom:1px solid var(--rule) }
+.cv-menu button,.cv-route button {
+  min-height:50px;
+  padding:0;
+  background:none;
+  color:var(--muted);
+  font-size:clamp(.8rem,3.65vw,1.04rem);
+  border:0;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.cv-menu button[aria-pressed=true],.cv-route button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+.cv-banner { color:var(--gold);padding:16px 0;border-bottom:1px solid var(--rule);line-height:1.35 }
+.cv-quick {
+  display:grid;
+  grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);
+  gap:clamp(35px,6vw,92px);
+  align-items:start;
+  padding-block:clamp(22px,3.3vw,48px) 26px;
+}
+.cv-intro h1 { margin:10px 0;font-size:clamp(2.7rem,4.6vw,4.35rem) }
+.cv-intro p,.cv-account p,.cv-form p,.cv-external p,.cv-sample p { color:var(--muted);max-width:62ch;text-wrap:pretty }
+.cv-account { margin:24px 0;border-block:1px solid var(--rule);padding:20px 0 10px }
+.cv-account-head,.cv-form-head,.cv-account-actions,.cv-link-top,.cv-when,.cv-other {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 14px;
+}
+.cv-account-head h2,.cv-form-head h2,.cv-external h2 { font-size:clamp(1.5rem,2.3vw,2.05rem);line-height:1.2 }
+.cv-account-head span,.cv-availability { font-size:.9rem;color:var(--muted) }
+.cv-account-head span:empty { display:none }
+.cv-availability[data-on=true] { color:var(--gold) }
+.cv-account p,.cv-form p,.cv-external p { font-size:.96rem;line-height:1.48;margin:8px 0 }
+.cv-account-actions { justify-content:flex-start;column-gap:21px }
+.cv-account-actions .ca-text,.cv-link-top .ca-text,.cv-other .ca-text { font-size:.92rem }
+.cv-account-actions [data-refresh] { color:var(--muted) }
+.cv-account-actions .cv-connect { margin-block:7px }
+.cv-account .cv-permissions,.cv-sample .cv-footnote { font-size:.88rem }
+.cv-checks { list-style:none;display:flex;gap:5px 16px;flex-wrap:wrap;padding:0;margin:13px 0 4px }
+.cv-checks li { font-size:.91rem;color:var(--error) }
+.cv-checks li[data-ok=true] { color:var(--gold) }
+.cv-connect {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:10px 19px;
+  border:1px solid var(--gold);
+  border-radius:4px;
+  color:var(--gold);
+  font-weight:600;
+  min-height:48px;
+  background:#e0bd8509;
+}
+.cv-profile { border-top:1px solid var(--rule);margin-top:8px;padding-top:6px }
+.cv-profile summary { color:var(--gold);min-height:44px;line-height:1.4;padding:12px 0;cursor:pointer }
+.cv-profile summary:focus-visible { outline:2px solid var(--gold);outline-offset:3px }
+.cv-pro-form,.cv-form,.cv-terms { display:grid;gap:16px;grid-template-columns:minmax(0,1fr) }
+.cv-pro-form { margin:10px 0 16px }
+.cv-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end }
+.cv-fields .ca-label span,.cv-link-top label { font-size:.95rem;font-weight:600 }
+.cv-fields .ca-label input { font-variant-numeric:tabular-nums;font-size:1.2rem }
+.cv-form .ca-confirm,.cv-pro-form .ca-confirm { font-size:.94rem;line-height:1.45 }
+.cv-form [data-warning] { color:var(--gold) }
+.cv-form [data-link] p { font-size:.9rem;margin:0 0 10px }
+.cv-route { display:flex;gap:28px;border-bottom:1px solid var(--rule) }
+.cv-route button { min-height:44px;font-size:.98rem }
+.cv-form .cv-other { margin-top:-9px }
+.cv-account output,.cv-form output { display:block;color:var(--error);font-size:.94rem }
+.cv-quick input[aria-invalid=true] { border-color:var(--error) }
+.cv-quick input[type=checkbox][aria-invalid=true] { outline:1px solid var(--error);outline-offset:3px }
+.cv-sample { position:sticky;top:24px }
+.cv-photo {
+  background:linear-gradient(180deg,#100d0b15 10%,#100d0b04 46%,#120c08db 100%),#322923 url('portrait.jpg') center 40%/cover no-repeat;
+  min-height:clamp(352px,40vw,558px);
+  padding:clamp(22px,3vw,40px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.cv-photo h2 { margin-top:10px;font-size:clamp(2rem,4vw,4rem);text-shadow:0 2px 9px #080604ad }
+.cv-photo h2 em { display:block }
+.cv-when { margin:22px 0 8px;font-size:1.08rem }
+.cv-when strong { color:var(--gold);font-variant-numeric:tabular-nums }
+.cv-sample .cv-footnote { border-top:1px solid var(--rule);margin-top:22px;padding-top:16px }
+.cv-external { margin-top:32px }
+@media(hover:hover) {
+  .cv-connect:hover { color:var(--ink);background:var(--gold) }
+  .cv-route button:hover,.cv-menu button:hover { color:var(--paper) }
+}
+@media(max-width:860px) {
+  .cv-quick { grid-template-columns:minmax(0,1fr);gap:26px }
+  .cv-sample { position:static }
+  .cv-photo { min-height:230px;background-position:50% 44%,50% 38% }
+  .cv-account { margin-block:18px;padding-top:14px }
+  .cv-intro h1 { font-size:clamp(2.25rem,9vw,3.15rem) }
+  .cv-intro p { font-size:.96rem }
+  .cv-menu { justify-content:space-between }
+}
+@media(max-width:520px) {
+  .cv-intro .ca-kicker { font-size:.66rem }
+  .cv-menu { gap:10px }
+  .cv-form,.cv-pro-form { gap:13px }
+  .cv-fields { gap:10px }
+  .cv-fields .ca-label span { font-size:.88rem }
+  .ca-shell .ca-top { gap:0 8px;padding-bottom:8px }
+  .ca-shell .ca-brand { font-size:1.36rem }
+  .ca-shell .ca-tools { gap:13px }
+  .ca-shell .ca-tools .ca-text { font-size:.82rem }
+  .cv-account-actions .cv-connect { width:100% }
+  .cv-account-actions { justify-content:space-between;gap:0 8px }
+  .cv-account-actions .ca-text { font-size:.84rem }
+  .cv-availability { font-size:.82rem }
+  .cv-form .ca-label input { padding:9px 10px }
+}
+@media(max-width:375px) {
+  .ca-shell .ca-tools { flex:1 0 100%;justify-content:space-between }
+  .cv-menu button { font-size:.77rem }
+  .cv-fields .ca-label span { font-size:.82rem }
+  .cv-form-head h2 { font-size:1.44rem }
+}
+
