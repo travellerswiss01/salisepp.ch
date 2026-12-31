@@ -86,13 +86,21 @@
       emailLink.href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Salisepp 360 | '+packageName)+'&body='+encodeURIComponent(body);
     }
     function first(focus=false) {
+      choice='';scope='';
       h.textContent='Für wie viele Standorte planen Sie?';choices.hidden=false;form.hidden=true;
       status.textContent='';setPackage();emailFallback();if(focus)h.focus();
     }
     first();
     for(const button of choices.querySelectorAll('button'))button.addEventListener('click',()=>{
       if(choice!==button.textContent)requestId='';
-      choice=button.textContent;scope=button.dataset.scope;h.textContent='Welchen Standort möchten Sie zeigen?';choices.hidden=true;form.hidden=false;
+      choice=button.textContent;scope=button.dataset.scope;
+      if(packageName!=='Laufende Betreuung'){
+        packageName=scope==='several'?'Standort-Ausbau':'Standort-Pilot';
+        setPackage();
+      }
+      h.textContent=scope==='several'?'Welche Standorte möchten Sie zeigen?':'Welchen Standort möchten Sie zeigen?';
+      form.elements.location.placeholder=scope==='several'?'z. B. Frauenfeld und Winterthur':'z. B. Ausstellung Frauenfeld';
+      choices.hidden=true;form.hidden=false;
       form.elements.company.focus();emailFallback();
     });
     back.addEventListener('click',()=>first(true));
