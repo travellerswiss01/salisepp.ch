@@ -157,3 +157,17 @@ body.fanmode .cs-tour .tour-row .tour-sale a.cs-button.tour-buy {padding-inline:
  .cs-tour .tour-room {font-size:.82rem;gap:5px}
  .cs-tour .tour-room svg {width:16px}
 }
+
+.cs-tour .tour-memory{margin:clamp(36px,6vw,92px) 0 0;display:grid;grid-template-columns:minmax(0,35%) 1fr;gap:clamp(24px,4.4vw,82px);align-items:center}
+.cs-tour .tour-memory figure{margin:0;position:relative}
+.cs-tour .tour-memory img{height:auto;display:block;width:100%;object-fit:cover}
+.cs-tour .tour-memory figcaption{font-size:.72rem;color:#cfc6ba;margin-top:6px}
+.cs-tour .tour-memory div>span{font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:var(--tour-accent)}
+body.fanmode .tour-memory h2{color:inherit;margin:7px 0;font:400 clamp(2.1rem,3.8vw,4.6rem)/1.12 var(--serif);letter-spacing:-.036em}
+.cs-tour .tour-memory p{color:var(--tour-dim);margin:0 0 12px;font:400 1rem/1.45 var(--sans)}
+.cs-tour .tour-memory a{display:inline-flex;align-items:center;min-height:44px;gap:9px;color:var(--tour-accent);text-decoration:none}
+.cs-tour .tour-memory a:hover{text-decoration:underline}
+@media(max-width:615px){
+ .cs-tour .tour-memory{grid-template-columns:1fr;gap:12px}
+ .cs-tour .tour-memory p{margin-bottom:3px}
+}

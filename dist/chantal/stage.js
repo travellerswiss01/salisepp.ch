@@ -119,6 +119,16 @@ function options(){
  <span>${t('Konzertsaal in 360°','The hall in 360°','La salle à 360°','La sala a 360°')}</span>
  ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button></section>`
 }
+function archive(){
+ const date=new Intl.DateTimeFormat(langTag,{dateStyle:'long',timeZone:'Europe/Zurich'}).format(new Date('2026-12-12T12:00Z'));
+ return `<aside class="tour-memory" aria-labelledby="past-concert">
+  <figure><img alt="" src="https://res.eventfrog.net/chantal-konzertreihe-01-dezember-12--35TK9POS.webp" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="784" height="480"><figcaption>© Stefanie Rittler</figcaption></figure>
+  <div><span>${t('Rückblick','From the archive','Souvenir','Ricordi')}</span>
+  <h2 id="past-concert">Snowflakes</h2>
+  <p>Brunnen · <time datetime="2026-12-12">${date}</time></p>
+  <a href="https://eventfrog.ch/en/p/concerts/other-music-genres/snowflakes-brunnen-7516524723582279510.html" target="_blank" rel="noopener noreferrer">${t('Abendprogramm','Concert programme','Programme du concert','Programma del concerto')} <span aria-hidden="true">↗</span></a>
+  </div></aside>`
+}
 function concerts(){
  const list=upcoming(), years=new Set(list.map(s=>(s.date||s.fromDay).slice(0,4)));
  const year=years.size===1?[...years][0]:'';
@@ -128,6 +138,7 @@ function concerts(){
    <button type="button" class="tour-room" data-act="tab" data-val="live">360° &amp; VIP <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
   </div>
   <div class="cs-events tour-events">${list.map(concertCard).join('')||`<div class="tour-empty"><p>${t('Neue Termine folgen.','New dates coming soon.','Nouvelles dates à venir.','Nuove date in arrivo.')}</p>${btn('music',nav.music)}</div>`}</div>
+  ${archive()}
  </section>`;
 }
 const types={
@@ -171,7 +182,7 @@ function live(){
  <div class="concierge">
   <div class="concierge-title"><h2>${title} <em>${t('zu Hause','at home','à la maison','a casa')}</em></h2></div>
   <div class="editions">
-  <div class="ed-tabs" role="group" aria-label="${t('Konzertformat','Concert format','Format du concert','Formato del concerto')}">${Object.entries(types).map(([k,[name]])=>`<button type="button" data-edition="${k}" aria-pressed="${edition===k}">${name}</button>`).join('')}</div>
+  <div class="ed-tabs" role="group" aria-label="${t('Konzertformat','Concert format','Format du concert','Formato del concerto')}">${Object.entries(types).map(([k,[name]])=>`<button type="button" data-edition="${k}" aria-label="${esc(name)}" aria-pressed="${edition===k}"><span>${name}</span><span class="short-name">${['360° Live','Replay','VIP'][Object.keys(types).indexOf(k)]}</span></button>`).join('')}</div>
   <p id="hall-description" aria-live="polite">${types[edition][1]}</p></div>
   <div class="concierge-action"><div id="cs-buy">${action()}</div><p id="cs-availability" role="status">${availability()}</p></div>
  </div>
@@ -223,7 +234,7 @@ const chosen=()=>($('cs-recipient')?.value.trim()||'').slice(0,40);
 const okCopy=t('Kopiert','Copied','Copié','Copiato');
 const cap=t('Persönliche Einladung','Personal invitation','Invitation personnelle','Invito personale');
 function invitation(){
- return `<section class="cs-invite"><div class="cs-portrait"><img src="https://chantallargier.com/images/private-concerts-2.png" alt="Chantal Largier"></div><div class="cs-letter">
+ return `<section class="cs-invite"><div class="cs-portrait"><img src="/chantal/atelier/portrait.jpg" alt="Chantal Largier"></div><div class="cs-letter">
  <div class="cs-over">${cap}</div><h1 id="cs-greeting">${greeting(launchName)}</h1>
  <p>${t('Entdecke meine Musik, spiel ein paar Töne und finde deinen Platz beim nächsten Konzert.','Discover my music, play a few notes and find your seat at the next concert.','Découvre ma musique, joue quelques notes et trouve ta place au prochain concert.','Scopri la mia musica, suona qualche nota e trova il tuo posto al prossimo concerto.')}</p>
  <div class="cs-sign">Chantal Largier</div><div class="cs-seal"><strong>${code}</strong><small>${t('Persönlicher Empfehlungscode','Personal referral code','Code de parrainage','Codice di invito')}</small></div>
@@ -267,28 +278,31 @@ let saved=drafts[0];
 const preview=t('Anfrage prüfen','Review enquiry','Vérifier la demande','Controlla la richiesta');
 const help=t('Sende deine Anfrage über deine Mail-App an','Send your request by email to','Envoie ta demande par e-mail à','Invia la tua richiesta via email a');
 const occasion=t('Chantal anfragen','Contact Chantal','Contacter Chantal','Contatta Chantal');
-const moreDetails=t('Details ergänzen','Add details','Ajouter des détails','Aggiungi dettagli');
-const lessDetails=t('Details ausblenden','Hide details','Masquer les détails','Nascondi dettagli');
+const compactTypes=[
+ t('Privatkonzert','Recital','Récital','Concerto'),
+ t('Komposition','Composition','Composition','Composizione'),
+ t('Anlass','Event','Événement','Evento'),
+ '360°','Replay','VIP'
+];
 const localTypes=t('Konzerte & Komposition','Concerts & composition','Concerts et composition','Concerti e composizione');
 function enquiryChoices(){
  const digital=intent>=3;
  const first=digital?3:0;
  return bookingTypes.slice(first,first+3).map((label,i)=>{
   const k=first+i;
-  return `<button class="booking-type" type="button" aria-controls="cs-form" aria-pressed="${intent===k}" data-enquiry="${k}"><strong>${label}</strong><small>${bookingNotes[k]}</small></button>`;
+  return `<button class="booking-type" type="button" aria-controls="cs-form" aria-pressed="${intent===k}" data-enquiry="${k}" aria-label="${esc(label)}"><strong><span>${label}</span><span class="short-name">${compactTypes[k]}</span></strong><small>${bookingNotes[k]}</small></button>`;
  }).join('');
 }
 function booking(){
- const expanded=true;
  return `<section class="cs-section cs-enquiry" aria-labelledby="cs-occasion">
  <h1 id="cs-occasion">${intent>=3?nav.live:occasion}</h1>
  <div class="cs-form"><div><div class="booking-types" id="cs-choices" role="group" aria-labelledby="cs-occasion">${enquiryChoices()}</div>
- <img class="cs-book-img" src="https://chantallargier.com/images/chantallargier.jpeg" alt="Chantal Largier"></div>
+ <img class="cs-book-img" src="/chantal/portrait.jpg" alt="Chantal Largier"></div>
  <div><form id="cs-form">
  <div aria-live="polite" aria-atomic="true"><h2 id="cs-intent">${bookingTypes[intent]}</h2><p id="cs-prompt">${dayPrompts[intent]||bookingNotes[intent]}</p></div>
- <div class="cs-day"><label for="cs-day">${labels[1]}</label><button id="cs-details-toggle" type="button" hidden aria-expanded="${expanded}" aria-controls="cs-extra">${expanded?lessDetails:moreDetails}</button></div>
+ <div class="cs-day"><label for="cs-day">${labels[1]}</label></div>
  <input id="cs-day" type="date" name="day" min="${swissDay()}" value="${esc(saved.day)}">
- <div id="cs-extra" ${expanded?'':'hidden'}>
+ <div id="cs-extra">
  <label>${labels[0]}<input autocomplete="name" name="guest" maxlength="80" value="${esc(saved.guest)}"></label>
  <label id="cs-location" ${intent>=3?'hidden':''}>${labels[2]}<input name="place" maxlength="80" value="${esc(saved.place)}"></label>
  <label>${labels[3]}<textarea name="note" rows="2" maxlength="480">${esc(saved.note)}</textarea></label>
@@ -305,12 +319,6 @@ function handleForm(){
  const f=$('cs-form');if(!f)return;
  const update=()=>{Object.assign(saved,Object.fromEntries(new FormData(f)))};
  f.oninput=update;f.onchange=update;
- const details=$('cs-details-toggle');
- details.onclick=()=>{
-  const extra=$('cs-extra');extra.hidden=!extra.hidden;
-  details.setAttribute('aria-expanded',String(!extra.hidden));
-  details.textContent=extra.hidden?moreDetails:lessDetails;
- };
  const edit=()=>{
   f.hidden=false;$('cs-review').hidden=true;$('cs-copy-status').textContent='';
   $('cs-body').textContent='';$('cs-send').removeAttribute('href');
@@ -319,10 +327,6 @@ function handleForm(){
  function choose(k){
   update();requestType(k);edit();
   for(const name of names)f.elements.namedItem(name).value=saved[name]||'';
-  const expanded=true;
-  $('cs-extra').hidden=!expanded;
-  details.setAttribute('aria-expanded',String(expanded));
-  details.textContent=expanded?lessDetails:moreDetails;
   for(const button of choices.children)button.setAttribute('aria-pressed',String(Number(button.dataset.enquiry)===intent));
   $('cs-location').hidden=intent>=3;
   $('cs-intent').textContent=bookingTypes[intent];

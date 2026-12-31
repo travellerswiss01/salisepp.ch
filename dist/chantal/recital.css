@@ -25,13 +25,13 @@ body.fanmode>header.cl-top .header-controls{display:flex;width:auto;justify-self
 #cs-head .for-artist:hover{color:var(--g)}
 .cl-top :is(#installBtn,#fullBtn),#cs-head #pianoShortcut{display:none!important}
 body.fanmode .studio-sheet{background:#1b1715;box-shadow:0 15px 70px #0007;border:var(--rule);border-radius:8px}
-.studio-sheet .studio-sheet-art{background:linear-gradient(0deg,#1b1715,#1b171511),url('https://chantallargier.com/images/private-concerts-2.png') center 38%/cover}
+.studio-sheet .studio-sheet-art{background:linear-gradient(0deg,#1b1715,#1b171511),url('atelier/portrait.jpg') center 38%/cover}
 .studio-sheet .studio-menu>*{font:400 1.03rem var(--sans);border-color:var(--line)}
 body.fanmode #cs-footer{max-width:1640px;margin:0 auto;justify-content:center;gap:12px 30px;padding:32px var(--edge);background:none;border:0}
 body.fanmode #cs-footer a{font:400 .86rem var(--sans);display:inline-flex;align-items:center;min-height:40px;color:#c4b8aa;text-decoration:none}
 body.fanmode #cs-footer a:hover{text-decoration:underline;color:var(--iv)}
 body.fanmode .bottom-app-nav{display:none}
-body.fanmode .mini-player{bottom:13px;border:var(--rule);border-radius:10px}
+body.fanmode .mini-player{bottom:13px;border:var(--rule);border-radius:10px;background:#1f1b18fa}
 .fanmode .cs-button,.fanmode a.cs-button{font:500 1rem/1.32 var(--sans);background:none;border:1px solid #b7a79577;color:#f8f4ec;border-radius:4px;box-shadow:none;gap:12px}
 .fanmode .cs-button.cs-gold,.fanmode .cs-enquiry #cs-form .cs-gold{background:#e8c890;border:0;color:#23190e!important;border-radius:4px;font-weight:700}
 body.fanmode :is(.cs-button,.cl-play,.cl-show,.view-key):active{transform:scale(.975)}
@@ -60,7 +60,7 @@ body.fanmode :focus-visible{outline:2px solid #f9d59b;outline-offset:3px}
  #word-home{font-size:1.19rem}#cs-head{gap:0}#cs-head select{font-size:.79rem}
 }
 .cl-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(460px,calc(100svh - 244px),850px);display:flex;align-items:center;background:#090705}
-.cl-hero .cl-photo{position:absolute;z-index:-2;inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;object-position:50% 57%;display:block}
+.cl-hero .cl-photo{background:url(at-the-piano.jpg) center 57%/cover no-repeat;position:absolute;z-index:-2;inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;object-position:50% 57%;display:block}
 .cl-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090705 23%,#090705d9 31%,#09070511 56%,transparent 73%),linear-gradient(0deg,#08070547,transparent 30%)}
 .cl-caption{padding:clamp(38px,5.6vw,104px)}
 .cl-caption>span{display:block;color:#ecd3ac;font:500 clamp(.69rem,.88vw,.86rem)/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase}
@@ -86,7 +86,7 @@ body.fanmode .cs-next:not(.cs-sky) p{color:#d7cdbf;font:400 1rem var(--sans)}
 .visit-hall svg{width:42px;height:42px;flex-shrink:0}
 @media(max-width:740px){
  .cl-hero{min-height:clamp(404px,calc(100svh - 255px - var(--foot)),715px);align-items:end}
- .cl-hero .cl-photo{width:100%;height:80%;top:0;object-position:50% 69%}
+ .cl-hero .cl-photo{width:100%;height:80%;top:0;background-position:50% 69%;object-position:50% 69%}
  .cl-hero:before{background:linear-gradient(0deg,#090705 21%,#090705c4 39%,transparent 66%)}
  .cl-caption{padding:22px 6% 30px}
  .cl-caption #home-title{font-size:clamp(3.2rem,13.55vw,5.6rem);margin:9px 0 22px;line-height:.98}
@@ -101,6 +101,25 @@ body.fanmode .cs-next:not(.cs-sky) p{color:#d7cdbf;font:400 1rem var(--sans)}
  body.fanmode .cs-next:not(.cs-sky) p{font-size:.8rem}
  body.fanmode .cs-next:not(.cs-sky) .cs-button{font-size:.85rem;padding:0 10px}
 }
+@media(max-height:520px) and (max-width:1100px){
+ body.fanmode{--mini-h:52px;--mast:54px;--nav-h:52px}
+ body.fanmode .mini-player:not([hidden]){display:grid;height:52px;padding:0 12px}
+ body.fanmode .mini-player .mini-info img{height:36px;width:36px}
+ body.fanmode .mini-player .play-key{height:40px;width:40px}
+ body.fanmode .mini-player .mini-info small{display:none}
+}
+@media(min-width:741px) and (max-width:1000px) and (orientation:portrait){
+ .cl-hero{min-height:clamp(460px,70vw,690px)}
+}
+@media(max-width:740px){
+ .cl-hero .cl-photo{height:calc(100% - 146px);min-height:238px;object-position:50% 54%;background-position:50% 54%}
+ .cl-caption #home-title{font-size:clamp(3.2rem,13.55vw,4.6rem)}
+ .cl-hero:before{background:linear-gradient(0deg,#090705 146px,#0907059c 212px,transparent 290px)}
+}
+@media(max-width:370px){
+ .cl-caption{padding-inline:13px}
+ .cl-actions .cl-show{font-size:.86rem;padding-left:9px;margin-left:4px}
+}
 /* Interactive concert hall */
 .hall-page{padding-top:clamp(12px,1.8vw,32px)}
 .recital{position:relative;isolation:isolate;overflow:hidden;height:clamp(352px,calc(100svh - 312px),805px);background:#24140b}
@@ -109,7 +128,7 @@ body.hall-full{overflow:hidden;padding:0}
 body.hall-full .bottom-app-nav,body.hall-full .mini-player,body.hall-full>header.cl-top{display:none!important}
 body.hall-full .fan{transform:none!important;animation:none!important}
 .recital canvas,.hall-still{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
-.recital canvas{touch-action:none;cursor:grab;opacity:0;transition:opacity .32s ease;filter:contrast(1.045) saturate(.91) brightness(.93)}
+.recital canvas{touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .32s ease;filter:contrast(1.045) saturate(.91) brightness(.93)}
 .recital canvas:focus-visible{outline-offset:-3px}
 .recital canvas:active{cursor:grabbing}
 .recital.ready canvas{opacity:1}
@@ -123,9 +142,8 @@ body.hall-full .fan{transform:none!important;animation:none!important}
 .recital button.view-key{display:inline-grid;place-items:center;width:46px;height:46px;min-height:44px;border:0;background-color:transparent;color:#fff9ed;pointer-events:auto;padding:0;border-radius:50%;cursor:pointer}
 .recital .hall-top button.view-key{background:#180e09b3}
 .hall-turn,.hall-tools{pointer-events:auto}
-.hall-guide{padding:0 5px;font:400 .89rem/1.25 var(--sans);user-select:none;transition:width .25s}
-.recital.engaged .hall-guide{display:none}
-.view-key[aria-pressed=true] svg{transform:rotate(180deg)}
+.hall-guide{padding:0 5px;font:400 .89rem/1.25 var(--sans);user-select:none}
+#cs-player-box.recital{margin:0;border:0}
 @media(hover:hover){.recital button.view-key:hover{background:#0007}}
 .concierge{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1.56fr) minmax(200px,.85fr);align-items:center;gap:clamp(26px,4vw,86px);padding:clamp(22px,2.5vw,40px) 0}
 .concierge-title h2{font:400 clamp(2.1rem,3.55vw,4.1rem)/1.08 var(--serif);color:var(--iv);letter-spacing:-.045em;margin:0}
@@ -217,3 +235,17 @@ body.fanmode .keys-room{max-width:1230px;margin:auto;padding-top:clamp(30px,5vw,
  .cs-enquiry .cs-form .booking-type strong{font-size:1.37rem}
 }
 @media(max-height:500px) and (orientation:landscape){body.fanmode .keys-room{padding-top:8px}}
+
+.recital:fullscreen canvas,.recital.expanded canvas{touch-action:none}
+.short-name{display:none}
+@media(max-width:740px){
+ .booking-type strong span:first-child{display:none}
+ .booking-type strong .short-name{display:inline}
+}
+@media(max-width:385px){
+ .ed-tabs button span:first-child{display:none}
+ .ed-tabs button .short-name{display:inline}
+ .ed-tabs{justify-content:space-evenly}
+ .ed-tabs button{text-align:center;flex:1}
+}
+#cs-occasion,#cs-review-title,.salon :is(#releaseTitle,#clipName){scroll-margin-top:calc(var(--mast) + 22px)}

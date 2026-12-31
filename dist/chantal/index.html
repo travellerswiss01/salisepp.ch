@@ -294,15 +294,15 @@ body.fanmode header #fullBtn{display:none}
 <link rel="stylesheet" href="/chantal/studio.css">
 <link rel="preload" href="/chantal/bodoni.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/chantal/dm.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/chantal/recital.css">
-<link rel="stylesheet" href="/chantal/tour.css">
-<link rel="stylesheet" href="/chantal/salon.css">
+<link rel="stylesheet" href="/chantal/recital.css?v=recital2">
+<link rel="stylesheet" href="/chantal/tour.css?v=recital2">
+<link rel="stylesheet" href="/chantal/salon.css?v=recital2">
 </head><body class="fanmode">
 <header class="cl-top">
  <button id="word-home" type="button" aria-label="Chantal Largier"><span>Chantal <em>Largier</em></span></button>
  <span id="subtitle" hidden></span><nav id="site-nav"></nav>
 <div class="header-controls"><div id="cs-head"></div><button class="btn small install-cta" id="installBtn" type="button" aria-haspopup="dialog">App installieren</button><button class="btn small" id="fullBtn" title="Vollbild">Vollbild</button></div></header><main id="root"></main><dialog class="install-sheet" id="installSheet" aria-labelledby="installTitle"><img src="/chantal/piano-mark.svg" alt="" width="58" height="58"><h2 id="installTitle">Chantal Studio</h2><p></p><p id="installHint"></p><form method="dialog"><button type="submit" class="btn small">Verstanden</button></form></dialog><footer id="cs-footer" class="footer"></footer>
-<script src="/chantal/season.js"></script><script src="/chantal/hall.js"></script><script src="/chantal/stage.js"></script><script src="/chantal/sphere.js"></script><script src="/chantal/concert.js?v=recital1"></script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/chantal/sw.js",{scope:"/chantal/"}).catch(()=>{});
+<script src="/chantal/season.js"></script><script src="/chantal/hall.js?v=recital2"></script><script src="/chantal/stage.js?v=recital2"></script><script src="/chantal/sphere.js"></script><script src="/chantal/concert.js?v=recital2"></script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/chantal/sw.js",{scope:"/chantal/"}).catch(()=>{});
 ;(()=>{const trigger=document.getElementById('installBtn'), sheet=document.getElementById('installSheet'), hint=document.getElementById('installHint');
  let request=null;const installed=()=>!!window.NativeApp||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||location.protocol==='file:';
  trigger.hidden=installed();

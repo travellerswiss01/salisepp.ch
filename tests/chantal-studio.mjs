@@ -48,6 +48,8 @@ const shops=all('.cs-sale a.cs-button');
 assert.deepEqual(shops.map(a=>new URL(a.href).hostname),['eventfrog.ch','eventfrog.ch','pianorevenge.art','www.fauteuil.ch']);
 assert.equal(q('.cs-sale small a').href,'tel:+41612612610');
 assert.equal(all('.cs-events [datetime]').length,3);
+assert.match(q('.tour-memory').textContent,/Snowflakes/);
+assert.equal(all('.cs-tour details').length,0);
 assert.match(q('.cs-events .cs-code').textContent,/19.*22.*2027/);
 assert.match(q('.cs-sale small').textContent,/CHF 48.*CHF 32/);
 for(const button of all('[data-share-show]')){
@@ -61,7 +63,8 @@ env.navigator.clipboard={writeText:async text=>{copied=text}};
 await share.onclick();assert(copied.includes(shops[0].href));
 tab('music');
 assert.equal(all('.release-card').length,9);
-assert.equal(all('.library-section details li').length+5,27);
+assert.equal(all('.library-section.salon-index li').length,27);
+assert.equal(all('.salon details').length,0);
 click('.release-card');
 assert.match(q('#releasePanel a').href,/life-single/);
 click('#pianoShortcut');assert.equal(all('.keytone').length,13);

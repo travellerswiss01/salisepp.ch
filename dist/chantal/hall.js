@@ -53,15 +53,22 @@ function software(canvas,image){
  const data=new Uint32Array(g.getImageData(0,0,W,H).data.buffer);
  src.width=src.height=1;
  let frame,px;
+ // Interpolate colour at rest to smooth the edges of the organ pipes and seats.
+ // Use two lanes per operation so green and alpha never leak into red or blue.
+ function blend(a,b,n){
+  const rb=(((a&0xff00ff)*(256-n)+(b&0xff00ff)*n)>>>8)&0xff00ff;
+  const g=(((a&0x00ff00)*(256-n)+(b&0x00ff00)*n)>>>8)&0x00ff00;
+  return (0xff000000|rb|g)>>>0;
+ }
  return {draw(ww,hh,fx,fy,yaw,pitch,moving){
-  const scale=Math.min(1,Math.sqrt((moving?390000:1650000)/(ww*hh)));
+  const scale=Math.min(1,Math.sqrt((moving?540000:2000000)/(ww*hh)));
   const w=Math.ceil(ww*scale),h=Math.ceil(hh*scale);
   if(!frame||canvas.width!==w||canvas.height!==h){
    canvas.width=w;canvas.height=h;frame=ctx.createImageData(w,h);px=new Uint32Array(frame.data.buffer)
   }
   const C=Math.cos(pitch),S=Math.sin(pitch),step=moving?10:5,mask=W-1;
   function point(i,j){
-   const x=(2*i/w-1)*fx,y=(1-2*j/h)*fy;
+   const x=((2*i+1)/w-1)*fx,y=(1-(2*j+1)/h)*fy;
    return [(0.5+(Math.atan2(x,C-S*y)+yaw)/turn)*W,(.5-Math.asin(clamp((y*C+S)/Math.sqrt(x*x+y*y+1),-1,1))/PI)*H];
   }
   function align(x,base){return x+W*Math.round((base-x)/W)}
@@ -75,7 +82,17 @@ function software(canvas,image){
      let X=a[0]+(bx-a[0])*v,Y=a[1]+(b[1]-a[1])*v;
      const ix=(cx+(dx-cx)*v-X)/step,iy=(c[1]+(d[1]-c[1])*v-Y)/step;
      let id=(j+k)*w+i;
-     for(let q=0;q<step&&i+q<w;q++,X+=ix,Y+=iy)px[id++]=data[(Math.floor(X)&mask)+clamp(Math.floor(Y),0,H-1)*W];
+     const limit=id+Math.min(step,w-i);
+     if(moving){
+      for(;id<limit;X+=ix,Y+=iy)px[id++]=data[(Math.floor(X)&mask)+clamp(Math.floor(Y),0,H-1)*W];
+     }else{
+      X-=.5;Y-=.5;
+      for(;id<limit;X+=ix,Y+=iy){
+       const x=Math.floor(X),y=Math.floor(Y),u=(X-x)*256|0,v=(Y-y)*256|0;
+       const left=x&mask,right=(x+1)&mask,top=clamp(y,0,H-1)*W,bottom=clamp(y+1,0,H-1)*W;
+       px[id++]=blend(blend(data[top+left],data[top+right],u),blend(data[bottom+left],data[bottom+right],u),v);
+      }
+     }
     }
     a=c;b=d;
    }
@@ -86,13 +103,13 @@ function software(canvas,image){
 function mount(el,{t}){
  if(!el||typeof Image==='undefined')return ()=>{};
  const image=new Image(), lifetime=new AbortController(),points=new Map();
- let canvas=el.querySelector('canvas'),engine,observer,frame,settle,dead=false;
+ let canvas=el.querySelector('canvas'),engine,observer,frame,dead=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const bind=(o,k,f,opts={})=>o.addEventListener(k,f,{...opts,signal:lifetime.signal});
  const expand=el.querySelector('[data-hall=expand]');
  const HOME=.083;
  let yaw=0,pitch=HOME,zoom=1,tx=yaw,ty=pitch,tz=zoom,first=0,stopped=false,prev=0;
- function stop(){stopped=true;el.classList.add('engaged')}
+ function stop(){stopped=true}
  function invalidate(){if(!frame&&engine&&!dead)frame=requestAnimationFrame(draw)}
  function draw(now){
   frame=0;if(!engine||dead||!canvas.isConnected)return;
@@ -102,7 +119,7 @@ function mount(el,{t}){
   let intro=!reduced&&!stopped&&now-first<3300;
   if(!reduced&&!stopped){
    const n=Math.min(1,(now-first)/3300),m=Math.sin(PI*n)**2;
-   tx=-.105*m;ty=HOME+.044*m;tz=1+.035*m
+   tx=-.086*m;ty=HOME+.04*m;tz=1+.033*m
   }
   const f=reduced||points.size?1:1-Math.exp(-delta/88);
   yaw+=(tx-yaw)*f;pitch+=(ty-pitch)*f;zoom+=(tz-zoom)*f;
@@ -122,7 +139,9 @@ function mount(el,{t}){
  function fit(){
   const full=document.fullscreenElement===el||el.classList.contains('expanded');
   expand.setAttribute('aria-pressed',String(full));
-  expand.setAttribute('aria-label',full?t('Verkleinern','Exit full screen','Réduire','Riduci'):t('Vollbild','Full screen','Plein écran','Schermo intero'));
+  expand.title=full?t('Vollbild verlassen','Exit full screen','Quitter le plein écran','Esci da schermo intero'):t('Vollbild','Full screen','Plein écran','Schermo intero');
+  expand.setAttribute('aria-label',expand.title);
+  expand.querySelector('path').setAttribute('d',full?'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
   document.body.classList.toggle('hall-full',full);invalidate()
  }
  async function toggle(){
@@ -158,7 +177,7 @@ function mount(el,{t}){
   bind(canvas,'keydown',e=>{
    const moves={ArrowLeft:[-.19,0],ArrowRight:[.19,0],ArrowUp:[0,.13],ArrowDown:[0,-.13]};
    if(moves[e.key]){e.preventDefault();const [x,y]=moves[e.key];look(tx+x,ty+y,tz)}
-   if(e.key==='Home'){e.preventDefault();look(0,HOME,1)}
+   if(e.key==='Home'){e.preventDefault();look(tx-Math.atan2(Math.sin(tx),Math.cos(tx)),HOME,1)}
    if(['+','=','-'].includes(e.key))look(tx,ty,tz*(e.key==='-'?.8:1.25));
   });
   bind(canvas,'wheel',e=>{
@@ -168,6 +187,7 @@ function mount(el,{t}){
  }
  function fallback(){
   if(dead)return;
+  points.clear();
   const alt=canvas.cloneNode(false);canvas.replaceWith(alt);canvas=alt;
   try{engine=software(canvas,image);controls();invalidate()}catch{failed()}
  }
@@ -184,8 +204,9 @@ function mount(el,{t}){
  image.onerror=failed;image.src='/chantal/hall.webp';
  if('ResizeObserver' in window){observer=new ResizeObserver(invalidate);observer.observe(el)}
  bind(window,'resize',invalidate);
+ bind(window,'blur',()=>{points.clear();invalidate()});
  return ()=>{
-  dead=true;cancelAnimationFrame(frame);clearTimeout(settle);observer?.disconnect();lifetime.abort();
+  dead=true;cancelAnimationFrame(frame);observer?.disconnect();lifetime.abort();
   engine?.destroy();engine=null;points.clear();image.onload=image.onerror=null;
   document.body.classList.remove('hall-full')
  };
