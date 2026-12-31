@@ -11,7 +11,7 @@ const langTag={de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'}[lang];
 document.documentElement.lang=langTag;
 const langLabel=t('Sprache','Language','Langue','Lingua'),share=t('Einladung teilen','Share invitation','Partager l’invitation','Condividi invito'),copy=t('Link kopieren','Copy link','Copier le lien','Copia link');
 const studio=t('Künstlerbereich','Artist access','Espace artiste','Area artista'), invite=t('Einladung','Invitation','Invitation','Invito'), tickets=t('Tickets kaufen','Buy tickets','Billetterie','Acquista biglietti');
-const nav={home:t('Start','Home','Accueil','Inizio'),music:t('Musik','Music','Musique','Musica'),klavier:t('Klavier','Piano','Piano','Piano'),concert:t('Konzerte','Concerts','Concerts','Concerti'),offers:t('Anfragen','Booking','Contact','Richieste'),invite,studio,live:'360° & VIP'};
+const nav={home:t('Start','Home','Accueil','Inizio'),music:t('Musik','Music','Musique','Musica'),klavier:t('Klavier','Piano','Piano','Piano'),concert:t('Tickets','Tickets','Billets','Biglietti'),offers:t('Anfragen','Booking','Contact','Richieste'),invite,studio,live:'360° & VIP'};
 const paths={home:'start',music:'musik',klavier:'klavier',concert:'konzerte',offers:'anfragen',invite:'einladung',studio:'studio',live:'360'};
 const findView=()=>Object.entries(paths).find(([,v])=>v===new URLSearchParams(location.search).get('view'))?.[0]||((valid||params.has('ref'))?'invite':'home');
 const first=findView();
@@ -87,6 +87,7 @@ function concertCard(s,index){
    <button type="button" class="tour-share" data-share-show="${esc(s.kind)}" data-show-link="${esc(s.href)}" aria-label="${esc(shareEvent+' · '+s.title)}" title="${esc(shareEvent)}">${sendIcon}</button>
    <div class="cs-share-result" role="status"></div>
    ${info?`<small>${info}</small>`:''}
+   ${showcase(s)?`<button type="button" class="in-detail" data-preview-kind="${esc(s.kind)}">${t('Konzertkarte ansehen','View concert card','Voir la carte','Vedi la carta')} <span aria-hidden="true">↻</span></button>`:''}
   </div>
  </article>`;
 }
@@ -108,8 +109,61 @@ function attachSharing(){
  });
 }
 const topTitle=t('Jetzt im Vorverkauf','Tickets on sale','Billets en vente','Prevendita aperta');
+const showcase=s=>sale(s)&&['planet','cello','basel'].includes(s.kind)&&window.Edition;
+function gate(s){
+ const price=s.kind==='basel'?35:32;
+ return `<a class="in-buy" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" data-buy-kind="${esc(s.kind)}">
+ <span>${tickets}</span><small>${t('ab','from','dès','da')} CHF ${price}</small>
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>`;
+}
+function boxOffice(s){
+ const city=s.place.split(' · ').pop(), venue=s.place.split(' · ').slice(0,-1).join(' · ');
+ const stars=t('Klavier unter dem Sternenhimmel','Piano under the stars','Piano sous les étoiles','Pianoforte sotto le stelle');
+ const caption=s.kind==='planet'?stars:s.kind==='basel'?t('Von Klassik bis Pop','From classical to pop','De la musique classique à la pop','Dalla classica al pop'):desc.cello;
+ const all=t('Alle Konzerte','All concerts','Tous les concerts','Tutti i concerti');
+ return `<section class="in-scene" aria-labelledby="in-title">
+ <div class="in-copy"><div class="in-line">Chantal Largier</div>
+ <h1 id="in-title" class="${s.title.length>10?'in-long':''}">${esc(s.title)}</h1>
+ <p class="in-theme">${esc(caption)}</p>
+ <div class="in-place"><time datetime="${esc(s.date)}">${timed(s)}</time><span>${esc(venue)} · <b>${esc(city)}</b></span></div></div>
+ <div class="in-object"><div class="in-orbit" aria-hidden="true"></div>${window.Edition.art(s,lang)}</div>
+ <div class="in-cart">${gate(s)}<div class="in-links"><span>${esc(s.shop)}</span><button type="button" data-act="tab" data-val="concert">${all}<span aria-hidden="true"> →</span></button></div></div>
+ </section>`;
+}
+let releaseCard,releaseDialog;
+function bindEditions(tab,switchTab){
+ const root=$('root');
+ releaseCard=window.Edition?.mount(root);
+ const guard=event=>{
+  const a=event.target.closest?.('[data-buy-kind]');
+  if(!a)return;
+  const show=Season.shows.find(s=>s.kind===a.dataset.buyKind);
+  if(!show||!sale(show)){event.preventDefault();switchTab('concert')}
+ };
+ root.addEventListener('click',guard);
+ let dialog,dispose;
+ function dismiss(){dispose?.();dispose=null;dialog?.remove();dialog=null}
+ root.querySelectorAll('[data-preview-kind]').forEach(button=>button.onclick=()=>{
+  const s=Season.shows.find(x=>x.kind===button.dataset.previewKind);
+  if(!s||!showcase(s)){switchTab('concert');return}
+  dismiss();
+  dialog=document.createElement('dialog');
+  dialog.className='in-preview';
+  dialog.setAttribute('aria-label',s.title+' · '+s.shop);
+  dialog.innerHTML=`<button class="in-close" type="button" aria-label="${t('Schliessen','Close','Fermer','Chiudi')}">×</button><div class="in-paper">${window.Edition.art(s,lang)}</div>${gate(s)}`;
+  root.appendChild(dialog);
+  dispose=window.Edition.mount(dialog);
+  dialog.querySelector('.in-close').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  dialog.onclose=dismiss;
+  dialog.showModal();
+ });
+ releaseDialog=()=>{root.removeEventListener('click',guard);dismiss()};
+}
+
 function next(){
  const s=upcoming()[0];
+ if(s&&showcase(s))return boxOffice(s);
  return s?`<section class="cs-next"><img src="${esc(s.photo)}" alt=""><div><span class="cs-over">${isFestival(s)?'Festival':sale(s)?topTitle:nav.concert}</span><h2>${s.title}</h2><p>${timed(s)}<span class="show-city"> · ${s.place.split(' · ').pop()}</span></p></div>${btn('concert',t('Konzerte','Concerts','Concerts','Concerti'))}</section>`:'';
 }
 const accessLabel=t('360° erleben','Explore 360°','Découvrir la 360°','Scopri il 360°');
@@ -372,10 +426,10 @@ function setupPlayer(){
  const box=$('cs-player-box');if(!box||box.hidden||cleanSphere)return;
  if(!Season.public360) {
   cleanSphere=window.ConcertHall?.mount(box,{t})||null;
- }else cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});
+ }else cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Infinity · 360°'});
 }
 function closeSphere(){if(cleanSphere){cleanSphere();cleanSphere=null}}
-function unmount(){clearInterval(timer);clearTimeout(confirmTimer);refreshId++;Season.offers={};priceOffline=false;publicSeller=null;receiptPending=false;closeSphere()}
+function unmount(){releaseCard?.();releaseDialog?.();releaseCard=releaseDialog=null;clearInterval(timer);clearTimeout(confirmTimer);refreshId++;Season.offers={};priceOffline=false;publicSeller=null;receiptPending=false;closeSphere()}
 const chooseName=t('Für wen ist die Einladung?','Who is the invitation for?','À qui est destinée l’invitation ?','Per chi è l’invito?');
 const greeting=n=>t('Für ','For ','Pour ','Per ')+esc(n||t('dich','you','toi','te'));
 const personalLink=name=>location.origin+'/chantal/?ref='+code+'&lang='+lang+(name?'#for='+encodeURIComponent(name):'');
@@ -494,7 +548,7 @@ function handleForm(){
  };
  f.onsubmit=e=>{
   e.preventDefault();update();
-  const subject='Chantal Studio · '+bookingTypes[intent];
+  const subject='Infinity · '+bookingTypes[intent];
   const intros=[
    t('Ich würde dich gerne für ein Privatkonzert anfragen.','I would love to invite you to play a private concert.','J’aimerais t’inviter à donner un concert privé.','Mi piacerebbe invitarti a suonare per un concerto privato.'),
    t('Ich würde gerne ein Stück von dir komponieren lassen.','I would love to commission a piece from you.','J’aimerais te commander une composition.','Mi piacerebbe commissionarti un brano.'),
@@ -522,6 +576,7 @@ function go(v){
 }
 function connect(tab,switchTab){
  if(tab==='concert')attachSharing();
+ if(tab==='concert'||tab==='home')bindEditions(tab,switchTab);
  if(tab==='studio'){location.replace('/chantal/atelier/');return}
  if(tab==='live'){
   if(Object.hasOwn(types,selectedFormat()))edition=selectedFormat();
@@ -545,7 +600,7 @@ function connect(tab,switchTab){
  if(tab==='invite'){
   $('cs-recipient').oninput=()=>{$('cs-greeting').textContent=t('Für ','For ','Pour ','Per ')+(chosen()||t('dich','you','toi','te'));$('cs-copy-result').textContent=''};
   $('cs-copy').onclick=()=>clip(personalLink(chosen()),$('cs-copy-result'));
-  $('cs-share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Chantal Studio',text:cap+' · Chantal Largier',url:personalLink(chosen())});return}catch(e){if(e.name==='AbortError')return}}$('cs-copy').click()};
+  $('cs-share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Infinity',text:cap+' · Chantal Largier',url:personalLink(chosen())});return}catch(e){if(e.name==='AbortError')return}}$('cs-copy').click()};
  }
 }
 function init(){

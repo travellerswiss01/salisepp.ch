@@ -1,4 +1,4 @@
-# Chantal Studio · VIP-Videogruss
+# Infinity · Chantal Largier · VIP-Videogruss
 
 ## Für Chantal
 
@@ -26,7 +26,7 @@ Das Studio ist für ein einzelnes bestehendes Stripe-Konto der Künstlerin ausge
 
 1. Bei der autorisierten Plattform [Stripe Connect](https://dashboard.stripe.com/settings/connect/onboarding-options/oauth) mit Preisgestaltung durch Stripe und vollständigem Dashboard der Verkäuferin einrichten. Die Plattform muss für OAuth freigegeben sein. Die Künstlerin verbindet ein eigenes bestehendes Konto. Die Plattform erstellt kein Konto in ihrem Namen. [OAuth für bestehende Konten](https://docs.stripe.com/connect/oauth-standard-accounts) ist eine Ausnahme, für die Stripe die [Accounts-v1-Schnittstelle](https://docs.stripe.com/connect/accounts-v2#limitations) vorsieht. Ein von einer anderen Plattform kontrolliertes Konto kann die Freigabe verhindern.
 2. Als Rücksprungadresse exakt https://www.salisepp.ch/api/chantal/callback eintragen. Bei Verwendung der Domain ohne www zusätzlich https://salisepp.ch/api/chantal/callback eintragen. Für verbundene Konten in der [Standardkonfiguration](https://dashboard.stripe.com/settings/payment_methods/connected_accounts) Kartenzahlungen und TWINT erlauben.
-3. In [Stripe Workbench](https://dashboard.stripe.com/webhooks) ein Ziel für **verbundene Konten** anlegen. Die Adresse lautet https://www.salisepp.ch/api/chantal/webhook. Snapshot-Ereignisse mit API-Version `2026-12-16.endive` verwenden. Benötigt werden `account.application.deauthorized`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` und `charge.dispute.created`.
+3. In [Stripe Workbench](https://dashboard.stripe.com/webhooks) das bestehende Live-Ziel für **verbundene Konten** prüfen. Die Adresse lautet https://www.salisepp.ch/api/chantal/webhook. Snapshot-Ereignisse mit API-Version `2026-09-30.endive` verwenden. Benötigt werden `account.application.deauthorized`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded` und `charge.dispute.created`.
 4. Im Produktionsprojekt von [Cloudflare Pages](https://dash.cloudflare.com/) die bestehende D1-Datenbank für Chantal beibehalten. Die drei folgenden Werte ausschliesslich serverseitig setzen. Änderungen anschliessend neu bereitstellen. Keine vertraulichen Werte an Dritte, über den Chat, im Studio oder in Git weitergeben.
 
 | Name | Herkunft |

@@ -158,6 +158,27 @@ try{
   // A deployment with only D1 and the test card digest can use an artist-owned Payment Link.
   // Never request an external link. Check only the route's saved values and visible catalogue.
   const bare={CHANTAL_DB:db,CHANTAL_CARD_SHA256:env.CHANTAL_CARD_SHA256};
+  const hook=async(type,object,override={},settings=env,secret=env.CHANTAL_CONNECT_WEBHOOK_SECRET)=>{
+    const raw=JSON.stringify({id:'evt_fixture'+(++serial),account:accountId,type,livemode:true,data:{object},...override});
+    const time=now();
+    const sig=createHmac('sha256',secret).update(time+'.'+raw).digest('hex');
+    return route('webhook',raw,'',{'stripe-signature':'t='+time+',v1='+sig},settings);
+  };
+  // A Connect destination can be installed before the OAuth credentials or artist link.
+  // Only authenticate with its own secret, even when legacy credentials also exist.
+  const partial={...bare,CHANTAL_CONNECT_WEBHOOK_SECRET:env.CHANTAL_CONNECT_WEBHOOK_SECRET,
+    CHANTAL_STRIPE_ACCOUNT_ID:accountId,CHANTAL_STRIPE_RK:env.CHANTAL_CONNECT_RK,
+    CHANTAL_STRIPE_WEBHOOK_SECRET:'whsec_OtherFixtureOnly'};
+  const refund='charge.refunded',charge={payment_intent:'pi_Unlinked'};
+  assert.equal((await hook(refund,charge,{},bare)).status,503);
+  assert.equal((await hook(refund,charge,{}, {...partial,CHANTAL_CONNECT_WEBHOOK_SECRET:'',CHANTAL_CONNECT_RK:env.CHANTAL_CONNECT_RK})).status,503);
+  for(const settings of [partial,env]){
+    assert.equal((await hook(refund,charge,{livemode:false},settings,partial.CHANTAL_STRIPE_WEBHOOK_SECRET)).status,400);
+    for(const override of [{livemode:false},{account:otherId},{account:undefined},{}]){
+      assert.deepEqual((await hook(refund,charge,override,settings)).body,{received:true});
+    }
+  }
+  assert.equal(sql.prepare("SELECT name FROM sqlite_master WHERE name='chantal_checkout_v1'").get(),undefined);
   const linkAuth=await login(bare);
   const local=(action,body)=>route(action,body,linkAuth,{},bare);
   const localOffers=async()=>await ok('offers',undefined,'',{},bare);
@@ -338,12 +359,6 @@ try{
   assert.equal(visible.seller.terms,seller.terms);
   const input=edition=>({edition,ref:(++serial).toString(16).padStart(32,'0'),
     version:visible.version,price:visible.offers[edition].price,locale:'de'});
-  const hook=async(type,object,override={})=>{
-    const raw=JSON.stringify({id:'evt_fixture'+(++serial),account:accountId,type,livemode:true,data:{object},...override});
-    const time=now();
-    const sig=createHmac('sha256',env.CHANTAL_CONNECT_WEBHOOK_SECRET).update(time+'.'+raw).digest('hex');
-    return route('webhook',raw,'',{'stripe-signature':'t='+time+',v1='+sig});
-  };
   const status=ref=>ok('payment-status',{ref});
   for(const [edition,type] of [['live','card'],['replay','twint'],['vip','twint'],['vip','card']]){
     const i=input(edition), count=purchases;
@@ -360,20 +375,41 @@ try{
     paidSessions.set(s.id,{...paid,payment_intent:pi,customer_details:{email:'test@example.invalid'}});
     const event='checkout.session.completed',reads=expandedReads;
     for(const override of [{account:undefined},{account:otherId},{livemode:false}]){
-      await hook(event,paid,override);
+      assert.equal((await hook(event,paid,override)).status,200);
       assert.equal((await status(i.ref)).state,'open');
     }
+    assert.equal((await hook(event,paid,{},partial)).status,200);
+    assert.equal((await hook(event,paid,{}, {...env,CHANTAL_STRIPE_ACCOUNT_ID:otherId})).status,200);
+    assert.equal((await hook(event,{...paid,metadata:{...paid.metadata,shop:'other'}})).status,200);
+    assert.equal((await status(i.ref)).state,'open');
     assert.equal(expandedReads,reads);
+    if(edition==='live'){
+      const saved=pi.metadata;
+      pi.metadata={...saved,shop:'other'};
+      assert.equal((await hook(event,paid)).status,409);
+      assert.equal((await status(i.ref)).state,'open');
+      pi.metadata=saved;
+    }
+    const verifiedReads=expandedReads;
     assert.equal((await hook(event,paid)).status,200);
     assert.equal((await hook(event,paid)).status,200);
-    assert.equal(expandedReads,reads+1);
+    assert.equal(expandedReads,verifiedReads+1);
     const info=await status(i.ref);
     assert.equal(info.state,'paid');
     assert(!JSON.stringify(info).includes('test@example.invalid'));
     await hook('charge.refunded',{payment_intent:intent},{account:otherId});
+    for(const type of ['charge.refunded','charge.dispute.created']){
+      assert.equal((await hook(type,{payment_intent:intent,metadata:{shop:'other'}})).status,200);
+    }
     assert.equal((await status(i.ref)).state,'paid');
   }
   assert.equal((await ok('orders',undefined,auth)).orders.length,4);
+  const [first,second]=[...sessions.values()];
+  for(const [type,session] of [['charge.refunded',first],['charge.dispute.created',second]]){
+    const ref=session.client_reference_id;
+    assert.equal((await hook(type,{payment_intent:'pi_'+ref})).status,200);
+    assert.equal((await status(ref)).state,'review');
+  }
   const paused=await requestVip({action:'pause',version:live.version});
   assert.equal(paused.offers.vip.active,false);
   assert.deepEqual(paused.offers.live,save.offers.live);
@@ -389,6 +425,9 @@ try{
   assert.equal((await revoke(now())).status,200);
   assert.equal((await state()).stripe.connected,false);
   assert.deepEqual((await offers()).offers,{});
+  const lastRef=[...sessions.values()].at(-1).client_reference_id;
+  assert.equal((await hook('charge.refunded',{payment_intent:'pi_'+lastRef})).status,200);
+  assert.equal((await status(lastRef)).state,'paid');
   await callback(await start(),'connected');
   assert.equal((await state()).checkoutReady,true);
   assert.deepEqual((await offers()).offers,{},'New authorization must not reopen previously paused sales');

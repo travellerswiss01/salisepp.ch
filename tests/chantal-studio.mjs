@@ -34,7 +34,7 @@ const env={Date:TestDate,console,document,URL,URLSearchParams,FormData,AbortCont
  fetch:async()=>({ok:online,json:async()=>({offers})})};
 env.window=env;
 const ctx=vm.createContext(env);
-for (const n of ['season.js','stage.js','sphere.js','concert.js']) vm.runInContext(read(n),ctx,{filename:n});
+for (const n of ['season.js','edition.js','stage.js','sphere.js','concert.js']) vm.runInContext(read(n),ctx,{filename:n});
 vm.runInContext(html.split('<script>').pop().split('</script>')[0],ctx,{filename:'index.html'});
 const q=(s)=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const fire=s=>{const b=q(s); assert(b,'No such button '+s);b.dispatchEvent(new W.Event('click',{bubbles:true}))};
@@ -42,8 +42,17 @@ const click=(s)=>{const b=q(s);assert(b,'No such button '+s);if(b.onclick)b.oncl
 const tab=s=>fire('.bottom-app-nav [data-val='+s+']');
 const settle=()=>new Promise(resolve=>setTimeout(resolve,1));
 assert(q('#home-title'));
-assert.match(q('.cs-next').textContent,/Infinity.*Brunnen/);
+assert.match(q('.in-scene').textContent,/Infinity[\s\S]*Brunnen/);
+assert.equal(q('.fan').firstElementChild,q('.in-scene'));
+assert.equal(q('.in-buy').href,env.Season.shows[0].href);
+assert.equal(q('.in-buy').target,'_blank');
+assert.match(q('.in-buy').textContent,/CHF 32/);
+fire('.ec-ticket');
+assert.equal(q('.ec-ticket').getAttribute('aria-pressed'),'true');
+fire('.ec-ticket');
+assert.equal(q('.ec-ticket').getAttribute('aria-pressed'),'false');
 tab('concert');
+assert.equal(all('[data-preview-kind]').length,3);
 const shops=all('.cs-sale a.cs-button');
 assert.deepEqual(shops.map(a=>new URL(a.href).hostname),['eventfrog.ch','eventfrog.ch','pianorevenge.art','www.fauteuil.ch']);
 assert.equal(q('.cs-sale small a').href,'tel:+41612612610');

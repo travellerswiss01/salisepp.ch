@@ -115,7 +115,7 @@ function quick(host,{initial,request,update,screen,scratch}){
    <div class="cv-account-head"><h2>Dein Stripe-Konto</h2><span data-identity></span></div>
    <p data-status></p>
    <ul class="cv-checks" aria-label="Kontostatus" hidden></ul>
-   <p class="cv-permissions" hidden>Bei Stripe erteilst du Chantal Studio Lese- und Schreibzugriff für den Verkauf. Melde dich nur auf der Seite von Stripe an.</p>
+   <p class="cv-permissions" hidden>Bei Stripe erteilst du Infinity Lese- und Schreibzugriff für den Verkauf. Melde dich nur auf der Seite von Stripe an.</p>
    <div class="cv-account-actions">
     <button type="button" class="cv-connect" data-connect hidden>Stripe-Konto verbinden <span aria-hidden="true">↗</span></button>
     <a href="${stripePage}settings/payment_methods" class="ca-text" target="_blank" rel="noopener noreferrer" data-methods>Zahlungsarten prüfen ↗</a>

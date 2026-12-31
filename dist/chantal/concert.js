@@ -171,7 +171,7 @@ function showLibrary(id,trigger){
  (heading?.closest('.release-player')||dest).scrollIntoView({block:heading?'start':'nearest'});
 }
 const tabNav=[['home','Start','<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>'],['klavier','Klavier','<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M12 4v16M17 4v16M6 4v8h2V4m8 0v8h2V4"/>'],['music','Musik','<path d="M9 17V5l11-2v12M9 17c0 1.5-2 3-4 3s-3-.7-3-2 2-3 4-3c1 0 2 .2 3 .7m11-.7c0 1.5-2 3-4 3s-3-.7-3-2 2-3 4-3c1 0 2 .2 3 .7"/>'],['concert','Konzerte','<path d="M3 7h18v4a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 8v9"/>'],['live','360°','<path d="M13 18c5.1-.2 9-2.6 9-5.8C22 9 17.5 6 12 6S2 9 2 12.2c0 2.4 2.4 4.5 6 5.3M5.5 14.3l3 3.3-3.8 1.8"/><circle cx="12" cy="12" r="2"/>'],['offers','Anfragen','<path d="M4 5h16v11H9l-5 4z"/>']];
-function bottomNav(){return `<nav class="bottom-app-nav" aria-label="App Navigation">${tabNav.filter(([k])=>k!=='klavier').map(([k,n,i])=>`<button type="button" data-act="tab" data-val="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg><span>${k==='live'?'360°':k==='concert'?t('Konzerte','Concerts','Concerts','Concerti'):Stage.nav[k]}</span></button>`).join('')}</nav>`}
+function bottomNav(){return `<nav class="bottom-app-nav" aria-label="App Navigation">${tabNav.filter(([k])=>k!=='klavier').map(([k,n,i])=>`<button type="button" data-act="tab" data-val="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i}</svg><span>${k==='live'?'360°':Stage.nav[k]}</span></button>`).join('')}</nav>`}
 function miniBar(){const x=liveSong||'Solace';const rel=releases.find(r=>r[0]===(x==='Magical Moments'?'Timeless':x));return `<section class="mini-player" id="miniPlayer" aria-label="${t('Aktuelle Wiedergabe','Now playing','En écoute','In riproduzione')}" hidden><button class="mini-info" type="button" data-listen="${esc(x)}"><img src="https://is1-ssl.mzstatic.com/image/thumb/${rel[3]}/artwork.jpg/316x316bf.webp" alt="" width="42" height="42"><span><strong>${esc(x)}</strong><small>Chantal Largier · ${t("Zum Player","Player","Lecteur","Lettore")}</small></span></button><button type="button" class="play-key" data-audio-play="${esc(x)}" aria-label="${esc(x)} abspielen">${listenSvg(audioOn(x))}</button><button type="button" class="mini-expand" data-listen="${esc(x)}" aria-label="${t('Hörmodus öffnen','Open player','Ouvrir le lecteur','Apri lettore')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 15 7-7 7 7"/></svg></button><div class="mini-progress" aria-hidden="true"><i></i></div></section>`}
 function motionFor(x){
  const scene=x==='Solace'?'surf':x==='Magical Moments'?'night':'warm';
@@ -306,7 +306,7 @@ replyBox.addEventListener('click',async e=>{
   replyBox.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.choice===pianoState.opinion)));enableReply();return;
  }
  if(!b.matches('.copy-opinion,.share-opinion'))return;
- const text=['Chantal Studio · Feedback',pianoState.opinion,$('pianoComment').value.trim()].filter(Boolean).join('\n');
+ const text=['Infinity · Feedback',pianoState.opinion,$('pianoComment').value.trim()].filter(Boolean).join('\n');
  const status=replyBox.querySelector('.reply-status');
  if(b.matches('.share-opinion')&&navigator.share){
   try{await navigator.share({text});return}catch(err){if(err.name==='AbortError')return}
@@ -333,15 +333,15 @@ root.addEventListener('click',e=>{
  }else if(action==='reply'){muteKeys();enableReply();replyBox.showModal()}
 });
 
-function fan(){let b='';if(tab==='klavier')b=pianoRoom();if(tab==='home') b=`<section class="cl-hero" aria-labelledby="home-title">
+function fan(){let b='';if(tab==='klavier')b=pianoRoom();if(tab==='home'){const start=Stage.next(),heading=start.includes('in-title')?'h2':'h1';b=`${start}<section class="cl-hero" aria-labelledby="home-title">
  <img class="cl-photo" src="/chantal/at-the-piano.jpg" srcset="/chantal/at-the-piano.jpg 1000w, https://chantallargier.com/images/chantal_1.jpg 1900w" sizes="(max-width:740px) 100vw, 71vw" alt="${t('Chantal Largier am Flügel','Chantal Largier at the piano','Chantal Largier au piano','Chantal Largier al pianoforte')}" fetchpriority="high" width="1000" height="667">
  <div class="cl-caption">
  <span>${t('Pianistin & Komponistin','Pianist & composer','Pianiste et compositrice','Pianista e compositrice')}</span>
- <h1 id="home-title">Chantal <em>Largier</em></h1>
+ <${heading} id="home-title">Chantal <em>Largier</em></${heading}>
  <div class="cl-actions" data-home-audio><button class="cl-play" data-audio-play="Solace" aria-label="Solace">${listenSvg(audioOn("Solace"))}</button><strong>Solace<small>${t('Anhören','Listen','Écouter','Ascolta')}</small></strong>
  <button class="cl-show" data-act="tab" data-val="concert">${Stage.nav.concert} <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
  <p role="status" data-home-audio-status></p></div></div></section>
- ${Stage.next()}${Stage.options()}`;
+ ${Stage.options()}`;}
 if(tab==='music'){
  const selected=Object.hasOwn(records,track)?track:liveSong||'Solace';
  b=`<div class="salon">
@@ -404,7 +404,7 @@ studioPanel.className='studio-sheet';
 studioPanel.setAttribute('aria-labelledby','studioTitle');
 const personal=t('Menü','Menu','Menu','Menu');
 const closeText=t('Schliessen','Close','Fermer','Chiudi');
-studioPanel.innerHTML=`<div class="studio-sheet-art"><div class="studio-mark">Chantal Studio</div><h2 id="studioTitle">${personal}</h2><button class="studio-x" type="button" data-sheet="close" aria-label="${closeText}">×</button></div>
+studioPanel.innerHTML=`<div class="studio-sheet-art"><div class="studio-mark">Infinity</div><h2 id="studioTitle">${personal}</h2><button class="studio-x" type="button" data-sheet="close" aria-label="${closeText}">×</button></div>
 <div class="studio-sheet-content">
 
 <div class="studio-menu"><button type="button" data-sheet="full">${t("Vollbild","Full screen","Plein écran","Schermo intero")}</button>
@@ -457,6 +457,6 @@ root.addEventListener('error',e=>{
  }
  image.hidden=false;
  image.classList.add('cs-image-fallback');
- image.src='/chantal/piano-mark.svg';
+ image.src='/chantal/infinity-mark.svg';
 },true);
 render()})();

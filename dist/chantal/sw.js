@@ -1,5 +1,5 @@
-const CACHE='ch-studio-independent-v9';
-const publicAssets=['','index.html','manifest.webmanifest','piano-mark.svg','piano-192.png','piano-512.png','stage.js','stage.css','season.js','sphere.js','sphere.css','concert.js','studio.css','booking.css','ticket.css','hall.js','recital.css','salon.css','tour.css','bodoni.woff','bodoni-i.woff','dm.woff','dm-b.woff','hall-poster.webp','at-the-piano.jpg','portrait.jpg','atelier/portrait.jpg'].map(x=>'/chantal/'+x);
+const CACHE='ch-studio-independent-v10';
+const publicAssets=['','index.html','manifest.webmanifest','infinity-mark.svg','infinity-192.png','infinity-512.png','edition.js','edition.css','infinity.css','stage.js','stage.css','season.js','sphere.js','sphere.css','concert.js','studio.css','booking.css','ticket.css','hall.js','recital.css','salon.css','tour.css','bodoni.woff','bodoni-i.woff','dm.woff','dm-b.woff','hall-poster.webp','at-the-piano.jpg','portrait.jpg','atelier/portrait.jpg'].map(x=>'/chantal/'+x);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(publicAssets.filter(x=>!x.endsWith('/index.html')))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ch-studio-independent-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

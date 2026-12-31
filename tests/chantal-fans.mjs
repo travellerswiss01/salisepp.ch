@@ -49,7 +49,7 @@ async function openFan(url = vipURL, overrides = {}) {
   };
   env.window = env;
   const context = vm.createContext(env);
-  for (const file of ['season.js', 'stage.js', 'sphere.js', 'concert.js']) {
+  for (const file of ['season.js','edition.js', 'stage.js', 'sphere.js', 'concert.js']) {
     vm.runInContext(read(file), context, {filename: file});
   }
   await flush();
