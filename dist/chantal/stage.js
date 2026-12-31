@@ -48,14 +48,47 @@ const notice=s=>isFestival(s)?'':s.kind==='basel'
  :sale(s)?'Klosterstrasse 14 · '+t('Einlass ab 19.00 Uhr','Doors open at 19:00','Ouverture à 19 h','Ingresso dalle 19:00')+'<br>A · CHF 48  /  B · CHF 32<br>TWINT · Visa · Mastercard'
  :t('Vorverkauf beendet','Presale closed','Prévente terminée','Prevendita terminata');
 const shareEvent=t('Termin teilen','Share event','Partager la date','Condividi evento');
-function concertCard(s){
- const info=notice(s);
- const date=isFestival(s)?`<div class="cs-code">${timed(s)}</div>`:`<time datetime="${s.date}">${timed(s)}</time>`;
- return `<article><img src="${esc(s.photo)}" alt=""><div class="cs-inside">${date}
- <h2>${esc(s.title)}</h2><p>${esc(s.place)}<br>${desc[s.kind]}</p>
- <div class="cs-sale">${shop(s)}${info?`<small>${info}</small>`:''}
- <button type="button" class="cs-share-event" data-share-show="${s.kind}" data-show-link="${esc(s.href)}" aria-label="${esc(shareEvent+' · '+s.title)}">${shareEvent}</button>
- <div class="cs-share-result" role="status"></div></div></div></article>`;
+function concertCard(s,index){
+ const main=index===0, festival=isFestival(s), onSale=sale(s);
+ const artwork={
+  planet:'https://res.eventfrog.net/chantal-konzertreihe-03-februar-13-i-ZYLWWSPJ.webp',
+  cello:'https://res.eventfrog.net/chantal-konzertreihe-04-10-april-ope-T3Z8MZ9G.webp'
+ }[s.kind]||s.photo;
+ const city=s.place.split(' · ').pop(), venue=s.place.split(' · ').slice(0,-1).join(' · ');
+ const physical=s.kind==='cello'||s.kind==='planet';
+ const street=physical?'Klosterstrasse 14':s.kind==='basel'?'Spalenberg 12':'';
+ const details={
+  planet:t('Klavier im mobilen Planetarium','Piano in a mobile planetarium','Piano sous un planétarium mobile','Pianoforte in un planetario mobile'),
+  cello:desc.cello,
+  festival:t('Auftrittstag noch offen','Performance date to be confirmed','Jour de passage à confirmer','Data di esibizione da confermare'),
+  basel:t('Von Klassik bis Pop','From classical to pop','De la musique classique à la pop','Dalla classica al pop')
+ };
+ const stamp=festival?null:new Date(s.date);
+ const local=options=>new Intl.DateTimeFormat(langTag,{timeZone:'Europe/Zurich',...options}).format(stamp);
+ const day=festival?timed(s):local({day:'numeric',month:'long',year:'numeric'});
+ const clock=festival?'':local({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const date=festival?`<div class="tour-date cs-code">${esc(day)}</div>`:
+  `<time class="tour-date" datetime="${esc(s.date)}"><span>${esc(day)}</span><span class="tour-hour">${clock}</span></time>`;
+ const svg=path=>`<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+ const sendIcon=svg('<path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M7 10H4v10.5h16V10h-3"/>');
+ const arrow=svg('<path d="M5 19 18.5 5.5M6.5 5.5h12v12"/>');
+ const door=physical?t('Einlass 19.00 Uhr','Doors 19:00','Ouverture à 19 h','Ingresso 19:00'):'';
+ const pricing=physical?'A  CHF 48  ·  B  CHF 32':s.kind==='basel'?'CHF 35  /  45':'';
+ const info=festival?'':s.kind==='basel'?`${pricing}<a href="tel:+41612612610">${t('Theaterkasse','Box office','Billetterie','Biglietteria')} +41 61 261 26 10</a>`:onSale?pricing:t('Vorverkauf beendet','Presale closed','Prévente terminée','Prevendita terminata');
+ const buy=festival?t('Festivalprogramm','Festival programme','Programme du festival','Programma del festival'):onSale?t('Tickets bei ','Tickets at ','Billets sur ','Biglietti su ')+s.shop:t('Zum Veranstalter','Event information','Infos concert','Info evento');
+ const title=esc(s.title);
+ return `<article class="tour-show ${main?'tour-feature':'tour-row'}" aria-labelledby="tour-name-${index}" data-concert="${esc(s.kind)}">
+  ${main?`<div class="tour-art"><img alt="" src="${esc(artwork)}" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></div>`:''}
+  ${date}
+  <div class="tour-title"><h2 id="tour-name-${index}">${title}</h2><p>${esc(details[s.kind]||desc[s.kind]||'')}</p></div>
+  <div class="tour-place"><div><strong>${esc(city)}</strong><span>${esc(venue)}</span></div>${street?`<div class="tour-address">${esc(street)}${door?' · '+door:''}</div>`:''}</div>
+  <div class="cs-sale tour-sale">
+   <a class="cs-button tour-buy${onSale?' cs-gold':''}" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(buy)} · ${title}">${esc(buy)} ${arrow}</a>
+   <button type="button" class="tour-share" data-share-show="${esc(s.kind)}" data-show-link="${esc(s.href)}" aria-label="${esc(shareEvent+' · '+s.title)}" title="${esc(shareEvent)}">${sendIcon}</button>
+   <div class="cs-share-result" role="status"></div>
+   ${info?`<small>${info}</small>`:''}
+  </div>
+ </article>`;
 }
 function attachSharing(){
  document.querySelectorAll('[data-share-show]').forEach(button=>{
@@ -81,36 +114,72 @@ function next(){
 }
 const accessLabel=t('360° erleben','Explore 360°','Découvrir la 360°','Scopri il 360°');
 function options(){
- return `<section class="cs-rows"><div><span class="cs-over">${liveHeading}</span><h2>360° & VIP</h2>${btn('live',accessLabel)}</div><div><span class="cs-over">Chantal Largier</span><h2>${t('Für dich','For you','Pour toi','Per te')}</h2>${btn('invite',t('Einladung öffnen','Open invitation','Ouvrir l’invitation','Apri invito'))}</div><div><span class="cs-over">Chantal Studio</span><h2>${studio}</h2><a class="cs-button" href="/chantal/atelier/">${t('Anmelden','Sign in','Connexion','Accedi')}</a></div></section>`
+ return `<section class="visit-hall"><button type="button" data-act="tab" data-val="live">
+ <img loading="lazy" src="/chantal/hall-poster.webp" alt="">
+ <span>${t('Konzertsaal in 360°','The hall in 360°','La salle à 360°','La sala a 360°')}</span>
+ ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button></section>`
 }
-function concerts(film){
- const list=upcoming();
- const intro=t('Konzerte vor Ort','In concert','En concert','Dal vivo');
- return `<section class="cs-section"><div class="cs-line"><div><span class="cs-over">${t('Vor Ort · Schweizer Zeit','In person · Swiss time','En salle · Heure suisse','In sala · Ora svizzera')}</span><h1>${intro}</h1></div>${btn('live','360° & VIP')}</div>
- <div class="cs-events">${list.map(concertCard).join('')||`<p>${t('Neue Termine folgen.','New dates coming soon.','Dates à venir.','Nuove date in arrivo.')}</p>`}</div>
- <p class="cs-muted">${t('Preis, Plätze und Zahlung siehst du im jeweiligen Ticketshop. Das Saalticket enthält keinen digitalen Zugang.','See each box office for prices, seats and payment. Venue tickets do not include online access.','Prix, places et paiement auprès de chaque billetterie. Le billet en salle ne comprend pas l’accès en ligne.','Prezzi, posti e pagamento in biglietteria. Il biglietto in sala non include l’accesso online.')}</p></section>
- ${film}<div class="cs-next cs-sky"><div><span class="cs-over">${liveHeading}</span><h2>${t('Eine andere Perspektive','Another perspective','Une autre perspective','Un’altra prospettiva')}</h2><p>${t('Interesse an 360°, einer Aufzeichnung oder einem VIP-Erlebnis?','Interested in 360°, a replay or VIP?','Intéressé par la 360°, un replay ou une expérience VIP ?','Ti interessa il 360°, il replay o un’esperienza VIP?')}</p></div>${btn('live','360° & VIP')}</div>`
+function concerts(){
+ const list=upcoming(), years=new Set(list.map(s=>(s.date||s.fromDay).slice(0,4)));
+ const year=years.size===1?[...years][0]:'';
+ return `<section class="cs-tour" aria-labelledby="tour-heading">
+  <div class="cs-line tour-heading">
+   <h1 id="tour-heading">${nav.concert}${year?` <em>${year}</em>`:''}</h1>
+   <button type="button" class="tour-room" data-act="tab" data-val="live">360° &amp; VIP <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+  </div>
+  <div class="cs-events tour-events">${list.map(concertCard).join('')||`<div class="tour-empty"><p>${t('Neue Termine folgen.','New dates coming soon.','Nouvelles dates à venir.','Nuove date in arrivo.')}</p>${btn('music',nav.music)}</div>`}</div>
+ </section>`;
 }
 const types={
- live:[t('360° live','360° live','Direct à 360°','Diretta a 360°'),t('Den Blick im Konzert selbst lenken.','Choose your own viewing angle.','Choisis ton angle de vue.','Scegli il tuo punto di vista.')],
- replay:[t('Live und Replay','Live and replay','Direct et replay','Diretta e replay'),t('Das Konzert auch später nochmals sehen.','Watch again after the concert.','Revoir le concert plus tard.','Rivedi il concerto in seguito.')],
- vip:[t('VIP mit Videogruss','VIP video message','Message vidéo VIP','Videomessaggio VIP'),t('Eine persönliche Widmung von Chantal anfragen.','Ask for a personal dedication from Chantal.','Demande une dédicace de Chantal.','Chiedi una dedica personale a Chantal.')]
+ live:[t('360° live','Live 360°','Direct 360°','Diretta 360°'),t('Verfolge das Konzert von zu Hause und wähle selbst, wohin du schaust.','Watch from home and turn your view as the concert unfolds.','Assiste au concert depuis chez toi et choisis ton angle de vue.','Segui il concerto da casa e scegli dove guardare.')],
+ replay:[t('Mit Replay','With replay','Avec replay','Con replay'),t('Erlebe das Konzert live und schau dir deine Lieblingsmomente später noch einmal an.','Watch live and revisit your favourite moments later.','Suis le direct et revis tes moments préférés plus tard.','Segui la diretta e rivivi i tuoi momenti preferiti.')],
+ vip:[t('VIP-Videogruss','VIP video message','Vidéo VIP','Video VIP'),t('Überrasche jemanden mit einer persönlichen Videobotschaft von Chantal.','Surprise someone with a personal video message from Chantal.','Offre un message vidéo personnel de Chantal.','Regala un videomessaggio personale di Chantal.')]
 };
 let edition='live', cleanSphere=null, priceOffline=false;
+const drawIcon=paths=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const iconButton=(key,title,path)=>`<button type="button" class="view-key" data-hall="${key}" title="${title}" aria-label="${title}">${drawIcon(path)}</button>`;
 function action(){
  const item=Season.offers[edition],href=item?.url;
- return href&&/^https:\/\//.test(href)?external(href,t('Zum Shop','Open shop','Boutique','Negozio')+' · CHF '+esc(item.price)):`<button class="cs-button cs-gold" data-ask="${edition}">${actionAsk}</button>`;
+ return href&&/^https:\/\//.test(href)?external(href,t('Zum Shop','Open shop','Boutique','Negozio')+' · CHF '+esc(item.price)):`<button type="button" class="cs-button cs-gold" data-ask="${edition}">${t('Chantal anfragen','Ask Chantal','Contacter Chantal','Contatta Chantal')} ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button>`;
+}
+function hall(){
+ const label=t('Blick in den Konzertsaal','Inside the concert hall','Dans la salle de concert','Nella sala da concerto');
+ const move=t('Zum Umsehen ziehen','Drag to look around','Fais glisser pour explorer','Trascina per esplorare');
+ return `<section class="recital" aria-label="${label}" id="cs-player-box" aria-roledescription="Panorama">
+ <img src="/chantal/hall-poster.webp" alt="${label}" class="hall-still" fetchpriority="high">
+ <canvas tabindex="0" role="application" aria-label="${label} · ${t('Mit Pfeiltasten drehen','Use arrow keys to turn','Flèches pour tourner','Ruota con le frecce')}"></canvas>
+ <div class="hall-top">
+   <h1>${drawIcon('<path d="M13 18c5.1-.2 9-2.6 9-5.8C22 9 17.5 6 12 6S2 9 2 12.2c0 2.4 2.4 4.5 6 5.3M5.5 14.3l3 3.3-3.8 1.8"/><circle cx="12" cy="12" r="2"/>')}${t('360° · Saalvorschau','360° · Hall preview','360° · Aperçu de la salle','360° · Anteprima della sala')}</h1>
+   ${iconButton('expand',t('Vollbild','Full screen','Plein écran','Schermo intero'),'<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>')}
+ </div>
+ <div class="hall-bottom">
+ <div class="hall-turn">
+ ${iconButton('left',t('Nach links','Look left','À gauche','A sinistra'),'<path d="m15 6-6 6 6 6"/>')}
+ <span class="hall-guide">${move}</span>
+ ${iconButton('right',t('Nach rechts','Look right','À droite','A destra'),'<path d="m9 6 6 6-6 6"/>')}
+ </div>
+ <div class="hall-tools">
+ ${iconButton('out',t('Verkleinern','Zoom out','Zoom arrière','Riduci'),'<path d="M5 12h14"/>')}
+ ${iconButton('in',t('Vergrössern','Zoom in','Zoom avant','Ingrandisci'),'<path d="M5 12h14m-7-7v14"/>')}
+ ${iconButton('home',t('Zur Bühne','Face the stage','Vers la scène','Verso il palco'),'<path d="M3 4v6h6M3.3 9.5A9 9 0 1 1 4 16"/>')}
+ </div></div></section>`
 }
 function live(){
- return `<section class="cs-section"><div class="cs-line"><div><span class="cs-over">${liveHeading}</span><h1>360° & VIP</h1></div>${btn('concert',nav.concert)}</div>
- <div class="cs-theatre"><div><div class="cs-sky cs-show"><div class="cs-orbit" aria-hidden="true">${Array.from({length:7},(_,i)=>`<i style="transform:rotate(${i*25.71}deg)"></i>`).join('')}</div><span class="cs-over">Chantal Studio</span><h2>${Season.public360?accessLabel:t('Dein Konzerterlebnis','Your concert experience','Ton expérience du concert','Il tuo concerto')}</h2></div>
- <details id="cs-player-box" ${Season.public360?'open':''}><summary>${Season.public360?accessLabel:t('360°-Player mit eigenem Video testen','Try your own 360° video','Essayer votre propre vidéo 360°','Prova un tuo video a 360°')}</summary><div id="cs-sphere-host"></div></details></div>
- <div class="cs-choice"><p class="cs-over">${t('Dein Wunsch','Your choice','Ton choix','La tua scelta')}</p>${Object.entries(types).map(([k,[name,msg]])=>`<button data-edition="${k}" aria-pressed="${edition===k}"><b>${name}<small class="cs-cost"></small></b><span>${msg}</span></button>`).join('')}
- <div id="cs-buy">${action()}</div><p class="cs-muted" id="cs-availability">${availability()}</p></div></div></section>`
+ const title=t('Dein Platz','Your seat','Ta place','Il tuo posto');
+ return `<div class="hall-page">
+ ${Season.public360?'<div id="cs-player-box"><div id="cs-sphere-host"></div></div>':hall()}
+ <div class="concierge">
+  <div class="concierge-title"><h2>${title} <em>${t('zu Hause','at home','à la maison','a casa')}</em></h2></div>
+  <div class="editions">
+  <div class="ed-tabs" role="group" aria-label="${t('Konzertformat','Concert format','Format du concert','Formato del concerto')}">${Object.entries(types).map(([k,[name]])=>`<button type="button" data-edition="${k}" aria-pressed="${edition===k}">${name}</button>`).join('')}</div>
+  <p id="hall-description" aria-live="polite">${types[edition][1]}</p></div>
+  <div class="concierge-action"><div id="cs-buy">${action()}</div><p id="cs-availability" role="status">${availability()}</p></div>
+ </div>
+ ${Season.public360?'':`<div class="hall-credit">${t('Saalfoto','Hall photo','Photographie','Foto')} · <a target="_blank" rel="noopener noreferrer" href="https://polyhaven.com/a/music_hall_01">Music Hall 01 · Sergej Majboroda</a></div>`}</div>`
 }
 function availability(){
- if(priceOffline)return t('Preise sind gerade nicht abrufbar. Du kannst direkt bei Chantal anfragen.','Prices are temporarily unavailable. You can contact Chantal directly.','Tarifs indisponibles. Contacte directement Chantal.','Prezzi non disponibili. Scrivi direttamente a Chantal.');
- return Season.offers[edition]?.url?new URL(Season.offers[edition].url).hostname+' · '+t('Verfügbarkeit und Bedingungen im Shop.','Check availability and terms in the shop.','Disponibilité et conditions en boutique.','Disponibilità e condizioni nel negozio.'):t('Unverbindlicher Wunsch. Termin, Preis und Verfügbarkeit sind offen. Keine Zahlung.','Enquiry only. Date, price and availability are unconfirmed. No payment.','Demande sans engagement. Date, tarif et disponibilité à confirmer. Aucun paiement.','Richiesta senza impegno. Data, prezzo e disponibilità da confermare. Nessun pagamento.')
+ if(priceOffline)return t('Preise aktuell auf Anfrage','Contact for pricing','Tarifs sur demande','Prezzi su richiesta');
+ return Season.offers[edition]?.url?new URL(Season.offers[edition].url).hostname:t('Unverbindlich · kein Kauf','Enquiry only','Sans engagement','Senza impegno')
 }
 
 let refreshId=0,timer;
@@ -132,10 +201,6 @@ async function refresh(){
  }catch{matrix={};online=false}finally{clearTimeout(timeout)}
  if(generation!==refreshId||!$('cs-buy'))return;
  const prev=Season.offers[edition];Season.offers=matrix;priceOffline=!online;
- document.querySelectorAll('[data-edition]').forEach(b=>{
-  const price=b.querySelector('small');const current=matrix[b.dataset.edition];
-  if(price)price.textContent=current?'CHF '+current.price:online?t('Auf Anfrage','Enquire','Sur demande','Su richiesta'):'';
- });
  const status=$('cs-availability');
  status.textContent=availability();
  if(prev?.price!==matrix[edition]?.price||prev?.url!==matrix[edition]?.url){
@@ -145,8 +210,9 @@ async function refresh(){
 document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 function setupPlayer(){
  const box=$('cs-player-box');if(!box)return;
- const sync=()=>{if(box.open&&!cleanSphere)cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});else if(!box.open)closeSphere()};
- box.addEventListener('toggle',sync);sync();
+ if(!Season.public360) {
+  cleanSphere=window.ConcertHall?.mount(box,{t})||null;
+ }else cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});
 }
 function closeSphere(){if(cleanSphere){cleanSphere();cleanSphere=null}}
 function unmount(){clearInterval(timer);refreshId++;Season.offers={};priceOffline=false;closeSphere()}
@@ -157,7 +223,7 @@ const chosen=()=>($('cs-recipient')?.value.trim()||'').slice(0,40);
 const okCopy=t('Kopiert','Copied','Copié','Copiato');
 const cap=t('Persönliche Einladung','Personal invitation','Invitation personnelle','Invito personale');
 function invitation(){
- return `<section class="cs-invite"><div class="cs-portrait"><img src="https://chantallargier.com/images/chantal_1.jpg" alt="Chantal Largier"></div><div class="cs-letter">
+ return `<section class="cs-invite"><div class="cs-portrait"><img src="https://chantallargier.com/images/private-concerts-2.png" alt="Chantal Largier"></div><div class="cs-letter">
  <div class="cs-over">${cap}</div><h1 id="cs-greeting">${greeting(launchName)}</h1>
  <p>${t('Entdecke meine Musik, spiel ein paar Töne und finde deinen Platz beim nächsten Konzert.','Discover my music, play a few notes and find your seat at the next concert.','Découvre ma musique, joue quelques notes et trouve ta place au prochain concert.','Scopri la mia musica, suona qualche nota e trova il tuo posto al prossimo concerto.')}</p>
  <div class="cs-sign">Chantal Largier</div><div class="cs-seal"><strong>${code}</strong><small>${t('Persönlicher Empfehlungscode','Personal referral code','Code de parrainage','Codice di invito')}</small></div>
@@ -181,7 +247,7 @@ const bookingNotes=[
  ...Object.values(types).map(v=>v[1])
 ];
 const dayPrompts=[
- t('Wähle ein Datum für dein Privatkonzert.','Choose a date for your private concert.','Choisis une date pour ton concert privé.','Scegli una data per il tuo concerto privato.'),
+ t('Ein Klavierabend bei dir zu Hause.','A piano recital in your living room.','Un concert de piano chez toi.','Una serata al piano a casa tua.'),
  t('Wann soll dein Stück fertig sein?','When would you like the piece to be ready?','Pour quand souhaites-tu recevoir le morceau ?','Quando vorresti ricevere il brano?'),
  t('Wähle das Datum deiner Veranstaltung.','Choose the date of your event.','Choisis la date de ton événement.','Scegli la data del tuo evento.')
 ];
@@ -199,8 +265,8 @@ const swissDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich'}).f
 const labels=[t('Name','Name','Nom','Nome'),t('Wunschdatum','Preferred date','Date souhaitée','Data desiderata'),t('Ort','Location','Lieu','Luogo'),t('Deine Nachricht','Your message','Ton message','Messaggio')], names=['guest','day','place','note'];
 let saved=drafts[0];
 const preview=t('Anfrage prüfen','Review enquiry','Vérifier la demande','Controlla la richiesta');
-const help=t('Du entscheidest in deiner Mail-App, ob du die Anfrage an Chantal sendest.','You decide whether to send your enquiry to Chantal in your email app.','À toi de décider si tu souhaites envoyer la demande à Chantal dans ta messagerie.','Decidi tu se inviare la richiesta a Chantal nella tua app di posta.');
-const occasion=t('Chantal für deinen Anlass.','Chantal for your occasion.','Chantal pour ton événement.','Chantal per il tuo evento.');
+const help=t('Sende deine Anfrage über deine Mail-App an','Send your request by email to','Envoie ta demande par e-mail à','Invia la tua richiesta via email a');
+const occasion=t('Chantal anfragen','Contact Chantal','Contacter Chantal','Contatta Chantal');
 const moreDetails=t('Details ergänzen','Add details','Ajouter des détails','Aggiungi dettagli');
 const lessDetails=t('Details ausblenden','Hide details','Masquer les détails','Nascondi dettagli');
 const localTypes=t('Konzerte & Komposition','Concerts & composition','Concerts et composition','Concerti e composizione');
@@ -213,23 +279,23 @@ function enquiryChoices(){
  }).join('');
 }
 function booking(){
- const expanded=!!(saved.guest||saved.note||saved.place);
+ const expanded=true;
  return `<section class="cs-section cs-enquiry" aria-labelledby="cs-occasion">
  <h1 id="cs-occasion">${intent>=3?nav.live:occasion}</h1>
  <div class="cs-form"><div><div class="booking-types" id="cs-choices" role="group" aria-labelledby="cs-occasion">${enquiryChoices()}</div>
- <img class="cs-book-img" src="https://chantallargier.com/images/private-concerts-2.png" alt="Chantal Largier"></div>
+ <img class="cs-book-img" src="https://chantallargier.com/images/chantallargier.jpeg" alt="Chantal Largier"></div>
  <div><form id="cs-form">
  <div aria-live="polite" aria-atomic="true"><h2 id="cs-intent">${bookingTypes[intent]}</h2><p id="cs-prompt">${dayPrompts[intent]||bookingNotes[intent]}</p></div>
- <div class="cs-day"><label for="cs-day">${labels[1]}</label><button id="cs-details-toggle" type="button" aria-expanded="${expanded}" aria-controls="cs-extra">${expanded?lessDetails:moreDetails}</button></div>
+ <div class="cs-day"><label for="cs-day">${labels[1]}</label><button id="cs-details-toggle" type="button" hidden aria-expanded="${expanded}" aria-controls="cs-extra">${expanded?lessDetails:moreDetails}</button></div>
  <input id="cs-day" type="date" name="day" min="${swissDay()}" value="${esc(saved.day)}">
  <div id="cs-extra" ${expanded?'':'hidden'}>
  <label>${labels[0]}<input autocomplete="name" name="guest" maxlength="80" value="${esc(saved.guest)}"></label>
  <label id="cs-location" ${intent>=3?'hidden':''}>${labels[2]}<input name="place" maxlength="80" value="${esc(saved.place)}"></label>
- <label>${labels[3]}<textarea name="note" rows="3" maxlength="480">${esc(saved.note)}</textarea></label>
+ <label>${labels[3]}<textarea name="note" rows="2" maxlength="480">${esc(saved.note)}</textarea></label>
  </div>
  ${valid?`<p class="cs-code">${code}</p>`:''}
  <button class="cs-button cs-gold" type="submit">${preview}</button>
- <small>${t('Noch keine Reservierung.','No reservation yet.','Aucune réservation à ce stade.','Nessuna prenotazione effettuata.')}</small></form>
+ <small>${t('Alle Angaben sind freiwillig.','All fields are optional.','Tous les champs sont facultatifs.','Tutti i campi sono facoltativi.')}</small></form>
  <div id="cs-review" hidden><h2 tabindex="-1" id="cs-review-title">${preview}</h2><p id="cs-body"></p><small>${help}</small>
  <a href="mailto:${address}">${address}</a>
  <div class="cs-actions"><a class="cs-button cs-gold" id="cs-send">${t('Mail-App öffnen','Open email app','Ouvrir la messagerie','Apri email')}</a><button class="cs-button" id="cs-copy-msg">${t('Text kopieren','Copy message','Copier le texte','Copia testo')}</button><button class="cs-button" id="cs-back">${t('Ändern','Edit','Modifier','Modifica')}</button></div><div id="cs-copy-status" role="status"></div></div></div></div>
@@ -253,7 +319,7 @@ function handleForm(){
  function choose(k){
   update();requestType(k);edit();
   for(const name of names)f.elements.namedItem(name).value=saved[name]||'';
-  const expanded=!!(saved.guest||saved.place||saved.note);
+  const expanded=true;
   $('cs-extra').hidden=!expanded;
   details.setAttribute('aria-expanded',String(expanded));
   details.textContent=expanded?lessDetails:moreDetails;
@@ -290,7 +356,7 @@ function handleForm(){
  }
 }
 const column={invite:invitation,live,concert:concerts,offers:booking,studio:()=>'<div id="cs-artist"></div>'};
-const photo=()=>btn('invite',valid?code:invite,'cs-nav-invite');
+
 const page=(v,film='')=>Object.hasOwn(column,v)?column[v](film):'';
 function go(v){
  const u=new URL(location.href);u.searchParams.set('view',paths[v]);
@@ -304,7 +370,7 @@ function connect(tab,switchTab){
  if(tab==='studio'){location.replace('/chantal/atelier/');return}
  if(tab==='live'){
   setupPlayer();refresh();timer=setInterval(refresh,45000);
-  document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{edition=x.dataset.edition;document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));$('cs-buy').innerHTML=action();$('cs-availability').textContent=availability()});
+  document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{edition=x.dataset.edition;$('hall-description').textContent=types[edition][1];document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));$('cs-buy').innerHTML=action();$('cs-availability').textContent=availability()});
   $('cs-buy').onclick=e=>{if(!e.target.closest('[data-ask]'))return;switchTab('offers',true,Object.keys(types).indexOf(edition)+3)};
  }
  if(tab==='offers')handleForm();
@@ -318,12 +384,11 @@ function init(){
  const publicArtist=!!slug;
  document.body.classList.toggle('cs-independent',publicArtist);
  if(publicArtist){document.title=studio;return}
- $('cs-head').innerHTML=`<label class="cs-language"><select aria-label="${langLabel}">${words.map(x=>`<option ${x===lang?'selected':''} value="${x}">${x.toUpperCase()}</option>`).join('')}</select></label><a class="cs-header-link" href="/chantal/?view=einladung&ref=${code}&lang=${lang}">${valid?code:invite}</a>`;
+ $('cs-head').innerHTML=`<label class="cs-language"><select aria-label="${langLabel}">${words.map(x=>`<option ${x===lang?'selected':''} value="${x}">${x.toUpperCase()}</option>`).join('')}</select>${drawIcon('<path d="m6 9 6 6 6-6"/>')}</label>`;
  $('cs-head').querySelector('select').onchange=e=>{const u=new URL(location.href);u.searchParams.set('lang',e.target.value);location.assign(u.href)};
  $('installBtn').textContent=t('Installieren','Install','Installer','Installa');$('fullBtn').textContent=t('Vollbild','Full screen','Plein écran','Schermo intero');
  $('subtitle').textContent=sub;
- $('cs-footer').innerHTML=`<a href="/chantal/atelier/">${studio}</a><a href="/chantal/?view=360&lang=${lang}${valid?'&ref='+code:''}">360° & VIP</a><a href="https://chantallargier.com/" target="_blank" rel="noopener">chantallargier.com</a><a href="https://instagram.com/chantal_largier_" target="_blank" rel="noopener noreferrer">Instagram</a><button type="button" id="cs-mobile-install" class="cs-button">${$('installBtn').textContent}</button>`;
- $('cs-mobile-install').onclick=()=>$('installBtn').click();
+ $('cs-footer').innerHTML=`<a href="https://chantallargier.com/" target="_blank" rel="noopener">chantallargier.com</a><a href="https://instagram.com/chantal_largier_" target="_blank" rel="noopener noreferrer">Instagram</a><a href="/chantal/?view=einladung&ref=${code}&lang=${lang}">${invite}</a><a href="/chantal/atelier/">${studio}</a>`;
 }
 return {first,nav,t,lang,go,init,openEnquiry,page,next,options,connect,findView,unmount,slug,valid,code};
 })();

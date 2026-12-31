@@ -1,0 +1,159 @@
+/* Konzertprogramm · one featured evening followed by the remaining tour dates. */
+.cs-tour {
+ --tour-ink:#f8f4ec;
+ --tour-dim:#ccc4bb;
+ --tour-accent:#e0bd85;
+ --tour-rule:rgba(224,189,133,.25);
+ --tour-face:var(--serif,Georgia),serif;
+ --tour-text:var(--sans,system-ui),sans-serif;
+ color:var(--tour-ink);
+ font:400 1rem/1.45 var(--tour-text);
+ overflow-wrap:break-word;
+}
+.cs-tour .cs-line.tour-heading {display:flex;align-items:center;justify-content:space-between;gap:8px 18px;margin:clamp(10px,1.5vw,25px) 0 clamp(16px,1.7vw,26px)}
+body.fanmode .cs-tour .tour-heading h1 {
+ margin:0;color:var(--tour-ink);font:400 clamp(2.4rem,4vw,4.2rem)/1.1 var(--tour-face);
+ letter-spacing:-.043em;
+}
+.cs-tour .tour-heading h1 em {font-weight:400;color:var(--tour-accent)}
+.cs-tour .tour-room,.cs-tour .tour-share {
+ border:0;background:transparent;box-shadow:none;
+ color:var(--tour-accent);padding:0;min-height:44px;display:inline-flex;
+ justify-content:center;align-items:center;gap:9px;font:500 .94rem/1.25 var(--tour-text);
+}
+.cs-tour .tour-room {font-family:inherit;font-weight:500;font-size:.94rem}
+.cs-tour .tour-events.cs-events {display:block}
+.cs-tour .tour-events article.tour-show {
+ border:0;background:none;border-radius:0;box-shadow:none;
+ display:grid;position:relative;isolation:isolate;overflow:visible;
+}
+.cs-tour .tour-show>* {min-width:0}
+.cs-tour .tour-date {grid-area:date}
+.cs-tour .tour-title {grid-area:title}
+.cs-tour .tour-place {grid-area:place}
+.cs-tour .tour-sale {grid-area:sale}
+.cs-tour .tour-show .tour-date {
+ color:var(--tour-accent)!important;font:500 .98rem/1.5 var(--tour-text);
+ font-variant-numeric:tabular-nums;letter-spacing:.01em;text-transform:none;
+}
+.cs-tour .tour-show .tour-hour {white-space:nowrap}
+.cs-tour .tour-show .tour-hour::before,.cs-tour .tour-feature .tour-place strong::after {
+ content:'·';margin:0 .54em;color:var(--tour-accent);
+}
+body.fanmode .cs-tour .tour-show h2 {
+ color:var(--tour-ink);font:400 clamp(1.7rem,2.25vw,2.55rem)/1.09 var(--tour-face);
+ letter-spacing:-.034em;margin:0;text-wrap:balance;
+}
+body.fanmode .cs-tour .tour-title p,.cs-tour .tour-address,.cs-tour .tour-place span,.cs-tour .tour-sale small {
+ margin:6px 0 0;font:400 .91rem/1.48 var(--tour-text);color:var(--tour-dim);letter-spacing:normal;
+}
+.cs-tour .tour-place strong {color:var(--tour-ink);font-weight:600}
+.cs-tour .tour-place .tour-address {font-size:.84rem;margin-top:3px}
+.cs-tour .tour-sale {
+ display:grid;grid-template-columns:minmax(0,auto) 46px;align-items:center;justify-content:start;
+ gap:0 10px;margin:0;padding:0;
+}
+body.fanmode .cs-tour .tour-sale a.cs-button.tour-buy {
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;
+ width:auto;min-height:48px;min-width:0;background:transparent;box-shadow:none;
+ border-radius:3px;border:1px solid #e0bd857a;color:var(--tour-ink)!important;
+ font:500 .94rem/1.35 var(--tour-text);letter-spacing:normal;
+ text-align:center;text-transform:none;padding:11px 18px;filter:none;
+}
+.cs-tour .tour-share {
+ min-width:46px;min-height:46px;border-radius:50%;border:1px solid #f8f4ec4d;
+ color:var(--tour-ink);
+}
+.cs-tour .tour-sale small {grid-column:1/-1;margin-top:9px;text-align:left;font-size:.84rem}
+.cs-tour .tour-sale small a {display:block;color:inherit;text-decoration:underline;text-underline-offset:3px;width:fit-content;padding:6px 0}
+.cs-tour .cs-share-result {grid-column:1/-1;text-align:left;color:var(--tour-accent);margin-top:8px;max-width:100%}
+.cs-tour .cs-share-result:empty {display:none}
+.cs-tour svg {flex:none;display:block}
+.cs-tour .tour-buy svg {width:17px;height:17px}
+.cs-tour .tour-events .tour-show.tour-feature {
+ --spacing:clamp(26px,3.8vw,60px);
+ grid-template-areas:'date .' 'title .' 'place .' 'sale .';
+ grid-template-columns:minmax(0,48fr) minmax(0,52fr);
+ padding:clamp(30px,3.2vw,52px) var(--spacing);
+ align-content:center;min-height:clamp(355px,30vw,455px);
+ margin-bottom:clamp(16px,2.4vw,38px);
+ background:#100e10;overflow:hidden;
+}
+.cs-tour .tour-feature .tour-art {position:absolute;inset:0 0 0 39%;z-index:-1;overflow:hidden;pointer-events:none}
+.cs-tour .tour-art img {width:100%;height:100%;display:block;object-fit:cover;object-position:50% 45%;background:none}
+.cs-tour [data-concert=basel] .tour-art img {object-position:center 36%}
+.cs-tour .tour-art::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#100e10 0%,rgba(16,14,16,.91) 5%,rgba(16,14,16,.08) 37%,transparent 53%)}
+.cs-tour .tour-feature .tour-date {font-size:clamp(.94rem,1.16vw,1.15rem);letter-spacing:.03em}
+body.fanmode .cs-tour .tour-feature h2 {
+ font-size:clamp(3rem,5.25vw,5.75rem);letter-spacing:-.047em;
+ line-height:1.04;margin:clamp(12px,1.3vw,20px) 0 9px;
+}
+body.fanmode .cs-tour .tour-feature[data-concert=planet] h2 {font-size:clamp(4rem,6.65vw,7.5rem)}
+body.fanmode .cs-tour .tour-feature .tour-title p {
+ font:italic 400 clamp(1.16rem,1.65vw,1.7rem)/1.25 var(--tour-face);color:#ede2d7;
+ letter-spacing:-.01em;margin:0;
+}
+.cs-tour .tour-feature .tour-place {margin:clamp(18px,2vw,30px) 0}
+.cs-tour .tour-feature .tour-place span {font-size:1rem;color:var(--tour-ink)}
+body.fanmode .cs-tour .tour-feature .tour-sale a.cs-button.tour-buy {
+ background:var(--tour-accent);color:#17120e!important;
+ font-weight:600;min-height:50px;border-color:transparent;padding-inline:24px;
+}
+.cs-tour .tour-feature .tour-sale small {color:#d9d2c8}
+.cs-tour .tour-events article.tour-row {
+ grid-template-areas:'date title place sale';grid-template-columns:minmax(9.4rem,.63fr) minmax(0,1.3fr) minmax(0,1.1fr) minmax(17rem,.9fr);
+ gap:clamp(15px,2vw,32px);align-items:center;
+ border-bottom:1px solid var(--tour-rule);padding:clamp(22px,2.4vw,36px) 0;
+}
+body.fanmode .cs-tour .tour-row .tour-sale a.cs-button.tour-buy {padding-inline:10px;gap:8px}
+.cs-tour .tour-row .tour-hour,.cs-tour .tour-row .tour-place span {display:block;margin-top:3px}
+.cs-tour .tour-row .tour-hour::before {content:none}
+.cs-tour .tour-row .tour-hour {color:var(--tour-dim);font-size:.91rem}
+.cs-tour .tour-row .tour-sale {justify-self:stretch;grid-template-columns:minmax(0,1fr) 46px}
+.cs-tour .tour-empty {border-top:1px solid var(--tour-rule);padding-block:30px}
+@media (hover:hover) {
+ .cs-tour .tour-room:hover,.cs-tour .tour-share:hover {background:#f8f4ec0b;color:white;border-color:var(--tour-accent)}
+ body.fanmode .cs-tour .tour-row .tour-sale a.cs-button.tour-buy:hover {color:var(--tour-accent)!important;border-color:currentColor;background:#e0bd850b}
+ body.fanmode .cs-tour .tour-feature .tour-sale a.cs-button.tour-buy:hover {background:#f2d6a5}
+ .cs-tour .tour-buy:hover svg {transform:translate(1px,-1px)}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .cs-tour .tour-buy svg {transition:transform .23s ease}
+ .cs-tour .tour-art img {animation:tour-focus .8s cubic-bezier(.15,.55,.3,1) both}
+}
+@keyframes tour-focus {from{opacity:.68;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+@media(max-width:1050px) {
+ .cs-tour .tour-events .tour-show.tour-feature {grid-template-columns:minmax(0,54fr) minmax(0,46fr)}
+ .cs-tour .tour-feature .tour-art {left:42%}
+ .cs-tour .tour-art::after {background:linear-gradient(90deg,#100e10 1%,rgba(16,14,16,.68) 18%,transparent 48%)}
+ .cs-tour .tour-events article.tour-row {grid-template-areas:'date title sale' 'date place sale';grid-template-columns:9rem 1fr minmax(16rem,.73fr);row-gap:11px}
+ .cs-tour .tour-row .tour-date {align-self:start;padding-top:5px}
+ .cs-tour .tour-row .tour-place span {display:inline}
+ .cs-tour .tour-row .tour-place strong::after {content:' · ';color:var(--tour-accent)}
+}
+@media(max-width:760px) {
+ .cs-tour .tour-events .tour-show.tour-feature {grid-template-columns:1fr;grid-template-areas:'art' 'date' 'title' 'place' 'sale';min-height:0;padding:0 0 21px;margin:0;border-bottom:1px solid var(--tour-rule);background:none}
+ .cs-tour .tour-feature .tour-art {position:relative;grid-area:art;inset:auto;z-index:auto;width:100%;aspect-ratio:2/1;max-height:270px;margin:0 0 18px}
+ .cs-tour .tour-feature .tour-art::after {display:none}
+ .cs-tour .tour-feature .tour-date {font-size:.91rem}
+ body.fanmode .cs-tour .tour-feature h2,body.fanmode .cs-tour .tour-feature[data-concert=planet] h2 {font-size:clamp(2.75rem,10vw,4rem);margin:7px 0 4px;line-height:1.04}
+ body.fanmode .cs-tour .tour-feature .tour-title p {font-size:1.12rem}
+ .cs-tour .tour-feature .tour-place {margin:16px 0 19px}
+ .cs-tour .tour-place,.cs-tour .tour-feature .tour-place span {font-size:.92rem}
+ .cs-tour .tour-sale {grid-template-columns:minmax(0,1fr) 46px}
+ .cs-tour .tour-events article.tour-row {grid-template-areas:'date' 'title' 'place' 'sale';grid-template-columns:1fr;gap:0;align-items:start;padding:23px 0}
+ .cs-tour .tour-row .tour-date {padding:0;font-size:.91rem}
+ .cs-tour .tour-row .tour-hour {display:inline;color:inherit}
+ .cs-tour .tour-row .tour-hour::before {content:'·'}
+ body.fanmode .cs-tour .tour-row h2 {font-size:clamp(1.8rem,6.2vw,2.5rem);margin:8px 0 0}
+ body.fanmode .cs-tour .tour-row .tour-title p {margin-top:3px}
+ .cs-tour .tour-row .tour-place {margin:12px 0 17px}
+ .cs-tour .tour-sale small {font-size:.82rem;margin-top:8px}
+ body.fanmode .cs-tour .tour-sale a.cs-button.tour-buy,body.fanmode .cs-tour .tour-feature .tour-sale a.cs-button.tour-buy {padding:10px 12px;gap:8px}
+}
+@media(max-width:520px) {
+ .cs-tour .cs-line.tour-heading {margin:0 0 13px;gap:5px 10px;flex-wrap:wrap}
+ body.fanmode .cs-tour .tour-heading h1 {font-size:clamp(1.79rem,7.65vw,2.5rem)}
+ .cs-tour .tour-room {font-size:.82rem;gap:5px}
+ .cs-tour .tour-room svg {width:16px}
+}

@@ -1,20 +1,53 @@
 <!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101511"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Chantal Studio · Künstlerbereich</title>
-<link rel="icon" href="/chantal/piano-mark.svg">
-<link rel="stylesheet" href="/chantal/atelier/atelier.css">
-<script defer src="/chantal/atelier/atelier.js"></script><script defer src="/chantal/atelier/access.js"></script></head>
-<body><main id="app"><p role="status">Chantal Studio wird geöffnet …</p></main>
-<template id="welcome"><section class="cs-entry">
- <div class="cs-monogram" aria-hidden="true">C<span>.</span></div>
- <div class="cs-over">Chantal Studio</div>
- <h1>Dein <em>Künstlerbereich</em></h1>
- <p>Verwalte deine Preise und Shoplinks für 360° live, Live mit Replay und VIP.</p>
- <form><label for="key">Privater Zugangsschlüssel</label>
- <input id="key" type="password" maxlength="64" required autocomplete="current-password" spellcheck="false" autocapitalize="characters" placeholder="Schlüssel von deiner Zugangskarte">
- <button type="submit">Meine Angebote öffnen</button>
- <output aria-live="polite"></output></form>
- <p class="cs-small">Der goldene Empfehlungscode ist für deine Fans. Deinen privaten Schlüssel findest du auf der persönlichen Zugangskarte.</p>
- <a href="/chantal/?view=360">Zur Fanansicht</a>
-</section></template></body></html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12100f">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Chantal Largier · Mein Studio</title>
+  <link rel="icon" href="/chantal/piano-mark.svg">
+  <link rel="stylesheet" href="/chantal/atelier/atelier.css">
+  <link rel="preload" href="/chantal/atelier/portrait.jpg" as="image">
+  <script defer src="/chantal/atelier/atelier.js"></script>
+  <script defer src="/chantal/atelier/access.js"></script>
+</head>
+<body>
+  <main id="app">
+    <p role="status">Das Studio öffnet sich …</p>
+    <noscript>Bitte aktiviere JavaScript, um deine Angebote zu verwalten.</noscript>
+  </main>
+  <template id="welcome">
+    <section class="cs-entry" aria-labelledby="entry-title">
+      <div class="cs-portrait">
+        <a class="cs-back" href="/chantal/?view=360">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          Zurück zur App
+        </a>
+        <div class="cs-signature">Chantal <em>Largier</em></div>
+      </div>
+      <div class="cs-panel">
+        <div class="cs-login">
+          <div class="cs-over">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="10" rx="2"/><path d="M6 8.5V6a4 4 0 0 1 8 0v2.5M10 12v3"/></svg>
+            Privater Bereich
+          </div>
+          <h1 id="entry-title">Dein <em>Studio</em></h1>
+          <p>Hier verwaltest du deine 360°-Konzerte, Aufzeichnungen und VIP-Videogrüsse.</p>
+          <form>
+            <label for="key">Zugangsschlüssel</label>
+            <input id="key" type="password" maxlength="64" required autocomplete="current-password" spellcheck="false" autocapitalize="characters" aria-describedby="hint" placeholder="Schlüssel einfügen">
+            <p id="hint">Du findest ihn auf deiner persönlichen Zugangskarte.</p>
+            <button type="submit">
+              Studio öffnen
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+            <output for="key" aria-live="polite"></output>
+          </form>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

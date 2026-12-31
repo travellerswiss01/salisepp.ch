@@ -1,10 +1,10 @@
-const CACHE='ch-studio-independent-v4';
-const publicAssets=['','index.html','manifest.webmanifest','piano-mark.svg','piano-192.png','piano-512.png','stage.js','stage.css','season.js','sphere.js','sphere.css','concert.js','studio.css','booking.css','ticket.css'].map(x=>'/chantal/'+x);
+const CACHE='ch-studio-independent-v5';
+const publicAssets=['','index.html','manifest.webmanifest','piano-mark.svg','piano-192.png','piano-512.png','stage.js','stage.css','season.js','sphere.js','sphere.css','concert.js','studio.css','booking.css','ticket.css','hall.js','recital.css','salon.css','tour.css','bodoni.woff','bodoni-i.woff','dm.woff','dm-b.woff','hall-poster.webp'].map(x=>'/chantal/'+x);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(publicAssets.filter(x=>!x.endsWith('/index.html')))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ch-studio-independent-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
- if(e.request.method!=='GET'||u.origin!==self.location.origin||!publicAssets.includes(u.pathname))return;
+ if(e.request.method!=='GET'||u.origin!==self.location.origin||(!publicAssets.includes(u.pathname)&&u.pathname!=='/chantal/hall.webp'))return;
  // Keep only the public app shell. Never cache private pages, offers or personalised URLs.
  const key=u.pathname==='/chantal/index.html'?'/chantal/':u.pathname;
  const ready=caches.open(CACHE);

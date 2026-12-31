@@ -37,12 +37,12 @@
     node.className = 'ca-shell';
     node.lang = 'de-CH';
     node.innerHTML = `
-      <header class="ca-top"><div class="ca-brand">Chantal<span>.</span></div>
-        <div class="ca-tools"><a class="ca-text" target="_blank" rel="noopener noreferrer" data-fan hidden>Fanansicht öffnen</a>
+      <header class="ca-top"><div class="ca-brand">Chantal <em>Largier</em></div>
+        <div class="ca-tools"><a class="ca-text" target="_blank" rel="noopener noreferrer" data-fan hidden>Zur Fanansicht</a>
         <button type="button" class="ca-text" data-logout>Abmelden</button></div></header>
-      <div class="ca-intro"><div class="ca-kicker">Chantal Studio</div>
-        <h1>Deine <em>Tickets</em></h1>
-        <p>Lege den Preis zuerst im Ticketshop fest. Trage hier denselben Betrag und den öffentlichen Kauflink ein.</p>
+      <div class="ca-intro"><div class="ca-kicker">Mein Studio</div>
+        <h1>Meine <em>Angebote</em></h1>
+        <p>Lege den Preis im Ticketshop fest. Übernimm hier den Betrag und den Link zum Angebot.</p>
       </div>
       <form class="ca-form" novalidate autocomplete="off">
         <div class="ca-layout">
@@ -58,29 +58,29 @@
                 <label class="ca-label"><span>Preis in CHF</span>
                   <input name="${id}_price" type="text" inputmode="decimal" maxlength="12" placeholder="0.00" aria-label="${name} Preis in CHF">
                 </label>
-                <div class="ca-link"><label class="ca-label"><span>Öffentlicher Ticketlink</span>
+                <div class="ca-link"><label class="ca-label"><span>Link zum Ticketshop</span>
                   <input name="${id}_url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="https://" aria-label="${name} öffentlicher Ticketlink">
                 </label>
                 <a class="ca-check" data-check target="_blank" rel="noopener noreferrer" aria-label="${name} im Shop prüfen" hidden>Im Shop prüfen</a></div>
               </div>
               <p class="ca-error" role="alert" hidden></p>
             </section>`).join('')}
-            <p class="ca-note">Verwende nur öffentliche Verkaufsseiten. Persönliche Zugangslinks, Videolinks oder Zugangsdaten gehören nicht hierher.</p>
+            <p class="ca-note">Verwende nur öffentliche Shopseiten. Behalte persönliche Zugangslinks und Videolinks für dich.</p>
           </div>
           <aside class="ca-aside">
             <section class="ca-preview">
-              <div class="ca-kicker">Vorschau für Fans</div>
+              <div class="ca-kicker">Vorschau</div>
               <h2>Chantal Largier</h2>
-              <p class="ca-empty">Aktiviere ein Angebot, um es hier zu sehen.</p>
+              <p class="ca-empty">Ohne aktives Angebot können Fans direkt bei dir anfragen.</p>
               <div class="ca-list">${items.map(([id,name])=>`
                 <div class="ca-offer" data-view="${id}" hidden>
                   <span>${name}</span><strong></strong><small></small>
                 </div>`).join('')}</div>
             </section>
             <div class="ca-publish">
-              <p>Beim Veröffentlichen ändert sich nur die Fanansicht. Preis und Verkauf im Ticketshop bleiben unverändert.</p>
+              <p>Du aktualisierst die App. Dein Ticketshop bleibt unverändert.</p>
               <label class="ca-confirm"><input type="checkbox" name="confirm" required>
-                <span>Ich habe die Preise und Kauflinks aller aktiven Angebote im Ticketshop geprüft.</span></label>
+                <span>Ich habe die Preise und Links für alle aktiven Angebote im Shop geprüft.</span></label>
               <button type="submit" class="ca-save">Änderungen veröffentlichen</button>
               <button type="button" class="ca-reset ca-text">Änderungen verwerfen</button>
               <p class="ca-feedback" role="status" aria-live="polite"></p>
@@ -152,7 +152,7 @@
         priceInput.setAttribute('aria-invalid',String(show&&badPrice));
         urlInput.setAttribute('aria-invalid',String(show&&badLink));
         error.textContent=error.hidden?'':[
-          badPrice?'Trage einen positiven CHF-Betrag mit höchstens zwei Nachkommastellen ein.':'',
+          badPrice?'Gib einen Preis über CHF 0 mit höchstens zwei Nachkommastellen ein.':'',
           badLink?'Verwende einen öffentlichen HTTPS-Link ohne Zugangsdaten.':''
         ].filter(Boolean).join(' ');
       }
@@ -194,7 +194,7 @@
       const {offers,firstError,count}=refresh(true);
       if(!dirty)return;
       if(firstError){say('Bitte korrigiere die markierten Felder.',true);firstError.focus();return;}
-      if(count&&!confirm.checked){say('Bitte bestätige zuerst den Abgleich mit dem Ticketshop.',true);confirm.focus();return;}
+      if(count&&!confirm.checked){say('Bestätige bitte, dass du die Preise und Links geprüft hast.',true);confirm.focus();return;}
       lock(true);say('Änderungen werden gespeichert …');
       try{
         const saved=await save({version,offers});
@@ -229,3 +229,4 @@
   }
   window.Atelier={mount};
 })();
+

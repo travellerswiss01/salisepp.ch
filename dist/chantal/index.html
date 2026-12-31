@@ -1,4 +1,4 @@
-<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101211"><title>Chantal Largier · Chantal Studio</title>
+<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12100f"><title>Chantal Largier · Chantal Studio</title>
 <meta name="description" content="Klavier, das nachklingt. Entdecke Chantal Largiers Musik, spiel selbst am Klavier und finde deinen Platz im nächsten Konzert.">
 <meta property="og:title" content="Chantal Largier · Chantal Studio">
 <meta property="og:description" content="Klavier, das nachklingt. Musik und Konzerte von Chantal Largier.">
@@ -291,10 +291,20 @@ body.fanmode header #fullBtn{display:none}
 </style>
 <link rel="stylesheet" href="/chantal/stage.css"><link rel="stylesheet" href="/chantal/sphere.css"><link rel="stylesheet" href="/chantal/booking.css">
 <link rel="stylesheet" href="/chantal/ticket.css">
-<link rel="stylesheet" href="/chantal/studio.css"></head><body><header><div><div class="wordmark"><span class="brandmark" aria-hidden="true"><img src="/chantal/piano-mark.svg" alt=""></span>Chantal<span style="color:var(--accent)">.</span></div><div class="eyebrow" id="subtitle">Klavier · Komposition · Konzert</div></div><div class="header-controls"><div id="cs-head"></div><button class="btn small install-cta" id="installBtn" type="button" aria-haspopup="dialog">App installieren</button><button class="btn small" id="fullBtn" title="Vollbild">Vollbild</button></div></header><main id="root"></main><dialog class="install-sheet" id="installSheet" aria-labelledby="installTitle"><img src="/chantal/piano-mark.svg" alt="" width="58" height="58"><h2 id="installTitle">Chantal Studio</h2><p>Als App mit Klavier-Icon auf deinem Startbildschirm.</p><p id="installHint"></p><form method="dialog"><button type="submit" class="btn small">Verstanden</button></form></dialog><footer id="cs-footer" class="footer"></footer>
-<script src="/chantal/season.js"></script><script src="/chantal/stage.js"></script><script src="/chantal/sphere.js"></script><script src="/chantal/concert.js?v=f71d157"></script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/chantal/sw.js",{scope:"/chantal/"}).catch(()=>{});
+<link rel="stylesheet" href="/chantal/studio.css">
+<link rel="preload" href="/chantal/bodoni.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/chantal/dm.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/chantal/recital.css">
+<link rel="stylesheet" href="/chantal/tour.css">
+<link rel="stylesheet" href="/chantal/salon.css">
+</head><body class="fanmode">
+<header class="cl-top">
+ <button id="word-home" type="button" aria-label="Chantal Largier"><span>Chantal <em>Largier</em></span></button>
+ <span id="subtitle" hidden></span><nav id="site-nav"></nav>
+<div class="header-controls"><div id="cs-head"></div><button class="btn small install-cta" id="installBtn" type="button" aria-haspopup="dialog">App installieren</button><button class="btn small" id="fullBtn" title="Vollbild">Vollbild</button></div></header><main id="root"></main><dialog class="install-sheet" id="installSheet" aria-labelledby="installTitle"><img src="/chantal/piano-mark.svg" alt="" width="58" height="58"><h2 id="installTitle">Chantal Studio</h2><p></p><p id="installHint"></p><form method="dialog"><button type="submit" class="btn small">Verstanden</button></form></dialog><footer id="cs-footer" class="footer"></footer>
+<script src="/chantal/season.js"></script><script src="/chantal/hall.js"></script><script src="/chantal/stage.js"></script><script src="/chantal/sphere.js"></script><script src="/chantal/concert.js?v=recital1"></script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/chantal/sw.js",{scope:"/chantal/"}).catch(()=>{});
 ;(()=>{const trigger=document.getElementById('installBtn'), sheet=document.getElementById('installSheet'), hint=document.getElementById('installHint');
- let request=null;const installed=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||location.protocol==='file:';
+ let request=null;const installed=()=>!!window.NativeApp||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||location.protocol==='file:';
  trigger.hidden=installed();
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();request=e;});
  window.addEventListener('appinstalled',()=>{request=null;trigger.hidden=true;if(sheet.open)sheet.close();});
@@ -306,3 +316,4 @@ body.fanmode header #fullBtn{display:none}
  });
 })();
 </script></body></html>
+
