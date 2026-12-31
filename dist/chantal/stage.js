@@ -121,13 +121,13 @@ function options(){
 }
 function archive(){
  const date=new Intl.DateTimeFormat(langTag,{dateStyle:'long',timeZone:'Europe/Zurich'}).format(new Date('2026-12-12T12:00Z'));
- return `<aside class="tour-memory" aria-labelledby="past-concert">
+ return `<section class="tour-memory" aria-labelledby="past-concert">
   <figure><img alt="" src="https://res.eventfrog.net/chantal-konzertreihe-01-dezember-12--35TK9POS.webp" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="784" height="480"><figcaption>© Stefanie Rittler</figcaption></figure>
   <div><span>${t('Rückblick','From the archive','Souvenir','Ricordi')}</span>
   <h2 id="past-concert">Snowflakes</h2>
   <p>Brunnen · <time datetime="2026-12-12">${date}</time></p>
   <a href="https://eventfrog.ch/en/p/concerts/other-music-genres/snowflakes-brunnen-7516524723582279510.html" target="_blank" rel="noopener noreferrer">${t('Abendprogramm','Concert programme','Programme du concert','Programma del concerto')} <span aria-hidden="true">↗</span></a>
-  </div></aside>`
+  </div></section>`
 }
 function concerts(){
  const list=upcoming(), years=new Set(list.map(s=>(s.date||s.fromDay).slice(0,4)));

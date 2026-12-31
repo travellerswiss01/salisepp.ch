@@ -136,19 +136,29 @@ function mount(el,{t}){
   if(!b)return {x:a.x,y:a.y,d:0};
   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}
  }
+ let fullBefore=false, returnTop=0;
  function fit(){
   const full=document.fullscreenElement===el||el.classList.contains('expanded');
   expand.setAttribute('aria-pressed',String(full));
   expand.title=full?t('Vollbild verlassen','Exit full screen','Quitter le plein écran','Esci da schermo intero'):t('Vollbild','Full screen','Plein écran','Schermo intero');
   expand.setAttribute('aria-label',expand.title);
   expand.querySelector('path').setAttribute('d',full?'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
-  document.body.classList.toggle('hall-full',full);invalidate()
+  document.body.classList.toggle('hall-full',full);
+  if(fullBefore&&!full){
+   const restore=()=>{
+    if(!dead&&!fullBefore)window.scrollTo?.({top:returnTop,behavior:'instant'})
+   };
+   requestAnimationFrame(restore);
+  }
+  fullBefore=full;
+  invalidate()
  }
  async function toggle(){
   stop();
   if(document.fullscreenElement===el)await document.exitFullscreen().catch(()=>{});
   else if(el.classList.contains('expanded'))el.classList.remove('expanded');
-  else {try{await el.requestFullscreen()}catch{if(!dead)el.classList.add('expanded')}}
+  else {returnTop=window.scrollY||0;
+   try{await el.requestFullscreen()}catch{if(!dead)el.classList.add('expanded')}}
   if(!dead)fit();
  }
  bind(document,'fullscreenchange',fit);
