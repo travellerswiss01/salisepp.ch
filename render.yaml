@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: salisepp-ch
-    runtime: static
-    branch: main
-    buildCommand: echo 'Static website ready'
-    staticPublishPath: ./dist
-    autoDeploy: true

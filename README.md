@@ -1,3 +1,3 @@
 # salisepp.ch
 
-Statische Website in dist/. Render veröffentlicht main automatisch.
+Statische Website für Cloudflare Pages. GitHub-Produktionsbranch main, Ausgabeverzeichnis dist, kein Build nötig.
