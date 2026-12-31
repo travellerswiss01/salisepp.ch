@@ -1,3 +1,4 @@
+import {enabled,merchantReady,seller,readyToSell,startCheckout,checkOrder,webhook,artistOrders} from '../../../lib/chantal-commerce.js';
 // Cloudflare Pages Function. This digest identifies a randomly generated, private access card.
 // Only the card holder may publish. Contact or referral codes are never login credentials.
 const cardDigest='07c3d890e641b5895a8354635360174a1b20c7c7bd2b86823ab2e36fe859a4de';
@@ -41,11 +42,14 @@ async function auth(req,db,grant){
           !/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i.test(names.at(-1)) ||
           /(^|\.)(?:localhost|local|internal|invalid|lan|home|test|example|onion|example\.com|example\.org|example\.net|localdomain|nip\.io|sslip\.io)$/i.test(u.hostname)) return '';
       const dest = decodeURIComponent(u.pathname + u.search + u.hash);
+      if (u.hostname==='checkout.stripe.com' ||
+          (u.hostname==='buy.stripe.com' && (!/^\/[A-Za-z0-9]+\/?$/.test(u.pathname) || /^\/test_/i.test(dest)))) return '';
       if (/(?:^|[\/?&#;])(?:access[_-]?token|token|key|secret|password|passwd|api[_-]?key|session(?:[_-]?id)?|auth(?:orization)?|bearer|client[_-]?secret|signature|sig|jwt|x-amz-[\w-]+|x-goog-[\w-]+|refresh[_-]?token|private[_-]?key|ticket[_-]?token|passcode|auth[_-]?token)(?:=|\/|$)/i.test(dest) ||
           /(?:sk|rk)_(?:live|test)_|_secret_|eyJ[\w-]{12,}\.[\w-]+\.|[\r\n]/i.test(dest)) return '';
       return u.href;
     } catch { return ''; }
   }
+  const isPublic = s => !/(?:@|[a-z][a-z0-9+.-]*:\/\/|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b|(?:sk|rk|pk)_(?:live|test)_|whsec_|_secret_|[\u0000-\u001f])/i.test(s);
 function validated(payload){
  if(!payload||!Number.isSafeInteger(payload.version)||payload.version<0||!payload.offers)return;
  const out=empty();
@@ -53,8 +57,15 @@ function validated(payload){
   const v=payload.offers[k];
   if(!v||typeof v.active!=='boolean'||typeof v.price!=='string'||typeof v.url!=='string')return;
   const price=money(v.price),url=shop(v.url);
-  if((v.active&&(!price||!url))||(v.price&&!price)||(v.url&&!url))return;
-  out[k]={price,url,active:v.active}
+  const {native,active}=v;
+  if(typeof native!=='boolean'||typeof v.title!=='string'||typeof v.delivery!=='string'||typeof v.salesEnd!=='string')return;
+  const title=v.title.trim(),delivery=v.delivery.trim(),salesEnd=v.salesEnd;
+  if(title.length>100||delivery.length>220||!isPublic(title)||!isPublic(delivery))return;
+  if(salesEnd&&(!Number.isFinite(Date.parse(salesEnd))||new Date(salesEnd).toISOString()!==salesEnd))return;
+  if((v.price&&!price)||(v.url&&!url)||(native&&url)||(native&&price&&(Number(price)<.50||Number(price)>5000)))return;
+  if(active&&(payload.confirmed!==true||!price||!title||!delivery||(!native&&!url)||(salesEnd&&Date.parse(salesEnd)<=Date.now())))return;
+  out[k]={price,url,active,native,title,delivery,salesEnd};
+  if(active&&native&&!readyToSell(out[k]))return;
  }
  return out
 }
@@ -65,16 +76,26 @@ export async function onRequest({request:req,params,env}){
   const db=env.CHANTAL_DB||env.HOUSE_SHORT_DB||env.GENUSSCLUB_DB;
   const get=req.method==='GET';
   if(!db)return reply({error:'storage'},503);
+  const production=url.protocol==='https:'&&['salisepp.ch','www.salisepp.ch'].includes(url.hostname);
   if(get&&path==='offers'){
    await db.prepare(setup).run();
    const r=await offers(db);
    const visible={};
-   for(const k of ids){const v=r.offers[k];if(v?.active&&money(v.price)&&shop(v.url))visible[k]={url:v.url,price:v.price}}
+   const canSell=production&&ids.some(k=>readyToSell(r.offers[k]))&&await merchantReady(env);
+   for(const k of ids){
+    const v=r.offers[k];if(!v?.active||!money(v.price)||!v.title||!v.delivery)continue;
+    if(v.salesEnd&&Date.parse(v.salesEnd)<=Date.now())continue;
+    const info={price:v.price,title:v.title,delivery:v.delivery,salesEnd:v.salesEnd};
+    if(v.native){
+     if(canSell&&readyToSell(v))visible[k]={...info,native:true,seller:seller(env)};
+    }else if(shop(v.url))visible[k]={...info,url:v.url}
+   }
    return reply({version:r.version,offers:visible})
   }
-  if(!['session','login','save','logout'].includes(path))return reply({error:'missing'},404);
-  if(!['salisepp.ch','www.salisepp.ch'].includes(url.hostname)||url.protocol!=='https:')return reply({error:'domain'},403);
-  if(get?path!=='session':req.method!=='POST'||path==='session')return reply({error:'method'},405);
+  if(!production)return reply({error:'domain'},403);
+  if(!['session','login','save','logout','checkout','payment-status','webhook','orders','delivered'].includes(path))return reply({error:'missing'},404);
+  if(req.method!==(['session','orders'].includes(path)?'GET':'POST'))return reply({error:'method'},405);
+  if(path==='webhook')return await webhook(db,env,req,reply);
   let input;
   if(!get){
    if(req.headers.get('origin')!==url.origin||req.headers.get('content-type')?.split(';')[0]!=='application/json'||req.headers.get('x-atelier')!=='1')return reply({error:'origin'},403);
@@ -82,6 +103,12 @@ export async function onRequest({request:req,params,env}){
    const raw=await req.text();if(raw.length>15000)return reply({error:'body'},413);
    try{input=JSON.parse(raw)}catch{return reply({error:'json'},400)}
   }
+  if(path==='checkout'){
+   if(!enabled(env))return reply({error:'not_configured'},503);
+   return await startCheckout(db,env,input,await offers(db),reply)
+  }
+  if(path==='payment-status')return await checkOrder(db,env,input,reply);
+  const state=async()=>({...await offers(db),checkoutReady:await merchantReady(env),hasOrders:enabled(env)});
   if(path==='login'){
    const token=String(input?.key||'').toUpperCase().replace(/[-\s]/g,'');
    if(!/^[A-Z2-7]{32}$/.test(token)||await hash(token)!==grant)return reply({error:'denied'},401);
@@ -90,7 +117,7 @@ export async function onRequest({request:req,params,env}){
    await db.prepare(setup).run();
    await db.batch([db.prepare('DELETE FROM chantal_v1_sessions WHERE expires<=? OR grantHash<>?').bind(Date.now(),grant),
     db.prepare('INSERT INTO chantal_v1_sessions (digest,expires,grantHash) VALUES (?,?,?)').bind(await hash(value),Date.now()+1000*ttl,grant)]);
-   return reply(await offers(db),200,value)
+   return reply(await state(),200,value)
   }
   const session=await auth(req,db,grant);
   if(path==='logout'){
@@ -98,13 +125,17 @@ export async function onRequest({request:req,params,env}){
    return reply({ok:true},200,'')
   }
   if(!session)return reply({error:'denied'},401);
-  if(get)return reply(await offers(db));
+  if(path==='orders'||path==='delivered')return await artistOrders(db,env,input,reply);
+  if(get)return reply(await state());
   const values=validated(input);if(!values)return reply({error:'fields'},422);
+  const checkoutReady=await merchantReady(env);
+  if(!checkoutReady&&Object.values(values).some(item=>item.native&&item.active))return reply({error:'merchant'},503);
   const q=input.version===0?
     db.prepare('INSERT OR IGNORE INTO chantal_v1_offers(id,version,data,updated) VALUES(1,1,?,?)').bind(JSON.stringify(values),Date.now()):
     db.prepare('UPDATE chantal_v1_offers SET version=version+1,data=?,updated=? WHERE id=1 AND version=?').bind(JSON.stringify(values),Date.now(),input.version);
   const result=await q.run();
   if(result.meta?.changes!==1)return reply({error:'conflict'},409);
-  return reply({version:input.version+1,offers:values})
+  return reply({version:input.version+1,offers:values,checkoutReady})
  }catch{return reply({error:'unavailable'},503)}
 }
+

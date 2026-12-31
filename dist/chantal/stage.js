@@ -149,10 +149,114 @@ const types={
 let edition='live', cleanSphere=null, priceOffline=false;
 const drawIcon=paths=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const iconButton=(key,title,path)=>`<button type="button" class="view-key" data-hall="${key}" title="${title}" aria-label="${title}">${drawIcon(path)}</button>`;
+let buying=false,confirmTimer;
+const resultHash=/^#(purchase|cancel)=([a-f0-9]{32})$/.exec(location.hash);
+const purchaseRef=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const holding=new Map();
+const savedRef=(k,forget=false)=>{
+ let ref=holding.get(k);
+ try{ref ||= sessionStorage.getItem('chantal-order-'+k)}catch{}
+ if(forget){holding.delete(k);try{sessionStorage.removeItem('chantal-order-'+k)}catch{}return}
+ if(!/^[a-f0-9]{32}$/.test(ref||''))ref=purchaseRef();
+ holding.set(k,ref);try{sessionStorage.setItem('chantal-order-'+k,ref)}catch{}
+ return ref
+};
 function action(){
  const item=Season.offers[edition],href=item?.url;
- return href&&/^https:\/\//.test(href)?external(href,t('Zum Shop','Open shop','Boutique','Negozio')+' · CHF '+esc(item.price)):`<button type="button" class="cs-button cs-gold" data-ask="${edition}">${t('Chantal anfragen','Ask Chantal','Contacter Chantal','Contatta Chantal')} ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button>`;
+ const ask=`<button type="button" class="cs-button cs-gold" data-ask="${edition}">${t('Chantal anfragen','Ask Chantal','Contacter Chantal','Contatta Chantal')} ${drawIcon('<path d="M3 12h17m-6-6 6 6-6 6"/>')}</button>`;
+ if(!item||item.end&&Date.now()>=item.end)return ask;
+ if(item.native){
+  const pay=t('Zur Kasse','Checkout','Payer','Paga');
+  return `<button type="button" data-buy="${edition}" class="cs-button cs-gold" ${buying?'disabled':''}>${pay} · CHF ${esc(item.price)}</button>`
+ }
+ return href?external(href,(new URL(href).hostname==='buy.stripe.com'?t('Zur Kasse','Checkout','Payer','Paga'):t('Zum Shop','Open shop','Boutique','Negozio'))+' · CHF '+esc(item.price)):ask
 }
+function showDeal(){
+ const v=Season.offers[edition];
+ const item=(!v?.end||Date.now()<v.end)?v:null;
+ const target=$('cs-buy');if(!target)return;
+ const html=action();
+ if(target.dataset.rendered!==html){target.innerHTML=html;target.dataset.rendered=html}
+ $('cs-availability').textContent=availability(item);
+ const title=$('cs-offer-title'),copy=$('hall-description');
+ title.hidden=!item?.title;title.textContent=item?.title||'';
+ copy.textContent=item?.delivery||types[edition][1];
+ const terms=$('cs-seller');terms.hidden=!item?.native;
+ if(item?.native){
+  terms.querySelector('span').textContent=item.seller.legal;
+  terms.querySelector('[data-terms]').href=item.seller.terms
+ }else{terms.querySelector('span').textContent='';terms.querySelector('[data-terms]').removeAttribute('href')}
+}
+async function shopPost(endpoint,body){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),22000);
+ try{
+  const r=await fetch('/api/chantal/'+endpoint,{method:'POST',credentials:'omit',cache:'no-store',signal:ctrl.signal,
+   headers:{'Content-Type':'application/json','X-Atelier':'1'},body:JSON.stringify(body)});
+  if(!r.ok)throw Object.assign(Error('checkout'),{status:r.status});
+  return await r.json()
+ }finally{clearTimeout(timeout)}
+}
+async function buy(button){
+ const chosen=button.dataset.buy,offer=Season.offers[chosen];
+ if(buying||!offer?.native||chosen!==edition||!button.isConnected)return;
+ if(offer.end<=Date.now()){showDeal();refresh();return}
+ const key=chosen+'-'+offer.rev;
+ buying=true;button.disabled=true;
+ const status=$('cs-availability');
+ status.textContent=t('Kasse wird geöffnet …','Opening checkout …','Ouverture du paiement …','Apertura pagamento …');
+ try{
+  const ref=savedRef(key);
+  const out=await shopPost('checkout',{ref,version:offer.rev,price:offer.price,edition:chosen,locale:lang});
+  if(new URL(out.url).origin!=='https://checkout.stripe.com')throw Error('origin');
+  if(button.isConnected&&chosen===edition&&Season.offers[chosen]?.rev===offer.rev)location.assign(out.url)
+ }catch(e){
+  if(e.status===409)savedRef(key,true);
+  if(button.isConnected){
+   status.textContent=e.status===409
+    ?t('Angebot aktualisiert. Bitte erneut prüfen.','Offer updated. Please check again.','Offre mise à jour. Vérifie le prix.','Offerta aggiornata. Controlla il prezzo.')
+    :t('Kasse nicht erreichbar. Bitte später nochmals versuchen.','Checkout unavailable. Please try later.','Paiement indisponible. Réessaie plus tard.','Pagamento non disponibile. Riprova più tardi.');
+   if(e.status===409){Season.offers={};showDeal();refresh()}
+  }
+ }finally{buying=false;button.disabled=false;if($('cs-buy'))for(const b of $('cs-buy').querySelectorAll('[data-buy]'))b.disabled=false}
+}
+function receipt(){
+ const note=$('cs-receipt');
+ if(!note||!resultHash||location.hash!==resultHash[0])return;
+ const [,route,ref]=resultHash;
+ const paint=(heading,body,showRetry=false)=>{
+  if(!note.isConnected)return;
+  note.hidden=false;note.querySelector('h2').textContent=heading;note.querySelector('p').textContent=body;
+  note.querySelector('[data-recheck]').hidden=!showRetry
+ };
+ const retry=note.querySelector('[data-recheck]');
+ const prompt=t('Wir prüfen deine Zahlung','Checking your payment','Vérification du paiement','Verifica del pagamento');
+ const wait=t('Bitte nicht nochmals bezahlen. Die Bestätigung von Stripe steht noch aus.','Please do not pay again. Waiting for Stripe confirmation.','Ne paie pas une seconde fois. Confirmation Stripe en attente.','Non pagare di nuovo. In attesa della conferma di Stripe.');
+ const poll=async (n=0)=>{
+  clearTimeout(confirmTimer);retry.disabled=true;
+  let r;
+  try{r=await shopPost('payment-status',{ref})}catch{}
+  if(!note.isConnected)return;
+  retry.disabled=false;
+  if(r&&Object.hasOwn(types,r.edition)){
+   edition=r.edition;
+   for(const b of document.querySelectorAll('[data-edition]'))b.setAttribute('aria-pressed',String(b.dataset.edition===edition));
+   showDeal()
+  }
+  if(r?.state==='paid'){
+   paint(t('Zahlung bestätigt','Payment confirmed','Paiement confirmé','Pagamento confermato')+' · CHF '+(r.amount/100).toFixed(2),r.title+' · '+r.delivery);
+  }else if(r?.state==='review'){
+   paint(t('Rückfrage zur Zahlung','Payment under review','Paiement en révision','Pagamento in verifica'),t('Bitte wende dich an Chantal.','Please contact Chantal.','Contacte Chantal.','Contatta Chantal.'));
+  }else if(r?.state==='closed'||route==='cancel'&&r?.state==='open'){
+   paint(t('Kasse geschlossen','Checkout closed','Paiement interrompu','Pagamento interrotto'),t('Keine Zahlung bestätigt.','No payment confirmed.','Aucun paiement confirmé.','Nessun pagamento confermato.'));
+  }else{
+   paint(prompt,wait,n>=4);
+   if(n<4)confirmTimer=setTimeout(()=>poll(n+1),1800*(n+1))
+  }
+ };
+ retry.onclick=()=>poll();
+ paint(prompt,wait);poll()
+}
+
 function hall(){
  const label=t('Blick in den Konzertsaal','Inside the concert hall','Dans la salle de concert','Nella sala da concerto');
  const move=t('Zum Umsehen ziehen','Drag to look around','Fais glisser pour explorer','Trascina per esplorare');
@@ -178,19 +282,22 @@ function hall(){
 function live(){
  const title=t('Dein Platz','Your seat','Ta place','Il tuo posto');
  return `<div class="hall-page">
+ <section id="cs-receipt" role="status" hidden><h2></h2><p></p><button type="button" data-recheck>${t('Erneut prüfen','Check again','Vérifier','Verifica')}</button> <a href="mailto:info@chantallargier.com">info@chantallargier.com</a></section>
  ${Season.public360?'<div id="cs-player-box"><div id="cs-sphere-host"></div></div>':hall()}
  <div class="concierge">
   <div class="concierge-title"><h2>${title} <em>${t('zu Hause','at home','à la maison','a casa')}</em></h2></div>
   <div class="editions">
   <div class="ed-tabs" role="group" aria-label="${t('Konzertformat','Concert format','Format du concert','Formato del concerto')}">${Object.entries(types).map(([k,[name]])=>`<button type="button" data-edition="${k}" aria-label="${esc(name)}" aria-pressed="${edition===k}"><span>${name}</span><span class="short-name">${['360° Live','Replay','VIP'][Object.keys(types).indexOf(k)]}</span></button>`).join('')}</div>
-  <p id="hall-description" aria-live="polite">${types[edition][1]}</p></div>
+  <strong id="cs-offer-title" hidden></strong><p id="hall-description" aria-live="polite">${types[edition][1]}</p></div>
   <div class="concierge-action"><div id="cs-buy">${action()}</div><p id="cs-availability" role="status">${availability()}</p></div>
  </div>
+ <div id="cs-seller" hidden><span></span> · <a href="mailto:info@chantallargier.com">info@chantallargier.com</a> · <a data-terms target="_blank" rel="noopener noreferrer">${t('Geschäftsbedingungen','Terms of sale','Conditions de vente','Condizioni di vendita')}</a></div>
  ${Season.public360?'':`<div class="hall-credit">${t('Saalfoto','Hall photo','Photographie','Foto')} · <a target="_blank" rel="noopener noreferrer" href="https://polyhaven.com/a/music_hall_01">Music Hall 01 · Sergej Majboroda</a></div>`}</div>`
 }
-function availability(){
+function availability(item){
+ if(item?.native)return t('Karte oder TWINT · Lieferung per E-Mail','Card or TWINT · Email delivery','Carte ou TWINT · Envoi par e-mail','Carta o TWINT · Invio via e-mail');
  if(priceOffline)return t('Preise aktuell auf Anfrage','Contact for pricing','Tarifs sur demande','Prezzi su richiesta');
- return Season.offers[edition]?.url?new URL(Season.offers[edition].url).hostname:t('Unverbindlich · kein Kauf','Enquiry only','Sans engagement','Senza impegno')
+ return item?.url?new URL(item.url).hostname:t('Unverbindlich · kein Kauf','Enquiry only','Sans engagement','Senza impegno')
 }
 
 let refreshId=0,timer;
@@ -205,18 +312,25 @@ async function refresh(){
   const data=await r.json();if(!data.offers)throw Error();online=true;
   for(const key of Object.keys(types)){
    const v=data.offers?.[key];if(!v||!/^\d{1,7}\.\d{2}$/.test(v.price)||Number(v.price)<=0)continue;
+   const title=String(v.title||''),delivery=String(v.delivery||'');
+   const end=v.salesEnd?Date.parse(v.salesEnd)-(v.native?35*60000:0):0;
+   if(v.salesEnd&&(!Number.isFinite(end)||end<=Date.now()))continue;
+   const basic={title,delivery,price:v.price,end,rev:data.version};
+   if(v.native===true){
+    if(title&&delivery&&end&&Number.isSafeInteger(data.version)&&v.seller?.legal&&/^https:\/\//.test(v.seller?.terms||'')){
+     matrix[key]={...basic,native:true,seller:v.seller}
+    }
+    continue
+   }
    if(typeof v.url!=='string'||!/^https:\/\//i.test(v.url))continue;
    let dest;try{dest=new URL(v.url)}catch{continue}
-   if(dest.protocol==='https:'&&!dest.username&&!dest.password)matrix[key]={price:v.price,url:dest.href}
+   if(dest.protocol==='https:'&&!dest.username&&!dest.password&&dest.hostname!=='checkout.stripe.com'&&!(dest.hostname==='buy.stripe.com'&&/^\/test_/i.test(dest.pathname)))matrix[key]={...basic,url:dest.href}
   }
  }catch{matrix={};online=false}finally{clearTimeout(timeout)}
  if(generation!==refreshId||!$('cs-buy'))return;
- const prev=Season.offers[edition];Season.offers=matrix;priceOffline=!online;
- const status=$('cs-availability');
- status.textContent=availability();
- if(prev?.price!==matrix[edition]?.price||prev?.url!==matrix[edition]?.url){
-  $('cs-buy').innerHTML=action();
- }
+ Season.offers=matrix;priceOffline=!online;
+ if(!buying)showDeal();
+
 }
 document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 function setupPlayer(){
@@ -226,7 +340,7 @@ function setupPlayer(){
  }else cleanSphere=SphereStudio.mount($('cs-sphere-host'),{lang,src:Season.public360,title:'Chantal Studio · 360°'});
 }
 function closeSphere(){if(cleanSphere){cleanSphere();cleanSphere=null}}
-function unmount(){clearInterval(timer);refreshId++;Season.offers={};priceOffline=false;closeSphere()}
+function unmount(){clearInterval(timer);clearTimeout(confirmTimer);refreshId++;Season.offers={};priceOffline=false;closeSphere()}
 const chooseName=t('Für wen ist die Einladung?','Who is the invitation for?','À qui est destinée l’invitation ?','Per chi è l’invito?');
 const greeting=n=>t('Für ','For ','Pour ','Per ')+esc(n||t('dich','you','toi','te'));
 const personalLink=name=>location.origin+'/chantal/?ref='+code+'&lang='+lang+(name?'#for='+encodeURIComponent(name):'');
@@ -373,9 +487,18 @@ function connect(tab,switchTab){
  if(tab==='concert')attachSharing();
  if(tab==='studio'){location.replace('/chantal/atelier/');return}
  if(tab==='live'){
-  setupPlayer();refresh();timer=setInterval(refresh,45000);
-  document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{edition=x.dataset.edition;$('hall-description').textContent=types[edition][1];document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));$('cs-buy').innerHTML=action();$('cs-availability').textContent=availability()});
-  $('cs-buy').onclick=e=>{if(!e.target.closest('[data-ask]'))return;switchTab('offers',true,Object.keys(types).indexOf(edition)+3)};
+  setupPlayer();refresh();receipt();timer=setInterval(refresh,45000);
+  document.querySelectorAll('[data-edition]').forEach(x=>x.onclick=()=>{
+   if(buying)return;
+   edition=x.dataset.edition;
+   document.querySelectorAll('[data-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b===x)));
+   showDeal()
+  });
+  $('cs-buy').onclick=e=>{
+   const button=e.target.closest('[data-buy]');
+   if(button)return buy(button);
+   if(e.target.closest('[data-ask]'))switchTab('offers',true,Object.keys(types).indexOf(edition)+3)
+  };
  }
  if(tab==='offers')handleForm();
  if(tab==='invite'){

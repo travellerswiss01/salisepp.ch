@@ -249,3 +249,13 @@ body.fanmode .keys-room{max-width:1230px;margin:auto;padding-top:clamp(30px,5vw,
  .ed-tabs button{text-align:center;flex:1}
 }
 #cs-occasion,#cs-review-title,.salon :is(#releaseTitle,#clipName){scroll-margin-top:calc(var(--mast) + 22px)}
+
+#cs-offer-title{display:block;color:var(--iv);font:700 1.03rem/1.34 var(--sans);margin-top:16px;overflow-wrap:anywhere}
+.editions #cs-offer-title:not([hidden])+#hall-description{margin-top:6px;overflow-wrap:anywhere}
+#cs-seller{font:400 .9rem/1.6 var(--sans);color:var(--mute);padding:10px 0 20px;overflow-wrap:anywhere}
+#cs-receipt{padding:clamp(20px,3vw,40px);margin-bottom:20px;border:var(--rule);background:#201c18;color:var(--iv)}
+#cs-receipt h2{font:400 clamp(1.7rem,3vw,3rem)/1.14 var(--serif);margin:0 0 12px;color:var(--g)}
+#cs-receipt p{margin:0 0 9px;overflow-wrap:anywhere}
+#cs-receipt a,#cs-seller a{color:var(--g);text-underline-offset:4px}
+#cs-receipt button{color:var(--iv);font:inherit;border:var(--rule);background:none;min-height:44px;padding:4px 14px;cursor:pointer;margin:8px 8px 8px 0}
+#cs-buy button:disabled{opacity:.68;cursor:progress}

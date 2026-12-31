@@ -94,6 +94,34 @@ click('[data-edition=vip]');assert.equal(q('#cs-buy a').href,'https://example.or
 online=false;document.dispatchEvent(new W.Event('visibilitychange'));await settle();
 assert(q('[data-ask]'));assert(!q('#cs-buy a'));const warning=q('#cs-availability').textContent;
 click('[data-edition=live]');assert.equal(q('#cs-availability').textContent,warning);
+// Hosted checkout on an authorised merchant account. No browser navigation or live call.
+online=true;
+const orderPosts=[],redirects=[];
+env.crypto=globalThis.crypto;
+origin.assign=url=>redirects.push(url);
+offers=Object.fromEntries(['live','replay','vip'].map((edition,i)=>[edition,{price:(i+1)+'.50',native:true,
+ seller:{legal:'Test Seller',terms:'https://example.org/terms'},salesEnd:'2027-02-01T10:00:00.000Z',
+ title:'Local '+edition,delivery:'By email <test>'}]));
+env.fetch=async(path,opts)=>{
+ if(path.endsWith('/offers'))return {ok:true,json:async()=>({offers,version:18})};
+ assert.equal(path,'/api/chantal/checkout');assert.equal(opts.credentials,'omit');
+ orderPosts.push(JSON.parse(opts.body));return {ok:true,json:async()=>({url:'https://checkout.stripe.com/c/pay/fixture'})}
+};
+tab('live');await settle();
+for(const k of ['live','replay','vip']){
+ click('[data-edition='+k+']');
+ assert.equal(q('#cs-offer-title').textContent,'Local '+k);assert(!q('#cs-seller').hidden);
+ assert.equal(q('#hall-description').textContent,'By email <test>');
+ const btn=q('#cs-buy [data-buy]');assert(btn);
+ const p=q('#cs-buy').onclick({target:btn});assert(btn.disabled);
+ await q('#cs-buy').onclick({target:btn});await p;
+ assert(!btn.disabled);assert.equal(orderPosts.at(-1).edition,k);assert.equal(orderPosts.at(-1).price,offers[k].price);
+ assert.equal(orderPosts.at(-1).version,18);assert.equal(orderPosts.at(-1).locale,language);
+ assert.match(orderPosts.at(-1).ref,/^[a-f0-9]{32}$/);
+}
+assert.equal(redirects.length,3);assert.equal(orderPosts.length,3);
+offers={vip:{price:'12.00',url:'https://buy.stripe.com/test_offline'}};
+tab('live');await settle();click('[data-edition=vip]');assert(q('[data-ask]'));
 now=Date.parse('2027-02-13T19:01:00+01:00');tab('concert');
 assert(!q('.cs-events .cs-sale a').classList.contains('cs-gold'));
 now=Date.parse('2027-04-15T12:00:00+02:00');tab('home');assert.match(q('.cs-next').textContent,/Festival.*Paris/);

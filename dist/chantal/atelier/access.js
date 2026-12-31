@@ -9,11 +9,51 @@ async function request(path,data){
  if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Object.assign(new Error('Status '+r.status),{status:r.ok?503:r.status});
  return r.json()
 }
+function orderList(host){
+ const pane=document.createElement('section');
+ pane.className='ca-orders';
+ pane.innerHTML='<div class="ca-row"><h2>Direktverkäufe</h2><button class="ca-text" type="button">Aktualisieren</button></div><p>Zahlung und E-Mail-Adresse findest du bei Stripe. Versende den persönlichen Zugang oder Videogruss und markiere den Auftrag danach als geliefert. Bestellungen über externe Zahlungslinks bearbeitest du direkt im Shop.</p><output role="status"></output><div data-orders></div>';
+ host.append(pane);
+ const again=pane.querySelector('button'),msg=pane.querySelector('output'),list=pane.querySelector('[data-orders]');
+ const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+ const names={live:'360° live',replay:'Live und Replay',vip:'VIP-Videogruss'};
+ let working=false;
+ async function load(ref){
+  if(working||!pane.isConnected)return;
+  working=true;again.disabled=true;list.replaceChildren();msg.textContent='Bestellungen werden geladen …';
+  try{
+   const data=await (ref?request('delivered',{ref}):request('orders'));
+   if(!pane.isConnected)return;
+   msg.textContent=data.orders.length?'':'Noch keine bestätigten Direktverkäufe.';
+   for(const o of data.orders){
+    const row=document.createElement('article');
+    const box=document.createElement('div'),action=document.createElement('div');
+    const status=o.state==='review'?'Bei Stripe prüfen':o.fulfilled?'Geliefert':'Zur Lieferung';
+    box.append(node('b',names[o.edition]+' · CHF '+(o.amount/100).toFixed(2)),
+       node('h3',o.title),node('p',o.delivery),node('small',new Date(o.paid).toLocaleString('de-CH')+' · '+status));
+    const a=node('a','Zahlung bei Stripe ↗');
+    a.href='https://dashboard.stripe.com/payments/'+encodeURIComponent(o.intent);
+    a.target='_blank';a.rel='noopener noreferrer';a.className='ca-text';action.append(a);
+    if(o.state==='paid'&&!o.fulfilled){
+     const finish=node('button','Als geliefert markieren');
+     finish.className='ca-text';finish.type='button';
+     finish.onclick=()=>{if(confirm('Hast du «'+o.title+'» für diese Zahlung bereits versendet?'))load(o.ref)};
+     action.append(finish)
+    }
+    row.append(box,action);list.append(row)
+   }
+  }catch{msg.textContent='Der Stand konnte nicht bestätigt werden. Bitte aktualisieren und die Zahlung bei Stripe prüfen.'}
+  finally{working=false;again.disabled=false}
+ }
+ again.onclick=()=>load();load()
+}
+
 function mount(initial){
  remove?.();
  remove=Atelier.mount(app,{initial,fanUrl:location.origin+'/chantal/?view=360',save:async state=>{
   return request('save',state)
  },logout:async()=>{await request('logout',{});login('Du bist abgemeldet.')}});
+ if(initial.checkoutReady||initial.hasOrders)orderList(app.querySelector('.ca-shell'));
 }
 function login(note='',key=''){
  remove?.();remove=null;
@@ -28,3 +68,4 @@ function login(note='',key=''){
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 request('session').then(mount).catch(e=>login(e.status===401?'':'Aktuell keine Verbindung zum Studio.',fromCard||''));
 })();
+
