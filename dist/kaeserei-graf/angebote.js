@@ -45,7 +45,7 @@ const dealInfos={
  15:['Biottos Lädeli',L('Zur reifen Birne mit würzigem Appenzeller®.','With pear and Appenzeller®.','Avec de la poire et de l’Appenzeller®.','Con pera e Appenzeller®.')],
  16:['Biottos Lädeli',L('Apfel und Birne, je 100 ml zum Vergleichen.','Apple and pear, 100 ml each.','Pomme et poire, 100 ml chacun.','Mela e pera, 100 ml ciascuno.')]
 };
-const probetext=L('Vorschau · Abholung in Grub','Preview · Pickup in Grub','Aperçu · Retrait à Grub','Anteprima · Ritiro a Grub');
+const probetext=L('Richtpreise · Abholung in Grub','Estimated prices · Pickup in Grub','Prix indicatifs · Retrait à Grub','Prezzi indicativi · Ritiro a Grub');
 const mapsGraf='https://www.google.com/maps/search/?api=1&query=K%C3%A4serei%20Graf%20AG%20Grub&query_place_id=ChIJBy2XonoZm0cRLAwyRsy0dbc';
 const beurteilung=`<a href="${mapsGraf}" target="_blank" rel="noopener noreferrer" class="stimmen"><span class="star" aria-hidden="true">★</span> 4,9 / 5 · ${L('50 Google-Bewertungen','50 Google reviews','50 avis Google','50 recensioni Google')}</a>`;
 const inKorb=L('In den Warenkorb','Add to basket','Ajouter au panier','Aggiungi al carrello');
@@ -173,7 +173,7 @@ function summen(){
 }
 function warenkorbFuss(){
  return `${summen()}
- <p class="note">${L('Vorschau · Beispielpreise. Abholung in Grub.','Preview · Example prices. Pickup in Grub.','Aperçu · Prix indicatifs. Retrait à Grub.','Anteprima · Prezzi indicativi. Ritiro a Grub.')}</p>
+ <p class="note">${L('Richtpreise · Abholung in Grub.','Estimated prices · Pickup in Grub.','Prix indicatifs · Retrait à Grub.','Prezzi indicativi · Ritiro a Grub.')}</p>
  <button class="btn dark" data-do="prepare">${L('Als Gast anfragen','Guest enquiry','Demande sans compte','Richiedi senza account')}</button>
  <button class="under" data-do="close">${tr('Weiter einkaufen')}</button>`;
 }

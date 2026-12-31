@@ -124,6 +124,14 @@ function navigate(hash,initial=false){
   if(target) target.scrollIntoView({behavior:initial?'instant':'auto',block:'start'});
   else window.scrollTo({top:0,behavior:'instant'});
   shopMotion.sync();
+  if(hash==='#kaeseplatten') {
+    const openPlatter=()=>{
+      if(location.hash===hash && !panel.open) q('#kaeseplatten [data-enquiry="platter"]').click();
+    };
+    if(document.readyState==='loading' || initial && document.readyState==='interactive')
+      document.addEventListener('DOMContentLoaded',openPlatter,{once:true});
+    else openPlatter();
+  }
 }
 window.addEventListener('hashchange',()=>navigate(location.hash||'#start'));
 q('#sort').addEventListener('change',showCatalog);
@@ -221,7 +229,7 @@ function detail(p){
   <div class="qty"><span class="fieldname">Anzahl</span>${step(1)}</div>
   <div class="actions"><button class="btn dark" data-do="put">${svg('bag')}In den Warenkorb</button>
   <button class="ico" data-do="like" data-id="${p.id}">${svg('heart')}</button></div>
-  <p class="note">Vorschau mit Beispielpreis${p.options.length>1?' und Beispielgewicht':''}. Preis und Verfügbarkeit auf Anfrage.</p>${p.id<9?beilage(p.id):""}</div>`);
+  <p class="note">Preis und Verfügbarkeit bestätigen wir auf Anfrage.</p>${p.id<9?beilage(p.id):""}</div>`);
 }
 function unitText(unit,n){
   if(n===1)return tr(unit);
@@ -271,8 +279,8 @@ async function copyRequest(btn){
   }
 }
 function info(){
-  present('about','Hinweise und Bildquellen',`<h3>Shop-Vorschau</h3>
-   <p>Alle Preise und Gewichte sind Beispiele. Die Käserei bestätigt Sortiment, genaue Mengen, Preise und Abholzeit persönlich. Im Shop wird keine Zahlung oder verbindliche Bestellung ausgelöst.</p>
+  present('about','Hinweise und Bildquellen',`<h3>Bestellung und Abholung</h3>
+   <p>Preise und Mengen sind unverbindlich. Die Käserei bestätigt Sortiment, genaue Mengen, Preise und Abholzeit persönlich. Im Shop wird keine Zahlung oder verbindliche Bestellung ausgelöst.</p>
    <h3>Deine Auswahl</h3><p>Dieser Shop speichert Merkliste und Warenkorb nur in diesem Browser. Die Anfrage wird erst in deiner E-Mail-App versendet, wenn du dort auf «Senden» tippst.</p>
    <h3>Fotos und Angaben</h3>
    <p><a target="_blank" rel="noopener noreferrer" href="https://biottoslaedeli.ch/">Biottos Lädeli</a> · ${L('Logo und Produktfotos','Logo and product photos','Logo et photos des produits','Logo e foto dei prodotti')}</p>

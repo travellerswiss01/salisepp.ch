@@ -1,4 +1,23 @@
 'use strict';
+// Bei fehlender Verbindung bleibt der direkte WhatsApp-Chat verfügbar.
+const grafReplyEndpoint='https://formspree.io/f/meaknlne';
+async function sendGrafReply(data){
+  const endpoint=grafReplyEndpoint;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const result=await fetch(endpoint,{
+      method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'origin',
+      headers:{Accept:'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({Projekt:'Käserei Graf · Ladenpreise',...data,_gotcha:''}),
+      signal:controller.signal
+    });
+    if(!result.ok)throw Error('Submission failed');
+    const body=await result.json();
+    if(body.ok===false||body.error||body.errors?.length||!(body.ok===true||body.next))throw Error('Unconfirmed submission');
+  }finally{clearTimeout(timeout)}
+}
+'use strict';
 // Rückmeldung zum Entwurf. Die Angaben gehen nie in den Warenkorb.
 (() => {
   const form=q('#pc-form');

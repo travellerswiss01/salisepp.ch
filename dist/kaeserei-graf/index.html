@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#191511">
 <meta name="robots" content="noindex,nofollow">
 <title>Käserei Graf · Käse und Milchprodukte aus Grub AR</title>
-<meta name="description" content="Gruber Spezialitäten, Mutschli und Appenzeller® entdecken und eine unverbindliche Anfrage zusammenstellen. Vorschau mit Beispielpreisen.">
+<meta name="description" content="Gruber Spezialitäten, Mutschli und Appenzeller® entdecken und eine unverbindliche Anfrage zusammenstellen.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_CH">
 <meta property="og:site_name" content="Käserei Graf">
 <meta property="og:title" content="Käserei Graf · So schmeckt Grub.">
-<meta property="og:description" content="Ein erster Blick auf den neuen Chäs-Shop und das Schweizer Käselexikon.">
+<meta property="og:description" content="Käseplatten für deinen Apéro in Grub AR anfragen.">
 <meta property="og:url" content="https://www.salisepp.ch/kaeserei-graf/">
 <meta property="og:image" content="https://www.salisepp.ch/kaeserei-graf/bilder/app-512.png">
 <meta property="og:image:secure_url" content="https://www.salisepp.ch/kaeserei-graf/bilder/app-512.png">
@@ -41,27 +41,26 @@ if (location.pathname === '/kaeserei-graf') {
 <link rel="stylesheet" href="genuss.css?v=17">
 <link rel="stylesheet" href="services.css?v=17">
 <link rel="stylesheet" href="atelier.css?v=17">
-<script defer src="languages.js?v=17"></script>
+<script defer src="languages.js?v=31"></script>
 <script defer src="sortiment.js?v=17"></script>
-<script defer src="laden.js?v=23"></script>
+<script defer src="laden.js?v=31"></script>
 <script defer src="welt.js?v=17"></script>
 <script defer src="rezepte.js?v=17"></script>
 <script defer src="anfrage.js?v=17"></script>
-<script defer src="services.js?v=17"></script>
+<script defer src="services.js?v=31"></script>
 <script defer src="genuss.js?v=17"></script>
 <script defer src="presse.js?v=17"></script>
 <script defer src="schrift.js?v=17"></script>
 <script defer src="filmton.js?v=17"></script>
 <script defer src="bewegung.js?v=18"></script>
-<script defer src="angebote.js?v=17"></script>
+<script defer src="angebote.js?v=31"></script>
 <script defer src="kaesedaten.js?v=22"></script>
 <script defer src="kaesetipp.js?v=22"></script>
-<script defer src="lexikon.js?v=22"></script>
+<script defer src="lexikon.js?v=31"></script>
 <script defer src="kompass.js?v=17"></script>
-<script defer src="vorschau.js?v=23"></script>
-<script defer src="preischeck.js?v=23"></script>
+<script defer src="preischeck.js?v=31"></script>
 <link rel="stylesheet" href="menu.css?v=17">
-<script defer src="menu.js?v=21"></script>
+<script defer src="menu.js?v=31"></script>
 <link rel="stylesheet" href="maison.css?v=17">
 <link rel="stylesheet" href="anfragen-suche.css?v=17">
 <link rel="stylesheet" href="grub.css?v=18">
@@ -85,7 +84,7 @@ if (location.pathname === '/kaeserei-graf') {
 </defs></svg>
 <audio id="filmTon" loop preload="auto" src="bilder/gruezi.m4a" hidden></audio>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
-<div class="welcome"><a class="seppTop" href="https://salisepp.ch/" target="_blank" rel="noopener noreferrer"><strong>salisepp<span>.</span>ch</strong></a><span class="flag" aria-hidden="true"></span><span class="hello">Willkommen im Chääs-Lädeli in Grub AR</span><span class="hello-mobile">Chääs-Lädeli · Grub AR</span>
+<div class="welcome"><span class="flag" aria-hidden="true"></span><span class="hello">Willkommen im Chääs-Lädeli in Grub AR</span><span class="hello-mobile">Chääs-Lädeli · Grub AR</span>
 <label class="locale"><select id="lang" aria-label="Sprache"><option value="de">DE</option><option value="en">EN</option><option value="fr">FR</option><option value="it">IT</option></select><span data-icon="down"></span></label></div>
 <header class="head">
  <div class="inner headrow">
@@ -146,9 +145,7 @@ if (location.pathname === '/kaeserei-graf') {
    <div class="premiere-copy">
     <p class="eyebrow">Appenzellerland</p>
     <h1 id="headline">So schmeckt Grub.</h1>
-    <div id="rueckmeldung" lang="de-CH" hidden>
-      <div id="antwortFeld" aria-live="polite"></div>
-    </div>
+    
     <div class="film-actions">
      <a class="btn explore" href="#sortiment">Käse entdecken</a><a class="direktAbo" href="#chaes-abo">Chäs-Abo</a>
     </div>
@@ -211,7 +208,7 @@ if (location.pathname === '/kaeserei-graf') {
      <div class="invite">
        <h2>Geschenkkörbe</h2>
        <p>Ein Kräuter-Mutschli, ein Stück Bergkäse und ein Gruss von dir.</p>
-       <div class="pair"><button data-do="item" data-id="10" class="btn">Genusskorb · CHF 89.–</button><button data-enquiry="basket" class="under">Korb zusammenstellen</button><button id="firmengeschenke" class="under" data-firma>Firmengeschenke</button></div>
+       <div class="pair"><button data-do="item" data-id="10" class="btn">Genusskorb anfragen</button><button data-enquiry="basket" class="under">Korb zusammenstellen</button><button id="firmengeschenke" class="under" data-firma>Firmengeschenke</button></div>
      </div>
     </section>
     <section class="occasion jump" id="kaeseplatten">
@@ -243,7 +240,7 @@ if (location.pathname === '/kaeserei-graf') {
   <section class="inner picks" aria-labelledby="picktitle">
     <div class="sectionhead"><h2 id="picktitle">Worauf hast du Gluscht?</h2><a href="#sortiment" class="under">Alle ansehen</a></div>
     <div class="grid" id="featured"></div>
-    <p class="demo">Shop-Vorschau · Preise und Gewichte sind Beispiele.</p>
+    <p class="demo">Preise und Mengen sind unverbindlich. Wir bestätigen sie bei der Anfrage.</p>
   </section>
 
  </div>
@@ -255,7 +252,7 @@ if (location.pathname === '/kaeserei-graf') {
    </div>
    <section class="angebot" id="shopWahl" aria-label="Genuss aus Grub"></section>
    <div id="facets" class="facets" role="group" aria-label="Kategorie"></div>
-   <div class="catalog-notes"><a href="#kompass"><span data-icon="compass"></span><span>Zum Käsekompass</span></a><p class="demo">Vorschau · Preise und Gewichte sind Beispiele.</p></div>
+   <div class="catalog-notes"><a href="#kompass"><span data-icon="compass"></span><span>Zum Käsekompass</span></a><p class="demo">Preise und Mengen sind unverbindlich. Wir bestätigen sie bei der Anfrage.</p></div>
    <div id="products" class="grid"></div>
    <nav class="grubLinks" aria-label="Entdecken"><a href="#kaeselexikon" data-lex-title>Käselexikon</a><a href="#raclette">Raclette</a><a href="#fondue">Fondue</a><a href="#milchprodukte">Milchprodukte</a><a href="#geschenke">Geschenkkörbe</a><a href="#kaeseplatten">Käseplatten</a></nav>
  </section>
@@ -287,7 +284,7 @@ if (location.pathname === '/kaeserei-graf') {
     <p id="pc-state" tabindex="-1" role="status"></p>
     <a class="under" id="pc-alt" target="_blank" rel="noopener noreferrer" hidden>In WhatsApp prüfen und senden</a>
    </form>
-   <a class="under" href="#entwurf">Zum Shop-Entwurf</a>
+   <a class="under" href="#sortiment">Zum Sortiment</a>
   </div>
  </section>
  <section id="kaeselexikon" data-raw hidden aria-labelledby="lex-title"><h1 id="lex-title">Käselexikon</h1><a href="#sortiment">Zum Sortiment der Käserei Graf</a></section>
@@ -364,15 +361,8 @@ if (location.pathname === '/kaeserei-graf') {
    <div><a href="#kaeserei">Unsere Käserei</a><a href="#besichtigung">Käsereibesichtigung</a><a href="#milchprodukte">Milchprodukte</a><a href="#firmengeschenke">Firmengeschenke</a><a href="#handel">Fachhandel</a></div>
    <div class="filmLinks"><button type="button" data-trailer>Kinomodus</button><a href="#schriftzug">Unsere Handschrift</a><button type="button" id="stopInk">Animationen anhalten</button></div>
  </nav>
- <div class="legal"><span>Shop-Vorschau</span><a class="under" href="#entwurf" lang="de">Entwurf bestätigen</a><button class="under" data-do="about">Hinweise und Bildquellen</button></div>
+ <div class="legal"><button class="under" data-do="about">Hinweise und Bildquellen</button></div>
 </footer>
-<div id="salisepp" class="studio jump">
- <img src="bilder/panorama.jpg" width="1600" height="900" alt="" loading="lazy">
- <a class="inner studioLink" href="https://salisepp.ch/" target="_blank" rel="noopener noreferrer">
-  <span class="studioBy"><span>Konzept, Design und Film</span><i></i><span>Sepp Zehnder</span></span>
-  <span class="studioSignature"><strong>salisepp<span>.</span>ch</strong></span>
- </a>
-</div>
 <dialog id="theatre" aria-label="Kinomodus">
  <button class="ico exit-cinema" data-icon="close" aria-label="Schliessen"></button>
  <div class="stage">

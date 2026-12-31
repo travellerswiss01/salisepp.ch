@@ -16,7 +16,7 @@ function openGrafMenu(){
  <a class="biottosLink" href="#biottos">${draw('M14 9C10 5 3 6 3 14c0 5 4 11 7 11 1 0 3-1 4-1s3 1 4 1c3 0 7-6 7-11 0-8-7-9-11-5ZM14 9Q14 2 10 2M15 7Q22 7 22 1Q16 1 15 7Z')}<span>Biottos Lädeli</span></a>
  ${items}
  <div class="aux">${['kontakt','handel','presse'].map(link).join('')}</div>
- </nav>`,`<a class="discover" href="#sortiment">${L('Käse entdecken','Discover our cheeses','Découvrir nos fromages','Scopri i formaggi')}${arrow}</a><a class="byGraf" href="https://salisepp.ch/" target="_blank" rel="noopener">SALISEPP.CH</a>`);
+ </nav>`,`<a class="discover" href="#sortiment">${L('Käse entdecken','Discover our cheeses','Découvrir nos fromages','Scopri i formaggi')}${arrow}</a>`);
  panel.classList.add('grafDrawer');
  all('details',panel).forEach(el=>el.ontoggle=()=>{if(el.open)el.scrollIntoView({block:'nearest'})});
 }

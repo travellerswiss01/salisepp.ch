@@ -78,7 +78,7 @@
          'This is a non-binding enquiry. Tap Send in your email app to send it.',
          'Demande sans engagement. Vous choisissez de l’envoyer dans votre messagerie.',
          'Richiesta senza impegno. Decidi tu se inviarla dalla tua app di posta.')}</p>
-      <a class="btn dark" id="email" tabindex="0">${tr('E-Mail-Entwurf öffnen')}</a>`);
+      <a class="btn dark" id="email" tabindex="0">${L('Weiter zur E-Mail','Continue to email','Continuer par e-mail','Continua via e-mail')}</a>`);
     panel.classList.add('enquiryPanel','servicePanel');
     const form=q('#enquiryForm',panel),mail=q('#email',panel),copy=q('[data-do="copy"]',panel);
     function refresh(){

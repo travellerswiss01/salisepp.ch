@@ -194,7 +194,7 @@ const openCheeseIndex=(()=>{
    discovery:L('Aus Grub zum Probieren','A taste of Grub','À goûter à Grub','Un assaggio di Grub')
   };
   const buyText=tr('In den Warenkorb');
-  const preview=L('Beispielpreis','Sample price','Prix indicatif','Prezzo indicativo');
+  const preview=L('Richtpreis','Estimated price','Prix indicatif','Prezzo indicativo');
   const detailsText=L('Produkt öffnen','View product','Voir le produit','Vedi prodotto');
   const shopUnit=p=>tr(p.options[0][0]);
   const showPrice=p=>`<span class="lx-price"><b>${e(price(p.options[0][1]))}</b> · ${e(shopUnit(p))}</span>`;
@@ -222,7 +222,7 @@ const openCheeseIndex=(()=>{
      </div>
      <div class="lx-order">${showPrice(p)}
        ${addButton(p)}
-       <small>${L('Beispielpreis · Abholung auf Anfrage','Sample price · Pickup on request','Prix indicatif · Retrait sur demande','Prezzo indicativo · Ritiro su richiesta')}</small>
+       <small>${L('Richtpreis · Abholung auf Anfrage','Estimated price · Pickup on request','Prix indicatif · Retrait sur demande','Prezzo indicativo · Ritiro su richiesta')}</small>
      </div>
    </aside>`;
   }
