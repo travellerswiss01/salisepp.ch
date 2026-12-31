@@ -30,3 +30,9 @@
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="Chantal-Studio-2.0.apk"
   X-Robots-Tag: noindex
+
+/kaeserei-graf/offerte/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  X-Content-Type-Options: nosniff
