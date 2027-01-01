@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 405" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#c1dfce" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+ <pattern id="roof" width="13" height="9" patternUnits="userSpaceOnUse" patternTransform="skewX(34)"><path d="M0 0V9H13V0Z" stroke="#72a196" stroke-width=".75"/></pattern>
+ <pattern id="siding" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#719a89" stroke-width="1"/></pattern>
+ <pattern id="sun" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#123b36" stroke-width="2"/></pattern>
+ <pattern id="shade" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#719a89" stroke-width="1.8"/></pattern>
+ <pattern id="ground" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke="#719a89" stroke-width=".8"/></pattern>
+ <g id="tree" stroke-width="1.4" stroke="#759f8f"><path d="M0 0V-169M-1 -165L-10 -136 -3 -141 -19 -108 -7 -115 -27 -78 -10 -88 -37 -49 -14 -58 -43 -21 -1 -38 42 -21 14 -58 36 -49 10 -88 27 -78 7 -115 19 -108 3 -141 10 -136 0 -169Z" fill="#103b36"/>
+ <path d="M-5 -140L0 -150 5 -140M-13 -114L0 -132 13 -114M-20 -85L0 -106 20 -85M-28 -56L0 -82 27 -56M-35 -28L0 -54 35 -28M-16 -110L0 -123 16 -110M-22 -80L0 -97 22 -80M-31 -53L0 -75 30 -53M-38 -25L0 -46 37 -25"/></g>
+ <g id="window"><rect width="34" height="45" fill="currentColor"/><path d="M17 0V45M0 16H34" stroke="#709487" stroke-width="1.5"/><path d="M-4 48H38M-2 -3H36"/><rect x="-14" width="10" height="45" fill="url(#shade)"/><rect x="38" width="10" height="45" fill="url(#shade)"/></g>
+ </defs>
+ <g stroke="#86b69f" opacity=".34" stroke-width=".7"><path d="M0 350H640M14 269H611M21 184H632M70 59H560M128 25V391M242 15V385M361 28V384M532 52V389M90 374H560"/>
+ <path d="M123 379L133 369M237 379L247 369M356 379L366 369M527 379L537 369" stroke-width="2"/></g>
+ <circle cx="475" cy="128" r="79" fill="#f3b577" stroke="none"/><path d="M396 128a79 79 0 0 0 158 0Z" fill="url(#sun)" stroke="none"/>
+ <g stroke="#759f8f" stroke-width=".8"><path d="M10 234L55 219 84 225 214 159 257 185 360 142 388 164 407 156 439 180 480 168 544 199 598 186 634 202M4 254L81 234 110 252 157 226M508 260L560 234 583 240 637 222"/></g>
+ <use href="#tree" transform="translate(95 348) scale(1.37)"/><use href="#tree" transform="translate(40 350) scale(.8)"/><use href="#tree" transform="translate(567 349) scale(1.16)"/><use href="#tree" transform="translate(607 348) scale(.76)"/>
+ <g fill="#103b36" color="#103b36" stroke-width="1.4">
+ <path d="M127 349V188L242 67 361 188V349Z"/><path d="M361 185H532V349H361Z"/><path d="M361 185H532V349H361Z" fill="url(#siding)"/>
+ <path d="M242 67L361 188H548L430 67Z"/><path d="M242 67L361 188H548L430 67Z" fill="url(#roof)"/>
+ <path d="M108 188L237 57H436L562 188H548L430 67H242L124 188Z"/><path d="M237 57L368 188M127 191H533M127 197H533M127 266H533M127 271H533M127 341H532"/>
+ <path d="M326 66V21H356V66M322 21V15H360V21Z"/><path d="M326 54H356M326 46H356M326 38H356M326 30H356" opacity=".55"/>
+ <g stroke-width="3"><path d="M132 197V341M207 197V341M279 197V341M356 197V341M242 80V190M208 112V190M279 112V190M169 153V190M314 153V190M170 153H315M208 112H279M170 190L208 153M314 190L279 153M211 115L241 150 276 115M132 203L147 220M354 203L340 220"/></g>
+ <g stroke-width="1.2"><use href="#window" x="152" y="209"/><use href="#window" x="226" y="209" style="color:#f3b577"/><use href="#window" x="300" y="209"/><use href="#window" x="152" y="284"/><use href="#window" x="300" y="284"/><use href="#window" x="389" y="209"/><use href="#window" x="470" y="209"/><use href="#window" x="389" y="284" style="color:#f3b577"/><use href="#window" x="470" y="284"/>
+ <path d="M221 341V281H265V341Z"/><path d="M226 341V285H260V341Z" fill="#f3b577"/><path d="M243 285V341M226 303H260" stroke="#30645c"/><path d="M216 345V341H270V345ZM209 350V345H277V350Z"/>
+ <path d="M218 162H235V183H218ZM249 162H266V183H249Z" fill="#f3b577"/></g></g>
+ <path d="M13 349H631" stroke-width="2"/><path d="M13 352H631V361H13Z" stroke="none" fill="url(#ground)"/>
+</svg>
