@@ -18,8 +18,18 @@ jobs:
           image='system-images;android-34;google_apis;x86_64'
           sdkmanager "$image" 'platforms;android-34' 'build-tools;35.0.0' 'emulator' > sdk.log || { tail -c 1000 sdk.log; exit 1; }
           if [ ! -w /dev/kvm ]; then sudo setfacl -m u:"$(id -un)":rw /dev/kvm; fi
-          echo no | avdmanager create avd --force --name thurtal --package "$image"
-          emulator -avd thurtal -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 3072 -camera-back none -camera-front none > emulator.log 2>&1 &
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name thurtal --package "$image" --path "$ANDROID_AVD_HOME/thurtal.avd"
+          if [ ! -s "$ANDROID_AVD_HOME/thurtal.ini" ]; then
+            found=$(find "$HOME" -name thurtal.ini -print -quit)
+            if [ -f "$found" ]; then cp "$found" "$ANDROID_AVD_HOME/"; else printf 'avd.ini.encoding=UTF-8\npath=%s/thurtal.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/thurtal.ini"; fi
+          fi
+          test -s "$ANDROID_AVD_HOME/thurtal.avd/config.ini"
+          emulator -list-avds | grep -Fx thurtal
+          emulator -avd thurtal -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -cores 2 -memory 3072 -camera-back none -camera-front none > emulator.log 2>&1 &
+          pid=$!
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           build="$sdk/build-tools/35.0.0"
           lib="$sdk/platforms/android-34/android.jar"
@@ -49,7 +59,9 @@ jobs:
             w.getSettings().setUseWideViewPort(true);
             w.getSettings().setLoadWithOverviewMode(true);
             log("Android "+android.os.Build.VERSION.RELEASE+" / WebView "+WebView.getCurrentWebViewPackage().versionName);
+            w.setWebChromeClient(new WebChromeClient(){ public boolean onConsoleMessage(ConsoleMessage m){if(m.messageLevel()==ConsoleMessage.MessageLevel.ERROR) log("JS error "+m.message());return true;} });
             w.setWebViewClient(new WebViewClient(){
+             @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){log("load error "+e.getDescription());}
              @Override public void onPageFinished(WebView v,String url){
               if(step==0 && url.matches("https://(www[.])?salisepp[.]ch/thurtal/demo/?")){
                step=1; v.postDelayed(()->checkHome(),1200);
@@ -80,7 +92,8 @@ jobs:
           "$build/zipalign" -f 4 temp.apk test.apk
           keytool -genkeypair -keystore test.jks -alias android -storepass android -keypass android -keyalg RSA -validity 1 -dname "CN=Local Emulator Test" >/dev/null
           "$build/apksigner" sign --ks test.jks --ks-pass pass:android test.apk
-          timeout 150 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          kill -0 "$pid" || { tail -30 emulator.log; exit 1; }
+          timeout 65 adb wait-for-device || { tail -40 emulator.log; exit 1; }
           for i in {1..75}; do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
           adb shell input keyevent 82
           adb install test.apk
@@ -91,7 +104,7 @@ jobs:
             sleep 2
             adb logcat -c
             adb shell am start -n test.salisepp/.Check
-            for i in {1..20}; do
+            for i in {1..35}; do
               sleep 1
               adb logcat -d -s ThurtalQA:I AndroidRuntime:E > check.log
               grep -q FINISHED check.log && break
