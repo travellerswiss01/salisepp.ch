@@ -19,7 +19,7 @@
    share.hidden=false;
    share.onclick=async()=>{
     const url=share.previousElementSibling.dataset.copy;
-    try{await navigator.share({title:'Der 3-Minuten-Check für lokale KMU',text:'Fünf Fragen zur eigenen Website. Die Auswertung funktioniert ohne Anmeldung.',url})}
+    try{await navigator.share({title:'Dein persönlicher SEO-Report',text:'Was erfahren neue Kundinnen auf deiner Website? Gib deine Webadresse ein und hol dir deinen kostenlosen SEO-Report mit konkreten Tipps und einer unverbindlichen Offerte. Ohne Anmeldung.',url})}
     catch(e){if(e.name!=='AbortError')await copy(url)}
    };
  }

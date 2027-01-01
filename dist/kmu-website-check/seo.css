@@ -1,0 +1,130 @@
+#mainTitle{font-size:clamp(54px,5.25vw,71px)}
+#mainTitle em{white-space:nowrap}
+#addressPanel h2{margin-top:13px;font-size:clamp(29px,2.7vw,39px)}
+.entryLead{color:var(--dim);font-size:16px}
+#webaddress{border:1.5px solid #96abd8;min-height:56px;padding:12px 16px;font-size:19px;border-radius:11px;width:100%;margin:7px 0 11px;background:#fff}
+#webaddress::placeholder{color:#607398}
+#seoForm{margin:23px 0 14px}
+#seoForm label{font-size:15px;font-weight:bold}
+#analyse{width:100%;font-size:17px;min-height:55px;gap:14px}
+#analyse span{font-size:23px;line-height:1}
+#scopeNote{font-size:14px}
+.below{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:4px 21px;flex-wrap:wrap}
+.below .link{font-size:14px}
+#backSeo{margin:0 0 14px}
+#progressMsg,#errorBox{overflow-wrap:anywhere;padding:14px 16px;border-radius:10px;font-size:15px;margin-top:12px}
+#progressMsg{background:var(--light);color:#163d95}
+#errorBox{background:#fff1e9;color:#813411}
+button:disabled,input:disabled{opacity:.68;cursor:progress}
+#autoReport{overflow-wrap:anywhere}
+.reportHead{background:var(--surface);border-block:1px solid #dfe6f8;padding:26px 0 42px}
+.reportNav,.reference,.quick,.contactMini{display:flex;align-items:center;gap:12px 25px;flex-wrap:wrap}
+.reportNav{justify-content:space-between;margin-bottom:25px;padding-bottom:21px;border-bottom:1px solid #d6e0fa}
+#reportTitle{max-width:1080px;font-size:clamp(45px,5.4vw,70px);letter-spacing:-.05em;line-height:1.12;margin:13px 0}
+#reportTitle:focus{outline:none}
+.reference a{font-size:15px;color:var(--blue)}
+.strength{margin-top:23px;font-size:20px;max-width:840px;line-height:1.5}
+.quick{margin-top:23px;font-weight:bold;font-size:15px;color:#163d95}
+.reportBody{display:grid;grid-template-columns:55% 39.5%;justify-content:space-between;align-items:start;padding-block:50px}
+.reportMain,.ticket,#offerte{min-width:0}
+.reportMain>section{padding:42px 0;border-top:1px solid var(--line)}
+.reportMain>section:first-child{padding-top:0;border:0}
+.reportMain>section>h2,.ticket h2{margin:13px 0 23px}
+.reportMain article,.reportMain .row,.snippet{break-inside:avoid}
+.findings article{display:flex;gap:17px;margin-top:24px;padding-bottom:8px}
+.number{display:flex;flex:none;width:36px;height:36px;justify-content:center;align-items:center;border-radius:50%;font-weight:700;color:var(--blue);background:#e8efff}
+.findings article>div{min-width:0}
+.findings h3{margin:2px 0 9px;font:700 19px/1.35 DM,Arial,sans-serif;letter-spacing:-.03em}
+.findings .proof{color:var(--dim);font-size:15px;margin-bottom:8px}
+.snippet{padding:20px 24px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.snippet b{font-size:14px;color:var(--dim)}
+.snippet small{display:block;color:#385278;margin:13px 0 4px}
+.snippet h3{font:400 21px/1.25 DM,Arial,sans-serif;color:#153cae;letter-spacing:-.022em}
+.snippet.proposed{background:var(--surface);border-color:#ccdafa}
+.snippet p{font-size:16px}
+.suggestedBtn{margin:14px 0 2px;font-weight:bold}
+#checklist .row{padding:13px 0;display:grid;grid-template-columns:29% 1fr 72px;gap:9px;align-items:baseline;font-size:15px;border-bottom:1px solid var(--line)}
+.row span{color:var(--dim)}.row small{text-align:right;font-size:13px}
+.row.ok small{color:#07624d}.row.review small{font-weight:bold;color:#a04414}
+#scope{margin-top:15px}
+#schedule article{margin-top:22px;border-left:3px solid #8da7fa;padding-left:17px}
+#schedule p{margin-top:6px;color:var(--dim)}
+#offerte{scroll-margin:20px}
+.ticket{border:1px solid #cddbf9;background:var(--surface);border-radius:22px;padding:clamp(21px,2.4vw,36px);font-size:16px}
+.ticket h2{margin-bottom:8px;font-size:clamp(30px,2.6vw,36px)}
+.ticket .forSite{color:var(--blue);font-weight:bold;font-size:15px;margin-bottom:18px}
+.money{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:20px 0 0;color:var(--dim);font-size:15px}
+.money strong{font:400 38px/1.1 Hof,Georgia,serif;letter-spacing:-.045em;color:var(--ink)}
+.ticket ul{margin:18px 0 20px;padding:0 0 0 1.1em}
+.ticket li+li{margin-top:9px}
+.ticket li::marker{color:var(--blue)}
+.ticket .fine{font-size:14px}
+.contactMini{padding-top:20px;margin-top:21px;border-top:1px solid #cfddfa;gap:13px}
+.contactMini img{border-radius:50%;border:1px solid var(--line)}
+.contactMini a{display:block;font-size:15px;color:var(--blue)}
+.ticket .actions .btn{width:100%;padding-inline:12px;font-size:15px}
+#monthly{border-top:1px solid #cfddfa;margin-top:18px}
+#monthly summary{font-size:15px;padding-bottom:6px}
+#monthly p{margin:7px 0;font-size:15px}
+#pdfFallback{font-size:16px;color:#914308;padding-block:18px}
+.hasReport .contact{display:none}
+#peerStart{margin-top:10px}
+@media(min-width:831px){
+ .hero .layout{min-height:625px}
+ .hero .intro{padding-bottom:clamp(122px,13vw,177px)}
+}
+@media(min-width:831px) and (max-width:1110px){
+ #mainTitle{font-size:4.85vw}
+ .reportBody{grid-template-columns:54% 42%}
+ .ticket{padding:20px}
+ .ticket .actions .btn{font-size:14px}
+}
+@media(max-width:830px){
+ #mainTitle{font-size:clamp(33px,10.45vw,55px);line-height:1.02}
+ #mainTitle br{display:none}
+ #mainTitle em{display:block}
+ #addressPanel h2{margin:8px 0}
+ #addressPanel .eyebrow{font-size:11px}
+ .entryLead{font-size:15px}
+ #seoForm{margin:15px 0 10px}
+ #webaddress{font-size:17px;min-height:50px}
+ #analyse{font-size:16px;min-height:51px}
+ #scopeNote,.below .link{font-size:13px}
+ .below{justify-content:space-between;gap:0 12px}
+ .reportBody{display:block;padding:28px 0 38px}
+ .reportHead{padding:12px 0 24px}
+ .reportNav{padding-bottom:11px;margin-bottom:18px;gap:5px}
+ .reportNav .btn,.reportNav .link{font-size:14px}
+ #reportTitle{font-size:clamp(36px,8.5vw,47px)}
+ .strength{font-size:17px;margin-top:14px}
+ .quick{gap:9px 16px;font-size:14px;margin-top:16px}
+ .findings article{gap:10px}
+ .number{width:27px;height:27px;font-size:14px}
+ .findings h3{font-size:18px}
+ .findings p,#schedule p{font-size:16px}
+ .snippet{padding:15px}
+ .reportMain>section{padding-block:29px}
+ #checklist .row{grid-template-columns:1fr auto;gap:4px 10px}
+ .row span{grid-row:2;grid-column:1/-1}
+ .row small{grid-row:1;grid-column:2}
+ .ticket h2{font-size:30px}
+ .ticket .actions .btn{padding-inline:9px}
+}
+@media(max-width:370px){
+ .reportNav .btn,.reportNav .link{font-size:13px;padding-inline:6px}
+ .ticket{padding:18px}
+ .ticket .actions .btn{font-size:14px}
+}
+@media print{
+ body.hasReport .reportNav,.quick,.hasReport .contact,.hasReport #pdfFallback,.hasReport #monthly,.hasReport .together,.hasReport .contactMini img{display:none!important}
+ .reportBody{display:block;padding:0}
+ .reportHead,.ticket{border:none;background:none;padding:10px 0}
+ .reportHead h1#reportTitle{font-size:24pt}
+ .reportMain>section{padding:10px 0}
+ .reportMain h2,.ticket h2{font-size:19pt;margin:5px 0 10px}
+ .strength,.ticket p,.ticket li,#schedule p,.findings article p,#checklist .row{font-size:10pt}
+ .snippets,.review,#plan{break-before:page}
+ #checklist .row{padding:7px 0;grid-template-columns:29% 1fr 72px}
+ #checklist .row span,#checklist .row small{grid-column:auto;grid-row:auto}
+ .ticket{break-inside:avoid}
+}

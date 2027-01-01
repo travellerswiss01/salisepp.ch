@@ -245,15 +245,28 @@ const send='Hoi Sepp, ich komme vom Website-Check. Wo würdest du als Kunde zög
 const sendmail='Hoi Sepp\n\nWas würdest du auf meiner Website als Erstes ändern?\n\nMeine Website: \nMehr Anfragen wünsche ich mir für: ';
 $('whatsapp').href='https://wa.me/41762552256?text='+encodeURIComponent(send);
 $('email').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Ein zweiter Blick auf meine Website')+'&body='+encodeURIComponent(sendmail);
-const shareText='Würdest du bei dir selbst anfragen? Teste deine Website in 3 Minuten. Du bekommst fünf Textideen für deine Branche. Geht auch zu zweit, ohne Anmeldung.';
+const shareText='Was erfahren neue Kundinnen auf deiner Website? Gib deine Webadresse ein und hol dir deinen kostenlosen SEO-Report mit konkreten Tipps und einer unverbindlichen Offerte. Ohne Anmeldung.';
 $('forward').href='https://wa.me/?text='+encodeURIComponent(shareText+'\n\n'+url);
-$('mailShare').href='mailto:?subject='+encodeURIComponent('Drei Minuten für deine Website')+'&body='+encodeURIComponent(shareText+'\n\n'+url);
+$('mailShare').href='mailto:?subject='+encodeURIComponent('Dein persönlicher Website-Check')+'&body='+encodeURIComponent(shareText+'\n\n'+url);
 if(navigator.share){
  $('share').hidden=false;
  $('share').onclick=async()=>{
-  try{await navigator.share({title:'Würdest du bei dir anfragen?',text:shareText,url})}
+  try{await navigator.share({title:'Dein persönlicher SEO-Report',text:shareText,url})}
   catch(e){if(e.name!=='AbortError')await copyText(url)}
  };
 }
-question(false);
+function switchMode(manual){
+ $('ask').href='#kontakt';
+ $('addressPanel').hidden=manual;$('backSeo').hidden=!manual;$('quiz').hidden=!manual;
+ $('result').hidden=true;
+ document.body.classList.remove('finished');
+ $('mainTitle').textContent=manual?'Würdest du bei dir anfragen?':'Dein persönlicher ';
+ if(!manual)entry($('mainTitle'),'em','SEO-Report.');
+ document.querySelector('.deck').textContent=manual?'Fünf Fragen aus Kundensicht. Du bekommst einen konkreten Tipp und fünf Textideen für deine Branche.':'Was erfahren neue Kundinnen über deinen Betrieb? Sieh, was deine Startseite schon zeigt und was du als Erstes verbessern kannst.';
+ if(manual){erase();mine=empty();guest=null;step=0;second=false;editing=false;lastClick=-Infinity;$('sector').value='all';question()}
+ else {erase();$('webaddress').focus()}
+}
+$('manualStart').onclick=()=>switchMode(true);
+$('peerStart').onclick=()=>{$('autoReport').hidden=true;$('home').hidden=false;document.body.classList.remove('hasReport');switchMode(true)};
+$('backSeo').onclick=()=>switchMode(false);
 })();
