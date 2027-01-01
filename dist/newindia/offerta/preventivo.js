@@ -59,7 +59,7 @@
     set('modal-version',number);
     set('scope-languages',scope[languages]);
     set('modal-languages',scope[languages]);
-    if(languages!=='it-en')set('extras',scope[languages]+' Per altre lingue concordiamo prima gli eventuali costi.');
+    set('extras','Sì. Per le lingue non incluse concordiamo prima gli eventuali costi.');
     set('invoice',paid?'Pagamento su fattura.':'Realizzazione gratuita.');
     set('total-price',paid?price+' una tantum, su fattura.':'La realizzazione è un regalo (0 €).');
     set('receipt-price',paid?price+' su fattura':'0 € · In regalo');
@@ -104,7 +104,7 @@
     status.textContent='';
     try{
       const {order,offer}=await api();
-      select('memory').textContent='Sul conto c’erano 22 euro e lei me ne ha fatti pagare 20. Quel piccolo gesto mi ha fatto davvero piacere. ';
+      select('memory').textContent='Il conto era di 22 euro e lei me ne ha fatti pagare 20. Grazie per quel gesto.';
       select('language-memory').textContent='Mi ha detto che parla tharu. ';
       if(!offer)return;
       displayOffer(offer);

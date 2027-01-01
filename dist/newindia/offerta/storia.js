@@ -126,10 +126,10 @@
   });
   const photos=all('[data-photo]');
   const moments=[
-    ['L’antipasto e le tre salse','È la foto che manderei a un amico per dirgli cosa ho mangiato. Subito sotto, gli farei trovare il menù.','Apri il menù','/newindia#menu'],
-    ['Le salse sul tagliere','Un ospite che non parla italiano può passare al menù in inglese e leggere le descrizioni dei piatti.','Leggi in inglese','/newindia?lang=en#menu'],
-    ['Il tavolo con l’orchidea','Il cliente sceglie i piatti e vi mostra il riepilogo sul telefono. Potete chiarire insieme gli ultimi dettagli.','Scegli i piatti','/newindia#menu'],
-    ['Gli archi blu del New India','Prima di prenotare, chi non è ancora stato da voi può vedere la sala e scoprire come raggiungervi a Pisa.','Guarda il ristorante','/newindia#sala']
+    ['L’antipasto e le tre salse','I sapori del mio pranzo, in una foto.','Apri il menù','/newindia#menu'],
+    ['Le salse sul tagliere','Chi arriva da fuori può leggere le descrizioni in inglese.','Leggi in inglese','/newindia?lang=en#menu'],
+    ['Il tavolo con l’orchidea','Al tavolo si può mostrare la scelta sul telefono.','Scegli i piatti','/newindia#menu'],
+    ['Gli archi blu del New India','Un primo sguardo alla sala prima di prenotare.','Guarda il ristorante','/newindia#sala']
   ];
   let photo=0;
   function showPhoto(n){
