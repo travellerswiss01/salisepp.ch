@@ -15,15 +15,15 @@
 <meta property="og:site_name" content="salisepp.ch">
 <meta property="og:title" content="Dein persönlicher SEO-Report aus dem Thurgau">
 <meta property="og:description" content="Nur die Webadresse eingeben. Sofort sehen, was auffällt, was du selbst verbessern kannst und was die Umsetzung kostet. Kostenlos, ohne Anmeldung.">
-<meta property="og:image" content="https://www.salisepp.ch/kmu-website-check/website-report.jpg">
+<meta property="og:image" content="https://www.salisepp.ch/kmu-website-check/webcheck.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Dein persönlicher SEO-Report. Die Hände einer Frau bei der Arbeit am Laptop.">
+<meta property="og:image:alt" content="Dein persönlicher SEO-Report. Website-Check für Unternehmerinnen im Thurgau.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="check.css?v=tg27a">
-<link rel="stylesheet" href="report.css?v=foto1">
-<script src="check.js?v=foto1" defer></script>
-<script src="report.js?v=foto1" defer></script>
+<link rel="stylesheet" href="studio.css?v=1">
+<script src="quiz.js?v=1" defer></script>
+<script src="studio.js?v=1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
@@ -41,38 +41,42 @@
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5Q3 12 12 21.5M12 2.5Q21 12 12 21.5"/></symbol>
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+
+<symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="phoneIcon" viewBox="0 0 24 24"><path d="M8 3H4Q2 3 3 8t5 9q6 5 12 4 1 0 1-2v-3l-5-2-2 2q-4-1-6-6l2-2z"/></symbol>
+<symbol id="shapeEye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></symbol>
+<symbol id="chartIcon" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-4m5 4V5m5 11V8"/></symbol>
+<symbol id="calIcon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 5 3 2 5-4"/></symbol>
+<symbol id="fileIcon" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2zm7 0v6h6M9 12h6m-6 4h4"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 </svg>
 <header><nav class="wrap"><a class="brand" href="/" aria-label="Startseite"><img width="800" height="800" src="/assets/salisepp-original.webp" alt="salisepp.ch"></a>
-<button id="resetReport" class="link" aria-label="Neue Website prüfen">← <span>Neue Website prüfen</span></button>
-<button class="btn primary savePdf" type="button"><svg aria-hidden="true"><use href="#down"/></svg>PDF speichern</button>
-<a id="ask" class="ask" href="#kontakt">Sepp fragen</a>
-<a class="btn subtle" href="#teilen"><svg aria-hidden="true"><use href="#shareIcon"/></svg>Check teilen</a></nav></header>
+<button id="example" class="headLink" aria-label="Beispielreport für salisepp.ch ansehen"><svg aria-hidden="true"><use href="#fileIcon"/></svg>Beispielreport</button>
+<a id="ask" href="#kontakt" class="headLink">Kontakt</a>
+<button class="headLink" id="resetReport" aria-label="Neue Website prüfen"><span aria-hidden="true">←</span> <span>Neu<span class="wide"> prüfen</span></span></button>
+<button class="btn primary savePdf" type="button" aria-label="PDF speichern"><svg aria-hidden="true"><use href="#down"/></svg><span>PDF<span class="wide"> speichern</span></span></button>
+<button class="headShare" data-modal="teilen" aria-label="Check teilen"><svg aria-hidden="true"><use href="#shareIcon"/></svg><span>Teilen</span></button>
+</nav></header>
 <main>
-<section class="hero" id="home">
-<div class="layout">
+<section id="home">
+<div class="hero"><img class="mainPhoto" src="atelierbesuch.jpg" alt="" fetchpriority="high"><div class="wrap layout">
 <div class="intro">
-<img class="heroImage" src="am-laptop.jpg" alt="Hände am Laptop auf einem Holztisch" fetchpriority="high" width="1000" height="667">
-<div class="heroType">
-<p class="eyebrow">Website-Check für KMU</p>
-<h1 id="mainTitle">Dein persönlicher <em>SEO-Report.</em></h1>
 <p class="deck">Für Unternehmerinnen im Thurgau</p>
-</div></div>
+<h1 id="mainTitle">Wie wirkt deine <em>Website?</em></h1>
+</div>
 <div class="card" id="start">
-<section id="addressPanel" aria-labelledby="entryTitle">
-<p class="eyebrow">Gratis · Ohne Anmeldung</p>
-<h2 id="entryTitle">Wie wirkt deine <em>Website?</em></h2>
-<p class="entryLead">Du erhältst konkrete Tipps, einen Vorschlag für deinen Auftritt bei Google und eine unverbindliche Offerte als PDF.</p>
+<section id="addressPanel" aria-label="Website prüfen">
 <form id="seoForm" autocomplete="off" novalidate>
-<label for="webaddress">Webadresse deines Betriebs</label>
-<div class="field"><svg aria-hidden="true"><use href="#globe"/></svg><input id="webaddress" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" type="text" required maxlength="512" placeholder="deinefirma.ch" aria-describedby="scopeNote"></div>
-<button id="analyse" class="btn primary" type="submit" disabled><span id="actionText">Lädt …</span><span aria-hidden="true">→</span></button>
+<label class="field"><svg aria-hidden="true"><use href="#globe"/></svg><input id="webaddress" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" required maxlength="512" placeholder="deinefirma.ch" aria-label="Webadresse deines Betriebs" aria-describedby="scopeNote"></label>
+<button id="analyse" class="btn primary" type="submit" disabled><span id="actionText">Lädt …</span><svg aria-hidden="true"><use href="#nextIcon"/></svg></button>
 </form>
-<noscript>Für den automatischen Check brauchst du JavaScript. Du kannst Sepp unten auch direkt kontaktieren.</noscript>
+<noscript>Bitte aktiviere JavaScript für den Website-Check.</noscript>
 <p id="progressMsg" role="status" hidden></p>
 <div id="errorBox" hidden role="alert"><p id="errorMsg"></p>
-<a class="link" id="help" href="mailto:sepp@salisepp.ch">Sepp um einen Blick bitten</a></div>
-<p class="fine" id="scopeNote">Nur die Domain geht an salisepp.ch. Wir prüfen die öffentliche Startseite und wenn möglich eine Unterseite.</p>
-<div class="below"><button class="link" id="example" aria-label="Beispielreport für salisepp.ch ansehen">Beispielreport ansehen</button><button class="link" id="manualStart">Selbstcheck zu zweit</button></div>
+<a id="help" href="mailto:sepp@salisepp.ch">Sepp um einen Blick bitten ↗</a></div>
+<div class="free"><svg aria-hidden="true"><use href="#tick"/></svg>SEO-Report als PDF<span>·</span>Ohne Anmeldung<button class="about" data-modal="explain" aria-label="So funktioniert der Check">i</button></div>
+<p id="scopeNote" class="sr">Zur Prüfung geht nur die Domain an salisepp.ch.</p>
 </section>
 <button id="backSeo" class="link" hidden>← Zum automatischen SEO-Report</button>
 <section id="quiz" hidden aria-labelledby="question">
@@ -111,112 +115,122 @@
 <div id="duo"><h3>Sieht deine Kollegin das auch so?</h3><p>Zeig ihr deine Website. Sie beantwortet dieselben fünf Fragen auf diesem Gerät. Danach seht ihr die Unterschiede.</p>
 <button class="btn subtle" id="second"><svg aria-hidden="true"><use href="#people"/></svg>Handy weitergeben</button></div>
 </section>
-<noscript><h2>Fünf Fragen an deine Website</h2><ol><li>Sind Angebot und Ort sofort klar?</li><li>Beantwortest du die häufigste Frage vor einem Kauf?</li><li>Zeigst du einen echten Auftrag?</li><li>Führt ein Klick direkt zur Anfrage?</li><li>Ist klar, was danach passiert?</li></ol><p>Beginne mit dem ersten Nein. Zeige die Seite danach einer Kollegin. Wo zögert sie?</p></noscript>
-</div>
-</div>
-</section>
-<section class="wrap glimpses" aria-labelledby="exampleHeading">
-<div class="partHead"><h2 id="exampleHeading">Ein Titel, <em>zwei Varianten.</em></h2><p>Tippe auf ein Branchenbeispiel.</p></div>
-<div class="choices">
-<button data-pick="0"><img src="wohnen.jpg" alt="" width="1000" height="750"><span>Immobilien</span><i aria-hidden="true">↗</i></button>
-<button data-pick="1"><img src="garten.jpg" alt="" width="1000" height="563"><span>Gartenbau</span><i aria-hidden="true">↗</i></button>
-<button data-pick="2"><img src="gaststube.jpg" alt="" width="1000" height="667"><span>Gastronomie</span><i aria-hidden="true">↗</i></button>
-</div>
-<dialog id="glimpse" aria-labelledby="sampleTitle">
-<div class="samplePhoto"><img id="samplePhoto" alt=""><h2 id="sampleTitle"></h2><form method="dialog"><button aria-label="Schliessen">×</button></form></div>
-<div class="sampleContent"><p class="eyebrow">Beispiel · Fiktiver Betrieb</p><p id="sampleA"></p><p id="sampleB"></p><p id="sampleNote"></p>
-<button id="sampleGo" class="btn primary">Eigene Website prüfen →</button></div></dialog>
-</section>
-<section id="autoReport" hidden>
-<div class="reportHead">
-<img id="sectorPhoto" alt="" fetchpriority="high">
-<div class="wrap cover">
-<p id="reportDate" class="eyebrow"></p>
-<h1 id="reportTitle" tabindex="-1"></h1>
-<div class="coverBottom"><a rel="noopener noreferrer" id="auditSource" target="_blank"></a><span id="pictureNote"></span></div>
-</div></div>
-<div class="subnav"><div class="wrap"><a href="#bilanz">Überblick</a><a href="#vorschau">Suchvorschau</a><a href="#plan">30 Tage</a><a href="#offerte">Offerte <span>↘</span></a></div></div>
-<div id="bilanz" class="wrap">
-<div class="summaryChart">
-<p class="eyebrow">Dein Ergebnis</p>
-<div class="chartData">
-<div class="ring"><div><strong id="totalChecks"></strong><small>Prüfpunkte</small></div></div>
-<ul id="stats">
-<li><i></i>Gefunden <b id="okCount"></b></li>
-<li><i></i>Prüfen <b id="reviewCount"></b></li>
-<li><i></i>Hinweise <b id="infoCount"></b></li>
-</ul></div>
-<p class="strength" id="positive"></p>
-<button id="openChecks" class="link">Alle Prüfpunkte ansehen ↓</button></div>
-<div class="findings"><p class="eyebrow">Meine Empfehlung</p><div id="priorities"></div></div>
-</div>
-<section class="snippets" id="vorschau"><div class="wrap">
-<div class="partHead"><h2>Dein Auftritt in der <em>Suche.</em></h2><button class="link" id="copyText">Vorschlag kopieren</button></div>
-<div class="comparison">
-<div class="snippet"><b>Heute</b><div id="oldSnippet"></div></div>
-<div class="snippet proposed"><b>Textvorschlag</b><div id="newSnippet"></div></div>
-</div>
-<p class="fine">Vorschau aus deinen Seitentexten und Vorlagen. Prüfe Angebot, Ortsangaben und Platzhalter. Google kann andere Texte anzeigen.</p>
-<div id="localQuery" hidden><div><b>Eine Suche zum Ausprobieren</b><a target="_blank" rel="noopener noreferrer" id="tryQuery"><svg aria-hidden="true"><use href="#search"/></svg><span id="queryIdea"></span><span aria-hidden="true">↗</span></a></div><p>Vergleiche die ersten drei Treffer. Wer zeigt am klarsten, wie du anfragst?<small>Erst beim Öffnen geht die Suchidee an Google.</small></p></div>
-</div></section>
-<div class="wrap detailsWrap">
-<details id="proofs"><summary>Alle <span id="nProofs"></span> Prüfpunkte <em>im Detail</em></summary>
-<div id="checklist"></div>
-<p class="fine" id="scope"></p><p class="reference"><a rel="noopener noreferrer" id="auditOther" target="_blank" hidden></a></p>
-</details>
-<section id="plan"><div class="planPhoto"><img id="dayPhoto" src="atelier.jpg" alt="" loading="lazy"><h2>Deine nächsten <em>30 Tage.</em></h2></div><div id="schedule"></div></section>
-</div>
-<aside id="offerte">
-<div class="wrap ticket">
-<div class="portrait">
-<img src="sepp-am-stand.webp" loading="lazy" alt="Sepp an seinem Marktstand von Biottos Lädeli">
-<div><strong>Sepp Zehnder</strong><span>Biottos Lädeli · Am Marktstand</span></div>
-</div>
-<div class="quote">
-<p class="eyebrow">Meine Richtofferte</p>
-<h2 id="offerName"></h2>
-<p class="forSite" id="offerFor"></p>
-<p id="why"></p><div class="money"><strong>CHF 490</strong> einmalig</div>
-<ul id="offerItems"></ul>
-<div class="actions"><a class="btn primary" href="https://wa.me/41762552256" target="_blank" rel="noopener noreferrer" id="talkWa"><svg aria-hidden="true"><use href="#wa"/></svg>Per WhatsApp anfragen</a>
-<a class="btn subtle" id="talkMail" href="mailto:sepp@salisepp.ch"><svg aria-hidden="true"><use href="#mail"/></svg>Per E-Mail anfragen</a></div>
-<p class="fine">Du entscheidest, ob du den Entwurf absendest. Oder ruf mich an unter <a href="tel:+41762552256">076 255 22 56</a>.</p>
-<p class="fine" id="terms"></p>
-<details id="monthly"><summary>Optionale Betreuung für CHF 990 pro Monat</summary><p>Ich erstelle oder überarbeite eine Seite, prüfe den Weg zur Anfrage und bespreche die verfügbaren Zahlen in 20 Minuten mit dir. Bis sechs Stunden, monatlich kündbar. Nur mit separatem schriftlichem Auftrag.</p><a id="monthlyEmail" href="mailto:sepp@salisepp.ch" class="link">Betreuung besprechen →</a></details>
-</div></div>
-</aside>
-<div class="wrap reportTools"><button class="btn primary savePdf"><svg aria-hidden="true"><use href="#down"/></svg>Report mit Offerte als PDF</button><button class="link" id="printSeo">Drucken</button></div>
-<p id="pdfFallback" role="status" class="wrap" hidden>Das PDF konnte nicht direkt geladen werden. Wähle «Drucken» und dann «Als PDF speichern».</p>
-</section>
-<section class="wrap contact" id="kontakt">
-<div class="human">
-<img width="104" height="104" src="sepp-am-stand.webp" loading="lazy" alt="Sepp an seinem Stand von Biottos Lädeli">
-<div><strong>Sepp Zehnder</strong><span>Guntershausen TG</span><a href="tel:+41762552256">076 255 22 56</a></div>
-</div>
-<div id="contactText">
-<h2>Wo würde ich als Kunde zögern?</h2>
-<p>Am Marktstand sehe ich sofort, wo jemand zögert. Auf deiner Website schaue ich genauso hin. Welche Anfrage wünschst du dir öfter?</p>
-<div id="contactHome"><div id="channels">
-<div class="actions"><a class="btn primary" target="_blank" rel="noopener noreferrer" id="whatsapp" href="https://wa.me/41762552256"><svg aria-hidden="true"><use href="#wa"/></svg>Sepp per WhatsApp fragen</a><a class="btn subtle" id="email" href="mailto:sepp@salisepp.ch"><svg aria-hidden="true"><use href="#mail"/></svg>E-Mail</a></div>
-<p class="fine">Du ergänzt deine Website im Entwurf und sendest selbst.</p>
+
 </div></div></div>
+<section class="wrap gallery" aria-labelledby="galleryTitle">
+<div class="rowHead"><h2 id="galleryTitle">Vorher <em>&amp;</em> nachher</h2><div class="railControl"><button id="prevSlide" aria-label="Vorige Beispiele">←</button><button id="nextSlide" aria-label="Weitere Beispiele">→</button></div></div>
+<div id="cases">
+<button data-pick="0" aria-label="Immobilien"><img src="wohnen.jpg" alt=""><span>Immobilien</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+<button data-pick="1" aria-label="Gartenbau"><img src="garten.jpg" alt=""><span>Gartenbau</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+<button data-pick="2" aria-label="Gastronomie"><img src="gaststube.jpg" alt=""><span>Gastronomie</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+<button data-pick="3" aria-label="Coiffure"><img src="coiffure.jpg" alt=""><span>Coiffure</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+<button data-pick="4" aria-label="Bäckerei"><img src="backstube.jpg" alt=""><span>Bäckerei</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+<button data-pick="5" aria-label="Architektur"><img src="plaene.jpg" alt=""><span>Architektur</span><svg aria-hidden="true"><use href="#upRight"/></svg></button>
+
+</div>
+</section></section>
+<section id="autoReport" hidden>
+<nav id="chapters" aria-label="SEO-Report"><div class="wrap">
+<button data-go="vorschau"><svg aria-hidden="true"><use href="#shapeEye"/></svg>Vorschau</button>
+<button data-go="bilanz"><svg aria-hidden="true"><use href="#chartIcon"/></svg>Befunde</button>
+<button data-go="plan"><svg aria-hidden="true"><use href="#calIcon"/></svg>30 Tage</button>
+<button data-go="offerte"><svg aria-hidden="true"><use href="#fileIcon"/></svg>Offerte</button>
+</div></nav>
+<section id="vorschau" class="chapter">
+<img id="sectorPhoto" alt="">
+<div class="wrap showcase">
+<div class="reportText">
+<p class="deck" id="reportDate"></p>
+<h1 tabindex="-1" id="reportTitle"></h1>
+<a id="auditSource" href="#" target="_blank" rel="noopener noreferrer"></a>
+</div>
+<div class="screen" id="reportScreen"></div>
+<div class="visualControls">
+<div class="switch" aria-label="Texte vergleichen" role="group">
+<button class="beforeSwitch" aria-pressed="false">Originaltext</button>
+<button class="afterSwitch" aria-pressed="true">Vorschlag</button>
+</div>
+<button class="more" data-modal="comparison">Textvergleich öffnen <svg aria-hidden="true"><use href="#upRight"/></svg></button>
+</div>
+<small class="photoNote" id="pictureNote"></small>
+</div></section>
+<section id="bilanz" class="chapter" hidden>
+<div class="split wrap">
+<div class="grade">
+<p class="over">Dein Website-Check</p>
+<div class="ring"><div><strong id="totalChecks"></strong>Prüfpunkte</div></div>
+<ul id="stats">
+<li><b id="okCount"></b>Gefunden</li>
+<li><b id="reviewCount"></b>Prüfen</li>
+<li><b id="infoCount"></b>Hinweise</li>
+</ul>
+<button id="openChecks" class="more" data-modal="proofs">Alle Prüfpunkte <svg aria-hidden="true"><use href="#upRight"/></svg></button>
+</div>
+<div class="findings"><h2>Was zuerst <em>zählt.</em></h2><div id="priorities"></div><button class="btn primary" data-go="plan">Zum 30-Tage-Plan <svg aria-hidden="true"><use href="#nextIcon"/></svg></button></div>
+</div></section>
+<section id="plan" class="chapter" hidden><div class="wrap">
+<h2>Deine nächsten <em>30 Tage.</em></h2>
+<div id="schedule"></div>
+</div></section>
+<aside id="offerte" class="chapter" hidden>
+<div class="wrap offerLayout">
+<div class="offerPhoto"><img id="dayPhoto" src="arbeit.jpg" alt="Arbeit an einer Website" loading="lazy"><div class="person"><img src="/assets/sepp-rotes-hemd.jpg" alt=""><div><strong>Sepp Zehnder</strong><small>Guntershausen TG</small></div></div></div>
+<div class="quote">
+<p class="over">Deine Richtofferte</p><h2 id="offerName"></h2>
+<p id="offerFor"></p>
+<p id="offerLine"></p>
+<div class="money"><strong>CHF 490</strong> einmalig</div>
+<details id="conditions"><summary>Leistungen und Konditionen</summary><p id="why"></p><ul id="offerItems"></ul><p class="fine" id="terms"></p></details>
+<details id="monthly"><summary>Monatsbetreuung · CHF 990</summary><p>Eine Seite erstellen oder überarbeiten, den Anfrageweg prüfen und gemeinsam 20 Minuten auswerten. Bis zu sechs Stunden pro Monat. Monatlich kündbar, nur mit separatem schriftlichem Auftrag.</p><a id="monthlyEmail" href="mailto:sepp@salisepp.ch" class="link">Betreuung besprechen ↗</a></details>
+<div class="actions"><a class="btn primary" href="https://wa.me/41762552256" target="_blank" rel="noopener noreferrer" id="talkWa"><svg aria-hidden="true"><use href="#wa"/></svg>Per WhatsApp anfragen</a>
+<a class="btn subtle" id="talkMail" href="mailto:sepp@salisepp.ch"><svg aria-hidden="true"><use href="#mail"/></svg>E-Mail</a></div>
+<small>Unverbindliche Anfrage · Kein Abo</small></div></div></aside>
+<div id="afterReport" class="wrap"><div class="shortResult"><div class="miniRing"></div><span id="brief"></span></div><button class="btn primary" id="continue">Weiter</button></div>
+<p id="pdfFallback" role="status" class="wrap" hidden>Das PDF konnte nicht direkt geladen werden. <button class="link" id="printSeo">Drucken</button></p>
 </section>
-<section class="together" id="teilen">
-<div class="wrap pair">
-<div><p class="eyebrow"><svg aria-hidden="true"><use href="#people"/></svg>Für die nächste Kaffeepause</p>
-<h2>«Wo würdsch du da drücke?»</h2>
-<p>Teile den Check mit einer Kollegin bei den KMU Frauen Thurgau. Oder vergleicht eure Eindrücke direkt am Handy.</p>
-<p class="fine">Der geteilte Link öffnet immer einen leeren Check.</p>
-<button id="peerStart" class="link">Selbstcheck zu zweit starten →</button><div class="actions"><a class="btn primary" id="forward" href="https://wa.me/?text=https%3A%2F%2Fwww.salisepp.ch%2Fkmu-website-check%2F" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#wa"/></svg>Per WhatsApp teilen</a>
+</main>
+<footer><div class="wrap footerTop">
+<div id="kontakt"><img src="/assets/sepp-rotes-hemd.jpg" alt="Sepp Zehnder"><div><strong>Sepp Zehnder</strong><a href="tel:+41762552256">076 255 22 56</a></div></div>
+<div id="contactHome"><div id="channels"><div class="actions"><a class="btn primary" target="_blank" rel="noopener noreferrer" id="whatsapp" href="https://wa.me/41762552256"><svg aria-hidden="true"><use href="#wa"/></svg>Sepp fragen</a><a class="btn subtle" id="email" href="mailto:sepp@salisepp.ch"><svg aria-hidden="true"><use href="#mail"/></svg>E-Mail</a></div></div></div>
+<button class="link" id="manualStart">Selbstcheck zu zweit ↗</button>
+<button class="link" data-modal="teilen">Check teilen ↗</button>
+</div>
+<div class="wrap last"><span>salisepp.ch · Thurgau</span><button id="credits">Bildnachweise</button><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div></footer>
+<template id="mobileView">
+<div class="mobileFrame"><div class="glass">
+<div class="speaker" aria-hidden="true"></div>
+<div class="browserLine"><svg aria-hidden="true"><use href="#lock"/></svg><span></span></div>
+<div class="mobileShot"><img alt=""></div>
+<div class="previewCopy" aria-live="polite"><h3></h3><p></p><span></span></div>
+<i aria-hidden="true"></i>
+</div></div>
+</template>
+<dialog id="glimpse" aria-labelledby="sampleTitle">
+<div class="demoBack"><img id="samplePhoto" alt=""></div>
+<div class="screen" id="sampleScreen"></div>
+<div class="exampleInfo">
+<p class="deck">Fiktives Beispiel</p><h2 id="sampleTitle"></h2>
+<div class="switch" role="group" aria-label="Texte vergleichen"><button class="beforeSwitch" aria-pressed="false">Vorher</button><button class="afterSwitch" aria-pressed="true">Nachher</button></div>
+<button id="sampleGo" class="btn primary">Eigene Website prüfen <svg aria-hidden="true"><use href="#nextIcon"/></svg></button></div></dialog>
+<dialog id="comparison" aria-labelledby="compareTitle"><p class="over">Seitentitel und Beschreibung</p><h2 id="compareTitle">Deine <em>Suchvorschau.</em></h2>
+<div class="snip"><b>Von deiner Seite</b><div id="oldSnippet"></div></div>
+<div class="snip new"><b>Mein Vorschlag</b><div id="newSnippet"></div></div>
+<button class="btn primary" id="copyText">Vorschlag kopieren</button>
+<p class="fine">Textentwurf mit Symbolbild. Google kann andere Texte anzeigen. Prüfe Leistung, Ort und Platzhalter.</p>
+<div id="localQuery" hidden><a target="_blank" rel="noopener noreferrer" id="tryQuery"><svg aria-hidden="true"><use href="#search"/></svg><span id="queryIdea"></span> bei Google suchen ↗</a></div></dialog>
+<dialog id="proofs"><h2>Alle <span id="nProofs"></span> <em>Prüfpunkte.</em></h2>
+<p id="positive"></p><div id="checklist"></div>
+<p class="fine" id="scope"></p><a id="auditOther" target="_blank" rel="noopener noreferrer" hidden></a></dialog>
+<dialog id="explain"><h2>Was prüfen wir?</h2><p>Nur die Domain geht an salisepp.ch. Der Check liest die öffentliche Startseite und wenn möglich eine Unterseite. Du erhältst einen Textvorschlag, einen 30-Tage-Plan und eine unverbindliche Offerte.</p><p>Die Vorschau zeigt deine Texte in einem Beispiellayout. Die tatsächliche Google-Position wird nicht gemessen.</p></dialog>
+<dialog id="teilen"><h2>Check <em>teilen.</em></h2>
+<p>Deine Kollegin startet mit einem leeren Check.</p>
+<button id="qr" aria-label="QR-Code vergrössern"><img src="check.svg" width="160" height="160" alt="QR-Code zum leeren Check"><span>QR-Code vergrössern</span></button>
+<div class="actions"><a class="btn primary" id="forward" href="https://wa.me/?text=https%3A%2F%2Fwww.salisepp.ch%2Fkmu-website-check%2F" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
 <button class="btn subtle" id="url"><svg aria-hidden="true"><use href="#copyIcon"/></svg>Link kopieren</button>
 <a class="link" id="mailShare" href="mailto:?body=https%3A%2F%2Fwww.salisepp.ch%2Fkmu-website-check%2F">E-Mail</a><button class="link" id="share" hidden>Weitere Apps</button></div>
-</div>
-<button id="qr" aria-label="QR-Code vergrössern"><img src="check.svg" width="160" height="160" alt="QR-Code zum leeren Check"><span>QR-Code vergrössern</span></button>
-</div></section>
-</main>
-<footer class="wrap"><span>Ein unabhängiges Angebot von Sepp Zehnder</span><a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a><button class="link" id="credits">Bildnachweise</button><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></footer>
+<button id="peerStart" class="link">Selbstcheck zu zweit starten →</button></dialog>
 <output id="message" aria-live="polite"></output>
 <dialog id="manual"><label for="buffer">Zum Kopieren markieren</label><textarea rows="7" readonly id="buffer"></textarea><form method="dialog"><button class="btn primary">Schliessen</button></form></dialog>
 <dialog id="code"><h2>Check mitmachen</h2><img src="check.svg" width="360" height="360" alt="QR-Code zum Website-Check"><p>salisepp.ch/kmu-website-check/</p><form method="dialog"><button class="btn primary">Schliessen</button></form></dialog>
-<dialog id="sources"><h2>Bildnachweise</h2><p>Sepp am Marktstand und sein Porträt stammen von Biottos Lädeli und salisepp.ch. Die übrigen Fotos sind Symbolbilder von Unsplash und zeigen keine geprüften Kundenbetriebe.</p><div id="photoList"></div><form method="dialog"><button class="btn primary">Schliessen</button></form></dialog>
+<dialog id="sources"><h2>Bildnachweise</h2><p>Sepps Porträt stammt von salisepp.ch. Die übrigen Fotos sind Symbolbilder von Unsplash und zeigen keine geprüften Kundenbetriebe.</p><div id="photoList"></div><form method="dialog"><button class="btn primary">Schliessen</button></form></dialog>
 </body></html>
