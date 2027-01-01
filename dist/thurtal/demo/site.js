@@ -70,6 +70,25 @@ document.addEventListener('click',e=>{
  $('#realdetail').textContent=texts[kind][0];link.textContent=texts[kind][1];link.href=dest;
  link.target=kind==='termin'?'_blank':'_self';contact.showModal();
 });
+const strip=$('.homes .trio');
+if(strip){
+ strip.setAttribute('data-enhanced','');
+ const cards=all('.property',strip),buttons=all('.places button');
+ let scheduled=false;
+ const sync=()=>{
+  scheduled=false;
+  const ix=Math.round(strip.scrollLeft/Math.max(1,strip.scrollWidth-strip.clientWidth)*(cards.length-1));
+  cards.forEach((card,i)=>card.toggleAttribute('data-current',i===ix));
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===ix)));
+ };
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  strip.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ });
+ strip.addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});
+ window.addEventListener('resize',sync);
+ sync();
+}
+
 const contact=$('#realcontact');
 $('button',contact).onclick=()=>contact.close();
 init();
