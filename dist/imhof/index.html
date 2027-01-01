@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Im Resigaarte · Wohnküche in 360° | SALISEPP</title>
+<meta name="description" content="Ein Vorschlag von Sepp Zehnder für Imhof Immobilien. In der Musterküche zwei Stilrichtungen vergleichen und die Wahl für das Beratungsgespräch festhalten.">
+<meta name="theme-color" content="#faf9f5">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Im Resigaarte · Leinen oder Graphit?">
+<meta property="og:description" content="Zwei Küchen im selben Raum. Den Regler ziehen und den Favoriten für das Gespräch festhalten. 360°-Konzept von SALISEPP.">
+<meta property="og:locale" content="de_CH">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.salisepp.ch/neubau/assets/wohnatelier.jpg">
+<meta property="og:image:alt" content="Die modellierte Musterküche von SALISEPP mit Kochinsel und Eichenboden">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" as="image" href="/neubau/assets/raum.webp">
+<link rel="preload" as="image" href="/neubau/assets/zonen.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/neubau/assets/lora.woff2">
+<style>
+@font-face{font-family:DM;src:url(/neubau/assets/dm-400.woff2);font-display:swap}
+@font-face{font-family:DM;src:url(/neubau/assets/dm-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Lora;src:url(/neubau/assets/lora.woff2);font-display:swap}
+:root{--ink:#1d302d;--pine:#153f35;--pale:#eaf0e9;--bronze:#876336;--paper:#fbfaf7;--line:#deded4;--dim:#5b6661;--pad:clamp(25px,2.4vw,47px);--head:76px;font:16px DM,Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none;scrollbar-color:#b0bab0 transparent;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{min-width:300px}body:has(dialog[open]),body.wide{overflow:hidden}
+button,input,a{font:inherit;color:inherit}button,.cta,.btn{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0;text-decoration:none;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+button:active,a:active{opacity:.82}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #b88e4c;outline-offset:3px}
+a{color:var(--pine);text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:progress}
+i{display:inline-flex;font-style:normal;align-items:center;justify-content:center;flex:none}
+svg,img{display:block;flex:none}i svg{width:19px;height:19px}
+[hidden]{display:none!important}
+header,.brand,.row,.topbar,.tools,.total,.place,#views,.personal,.options label,.actions,.priceLine,.miniLinks{display:flex;align-items:center}
+header{height:var(--head);gap:22px;padding:0 clamp(20px,2.55vw,54px);border-bottom:1px solid var(--line);background:#fff}
+.brand{font-size:21px;font-weight:700;color:var(--pine);gap:9px;white-space:nowrap;letter-spacing:-.92px}
+.brand b{color:#798370;font-weight:400}
+.recipient{border-left:1px solid var(--line);padding-left:22px;font-size:15px;color:var(--dim)}
+.recipient strong{color:var(--ink)}
+.about{margin-left:auto;font-size:14px;min-height:44px;color:var(--dim)}
+.about:hover,.details:hover,.miniLinks button:hover,#subtotal:hover{color:var(--bronze)}
+.offer,.cta,.btn{font-weight:700;min-height:46px;padding:0 18px;font-size:15px;border-radius:8px}
+.offer,.cta{background:var(--pine);color:#fff}.offer:hover,.cta:hover{background:#23604e}
+.offer i svg{width:17px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(435px,33.6vw,574px);align-items:start}
+#stage{background:#c9c4b8 url(/neubau/assets/wohnatelier.jpg) center/cover;position:sticky;top:0;isolation:isolate;overflow:hidden;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));min-height:480px}
+#pano,#loader,#stage:after,#compareLayer{position:absolute;inset:0;width:100%;height:100%}
+#pano{touch-action:none;cursor:grab}#pano:active{cursor:grabbing}
+#loader{background:#2b29225e;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:white;font-size:16px;z-index:6}
+#loader .secondary{background:white;color:var(--ink);padding:12px;border-radius:6px}
+#stage:after{content:'';pointer-events:none;background:linear-gradient(180deg,#100e0b33,transparent 19%,transparent 65%,#0d0e0b55);z-index:1}
+.topbar,.tools,.zoom,#hint{position:absolute;z-index:3}
+.topbar,.tools{pointer-events:none}.topbar>*,.tools>*{pointer-events:auto}
+.topbar{left:28px;right:28px;top:26px;justify-content:space-between}
+.glass,#views,.zoom{background:#21251fd1;color:white;backdrop-filter:blur(16px);border:1px solid #ffffff3b;border-radius:99px;box-shadow:0 3px 20px #0001}
+.glass:hover,#views button:hover,.zoom button:hover{background:#373d35e6}
+.glass{height:44px;padding:0 16px;font-size:14px;font-weight:700}
+.square{width:44px;padding:0}
+.badge{font-size:13px;font-weight:400;letter-spacing:.1px}
+.badge i svg{width:23px;height:23px}
+.tools{left:50%;bottom:32px;transform:translateX(-50%);white-space:nowrap;gap:10px}
+#views{height:49px;padding:4px}#views button{height:100%;padding:0 17px;border-radius:50px;font-size:14px}
+#views button[aria-pressed=true],.compareBtn[aria-pressed=true]{color:var(--ink);background:var(--paper);font-weight:700}
+.compareBtn{height:48px;font-weight:400}
+.zoom{display:grid;bottom:32px;right:28px;padding:3px}
+.zoom button{height:40px;width:40px;border-radius:50%}
+.zoom button+button{border-top:1px solid #ffffff2a}
+#hint{pointer-events:none;bottom:94px;left:50%;transform:translateX(-50%);width:max-content;color:white;text-shadow:0 1px 5px #000b;font-size:14px;transition:opacity .28s}
+#compareLayer{pointer-events:none;z-index:2;--pos:50%}
+#line{position:absolute;left:var(--pos);height:100%;width:2px;transform:translateX(-50%);background:#fffc;box-shadow:0 0 5px #34231338}
+#grip{position:absolute;border-radius:100%;width:51px;height:51px;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--pine);background:#fff;box-shadow:0 2px 20px #0003;display:grid;place-items:center}
+#grip svg{width:28px;height:28px}
+#split{appearance:none;position:absolute;pointer-events:auto;top:50%;left:4%;width:92%;transform:translateY(-50%);height:60px;margin:0;cursor:ew-resize;opacity:0;touch-action:none}
+#split::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:60px}
+#split::-moz-range-thumb{width:1px;height:60px}
+#compareLayer:has(:focus-visible) #grip{outline:4px solid var(--bronze)}
+.la,.lb{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;color:white;letter-spacing:.2px;text-shadow:0 1px 4px #0007;padding:7px 12px;border:1px solid #fff4;background:#191e196b;backdrop-filter:blur(15px);border-radius:24px}
+.la{left:28px}.lb{right:28px}
+.wide #stage{position:fixed;inset:0;z-index:8;height:100dvh;min-height:0}
+aside{padding:0 var(--pad);display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - var(--head));background:var(--paper)}
+#project{padding:clamp(24px,3.8vh,56px) 0 clamp(17px,2.4vh,30px);border-bottom:1px solid var(--line)}
+.place,.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.55px;text-transform:uppercase;color:var(--bronze);gap:11px}
+.place span:first-child{width:25px;height:1px;background:var(--bronze)}
+h1,#modalName,.big{font:400 clamp(38px,3.15vw,56px)/1.15 Lora,Georgia,serif;letter-spacing:-.048em;color:var(--pine)}
+h1{margin:10px 0 4px}
+.details{color:var(--dim);font-size:15px;min-height:30px}
+.details b{color:#a89376}.details svg,.total button#subtotal svg{width:16px;height:16px}
+h2{font-size:18px;line-height:1.3;letter-spacing:-.45px}
+.config{padding:clamp(20px,2.9vh,38px) 0 clamp(17px,2.45vh,28px)}
+#looks{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:16px}
+#looks button{flex-direction:column;align-items:flex-start;text-align:left;gap:1px;font-size:16px;letter-spacing:-.2px}
+.sample{position:relative;display:block;width:100%;height:clamp(80px,11.8vh,144px);border-radius:8px;overflow:hidden;margin-bottom:8px;background:#d6d3c9}
+.sample img{object-fit:cover;width:100%;height:100%;object-position:center;transition:transform .35s ease}
+.sample i{position:absolute;top:8px;right:8px;border-radius:50%;background:#fffb;width:23px;height:23px;box-shadow:0 0 0 1px #ffffff90;color:transparent}
+.sample i svg{width:16px;height:16px;stroke-width:2.4}
+#looks button[aria-pressed=true] .sample i{background:var(--pine);color:#fff}
+#looks button[aria-pressed=true] .sample{outline:2px solid var(--pine);outline-offset:2px}
+#looks small,.personal small{color:var(--dim);font-size:13px;letter-spacing:0}
+#looks button:hover img{transform:scale(1.05)}
+.muted{color:var(--dim)}.note{font-size:12px;line-height:1.45;margin-top:12px}
+.options{border-top:1px solid var(--line);padding:clamp(17px,2.45vh,31px) 0 13px}
+.options h2{margin-bottom:6px}
+.options label{cursor:pointer;min-height:43px;gap:12px;font-size:15px;position:relative}
+.options label:hover{color:var(--bronze)}
+.options input{position:absolute;left:0;opacity:0;width:22px;height:22px;margin:0;cursor:pointer}
+.options label span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+.options i{border:1.25px solid #aeb8af;background:white;border-radius:5px;width:21px;height:21px;color:transparent}
+.options i svg{stroke-width:2.4;width:16px}
+.options input:checked+i{background:var(--pine);border-color:var(--pine);color:white}
+.options input:focus-visible+i{outline:3px solid var(--bronze);outline-offset:2px}
+.total{border-top:1px solid var(--line);padding:clamp(17px,2.45vh,33px) 0;justify-content:space-between;gap:8px}
+#subtotal{font-size:13px;color:var(--dim);gap:3px}
+#sum{font-size:clamp(24px,1.9vw,33px);font-weight:700;display:block;letter-spacing:-1.1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#save{min-height:51px}
+.personal{width:100%;text-align:left;background:#e9eee6;padding:14px 15px;justify-content:flex-start;gap:13px;border-radius:11px;margin:0 0 clamp(18px,3vh,36px);line-height:1.5}
+.personal img{border-radius:50%;object-fit:cover}
+.personal small{display:block}.personal i{margin-left:auto;color:var(--pine)}.personal:hover{background:#dee7db}
+#sharedNote{margin:6px 0 23px;color:var(--dim);font-size:13px}
+#sharedNote button,.miniLinks button{text-decoration:underline;text-underline-offset:3px}
+dialog{width:min(calc(100vw - 32px),530px);max-width:100%;max-height:92dvh;background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:0;box-shadow:0 12px 64px #16261736;overscroll-behavior:contain}
+dialog::backdrop{background:#121c18a6;backdrop-filter:blur(5px)}
+.shell{position:relative}
+.close{z-index:5;position:absolute;top:15px;right:15px;width:40px;height:40px;background:var(--paper);border:1px solid var(--line);border-radius:50%}
+.close:hover{background:#eee}
+.dialogBody{padding:30px}
+.dialogBody>p{font-size:15px;line-height:1.55;margin:13px 0}
+#modalName{font-size:34px;margin-top:8px}
+.eyebrow{line-height:1.6}
+.dialogBody .fine{font-size:12.5px;line-height:1.55;color:var(--dim);margin:13px 0 0}
+.feed{position:relative;background:var(--pale)}
+.feed>img:first-child{width:100%;height:166px;object-fit:cover}
+.feed .sepp{position:absolute;bottom:-29px;left:30px;border-radius:50%;border:4px solid var(--paper);width:84px;height:84px;object-fit:cover}
+.feed+.dialogBody.seller{padding-top:40px}
+.dialogBody h3{margin:18px 0 10px;font-size:17px}
+.priceLine{gap:12px;justify-content:space-between;font-size:14.5px;padding:10px 0}
+.priceLine dd{white-space:nowrap;font-weight:700}
+.priceLine+.priceLine{border-top:1px solid var(--line)}
+.last{font-size:18px;color:var(--pine);font-weight:700;letter-spacing:-.4px}
+summary{cursor:pointer}
+.summaryName{font-weight:700;margin:3px 0}
+.actions{gap:10px;margin-top:18px;flex-wrap:wrap}
+.actions a,.actions button{flex:1 1 auto}
+.btn{border:1px solid #bec9bf;background:transparent;color:var(--pine)}
+.btn:hover{background:var(--pale)}
+.miniLinks{gap:15px;color:var(--dim);font-size:13px;flex-wrap:wrap;margin-top:17px}
+.miniLinks a{color:inherit}
+#copyNote{font-size:13px;color:var(--pine);margin:7px 0 0}
+#urlBox{width:100%;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:7px;background:white;margin-top:12px}
+.fee{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:15px 0;margin-top:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fee strong{font-size:16px}.fee small{display:block;color:var(--dim);margin-top:3px}
+.big{font-size:30px;white-space:nowrap}
+ul{list-style:none;padding:0;margin:13px 0}
+li{display:flex;align-items:start;gap:10px;font-size:14px;line-height:1.5;margin:8px 0}
+li i{color:var(--bronze)}
+.coverA{display:grid;grid-template-columns:1fr 1fr;height:145px;gap:2px}
+.coverA img{width:100%;height:145px;object-fit:cover}
+body.shared .offer,body.shared .personal{display:none}
+@media(min-width:901px) and (max-height:840px){
+ :root{--head:63px} #project{padding:19px 0 13px}h1{font-size:38px;margin-top:6px}
+ .config{padding:17px 0 14px}#looks{margin-top:13px}.note{margin-top:8px}.sample{height:clamp(72px,11vh,96px)}
+ .options{padding:15px 0 9px}.options label{min-height:39px}.options h2{margin-bottom:4px}
+ .total{padding:14px 0}.personal{padding:10px 14px;margin-bottom:15px}.personal img{width:43px;height:43px}
+}
+@media(min-width:901px) and (max-height:733px){
+ :root{--head:58px}.offer{min-height:40px}#project{padding:13px 0 9px}h1{font-size:34px;margin:4px 0 0}
+ .config{padding:12px 0}.sample{height:70px;margin-bottom:5px}
+ .options{padding:11px 0 7px}.options label{min-height:35px}
+ .total{padding:11px 0}.personal{margin-bottom:10px;padding:7px 12px}
+}
+@media(max-width:1110px){
+ .zoom{display:none}
+ .recipient{font-size:13px;padding-left:16px}header{gap:16px}
+ .la{left:16px}.lb{right:16px}.topbar{left:17px;right:17px;top:17px}
+ .tools{bottom:22px}
+ #views button{padding:0 14px}
+}
+@media(max-width:900px){
+ :root{--head:63px;--pad:clamp(19px,5vw,47px)}
+ main{display:block}#stage{position:relative;height:min(46dvh,520px);min-height:345px}
+ header{gap:13px}.recipient{font-size:13px}.about span{display:none}.about{width:36px}
+ aside{padding-bottom:env(safe-area-inset-bottom);min-height:0;display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-items:start}
+ #project,.personal,.total,#sharedNote{grid-column:1/-1}
+ #project{padding:18px 0 14px}h1{font-size:36px;margin:5px 0 0}
+ .sample{height:88px}#looks{margin-top:13px}
+ .options,.config{border-top:0;padding:20px 0}
+ .options label{min-height:51px}.options label span{font-size:13px}.options label{font-size:14px;gap:8px}
+ .total{padding:14px 0}.personal{margin-bottom:18px}
+ .tools{bottom:16px}#hint{bottom:76px}
+}
+@media(max-width:710px){
+ :root{--head:58px}
+ .recipient{display:none}header{padding:0 15px;gap:8px}.brand{font-size:17px;gap:6px}
+ .brand>svg{width:24px;height:27px}
+ .offer{font-size:13px;gap:5px;min-height:38px;padding:0 12px}.long{display:none}
+ .about{width:33px}.offer i svg{width:16px}
+ aside{display:flex;align-items:stretch}
+ #project{border:none;padding:19px 0 12px}
+ #stage{height:clamp(273px,38svh,410px);min-height:0}
+ .topbar{top:12px;left:13px;right:13px}
+ .glass{font-size:12px;height:37px;padding:0 11px;gap:6px}.square{padding:0;width:38px}
+ .badge i svg{width:20px}.la,.lb{font-size:12px;padding:5px 10px}
+ #grip{width:42px;height:42px}#grip svg{width:23px}
+ #views{height:40px;padding:3px}#views button{font-size:12px;padding:0 12px}
+ .compareBtn{height:40px}.compareBtn i svg{width:16px}
+ .tools{gap:7px;bottom:13px}
+ #hint{bottom:60px;font-size:12px}
+ .place,.eyebrow{font-size:10px;letter-spacing:1.3px}.place{gap:8px}.place span:first-child{width:19px}
+ h1{font-size:34px;margin-top:4px}.details{font-size:14px;gap:7px}
+ h2{font-size:16px}
+ .config{padding:14px 0 13px;border-top:1px solid var(--line)}
+ #looks{gap:13px;margin-top:12px}#looks button{font-size:15px}
+ .sample{height:clamp(68px,10svh,120px);margin-bottom:5px}
+ #looks small{font-size:12px}.note{font-size:11.5px;margin-top:7px}
+ .options{border-top:1px solid var(--line);padding:13px 0 9px}.options label{min-height:43px;font-size:15px;gap:10px}.options h2{margin-bottom:3px}
+ .total{padding:13px 0}
+ .cta,.btn{font-size:14px;min-height:47px;padding:0 14px;gap:6px}#save{min-height:48px}
+ #subtotal{font-size:12px}#sum{font-size:23px}
+ .personal{padding:11px;gap:10px;margin:1px 0 19px;font-size:15px}.personal img{width:42px;height:42px}
+ .personal small{font-size:12px}.personal i{display:none}
+ .dialogBody{padding:22px}.dialogBody .eyebrow{padding-right:21px}
+ .dialogBody>p{font-size:14.5px}.fee strong{font-size:15px}.big{font-size:26px}
+ .feed>img:first-child{height:138px}.feed .sepp{width:74px;height:74px;left:20px}
+ .close{top:11px;right:11px}.priceLine{font-size:14px}.last{font-size:16px}
+ #modalName{font-size:29px}
+ dialog{width:calc(100vw - 20px);max-height:94dvh;border-radius:15px}
+}
+@media(max-width:378px){
+ :root{--pad:15px}.brand{font-size:15px;gap:4px}.brand svg{width:21px}header{padding:0 10px;gap:5px}
+ .offer{padding:0 9px;font-size:12px}
+ #views button{padding:0 9px}.compareBtn{padding:0 9px;gap:4px}
+ .details{font-size:13px}#looks small{font-size:11px}
+ #save{font-size:13px;padding:0 11px}#sum{font-size:21px}
+ .dialogBody{padding:19px}.big{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.forMobile{display:none}
+@media(max-width:710px){
+ body:not(.shared) .forMobile{display:inline}
+ body:not(.shared) .desktopPlace{display:none}
+ .place{letter-spacing:1.04px}
+ .note{font-size:11.4px}
+ .seller .actions{margin-top:11px}
+ .seller .actions .cta,.seller .actions .btn{font-size:13px;padding:0 10px;min-height:44px}
+ .dialogBody.seller>p{margin:10px 0}
+ .dialogBody.seller .fine{font-size:12px}
+ .seller .fee{margin:8px 0;padding:10px 0}
+ .seller ul{margin:9px 0}.seller li{font-size:13px;margin:6px 0}
+ .coverA,.coverA img{height:121px}
+ .seller .miniLinks{margin-top:12px}
+}
+@media(max-width:360px){.place{font-size:9px;letter-spacing:.8px}.forMobile{letter-spacing:.89px}}
+@media(max-height:500px) and (orientation:landscape){
+ .wide #stage{height:100dvh}.wide #hint{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 34 36" width="31" height="33" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M2 32V11L17 3l15 8v21M8 32V14.6l9-4.9 9 4.9V32M14 32V18l3-1.6 3 1.6V32"/></svg><span>SALISEPP <b>360°</b></span></div>
+ <div class="recipient">Vorschlag für <strong>Imhof Immobilien</strong></div>
+ <button class="about" aria-label="Informationen zur Musteransicht" data-open="info"><i data-i="info"></i><span>Zum Muster</span></button>
+ <button class="offer" data-open="pilot"><span>Pilot <span class="long">für </span>CHF 990</span><i data-i="arrow"></i></button>
+</header>
+<main>
+ <section id="stage" aria-label="Musterküche in 360 Grad">
+  <canvas tabindex="0" aria-label="Panorama drehen durch Ziehen oder mit den Pfeiltasten. Plus und Minus zum Zoomen." id="pano"></canvas>
+  <div id="loader" role="status">360°-Raum wird geladen …</div>
+  <div class="topbar">
+   <button class="glass badge" data-open="info"><i data-i="orbit"></i>360° · Musterraum</button>
+   <button class="glass square" id="expand" aria-label="Grosse Raumansicht" aria-pressed="false"><i data-i="max"></i></button>
+  </div>
+  <div id="compareLayer" hidden>
+    <div id="line"><div id="grip"><i data-i="grip"></i></div></div>
+    <input id="split" type="range" min="4" max="96" step="1" value="50" aria-label="Stil links und rechts vergleichen">
+    <strong class="la">Leinen</strong><strong class="lb">Graphit</strong>
+  </div>
+  <div class="tools">
+   <div id="views" aria-label="Blickrichtung">
+    <button data-view="0" aria-pressed="true">Küche</button>
+    <button data-view="1" aria-pressed="false">Essplatz</button>
+    <button data-view="2" aria-pressed="false">Wohnen</button>
+   </div>
+   <button class="glass compareBtn" id="compare" aria-pressed="true"><i data-i="compare"></i><span>Vergleich</span></button>
+  </div>
+  <div class="zoom"><button aria-label="Vergrössern" id="plus"><i data-i="plus"></i></button><button aria-label="Verkleinern" id="minus"><i data-i="minus"></i></button></div>
+  <div id="hint">Regler verschieben oder Raum drehen</div>
+ </section>
+ <aside>
+  <div id="project">
+   <div class="place"><span></span><span class="desktopPlace">Guntershausen bei Aadorf · TG</span><span class="forMobile">Für Imhof Immobilien · Guntershausen TG</span></div>
+   <h1>Im Resigaarte</h1>
+   <button class="details" data-open="info">Wohnung A <b>·</b> 3½ Zimmer <b>·</b> 113 m² <b>·</b> EG <i data-i="info"></i></button>
+  </div>
+  <section class="config">
+   <div class="row"><h2>Welcher Stil passt zu Ihnen?</h2></div>
+   <div id="looks">
+    <button data-style="0" aria-pressed="true">
+     <span class="sample"><img id="linen" alt="" src="/neubau/assets/wohnatelier.jpg"><i data-i="check"></i></span>
+     <strong>Leinen</strong><small>Kaschmir · Eiche natur</small>
+    </button>
+    <button data-style="1" aria-pressed="false">
+     <span class="sample"><img id="graphite" alt="" src="/neubau/assets/wohnatelier.jpg"><i data-i="check"></i></span>
+     <strong>Graphit</strong><small>Pietra · Räuchereiche</small>
+    </button>
+   </div>
+   <p class="muted note">Musteransicht. Materialaufpreise sind nicht eingerechnet.</p>
+  </section>
+  <section class="options">
+   <h2>Was kommt dazu?</h2>
+   <label><input id="garage" type="checkbox"><i data-i="check"></i>Tiefgaragenplatz<span>+ CHF 35’000</span></label>
+   <label><input id="studio" type="checkbox"><i data-i="check"></i>Bastelraum<span>+ CHF 20’000</span></label>
+  </section>
+  <div class="total">
+   <div><button id="subtotal" data-open="selection">Preis mit Optionen <i data-i="up"></i></button><output id="sum" aria-live="polite">CHF 895’000</output></div>
+   <button class="cta" id="save" data-open="selection">Auswahl sichern<i data-i="right"></i></button>
+  </div>
+  <button class="personal" data-open="pilot">
+    <img alt="" src="/assets/sepp-rotes-hemd.jpg" width="49" height="49">
+    <span><strong>Grüezi Frau Imhof</strong><small>Mein Vorschlag für Ihre Gartenwohnung</small></span><i data-i="arrow"></i>
+  </button>
+  <div id="sharedNote" hidden>Unverbindliche Musteransicht von SALISEPP. <button data-open="info">Zum Projekt</button></div>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalName">
+ <div class="shell">
+  <button class="close" id="close" aria-label="Schliessen"><i data-i="x"></i></button>
+  <div id="content"></div>
+ </div>
+</dialog>
+<noscript>Bitte JavaScript aktivieren, um den Raum zu drehen und die Preise zu vergleichen.</noscript>
+<script>
+'use strict';
+const basis={front:1,stone:0,floor:0,bits:0};
+const money=n=>'CHF '+n.toLocaleString('en-US').replace(/,/g,'’');
+const tint=cfg=>cfg.front===2?[[.369,.389,.405],[.66,.657,.665],[.638,.573,.567]]:[[1.008,.993,.969],[1,.996,.981],[1,1,1]];
+
+'use strict';
+function room(canvas,hotspots) {
+  const TAU=Math.PI*2, PI=Math.PI, clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+  const cameras=[[-.246,-.115],[1.365,-.157],[3.232,-.146]];
+  let yaw=cameras[0][0],pitch=cameras[0][1],zoom=1,now=basis,ref=null,split=.5,loaded=false;
+  let draw,queued=false,moving=false,restore=0,flight=0;
+  let aspect=1,scale=1;
+  const images=['raum','zonen'].map(name=>{const im=new Image(); im.src='/neubau/assets/'+name+'.webp';return im});
+  const $=s=>document.querySelector(s);
+  function glRenderer(gl){
+    const prog=gl.createProgram();
+    function shader(type,source){
+      const o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));
+      gl.attachShader(prog,o);
+    }
+    shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=p;gl_Position=vec4(p,0.,1.);}');
+    shader(gl.FRAGMENT_SHADER,`
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D photo, zones;
+    uniform vec4 view;
+    uniform float edge;
+    uniform mat3 a,b;
+    void main(){
+      vec2 k=vec2(uv.x,uv.y/view.w)*view.z;
+      float c=cos(view.y),s=sin(view.y),f=c-k.y*s,h=s+k.y*c;
+      vec2 p=vec2(fract(0.5+(view.x+atan(k.x,f))/6.28318530718),.5-atan(h,length(vec2(k.x,f)))/3.14159265359);
+      vec3 rgb=texture2D(photo,p).rgb, m=texture2D(zones,p).rbg;
+      vec3 delta=(uv.x<edge?a*m:b*m);
+      vec3 col=rgb*(1.0+delta);
+      col+=max(-delta,vec3(0.))*smoothstep(.82,1.,min(rgb.r,min(rgb.g,rgb.b)))*.21;
+      gl_FragColor=vec4(col,1.);
+    }`);
+    gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('WebGL');
+    gl.useProgram(prog);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const attr=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+    const u=n=>gl.getUniformLocation(prog,n);
+    images.forEach((im,i)=>{
+      gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.uniform1i(u(i?'zones':'photo'),i);
+    });
+    const data=s=>new Float32Array(tint(s).flat().map(v=>v-1));
+    return (w,h,y,p,k,sel,l,r)=>{
+      gl.viewport(0,0,w,h);gl.uniform4f(u('view'),y,p,k,w/h);gl.uniform1f(u('edge'),l?r*2-1:-2);
+      gl.uniformMatrix3fv(u('a'),false,data(l||sel));gl.uniformMatrix3fv(u('b'),false,data(sel));gl.drawArrays(gl.TRIANGLES,0,3);
+    };
+  }
+  function cpuRenderer(){
+    const ctx=canvas.getContext('2d',{alpha:false});
+    const W=4096,H=W/2;
+    const [pix,mask]=images.map(im=>{const c=document.createElement('canvas');c.width=W;c.height=H;const ct=c.getContext('2d');ct.drawImage(im,0,0,W,H);const d=ct.getImageData(0,0,W,H).data;c.width=c.height=1;return d});
+    return (w,h,yaw,pitch,k,sel,l,r)=>{
+      const s=Math.sin(pitch),c=Math.cos(pitch),frame=ctx.createImageData(w,h),out=frame.data;
+      const matrix=s=>tint(s).flat().map(v=>(v-1)/255),A=matrix(l||sel),B=matrix(sel);
+      for(let j=0;j<h;j++){
+        const dy=(h-2*j-1)*k/w, f=c-dy*s, z=s+dy*c;
+        for(let i=0;i<w;i++){
+          const dx=(2*i+1-w)*k/w,xx=(yaw+Math.atan2(dx,f))*W/TAU+W*.5-.5,yy=clamp(H*.5-Math.atan2(z,Math.sqrt(f*f+dx*dx))*W/TAU-.5,0,H-1.001);
+          const L=Math.floor(xx),T=Math.floor(yy),ax=xx-L,ay=yy-T;
+          const ix=4*(W*T+(L&(W-1))),ix2=4*(W*T+((L+1)&(W-1))),I=4*(i+j*w),d=i<w*r?A:B;
+          const m=4*(W*Math.round(yy)+(Math.round(xx)&(W-1)));
+          for(let a=0;a<3;a++){
+            const t=ix+a,b=ix2+a;
+            const v=(pix[t]*(1-ax)+pix[b]*ax)*(1-ay)+(pix[t+4*W]*(1-ax)+pix[b+4*W]*ax)*ay;
+            out[I+a]=v*(1+mask[m]*d[a]+mask[m+1]*d[6+a]+mask[m+2]*d[3+a]);
+          }
+          out[I+3]=255;
+        }
+      }
+      ctx.putImageData(frame,0,0);
+    }
+  }
+  let cpu=false;function install(){
+    let gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+    try{
+      if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)throw Error('CPU');
+      draw=glRenderer(gl)
+    }catch(e){
+      if(gl){const repl=canvas.cloneNode();canvas.replaceWith(repl);canvas=repl}
+      cpu=true;draw=cpuRenderer();
+    }
+    loaded=true;bind();paint();$('#loader').hidden=true
+  }
+  Promise.all(images.map(i=>i.decode())).then(install).catch(()=>{
+    $('#loader').innerHTML='Der Raum konnte nicht geladen werden.<button class="secondary">Erneut versuchen</button>';$('#loader button').onclick=()=>location.reload()
+  });
+  const dir=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function paint(){
+    if(!loaded)return;
+    const cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
+    aspect=cw/ch;
+    const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt((cpu?(moving?120000:1200000):2600000)/(cw*ch)));
+    const width=Math.round(cw*dpr),height=Math.round(ch*dpr);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    scale=clamp(aspect*.73,.935,1.27)/zoom;
+    draw(width,height,yaw,pitch,scale,now,ref,split);
+    document.querySelectorAll('[data-view]').forEach((el,i)=>el.setAttribute('aria-pressed',Math.abs(dir(yaw-cameras[i][0]))<.83));
+    hotspots.forEach(({el,az,elv})=>{
+      const a=az-yaw,b=Math.cos(a),q=Math.tan(elv),d=b*Math.cos(pitch)+q*Math.sin(pitch);
+      const x=cw*(.5+Math.sin(a)/(2*scale*d)),y=ch/2-(q*Math.cos(pitch)-b*Math.sin(pitch))*cw/(2*scale*d);
+      const off=d<.02||x<24||x>cw-24||y<30||y>ch-25||(y<76&&(x>cw-122||x<200))||(y>ch-(ch<470?66:92)&&Math.abs(x-cw/2)<185)||(y>ch-137&&x>cw-73);
+      el.hidden=off;if(!off){el.style.left=x+'px';el.style.top=y+'px'}
+    });
+  }
+  function schedule(fast=false){
+    if(fast&&cpu){moving=true;clearTimeout(restore);restore=setTimeout(()=>{moving=false;schedule()},120)}
+    if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
+  }
+  function go(id,down=false,instant=false){
+    cancelAnimationFrame(flight);
+    const [az,p]=cameras[id],sy=yaw,sp=pitch,sz=zoom,t0=performance.now(),delta=dir(az-yaw);
+    const tp=down?-.39:p;
+    const duration=(instant||matchMedia('(prefers-reduced-motion: reduce)').matches)?0:Math.min(800,280+Math.abs(delta)*177);
+    const step=t=>{
+      let f=duration?clamp((t-t0)/duration,0,1):1;f=f*f*(3-2*f);
+      yaw=sy+delta*f;pitch=sp+(tp-sp)*f;zoom=sz+(1-sz)*f;schedule(f<1);
+      if(f<1)flight=requestAnimationFrame(step);
+    };
+    flight=requestAnimationFrame(step)
+  }
+  function magnify(r){cancelAnimationFrame(flight);zoom=clamp(zoom*r,.82,2.1);schedule(true)}
+  function bind(){
+    const touch=new Map();let prev=0;
+    const dist=()=>{const [a,b]=[...touch.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+    canvas.onpointerdown=e=>{
+      cancelAnimationFrame(flight);canvas.setPointerCapture(e.pointerId);touch.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touch.size===2)prev=dist();
+    };
+    canvas.onpointermove=e=>{
+      let pt=touch.get(e.pointerId);if(!pt)return;
+      const dx=e.clientX-pt.x,dy=e.clientY-pt.y;pt.x=e.clientX;pt.y=e.clientY;
+      if(touch.size===2){const n=dist();if(prev>0)magnify(n/prev);prev=n}
+      else {const k=1.64*scale/canvas.clientWidth;yaw=dir(yaw-dx*k);pitch=clamp(pitch+dy*k,-1.35,1.35);schedule(true)}
+    };
+    canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>touch.delete(e.pointerId);
+    canvas.onwheel=e=>{if(!e.ctrlKey){e.preventDefault();magnify(Math.exp(-e.deltaY*.0012))}};
+    canvas.onkeydown=e=>{
+      const a=e.key;if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','='].includes(a))return;
+      e.preventDefault();cancelAnimationFrame(flight);
+      if(a==='ArrowUp')pitch+=.1;else if(a==='ArrowDown')pitch-=.1;else if(a==='ArrowLeft')yaw-=.13;else if(a==='ArrowRight')yaw+=.13;else magnify(a==='-'?.83:1.2);
+      pitch=clamp(pitch,-1.35,1.35);schedule()
+    };
+    new ResizeObserver(()=>schedule()).observe(canvas);
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loader').hidden=false});
+    canvas.addEventListener('webglcontextrestored',()=>{draw=glRenderer(canvas.getContext('webgl'));paint();$('#loader').hidden=true})
+  }
+  function jpeg(cfg){
+    if(!loaded)return null;
+    canvas.width=1260;canvas.height=535;
+    draw(1260,535,-.245,-.172,1.27,cfg,null,0);
+    const data=canvas.toDataURL('image/jpeg',.91).split(',')[1];paint();return data?atob(data):null;
+  }
+  return {go,magnify,jpeg,ready:()=>loaded,update:(s,l,r)=>{now=s;ref=l;split=r;schedule()}}
+}
+
+'use strict';
+// Self-contained A4 selection sheet. Byte strings until the final Uint8Array.
+function makeSelection({dark,garage,studio,jpeg,day,url}){
+  const bits=[dark,garage,studio].map(v=>v?'1':'0').join('');
+  const canonical='https://salisepp.ch/imhof/#A-'+bits;
+  const href=url===canonical?url:canonical;
+  // Eight QR v3-Q matrices in bit order (style, garage, studio), MSB first, 29 x 29.
+  const qr=[
+    'feb7ebfc11f0506e9cacbb74e985dbad4baec172d507faaaafe00d70007f71618f8273bc63856bf978563eafe25d53e6d36f6fde6c3c0a1c529bfba9606c2938bde9c458e17812342a2bfcfb006a5c6ffbb4ea505a671abaa3eff5d520ebeea747fd05da15afe51d2a0',
+    'fe43f3fc1300906eb694bb74b845dba97a2ec1435907faaaafe00aac004ab87da609575fc489731a6116f9b8ef2c949e10e154cf07b2321b4eeac24a7c1d2f505e4ace40024053f33d368dfc004bd457f9c76a70457b1bbae6ff85d288086e897f1f058bd2bfe16ced0',
+    'fe1933fc13f5506e955abb7579c5dba6662ec1444507faaaafe01cd4006229bb438c2a98f0a8dd223bf577893930e56ed5fd2579bf51a891f609ca9dbb0326f1997aa9ee3a78a07d0ef091fd806ecc67f977abf0430318ba5d3f9dd2e9cf6eaad12705485c8fe7709c8',
+    'fe2a33fc174c906e95c8bb750c95dbac6f2ec10a3507faaaafe01dd3005eb5f6d4cc63cda6e3d9b122b5b0992830e55e32e154ca7e753404a35ccb9d294dcf66853aadce3b9b8c0cccb8b5ff80799c73f975ead05c1f19badf3f9dd708086e8e436f053d09dfe539b80',
+    'fe34ebfc17eb106ea7c0bb74cb85dba4fd2ec1240d07faaaafe00e9d0076105035a237bc46b1d094899e531de34d53bcbed9b79ac2e76218529bd3520dd8ce850b29c658e07294ef47bc27fe806a5c6ff9c96a905b5511ba41eff5d76b866eb82a4b05fa15afe1abf10',
+    'fe07ebfc1723106ea3c0bb74eb85dba4bd2ec1360d07faaaafe00e5d00761e5037a72bbc42b3f09488af531df24d53fc9ed9b6bb4ae76b98529b9b760dda46d50b29c278e052a4ef47bd27fe80685c6ff9596a90535511ba43eff5d6fb866eb82a4b05da15afe1abf10',
+    'fe1a33fc1335506e955abb755bc5dba2662ec1644507faaaafe014540062253b41ac6e98f8aabd2278e6778b3820e56ed5fd2658a751a095f60956bdbb010a21997aabee3a1b907d0ef191fd806ecc67f867abf04f8718ba3f3f9dd279cf6eaed12705685c8fe6709c8',
+    'fe2933fc13fd506e915abb757bc5dba2262ec1764507faaaafe0149400622b3b43a97298fca89d2279d7778b2920e52ef5fd27792f51a915f6091e99bb038271997aafce3a3ba07d0ef091fd806ccc67f8f7abf0478718ba3d3f9dd3e9cf6eaed12705485c8fe6709c8'
+  ][parseInt(bits,2)];
+  const green='.09 .247 .216', ink='.115 .18 .161', grey='.286 .349 .322';
+  const bronze='.513 .326 .168', cream='.966 .952 .922', white='1 1 1';
+  const escape=s=>String(s).replace(/’/g,'\x92').replace(/–/g,'\x96')
+    .replace(/[^\x20-\xff]/g,' ').replace(/[()\\]/g,m=>'\\'+m);
+  const chf=n=>'CHF '+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'’');
+  const total=895000+(garage?35000:0)+(studio?20000:0);
+  let stream='';
+  function text(x,y,value,size=12,font=1,color=ink){
+    stream+='BT /F'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+(842-y)+' Tm ('+escape(value)+') Tj ET\n';
+  }
+  function box(x,y,w,h,color){
+    stream+=color+' rg '+x+' '+(842-y-h)+' '+w+' '+h+' re f\n';
+  }
+  function rule(y){box(40,y,515,.65,'.815 .837 .807')}
+  function price(y,amount,bold=false){
+    const size=bold?19:12, digits=String(amount).length;
+    const units=(bold?2.611:2.556)+.556*digits;
+    text((bold?537:555)-size*units,y,chf(amount),size,bold?2:1,bold?white:ink);
+  }
+
+  box(40,28,5,14,bronze);
+  text(53,39,'SALISEPP 360°',11,2,green);
+  text(361,39,'MERKLISTE     /     A-'+bits+'     /     '+day,10,2,grey);
+  rule(54);
+  text(39,94,'Im Resigaarte · Wohnung A',32,3,green);
+  text(41,117,'Guntershausen TG    ·    Erdgeschoss    ·    3½ Zimmer    ·    113 m²',12,1,grey);
+
+  if(jpeg)stream+='q 515 0 0 218.67 40 488 cm /Img Do Q\n';
+  else{
+    box(40,135,515,219,cream);
+    text(60,234,'360°-Musterraum',26,3,green);
+    text(60,260,'Die Ansicht ist über den Link unten auf dieser Seite abrufbar.',12,1,grey);
+  }
+  box(40,135,110,24,green);
+  text(51,151,'MUSTERRAUM',10,2,white);
+  text(40,379,'A 04    /    WOHNEN, ESSEN UND KOCHEN    /    48,84 m²',10,2,bronze);
+  text(40,411,dark?'Graphit':'Leinen',25,3,green);
+  text(40,434,dark?'Front Graphit    ·    Stein Pietra    ·    Eiche geräuchert':'Front Kaschmir    ·    Stein Crema    ·    Eiche natur',12);
+  (dark?['.202 .21 .22','.47 .463 .446','.36 .23 .154']:['.868 .84 .791','.917 .887 .827','.683 .476 .304'])
+    .forEach((col,i)=>box(447+37*i,398,34,36,col));
+  rule(455);
+  text(40,481,'Kaufpreis der Wohnung',12,2);
+  price(481,895000);
+  [['Tiefgaragenplatz',garage,35000],['Bastelraum',studio,20000]].forEach(([name,active,amount],i)=>{
+    const y=514+32*i;
+    rule(y-21);
+    text(40,y,name);
+    text(230,y,active?'Ausgewählt':'Nicht ausgewählt',11,1,grey);
+    if(active)price(y,amount);
+    else text(549,y,'–',11,1,grey);
+  });
+  box(40,563,515,49,green);
+  text(58,594,'Wohnung mit gewählten Extras',14,2,white);
+  price(594,total,true);
+  text(40,634,'Die Materialien sind Beispiele. Auswahl und mögliche Mehrkosten sind noch zu klären.',11,1,grey);
+  text(40,650,'Materialaufpreise sind im Betrag nicht enthalten.',11,1,grey);
+
+  box(40,670,515,102,cream);
+  box(456,679,84,84,white);
+  // One filled path to avoid hairlines between adjacent modules on print.
+  stream+='q 2.2 0 0 -2.2 466.1 152.9 cm 0 g\n';
+  for(let i=0;i<841;i++){
+    if((parseInt(qr[i>>2],16)>>(3-(i&3)))&1)stream+=(i%29)+' '+Math.floor(i/29)+' 1 1 re\n';
+  }
+  stream+='f Q\n';
+  text(57,704,'Auswahl wieder öffnen',21,3,green);
+  text(58,726,'Link antippen oder QR-Code scannen.',11,1,ink);
+  text(58,748,href,11,2,green);
+  text(40,797,'Preise gemäss Inserat der Imhof Immobilien AG, abgerufen am 01.01.2027.',10,1,grey);
+  text(40,813,'Unverbindliche Merkliste. Die Ansicht zeigt einen Musterraum. Keine Reservation.',10,1,grey);
+
+  const objects=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [8 0 R] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> '+(jpeg?'/XObject << /Img 9 0 R >>':'')+' >> /Contents 7 0 R >>',
+    ...['Helvetica','Helvetica-Bold','Times-Roman'].map(name=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>'),
+    '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream',
+    '<< /Type /Annot /Subtype /Link /Rect [40 70 555 172] /Border [0 0 0] /A << /S /URI /URI ('+escape(href)+') >> >>'
+  ];
+  if(jpeg)objects.push('<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width 1260 /Height 535 /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n'+jpeg+'\nendstream');
+  let file='%PDF-1.4\n%\xff\xff\xff\xff\n';
+  const offsets=[];
+  objects.forEach((v,i)=>{offsets.push(file.length);file+=(i+1)+' 0 obj\n'+v+'\nendobj\n'});
+  const x=file.length,count=objects.length+1;
+  file+='xref\n0 '+count+'\n0000000000 65535 f \n'+offsets.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  const data=new Uint8Array(file.length);
+  for(let i=0;i<file.length;i++)data[i]=file.charCodeAt(i);
+  return data;
+}
+
+'use strict';
+(()=>{
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const symbols={
+ info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 11v5m0-9v.5',
+ arrow:'M5 19 19 5M6 5h13v13',right:'M3 12h17m-7-7 7 7-7 7',up:'M6 15l6-6 6 6',
+ check:'m4.5 12 5 5L20 6.5',x:'M6 6l12 12M6 18 18 6',
+ max:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',min:'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',grip:'M8 7l-5 5 5 5m8-10 5 5-5 5',
+ compare:'M9 5H3v14h6m6 0h6V5h-6M12 2v20M6 10v4m12-4v4',
+ orbit:'M12 4.5a7.5 7.5 0 1 1-7.5 7.5A7.5 7.5 0 0 1 12 4.5M4.8 9C-1 10.6 0 15.6 12 15.6S25 10.6 19.2 9M9.6 13.5l2.5 2-2.5 2.2',
+ download:'M12 2v12m-5-5 5 5 5-5M4 15v6h16v-6',copy:'M9 8h12v13H9zM15 5V3H3v12h3',
+ phone:'M6 3H4Q2 3 3 8c2 6 7 11 13 13q5 1 5-1v-4l-5-2-2 2q-4-2-6-6l2-2-2-5z'
+};
+const svg=n=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+symbols[n]+'"/></svg>';
+const icon=n=>'<i>'+svg(n)+'</i>';
+all('[data-i]').forEach(t=>t.innerHTML=svg(t.dataset.i));
+const looks=[{front:1,stone:0,floor:0,bits:0},{front:2,stone:1,floor:2,bits:0}];
+const imgIds=['#linen','#graphite'],names=['Leinen','Graphit'];
+const host='https://salisepp.ch/imhof/',listing='https://imhof-immobilien.ch/immobilien/1819491de-35-erdgeschosswohnung-mit-gartensitzplatz-neubauprojekt-im-resigaarte/';
+const plan='https://cdn.casasoft.com/media/provider-13380/property-1819491/08cdf115c14f114efbed4a90bcce4081.pdf';
+const contact='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Im Resigaarte · 360°-Pilot für Wohnung A')+'&body='+encodeURIComponent('Grüezi Sepp\n\nIch möchte den Pilot für CHF 990 kurz mit Ihnen besprechen. Welche Unterlagen brauchen Sie von uns für die beiden Ausstattungen?\n\nFür ein Gespräch von zehn Minuten passt mir am besten …\n\nFreundliche Grüsse\n');
+const panel=$('#modal'),slider=$('#split'),layer=$('#compareLayer'),view=room($('#pano'),[]);
+let dark=false,compare=true,shared=false,wide=false,photos=[],intro=true;
+const state=()=>({dark,garage:$('#garage').checked,studio:$('#studio').checked});
+const hash=()=> '#A-'+Object.values(state()).map(Number).join('');
+const amount=()=>895000+35000*Number(state().garage)+20000*Number(state().studio);
+const total=()=>money(amount());
+function redraw(){
+ const split=+slider.value;
+ view.update(compare?looks[1]:looks[+dark],compare?looks[0]:null,split/100);
+ layer.style.setProperty('--pos',split+'%');
+ $('.la').hidden=split<24;$('.lb').hidden=split>76;
+ slider.setAttribute('aria-valuetext',split+' % Leinen, '+(100-split)+' % Graphit');
+}
+function refresh(){
+ all('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.style===+dark)));
+ $('#compare').setAttribute('aria-pressed',String(compare));
+ layer.hidden=!compare;$('#sum').textContent=total();redraw();
+ if(shared&&location.hash!==hash())history.replaceState(null,'',location.pathname+location.search+hash());
+}
+function hideHint(){intro=false;$('#hint').style.opacity=0}
+function openRoute(){
+ if(panel.open)panel.close();
+ const matches=location.hash.match(/^#A-([01])([01])([01])$/);
+ shared=!!matches;
+ dark=!!matches&&matches[1]==='1';
+ $('#garage').checked=!!matches&&matches[2]==='1';
+ $('#studio').checked=!!matches&&matches[3]==='1';
+ compare=!shared;slider.value=50;
+ document.body.classList.toggle('shared',shared);
+ $('.recipient').innerHTML=shared?'Unverbindliche Musteransicht':'Vorschlag für <strong>Imhof Immobilien</strong>';
+ $('#sharedNote').hidden=!shared;
+ $('#hint').textContent=shared?'Zum Drehen ziehen':'Regler verschieben oder Raum drehen';
+ refresh();
+ if(location.hash==='#pilot')show('pilot');
+}
+window.addEventListener('hashchange',openRoute);
+$('#stage').addEventListener('pointerdown',hideHint);
+slider.oninput=()=>{hideHint();redraw()};
+$('#compare').onclick=()=>{hideHint();compare=!compare;if(compare)slider.value=50;refresh()};
+function setWide(v){
+ wide=v;document.body.classList.toggle('wide',v);
+ $('aside').inert=v;$('header').inert=v;
+ const b=$('#expand');b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',v?'Grosse Ansicht schliessen':'Grosse Raumansicht');
+ b.innerHTML=icon(v?'min':'max');
+}
+$('#expand').onclick=()=>setWide(!wide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.open&&wide)setWide(false)});
+$('#plus').onclick=()=>view.magnify(1.19);$('#minus').onclick=()=>view.magnify(1/1.19);
+all('[data-view]').forEach(b=>b.onclick=()=>view.go(+b.dataset.view));
+all('[data-style]').forEach(b=>b.onclick=()=>{
+ hideHint();dark=b.dataset.style==='1';compare=false;refresh();
+ if($('#stage').getBoundingClientRect().bottom<145)$('#stage').scrollIntoView({block:'start'});
+});
+$('#garage').onchange=$('#studio').onchange=refresh;
+function loadPreviews(){
+ if(!view.ready()){if(!$('#loader button'))setTimeout(loadPreviews,90);return}
+ for(let i=0;i<2;i++){
+  const jpg=view.jpeg(looks[i]);photos[i]=jpg;
+  if(jpg)$(imgIds[i]).src='data:image/jpeg;base64,'+btoa(jpg);
+ }
+ if(panel.open)fillMedia();
+ if(intro&&compare&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const t0=performance.now();
+  function ease(t){
+   if(!intro||!compare)return;
+   const f=Math.min(1,(t-t0)/1700);
+   slider.value=50+Math.round(Math.sin(2*Math.PI*f)*12*Math.sin(Math.PI*f));
+   redraw();if(f<1)requestAnimationFrame(ease);
+  }
+  requestAnimationFrame(ease);
+ }
+ setTimeout(hideHint,4900);
+}
+function shot(i){return '<img class="shot" data-look="'+i+'" src="'+$(imgIds[i]).src+'" alt="Musterküche in '+names[i]+'">'}
+function fillMedia(){all('.shot').forEach(x=>x.src=$(imgIds[x.dataset.look]).src);const save=$('#download');if(save){save.disabled=false;save.innerHTML=icon('download')+'Merkliste als PDF'}}
+const row=(a,b,cls='')=>'<div class="priceLine '+cls+'"><dt>'+a+'</dt><dd>'+b+'</dd></div>';
+const title=(a,b)=>'<div class="eyebrow">'+a+'</div><h2 id="modalName">'+b+'</h2>';
+const ext=(u,s)=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+s+' ↗</a>';
+const smallprint='<div class="miniLinks">'+ext('/impressum','Impressum')+ext('/datenschutz','Datenschutz')+'</div>';
+function info(){
+ return '<div class="dialogBody">'+title('SALISEPP 360° · Konzept','Im Resigaarte')+
+ '<p>Die Gartenwohnung A in Guntershausen hat einen offenen Wohn-, Ess- und Kochbereich. Auf dem Verkaufsplan ist er als A 04 mit 48,84 m² eingezeichnet.</p>'+
+ '<dl>'+row('Wohnung A · 3½ Zimmer','CHF 895’000')+row('Gartensitzplatz','15 m²')+row('Tiefgaragenplatz, optional','CHF 35’000')+row('Bastelraum, optional','CHF 20’000')+'</dl>'+
+ '<div class="miniLinks">'+ext(listing,'Inserat von Imhof')+ext(plan,'Originalplan A')+'</div>'+
+ '<h3>Was zeigt die Demo?</h3><p>Die 360°-Ansicht zeigt einen eigenen Musterraum von SALISEPP. Grundriss, Aussicht und Materialien weichen vom Bauprojekt ab. Die beiden Stilbeispiele dienen der Beratung.</p>'+
+ '<p class="fine">Unabhängiger Vorschlag von Sepp Zehnder für Imhof Immobilien AG. Die publizierten Preise entsprechen dem Abruf am 1. Januar 2027. Verfügbarkeit, Materialwahl und Mehrkosten sind mit der Vermarktung zu klären. Keine Reservation.</p>'+
+ '<p class="fine">Die Auswahl bleibt auf Ihrem Gerät, bis Sie den Link oder das PDF selbst weitergeben. Umgebung im 3D-Modell von Greg Zaal, Poly Haven (CC0).</p>'+
+ smallprint+'<div class="actions"><button class="cta" data-close>Zur Musterwohnung</button></div></div>';
+}
+function pilot(){
+ return '<div class="feed"><div class="coverA">'+shot(0)+shot(1)+'</div><img class="sepp" src="/assets/sepp-rotes-hemd.jpg" alt="Sepp Zehnder"></div>'+
+ '<div class="dialogBody seller">'+title('Sepp Zehnder · Guntershausen','Grüezi Frau Imhof')+
+ '<p>Ich wohne selbst in Guntershausen. Im Plan für Wohnung A stehen 48,84 m² fürs Wohnen, Essen und Kochen. Ob die dunkle Küche zum Boden passt, sieht man besser im Raum.</p>'+
+ '<p>Ihre Käufer drehen den Raum, vergleichen zwei Küchen und bringen ihren Favoriten als PDF zur Beratung mit.</p>'+
+ '<div class="fee"><div><strong>Pilot für Wohnung A</strong><small>Einmalig für einen Raum</small></div><div class="big">CHF 990</div></div>'+
+ '<ul><li>'+icon('check')+'360°-Ansicht der Wohnküche nach Ihrem freigegebenen Plan</li><li>'+icon('check')+'Zwei Varianten für Fronten, Arbeitsplatte und Boden mit Ihren Preisen</li><li>'+icon('check')+'Vergleich am Handy, Link und PDF mit QR-Code</li></ul>'+
+ '<p class="fine">Das Bild zeigt einen Musterraum. Für Wohnung A brauche ich Ihren Plan, zwei Materialkombinationen und die Preisliste.</p>'+
+ '<div class="actions"><a class="cta" href="'+contact+'">10 Minuten vereinbaren '+icon('arrow')+'</a><a href="tel:+41762552256" class="btn">'+icon('phone')+'Anrufen</a></div>'+
+ '<div class="miniLinks"><a href="'+contact+'">sepp@salisepp.ch</a><a href="tel:+41762552256">076 255 22 56</a><button data-close>Zurück zur Demo</button></div></div>';
+}
+function selection(){
+ const {garage,studio}=state();
+ return '<div class="feed">'+shot(+dark)+'</div><div class="dialogBody">'+title('Im Resigaarte · Wohnung A','Ihre Auswahl')+
+ '<p><strong>'+names[+dark]+'</strong> · '+(dark?'Front Graphit, Stein Pietra, Eiche geräuchert':'Front Kaschmir, Stein Crema, Eiche natur')+'</p>'+
+ '<dl>'+row('Wohnung A · 3½ Zimmer','CHF 895’000')+row('Tiefgaragenplatz',garage?'+ CHF 35’000':'Ohne')+row('Bastelraum',studio?'+ CHF 20’000':'Ohne')+row('Preis mit Optionen',total(),'last')+'</dl>'+
+ '<p class="fine">Die 360°-Ansicht zeigt einen Musterraum. Materialaufpreise sind offen und im Preis nicht enthalten. Die Auswahl ist unverbindlich.</p>'+
+ '<div class="actions"><button class="cta" id="download" disabled>Bild wird geladen …</button><button class="btn" id="copy">'+icon('copy')+'Link kopieren</button></div>'+
+ '<input id="urlBox" aria-label="Link zur Auswahl" readonly hidden><p id="copyNote" role="status"></p><div class="miniLinks"><button data-close>Auswahl ändern</button>'+ext(listing,'Quelle und Preise')+'</div></div>';
+}
+function show(mode){
+ $('#content').innerHTML=({info,pilot,selection})[mode]();
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;$('#close').focus({preventScroll:true});
+ all('[data-close]').forEach(x=>x.onclick=()=>panel.close());
+ if(photos.length)fillMedia();
+ if(mode!=='selection')return;
+ const url=host+hash();
+ $('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);$('#copyNote').textContent='Link zur Auswahl kopiert.'}
+  catch{const box=$('#urlBox');box.value=url;box.hidden=false;box.select();$('#copyNote').textContent='Markierten Link zum Kopieren gedrückt halten.'}
+ };
+ $('#download').onclick=()=>{
+  const day=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+  const file=makeSelection({...state(),day,url,jpeg:photos[+dark]||null});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));a.download='Im-Resigaarte-'+hash().slice(1)+'.pdf';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ };
+}
+$('#close').onclick=()=>panel.close();
+panel.onclick=e=>{if(e.target===panel)panel.close()};
+panel.addEventListener('close',()=>{if(location.hash==='#pilot')history.replaceState(null,'',location.pathname+location.search)});
+all('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open));
+openRoute();loadPreviews();
+})();
+</script>
+</body></html>
