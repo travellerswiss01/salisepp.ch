@@ -37,18 +37,18 @@ function list(clear){
  one('#more').textContent=count>active?'Alle '+count+' Einträge anzeigen':'Weniger anzeigen';
 }
 filter.onchange=find.oninput=()=>list(true);
-one('#more').onclick=()=>{const less=active>5;active=less?5:rows.length;list(false);if(less)one('.audit').scrollIntoView({block:'start'});else rows.filter(r=>!r.hidden)[5]?.querySelector('summary').focus({preventScroll:true})};
+one('#more').onclick=()=>{const less=active>5;active=less?5:rows.length;list(false);if(less)one('.audit').scrollIntoView({block:'start'});else {const next=rows.filter(r=>!r.hidden)[5];if(next)next.querySelector('summary').focus({preventScroll:true})}};
 list(true);
 const inputs=all('#weeks input'),key='thurtal-checkliste-2027-01-v1';
 let feedbackTimer;
 function notify(msg){clearTimeout(feedbackTimer);one('#feedback').textContent=msg;feedbackTimer=setTimeout(()=>one('#feedback').textContent='',2500)}
 async function copy(txt){
  try{await navigator.clipboard.writeText(txt);notify('In die Zwischenablage kopiert')}
- catch{const box=one('#fallback');const t=one('#fallback textarea');t.value=txt;box.showModal();t.select()}
+ catch(err){const box=one('#fallback');const t=one('#fallback textarea');t.value=txt;box.showModal();t.select()}
 }
 all('[data-copy]').forEach(btn=>btn.onclick=()=>copy(btn.dataset.copy.startsWith('#')?all(btn.dataset.copy).map(x=>x.innerText).join('\n\n'):btn.dataset.copy));
 function localOnly(){one('#storage').textContent='Fortschritt nur bis zum Schliessen der Seite'}
-try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))inputs.forEach(v=>v.checked=saved.includes(v.id))}catch{localOnly()}
+try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))inputs.forEach(v=>v.checked=saved.includes(v.id))}catch(err){localOnly()}
 function sync(save){
  const a=inputs.filter(t=>t.checked);
  one('#done').textContent=a.length+' von '+inputs.length+' erledigt';
@@ -56,7 +56,7 @@ function sync(save){
  all('.week').forEach(w=>w.querySelector('.count').textContent=w.querySelectorAll(':checked').length+' / 3');
  one('#reset').hidden=!a.length;
  one('#copyplan').textContent=a.length===inputs.length?'Gesamten Plan kopieren':'Offene Aufgaben kopieren';
- if(save)try{localStorage.setItem(key,JSON.stringify(a.map(v=>v.id)))}catch{localOnly()}
+ if(save)try{localStorage.setItem(key,JSON.stringify(a.map(v=>v.id)))}catch(err){localOnly()}
 }
 inputs.forEach(v=>v.onchange=()=>sync(true));
 sync(false);
@@ -73,7 +73,7 @@ const tabs=all('nav a'), chapters=tabs.map(a=>one(a.hash));let current=-1,tickin
 function nav(){
  const index=Math.max(0,chapters.filter(x=>x.getBoundingClientRect().top<=128).length-1);
  if(index!==current){current=index;tabs.forEach((v,i)=>i===index?v.setAttribute('aria-current','location'):v.removeAttribute('aria-current'));
- const bar=tabs[index].parentElement;bar.scrollLeft+=tabs[index].getBoundingClientRect().left-bar.getBoundingClientRect().left-bar.clientWidth/2+tabs[index].offsetWidth/2}
+ const bar=tabs[index].parentElement;if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft+=tabs[index].getBoundingClientRect().left-bar.getBoundingClientRect().left-bar.clientWidth/2+tabs[index].offsetWidth/2}
  ticking=false;
 }
 addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(nav);ticking=true}},{passive:true});nav();

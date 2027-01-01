@@ -1,7 +1,8 @@
-@font-face{font-family:DM;src:url('/genussclub/DMSans_400Regular.woff') format('woff');font-display:swap}
-@font-face{font-family:DM;src:url('/genussclub/DMSans_700Bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular.woff') format('woff');font-display:swap}
-@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular_Italic.woff') format('woff');font-style:italic;font-display:swap}
+/* Fraunces by The Fraunces Project Authors (2018). SIL OFL 1.1 at /genussclub/OFL-fraunces.txt. DM Sans by The DM Sans Project Authors (2014). SIL OFL 1.1 at /genussclub/OFL-dm-sans.txt */
+@font-face{font-family:DM;src:url('/assets/dmsans-regular-web.woff') format('woff');font-display:swap}
+@font-face{font-family:DM;src:url('/assets/dmsans-bold-web.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Hof;src:url('/assets/fraunces-regular-web.woff') format('woff');font-display:swap}
+@font-face{font-family:Hof;src:url('/assets/fraunces-italic-web.woff') format('woff');font-style:italic;font-display:swap}
 :root{--ink:#103b36;--teal:#086155;--paper:#fbf8f2;--light:#eff2eb;--line:#c8d2c9;--orange:#ffbf84;--grey:#455f58}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -63,3 +64,20 @@ header{background:#fff}
 .signature-logo{display:flex;align-items:center;width:clamp(132px,22vw,203px);height:54px;overflow:hidden;flex-shrink:0}
 .signature-logo img{width:100%;height:auto;display:block}
 @media(max-width:370px){.head{width:94%}.jumper{font-size:12px}.signature-logo{width:124px}}
+
+@supports not (width:clamp(1px,2vw,3px)){
+ .signature-logo{width:152px}.signature-logo img{flex:none}
+ .wrap{width:90%;max-width:1120px}
+ .head{padding:0 6px}
+ .steps i+i,.options button+button{margin-left:7px}
+ .person img{margin-right:12px}
+ .controls>a,.controls>button,footer a{margin-right:18px}
+ .main,.bottom{padding:36px 0}
+ .card,dialog{padding:23px 18px}
+ dialog{max-width:92vw}
+ h1{font-size:44px}
+ h2{font-size:28px}
+ footer.wrap{padding:22px 0}
+ @media(max-width:370px){.head{width:96%}.signature-logo{width:122px}h1{font-size:40px}}
+}
+@media(max-width:760px){.controls button,.link,.next button{min-height:48px}.wrap{overflow-wrap:break-word}footer.wrap a{display:flex;align-items:center;min-height:44px}button,a{touch-action:manipulation}.jumper{text-align:right}}

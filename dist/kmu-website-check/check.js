@@ -44,7 +44,7 @@
  }
  function result(){
    const order=[4,3,0,1,2];
-   const todo=['no','check'].flatMap(state=>order.filter(i=>a[i]===state));
+   const todo=order.filter(i=>a[i]==='no').concat(order.filter(i=>a[i]==='check'));
    const first=todo[0], count=a.filter(i=>i==='yes').length;
    const action=i=>q[i][a[i]==='check'?4:3];
    const titles=['Dein Angebot auf den Punkt bringen','Die Frage vor dem Anruf beantworten','Einen echten Fall zeigen','Den Kontaktweg verkürzen','Den Eingang der Anfragen sichern'];
@@ -52,11 +52,11 @@
    $('tally').textContent=count+' von 5 mit Ja beantwortet';
    $('resTitle').textContent=todo.length?(a[first]==='check'?'Zuerst prüfen · '+q[first][0]:titles[first]):'Alle fünf Punkte sind klar.';
    $('lead').textContent=todo.length?action(first):'Teste jetzt mit einer zweiten Person. Bitte sie, in einer Minute ein Angebot zu finden und den passenden Kontakt zu zeigen. Was hat sie gesucht und nicht sofort gefunden?';
-   const index=first??1;
+   const index=first==null?1:first;
    $('type').textContent=sector&&index<4?captions[index]:samples[index][0];
    $('sample').textContent=sectors[sector][index]||samples[index][1];
    const lines=[$('tally').textContent,$('resTitle').textContent,$('lead').textContent,$('type').textContent+'\n'+$('sample').textContent];
-   $('todos').replaceChildren();
+   if($('todos').replaceChildren)$('todos').replaceChildren();else $('todos').textContent='';
    todo.slice(1).forEach(i=>{
      const block=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
      b.textContent=(a[i]==='check'?'Prüfen · ':'Danach · ')+q[i][0];p.textContent=action(i);
@@ -68,13 +68,13 @@
  }
  async function copyText(s){
    try{await navigator.clipboard.writeText(s);clearTimeout(timer);$('message').textContent='Kopiert';timer=setTimeout(()=>$('message').textContent='',2400)}
-   catch{ $('buffer').value=s;$('manual').showModal();$('buffer').select() }
+   catch(err){ $('buffer').value=s;$('manual').showModal();$('buffer').select() }
  }
  choices.forEach(c=>c.addEventListener('click',()=>{a[step]=c.dataset.answer;show(false)}));
  $('back').onclick=()=>{if(step){step--;show()}};
  $('next').onclick=()=>{if(!a[step])return;if(step===4)result();else{step++;show()}};
  $('edit').onclick=()=>{step=0;show()};
- $('again').onclick=()=>{a.fill(null);step=0;plan='';$('todos').replaceChildren();show()};
+ $('again').onclick=()=>{a.fill(null);step=0;plan='';if($('todos').replaceChildren)$('todos').replaceChildren();else $('todos').textContent='';show()};
  $('copy').onclick=()=>copyText(plan);
  $('url').onclick=()=>copyText(url);
  $('print').onclick=()=>window.print();

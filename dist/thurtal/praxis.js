@@ -5,7 +5,7 @@
  // Compose the handover from the same wording as the visible brief.
  const job=get('handoff-text');
  const body=[...job.children].map(c=>c.innerHTML.replace(/<br\s*\/?>/gi,'\n')).join('\n\n');
- mail.href='mailto:?subject='+encodeURIComponent('Thurtal Immobilien · Anfrage aus dem Ratgeber')+'&body='+encodeURIComponent(body.replaceAll('&amp;','&'));
+ mail.href='mailto:?subject='+encodeURIComponent('Thurtal Immobilien · Anfrage aus dem Ratgeber')+'&body='+encodeURIComponent(body.replace(/&amp;/g,'&'));
  mail.hidden=false;
  const story=get('geschichte');
  const openStory=()=>{if(location.hash==='#geschichte')story.open=true};

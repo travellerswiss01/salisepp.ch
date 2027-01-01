@@ -5,6 +5,7 @@
  document.querySelectorAll('img[data-backup]').forEach(img=>{
   const fallback=()=>{
    if(!img.dataset.backup) return;
+   const parent=img.parentNode;if(parent.tagName==='PICTURE') {const source=parent.querySelector('source');if(source)source.remove()}
    img.removeAttribute('srcset');img.src=img.dataset.backup;
    img.removeAttribute('data-backup');
   };
@@ -29,11 +30,12 @@
  const open=()=>{
    resetZoom();show(trigger.classList.contains('direct')?1:0);
    if(!modal.showModal){window.open(output.src,'_blank','noopener,noreferrer');return}
-   modal.showModal();
+   modal.showModal();document.documentElement.classList.add('gallery-open');
  };
  tabset.forEach((b,i)=>b.addEventListener('click',()=>{if(modal.open)show(i);
   else trigger.setAttribute('aria-label',(i?'Direktlink':'Heutiger Weg')+' · Bildschirmaufnahme vergrössern')}));
  tabs.forEach((b,i)=>b.onclick=()=>tabset[i].click());
+ modal.addEventListener('close',()=>document.documentElement.classList.remove('gallery-open'));
  trigger.onclick=open;get('enlarge').onclick=open;
  modal.querySelector('.cancel').onclick=()=>modal.close();
  modal.addEventListener('click',e=>{if(e.target===modal) modal.close()});
@@ -50,6 +52,19 @@
   box.scrollTop=Math.max(0,box.scrollHeight*.33-box.clientHeight*.35);
   box.scrollLeft=Math.max(0,box.scrollWidth*.12-box.clientWidth*.07);
  };
+ // Early Android WebViews ignore scroll-padding on links within the page.
+ if(!window.CSS||!CSS.supports('scroll-padding-top','50px')){
+   function fitAnchor(){
+     const el=document.getElementById(location.hash.slice(1));
+     if(!el||location.hash==='#oben')return;
+     const nav=document.querySelector('nav');
+     const delta=el.getBoundingClientRect().top;
+     if(delta>=-1&&delta<nav.offsetHeight)window.scrollBy(0,delta-nav.offsetHeight-8);
+   }
+   function afterJump(){requestAnimationFrame(()=>requestAnimationFrame(fitAnchor))}
+   addEventListener('hashchange',afterJump);addEventListener('load',afterJump);
+   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',afterJump));
+ }
  const path=document.querySelector('.travel');
  let busy=false;
  function draw(){

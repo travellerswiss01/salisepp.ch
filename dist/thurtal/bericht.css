@@ -1,8 +1,9 @@
+/* Fraunces by The Fraunces Project Authors (2018). SIL OFL 1.1 at /genussclub/OFL-fraunces.txt. DM Sans by The DM Sans Project Authors (2014). SIL OFL 1.1 at /genussclub/OFL-dm-sans.txt */
 /* Type families are served from this site. */
-@font-face{font-family:Salisepp;src:url('/genussclub/DMSans_400Regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Salisepp;src:url('/genussclub/DMSans_700Bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular.woff') format('woff');font-display:swap}
-@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular_Italic.woff') format('woff');font-style:italic;font-display:swap}
+@font-face{font-family:Salisepp;src:url('/assets/dmsans-regular-web.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Salisepp;src:url('/assets/dmsans-bold-web.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Hof;src:url('/assets/fraunces-regular-web.woff') format('woff');font-display:swap}
+@font-face{font-family:Hof;src:url('/assets/fraunces-italic-web.woff') format('woff');font-style:italic;font-display:swap}
 header.wrap .logo,header.wrap .logo span{color:var(--ink);font:700 clamp(29px,3vw,39px)/1 var(--text);letter-spacing:-.083em}
 header.wrap .logo b{color:var(--blue)}
 :root{--ink:#241e19;--blue:#80283b;--text:Salisepp,Arial,sans-serif;--body:#173834;--paper:#fbf8f2;--pine:#103b36;--light:#eff2eb;--grey:#48605b;--line:#c8d2c9;--gold:#ffbf84;--accent:#106555;--soft:#c6e4d1;--serif:Hof,Georgia,serif}
