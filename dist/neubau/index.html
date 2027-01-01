@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfbf8"><meta name="robots" content="noindex,nofollow">
+<title>Am Obstgarten · SALISEPP 360° Wohnatelier</title>
+<meta name="description" content="Entdecken Sie eine Musterwohnung in Aadorf TG. Gestalten Sie Küche und Boden im 360°-Rundblick und vergleichen Sie die Kosten Ihres Innenausbaus in Schweizer Franken.">
+<!-- live --><base href="/neubau/">
+<link rel="canonical" href="https://www.salisepp.ch/neubau/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:url" content="https://www.salisepp.ch/neubau/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_CH">
+<meta property="og:site_name" content="SALISEPP 360°">
+<meta property="og:title" content="Welche Küche passt zu Ihnen? · 360°-Musterwohnung">
+<meta property="og:description" content="Küchenfronten, Arbeitsplatte und Parkett selbst wählen. Vergleichen Sie die Varianten im Raum und sehen Sie den Aufpreis in CHF.">
+<meta property="og:image" content="https://www.salisepp.ch/neubau/assets/wohnatelier.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1260"><meta property="og:image:height" content="535">
+<meta property="og:image:alt" content="Modellierte Wohnküche mit Kochinsel und Eichenparkett im SALISEPP Wohnatelier.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- endlive --><link rel="preload" href="assets/raum.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="brand"><svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round"><path d="M3 32V11L18 3l15 8v21M9 32V14.6l9-4.9 9 4.9V32M15 32V18l3-1.6 3 1.6V32"/></g></svg><span>SALISEPP <b>360°</b></span></div>
+ <div class="subbrand">Wohnatelier</div>
+ <div class="demotag">Musterprojekt</div>
+ <nav aria-label="Werkzeuge">
+  <button id="save" aria-label="Auswahl merken" title="Auswahl merken"><i data-icon="heart"></i><span>Merken</span></button>
+  <button id="compare" aria-label="Varianten vergleichen" title="Varianten vergleichen"><i data-icon="compare"></i><span>Vergleichen</span></button>
+  <button id="about" aria-label="Informationen zur Demo" title="Informationen zur Demo"><i data-icon="info"></i></button>
+ </nav>
+</header>
+<main>
+ <section id="stage" aria-label="Wohnraum in 360 Grad">
+  <canvas id="pano" tabindex="0" aria-label="360°-Ansicht. Zum Drehen ziehen oder Pfeiltasten verwenden. Plus und Minus zum Zoomen."></canvas>
+  <div id="loader" role="status"><div></div>Wohnraum wird geladen …</div>
+  <div id="viewerTools">
+   <div id="turn"><i data-icon="orbit"></i><span>Zum Drehen ziehen</span></div>
+   <div class="vgroup"><button id="pins" class="glass" aria-label="Materialpunkte ausblenden" title="Materialpunkte anzeigen oder ausblenden" aria-pressed="true"><i data-icon="pin"></i></button>
+   <button id="full" class="glass" aria-label="Raumansicht vergrössern" title="Raumansicht vergrössern"><i data-icon="max"></i></button></div>
+  </div>
+  <div id="points"></div>
+  <div id="compareUi" hidden><div class="labels"><b id="refName">Grundausbau</b><b>Ihre Auswahl</b></div><div id="divider"><span><i data-icon="compare"></i></span></div><input id="slide" aria-label="Bildaufteilung" type="range" min="2" max="98" value="50"><button id="endCompare" class="glass"><i data-icon="x"></i> Vergleich beenden</button></div>
+  <div class="footview"><div id="views" aria-label="Blickrichtung">
+   <button data-view="0" aria-pressed="true"><i data-icon="kitchen"></i>Küche</button><button data-view="1" aria-pressed="false"><i data-icon="dining"></i>Essplatz</button><button data-view="2" aria-pressed="false"><i data-icon="sofa"></i>Wohnen</button>
+  </div></div>
+  <div class="zooms"><button class="glass" id="plus" aria-label="Heranzoomen"><i data-icon="plus"></i></button><button class="glass" id="minus" aria-label="Herauszoomen"><i data-icon="minus"></i></button></div>
+ </section>
+ <aside>
+  <div class="property">
+   <div class="location"><i data-icon="loc"></i>Aadorf TG</div>
+   <h1>Am Obstgarten</h1>
+   <div class="meta">Wohnung A2 <em></em> 4½ Zimmer <em></em> 118 m²</div>
+  </div>
+  <div id="tabs" aria-label="Ausbaubereich">
+   <button data-tab="k" aria-pressed="true"><i data-icon="kitchen"></i>Küche</button>
+   <button data-tab="f" aria-pressed="false"><i data-icon="layers"></i>Boden</button>
+   <button data-tab="e" aria-pressed="false"><i data-icon="extras"></i>Extras<span id="extraCount"></span></button>
+  </div>
+  <div id="choices"></div>
+  <footer>
+    <div class="cost">
+     <button id="details" aria-label="Preisdetails anzeigen"><span>Gesamtpreis <i data-icon="chev"></i></span><strong id="total" aria-live="polite">CHF 895’000</strong></button>
+     <div id="upcharge"></div>
+    </div>
+    <button id="quote" class="primary"><i data-icon="page"></i>Offerte ansehen</button>
+  </footer>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="sheet"><div class="bar"><span id="overline"></span><button aria-label="Schliessen" id="close"><i data-icon="x"></i></button></div><h2 id="modalName"></h2><div id="content"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Für die 360°-Darstellung und die Preisberechnung bitte JavaScript aktivieren.</noscript>
+<script src="model.js"></script><script src="viewer.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
