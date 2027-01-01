@@ -1,0 +1,101 @@
+name: Thurtal Android WebView
+on:
+  push:
+    branches: [qa/thurtal-android-20270101]
+permissions: {}
+jobs:
+  webview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Android 14 WebView on the public demo
+        shell: bash
+        run: |
+          set -eu
+          sdk="$ANDROID_HOME"
+          export PATH="$sdk/emulator:$sdk/platform-tools:$sdk/cmdline-tools/latest/bin:$PATH"
+          echo "Android 14 / WebView / salisepp.ch"
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager "$image" 'platforms;android-34' 'build-tools;35.0.0' 'emulator' > sdk.log || { tail -c 1000 sdk.log; exit 1; }
+          if [ ! -w /dev/kvm ]; then sudo setfacl -m u:"$(id -un)":rw /dev/kvm; fi
+          echo no | avdmanager create avd --force --name thurtal --package "$image"
+          emulator -avd thurtal -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 3072 -camera-back none -camera-front none > emulator.log 2>&1 &
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          build="$sdk/build-tools/35.0.0"
+          lib="$sdk/platforms/android-34/android.jar"
+          mkdir -p src/test/salisepp cls dex
+          cat > AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.salisepp">
+           <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
+           <uses-permission android:name="android.permission.INTERNET"/>
+           <application android:theme="@android:style/Theme.Material.Light.NoActionBar"><activity android:name=".Check" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/></application>
+          </manifest>
+          XML
+          cat > src/test/salisepp/Check.java <<'JAVA'
+          package test.salisepp;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import android.util.Log;
+          public class Check extends Activity {
+           WebView w;
+           int step=0;
+           void log(String s){Log.i("ThurtalQA",s);}
+           @Override public void onCreate(Bundle b){
+            super.onCreate(b);
+            w=new WebView(this); setContentView(w);
+            w.getSettings().setJavaScriptEnabled(true);
+            w.getSettings().setDomStorageEnabled(true);
+            w.getSettings().setUseWideViewPort(true);
+            w.getSettings().setLoadWithOverviewMode(true);
+            log("Android "+android.os.Build.VERSION.RELEASE+" / WebView "+WebView.getCurrentWebViewPackage().versionName);
+            w.setWebViewClient(new WebViewClient(){
+             @Override public void onPageFinished(WebView v,String url){
+              if(step==0 && url.matches("https://(www[.])?salisepp[.]ch/thurtal/demo/?")){
+               step=1; v.postDelayed(()->checkHome(),1200);
+              }else if(step==2 && url.contains("/thurtal/demo/immobilienbewertung-frauenfeld/")){
+               step=3; v.postDelayed(()->checkForm(),900);
+              }else log("URL "+url);
+             }
+            });
+            w.loadUrl("https://salisepp.ch/thurtal/demo");
+           }
+           void checkHome(){
+            w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s), box=s=>q(s).getBoundingClientRect(), a=box('.hero .btn'),pic=q('.portrait img'),p=box('.portrait img'),m=box('.menu');q('.menu').click();const nav=q('.menu').getAttribute('aria-expanded')==='true'&&box('#nav').height>0;q('.menu').click();return [innerWidth,innerHeight,document.documentElement.scrollWidth,Math.round(a.bottom),Math.round(a.height),Math.round(p.top),pic.naturalWidth,Math.round(m.width),Math.round(m.height),nav,document.fonts.status,document.title]})()", r->{
+              log("START width,height,scrollWidth,ctaBottom,ctaHeight,portraitTop,imageWidth,menuWidth,menuHeight,menuWorks,fonts,title "+r);
+              step=2; w.evaluateJavascript("document.querySelector('.hero .btn').click()",null);
+            });
+           }
+           void checkForm(){
+            w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s),f=q('form.request');if(!f||f.method!=='dialog'||f.hasAttribute('action'))return 'unsafe'; const top=Math.round(f.getBoundingClientRect().top);q('input[value=Wohnung]').click();q('#ort').value='8500 Frauenfeld';q('input[name=kontakt]').value='test@example.ch';let tip=q('.tip').textContent.length>0; f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));let ok=!q('.done').hidden&&q('textarea').value.includes('Wohnung');q('.restart').click();return [innerWidth,document.documentElement.scrollWidth,top,tip,ok,!f.hidden,Math.round(q('input[name=kontakt]').getBoundingClientRect().height)]})()",r->{
+              log("FORM width,scrollWidth,formTop,tip,localPreview,edit,inputHeight "+r);log("FINISHED");
+            });
+           }
+          }
+          JAVA
+          javac -source 8 -target 8 -classpath "$lib" -d cls src/test/salisepp/Check.java
+          "$build/d8" --min-api 29 --lib "$lib" --output dex cls/test/salisepp/*.class
+          "$build/aapt" package -f -M AndroidManifest.xml -I "$lib" -F temp.apk
+          zip -j -q temp.apk dex/classes.dex
+          "$build/zipalign" -f 4 temp.apk test.apk
+          keytool -genkeypair -keystore test.jks -alias android -storepass android -keypass android -keyalg RSA -validity 1 -dname "CN=Local Emulator Test" >/dev/null
+          "$build/apksigner" sign --ks test.jks --ks-pass pass:android test.apk
+          timeout 150 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          for i in {1..75}; do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+          adb shell input keyevent 82
+          adb install test.apk
+          adb shell wm density 480
+          for size in 1080x2220 1170x2532 1236x2745; do
+            adb shell am force-stop test.salisepp
+            adb shell wm size "$size"
+            sleep 2
+            adb logcat -c
+            adb shell am start -n test.salisepp/.Check
+            for i in {1..20}; do
+              sleep 1
+              adb logcat -d -s ThurtalQA:I AndroidRuntime:E > check.log
+              grep -q FINISHED check.log && break
+            done
+            grep -E 'ThurtalQA|AndroidRuntime' check.log |tail -15
+            grep -q FINISHED check.log || exit 1
+          done
