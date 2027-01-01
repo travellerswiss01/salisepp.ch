@@ -22,8 +22,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="check.css?v=tg27a">
 <link rel="stylesheet" href="seo.css?v=seo1">
-<script src="check.js?v=seo1" defer></script>
-<script src="seo.js?v=seo1" defer></script>
+<script src="check.js?v=seo2" defer></script>
+<script src="seo.js?v=seo2" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
@@ -60,8 +60,9 @@
 <form id="seoForm" autocomplete="off" novalidate>
 <label for="webaddress">Webadresse deines Betriebs</label>
 <input id="webaddress" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" type="text" required maxlength="512" placeholder="deinefirma.ch" aria-describedby="scopeNote">
-<button id="analyse" class="btn primary" type="submit">SEO-Report erstellen <span aria-hidden="true">→</span></button>
+<button id="analyse" class="btn primary" type="submit" disabled><span id="actionText" style="font-size:inherit">Lädt …</span> <span aria-hidden="true">→</span></button>
 </form>
+<noscript>Für den automatischen Check brauchst du JavaScript. Du kannst Sepp unten auch direkt kontaktieren.</noscript>
 <p id="progressMsg" role="status" hidden></p>
 <div id="errorBox" hidden role="alert"><p id="errorMsg"></p>
 <a class="link" id="help" href="mailto:sepp@salisepp.ch">Sepp um einen Blick bitten</a></div>

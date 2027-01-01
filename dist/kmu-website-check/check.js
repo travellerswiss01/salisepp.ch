@@ -266,6 +266,7 @@ function switchMode(manual){
  if(manual){erase();mine=empty();guest=null;step=0;second=false;editing=false;lastClick=-Infinity;$('sector').value='all';question()}
  else {erase();$('webaddress').focus()}
 }
+if(!$('manualStart')){question(false);return}
 $('manualStart').onclick=()=>switchMode(true);
 $('peerStart').onclick=()=>{$('autoReport').hidden=true;$('home').hidden=false;document.body.classList.remove('hasReport');switchMode(true)};
 $('backSeo').onclick=()=>switchMode(false);

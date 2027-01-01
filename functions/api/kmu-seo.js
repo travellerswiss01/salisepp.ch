@@ -75,7 +75,7 @@ async function extractPage(response, pageURL) {
     if(/(?:admin|wp-|login|logout|anmeld|abmeld|registr|profil|account|api|cart|checkout|shopware|kundenbereich|portal|konto|warenkorb|reservier|booking|buchung|payment|user|passwort|password|token|storno|abonn|newsletter|confirm|delete|reset|download|subscri|bestell|kasse|cookie|datenschutz|privacy|impressum|terms|private|internal|intranet|auth|abbrechen|remove|unsubscribe|cancel|preview|redirect|sign-in|sign-out|session|secure|sitemap|agb|captcha|\d{5})/i.test(path))return;
     const prior=ranked.find(x=>x.path===path);
     if(prior)return prior;
-    const rank=/(?:angebot|leistung|service|produ[ck]t|prestazioni|offres?|solutions?|beratung|sortiment|verkauf|bewertung|kompetenz|angebote|preise|pricing)/i.test(path)?3:
+    const rank=/(?:angebot|leistung|service|produ[ck]t|prestazioni|offres?|solutions?|beratung|sortiment|verkauf|bewertung|kompetenz|formulare-call-to-action|ablauf-zusammenarbeit|angebote|preise|pricing)/i.test(path)?3:
       contactWord.test(path)?2:/(?:ueber-uns|team|about|portrait|referenz|projekte|portfolio)/i.test(path)?1:0;
     if(!rank&&/^\/(?:[a-z]{2}(?:-[a-z]{2})?|home|startseite|index)\/?$/i.test(path))return;
     if(ranked.length>=8&&ranked[7].rank>=rank)return;
@@ -337,7 +337,7 @@ async function analyse(host,assets){
  try{
   const {facts:home,pages,size}=await page('https://'+host+'/',ctx);
   let other=null;
-  const candidates=pages.filter(item=>item.path!==new URL(home.url).pathname&&/^\/(?:(?:de|de-ch|fr|en|it)\/)?(?:angebot[e]?|dienstleistungen|leistungen|services?|immobilien-verkaufen|verkaufen|beratung|shop|produkte|kontakt|contact|kontaktieren|ueber-uns|about|unser-angebot|unser-service|anfrage|reservation|speisekarte)(?:\.(?:html?|php))?\/?$/i.test(item.path));
+  const candidates=pages.filter(item=>item.path!==new URL(home.url).pathname&&/^\/(?:(?:de|de-ch|fr|en|it)\/)?(?:angebot[e]?|dienstleistungen|leistungen|services?|(?:immobilien?|haus|wohnung|liegenschaft)-verkaufen|hausverkauf|verkauf|verkaufen|bewertung|immobilienbewertung|ablauf-zusammenarbeit|formulare-call-to-action|beratung|leistungen-und-preise|sortiment|werkstatt|behandlungen|online-shop|shop|produkte|kontakt|contact|kontaktieren|ueber-uns|about|unser-angebot|unser-service|anfrage|reservation|speisekarte)(?:\.(?:html?|php))?\/?$/i.test(item.path));
   if(candidates.length&&size<460000&&!controller.signal.aborted){
    const next=candidates[0];
    const cut=setTimeout(()=>controller.abort(),3700);

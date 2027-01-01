@@ -5,6 +5,7 @@ const set=(id,v)=>$(id).textContent=v;
 const short=(v,n)=>v.length<=n?v:v.slice(0,n-1).replace(/[\ud800-\udbff]$/,'').trimEnd()+'…';
 const tidy=s=>s.replace(/[\s.‒–—|•·,-]+$/g,'').trim();
 const generic=s=>!s||/^(?:home(?:page)?|start(?:seite)?|willkommen|herzlich willkommen|untitled(?: document)?|accueil|welcome|startpage|neue seite|index|website|default)(?:\s*[.!-]*)$/i.test(s);
+const normal=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
 const hostOf=s=>new URL(s).hostname.replace(/^www\./,'');
 const quote=s=>'«'+short(s,110)+'»';
 function analyse(data){
@@ -15,26 +16,30 @@ function analyse(data){
  const add=(name,value,state='info')=>checks.push({name,value,state});
  const note=(kind,title,proof,action)=>priorities.push({kind,title,proof,action});
  const title=h.title||'', desc=h.description||'', heading=h.h1s[0]||'';
- const basic=generic(title)||title.split(/\s+[–—|\-·]\s+|\s*\|\s*/).every(part=>generic(part)||part.toLowerCase()===company.toLowerCase());
+ const label=host.split('.')[0];
+ const names=[company,host,label].map(normal).filter(v=>v.length>2);
+ const isName=s=>names.includes(normal(s));
+ const basic=generic(title)||title.split(/\s+[–—|\-·]\s+|\s*\|\s*/).every(part=>generic(part)||isName(part));
  const tag=title?quote(title):'Kein Seitentitel gefunden.';
  const canAlien=h.canonical&&hostOf(h.canonical)!==host;
  const contact=[h.phone&&'Telefonlink',h.email&&'E-Mail-Link',h.contact&&'Kontaktverweis'].filter(Boolean).join(', ');
  const place=h.locality||'';
  const actions=fromSector(h,o);
- const strong=heading.length>4&&!generic(heading)&&heading.toLowerCase()!==company.toLowerCase()&&!/^(herzlich )?willkommen\b/i.test(heading);
+ if(actions.service==='Immobilienberatung'&&/verkauf|verkaufen/i.test([title,desc,...h.h1s,...h.serviceHints,o?.title].join(' ')))actions.service='Immobilien verkaufen';
+ const strong=heading.length>4&&!generic(heading)&&!isName(heading)&&!/^(herzlich )?willkommen\b/i.test(heading);
  const titleParts=title.split(/\s+[–—|\-·]\s+|\s*\|\s*/);
- const subject=[strong&&heading,...titleParts,h.serviceHints.find(s=>s.length>6&&s.length<62&&!/cookie|newsletter|datenschutz|einstellungen|öffnungszeiten|kontakt|willkommen|nachrichten|news|über uns|unsere (leistungen|angebote)/i.test(s))].find(s=>s&&s.length>=5&&s.length<72&&!generic(s)&&!/^((herzlich )?willkommen|unsere |wir sind|mehr erfahren)/i.test(s)&&s.toLowerCase()!==company.toLowerCase()&&!/[!?]\s*$/.test(s));
+ const subject=[strong&&heading,...titleParts,actions.service,h.serviceHints.find(s=>s.length>6&&s.length<62&&!/cookie|newsletter|datenschutz|einstellungen|öffnungszeiten|kontakt|willkommen|nachrichten|news|über uns|unsere (leistungen|angebote)/i.test(s))].find(s=>s&&s.length>=5&&s.length<72&&!generic(s)&&!/^((herzlich )?willkommen|unsere |wir sind|mehr erfahren)/i.test(s)&&!isName(s)&&!/[!?]\s*$/.test(s));
  const core=subject?tidy(subject):actions.service||'[dein Angebot]';
  const location=place&&!core.toLowerCase().includes(place.toLowerCase())&&!/\b(in|im|für die region|aus|rund um|am|vom)\s+\S+/i.test(core)?' in '+place:'';
  const candidate=actions.service||core;
  const query=candidate.includes('[')||candidate.length>60||candidate.includes('…')?'':candidate+(place&&!candidate.toLowerCase().includes(place.toLowerCase())&&!/\b(im|in|aus|am|vom)\s+\S+/i.test(candidate)?' '+place:'');
- const brand=core.toLowerCase().includes(company.toLowerCase())?'':' | '+company;
+ const brand=normal(company).length>=4&&normal(core).includes(normal(company))?'':' | '+company;
  const newTitle=core+location+brand;
  const copy=actions.question||'Welche Lösung passt zu Ihrem Vorhaben?';
  const newDesc=(actions.service?'':core+location+' · ')+copy+' '+(actions.follow||'Schildern Sie uns kurz, was Sie brauchen. Wir besprechen mit Ihnen den nächsten Schritt.');
  const after={title:newTitle,description:newDesc,cta:actions.cta||'Mein Anliegen besprechen'};
  const before={title:title||'Kein Seitentitel im HTML',description:desc||'Keine Meta-Beschreibung im HTML'};
- if(before.title.toLowerCase()===after.title.toLowerCase()&&!basic&&title.length<80)after.title=company+' – '+(actions.service||core)+location;
+ if(before.title.toLowerCase()===after.title.toLowerCase()&&!basic&&brand&&title.length<80)after.title=company+' – '+core+location;
  if(strong)good.push('Die Startseite begrüsst deine Kundschaft mit '+quote(tidy(heading))+'.');
  else if(!basic)good.push('Der Seitentitel lautet '+tag+'.');
  if(h.phone&&h.email)good.push('Wer dich erreichen möchte, kann direkt anrufen oder eine E-Mail schreiben.');
@@ -50,7 +55,7 @@ function analyse(data){
  add('Hauptüberschrift',heading?(h.h1s.length>1?(h.h1s.length===4?'4+':h.h1s.length)+' H1 · ':'')+short(heading,98):'Kein H1-Text erkannt',strong?'ok':'review');
  add('Kontaktweg',contact|| (h.form?'Formular vorhanden, Zweck offen':'Kein direkter Kontakt erkannt'),contact?'ok':'review');
  add('Mobile Darstellung',h.viewport?'Viewport-Angabe vorhanden':'Viewport-Angabe fehlt',h.viewport?'ok':'review');
- add('Bilder',h.images?h.images+' Bilder · '+h.missingAlt+' ohne Alt-Attribut · '+h.emptyAlt+' mit leerem Alt-Text':'Keine img-Elemente',h.missingAlt?'review':'info');
+ add('Bilder',h.images?h.images+' Bilder · '+h.missingAlt+' ohne Alt-Attribut · '+h.emptyAlt+' mit leerem Alt-Text':'Keine img-Elemente',h.missingAlt||(h.images>=4&&h.images===h.emptyAlt)?'review':'info');
  add('Verlinkung',h.internalLinks+' interne Verweise bei '+h.links+' erkannten Links',h.internalLinks?'info':'review');
  add('Hauptadresse',h.canonical?short(h.canonical.split('?')[0],98):'Keine Canonical-Angabe',canAlien?'review':'info');
  add('Sprache',h.lang||'Keine Sprachangabe',h.lang?'ok':'review');
@@ -69,6 +74,7 @@ function analyse(data){
  if(!strong)note('intro','Setze dein Angebot in die Hauptüberschrift.',heading?'Die erste Hauptüberschrift lautet '+quote(heading)+'.':'Im HTML finde ich keine ausgefüllte H1-Überschrift.','Prüfe den sichtbaren Einstieg. Was bietest du an, für wen und in welcher Region? Verwende dafür die Worte deiner Kundschaft.');
  if(o&&(!o.title||o.title===title||o.noindex))note(o.noindex?'access':'second','Prüfe die verlinkte Unterseite.',new URL(o.url).pathname+(o.noindex?' weist «noindex» aus.':o.title?' hat denselben Titel wie die Startseite.':' enthält keinen auslesbaren Titel.'),o.noindex?'Kläre, ob die Unterseite öffentlich auffindbar sein soll.':'Gib der Seite einen eigenen Titel, der die konkrete Leistung nennt. Verlinke sie mit einer passenden Frage auf der Startseite.');
  if(!h.viewport)note('mobile','Teste die Seite auf einem kleinen Handy.','Im HTML fehlt die Viewport-Angabe.','Öffne die Seite ohne Zoom. Sind Schrift, Navigation und die wichtigste Schaltfläche gut bedienbar? Den Darstellungsfehler kann nur ein Gerätetest bestätigen.');
+ if(h.images>=4&&h.images===h.emptyAlt)note('image','Welche Bilder erklären dein Angebot?','Alle '+h.images+' erkannten Bilder haben einen leeren Alt-Text.','Prüfe ein wichtiges Produkt- oder Projektbild. Wenn es etwas zeigt, das im Text fehlt, beschreibe genau diesen Unterschied. Reine Dekoration darf leer bleiben.');
  if(h.missingAlt)note('image','Prüfe die Bildbeschreibungen.',h.missingAlt+' von '+h.images+' Bildern ohne Alt-Attribut.','Ergänze bei inhaltlich wichtigen Bildern eine kurze Beschreibung. Für rein dekorative Bilder ist ein bewusst leerer Alt-Text passend.');
  if(!h.ogTitle||!h.ogImage)note('social','Mach geteilte Links verständlicher.',!h.ogTitle&&!h.ogImage?'Für die Linkvorschau fehlen ein eigener Titel und ein Bild.':!h.ogImage?'Für die Linkvorschau fehlt ein Bild.':'Für die Linkvorschau fehlt ein eigener Titel.','Wähle ein freigegebenes Foto aus dem Betrieb. Prüfe gemeinsam mit einer Kollegin, wie Titel, Bild und Einstieg beim Teilen erscheinen.');
  if(title.length>80&&!basic)note('intro','Stell das Wichtigste im Titel nach vorne.',tag,'Der Titel ist ausführlich. Prüfe eine kürzere Fassung mit Angebot und Ort am Anfang. Die Darstellung hängt von Gerät und Suchanfrage ab.');
@@ -124,7 +130,7 @@ function proposal(host,first,after){
  };
  const [name,a,b]=versions[first.kind];
  const items=[a,b,'Eine Korrekturrunde. Nach 30 Tagen besprechen wir die verfügbaren Zahlen in 20 Minuten.'];
- const reason=first.kind==='trial'?'Deine Seite enthält bereits viele wichtige Angaben. Teste zuerst selbst, ob eine Anfrage ankommt. Falls du dabei unsicher bist, prüfe ich den Ablauf für dich.':first.proof;
+ const reason=first.kind==='intro'&&first.proof.startsWith('«')?'Dein Seitentitel '+first.proof+' nennt vor allem den Betrieb. Ich stelle die Leistung in den Vordergrund.':first.kind==='trial'?'Deine Seite enthält bereits viele wichtige Angaben. Teste zuerst selbst, ob eine Anfrage ankommt. Falls du dabei unsicher bist, prüfe ich den Ablauf für dich.':first.proof;
  const terms='Richtofferte für eine bestehende Website. Zugang und Umfang klären wir vorab. Programmierung und Fremdkosten sind ausgenommen. Start erst nach schriftlicher Bestätigung beider Seiten. Kein Abo.';
  const msg='Hoi Sepp, ich habe den SEO-Report für '+host+' angeschaut. Können wir die Offerte «'+name+'» für einmalig CHF 490 unverbindlich besprechen?';
  const wa='https://wa.me/41762552256?text='+encodeURIComponent(msg);
@@ -222,6 +228,7 @@ async function scan(){
  finally{clearTimeout(timeout);running=false;buttons.forEach(k=>$(k).disabled=false);$('seoForm').removeAttribute('aria-busy');$('progressMsg').hidden=true}
 }
 $('seoForm').onsubmit=e=>{e.preventDefault();scan()};
+if($('actionText'))set('actionText','SEO-Report erstellen');$('analyse').disabled=false;
 $('example').onclick=()=>{$('webaddress').value='www.salisepp.ch';scan()};
 $('resetReport').onclick=()=>{
  report=null;$('autoReport').hidden=true;$('home').hidden=false;
