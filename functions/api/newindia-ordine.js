@@ -43,6 +43,9 @@ async function requestData(request) {
       bytes.set(value,n);n+=value.length;
     }
     const input=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,n)));
+    // A read-only readiness probe uses the very same transport and origin checks
+    // as confirmation. It has no customer fields and cannot create an order.
+    if(input?.check===version && Object.keys(input).length===1) return {check:true};
     if(!input || input.version!==version || input.accepted!==true || input.companyWebsite!=='' ||
        Object.keys(input).some(k=>!['version','accepted','requestId','name','email','companyWebsite'].includes(k))) return null;
     const {name,email,requestId}=input;
@@ -86,7 +89,7 @@ export async function onRequest({request,env}) {
     // Create only our own empty table, never touch a record on a GET.
     if((await db.prepare(ddl).run()).success===false) return fail(503);
     const read=()=>db.prepare(`SELECT * FROM ${table} WHERE id=1`).first();
-    if(!post) return result(await read(),role);
+    if(!post || data.check===true) return result(await read(),role);
     const reference='NI-'+crypto.randomUUID().slice(0,8).toUpperCase();
     const inserted=await db.prepare(`INSERT INTO ${table}
       (id,reference,createdAt,requestId,name,email,version,amountCents,currency,terms,acceptance)

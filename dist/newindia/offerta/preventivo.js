@@ -16,9 +16,10 @@
     const timeout=setTimeout(()=>controller.abort(),15000);
     try {
       const headers={Authorization:'Bearer '+token,'X-NI-View':'client'};
-      if(data) headers['Content-Type']='application/json';
+      headers['Content-Type']='application/json';
       const response=await fetch('/api/newindia-ordine',{
-        method:data?'POST':'GET',headers,body:data?JSON.stringify(data):undefined,
+        method:'POST',headers,body:JSON.stringify(data || {check:'NI-490-1'}),
+        mode:'same-origin',referrerPolicy:'same-origin',
         credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal
       });
       if(!response.ok) throw new Error(String(response.status));

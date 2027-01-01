@@ -166,3 +166,17 @@ test('Unavailable storage never produces a confirmation', async t => {
   assert.equal(failure.status, 503);
   assert.deepEqual(await failure.json(), { ok: false });
 });
+
+test('Browser readiness probe checks origin and JSON without accepting an order', async t=>{
+  const { customer, owner, send }=fixture(t);
+  const check={check:version};
+  assert.deepEqual(await success(await send(customer,check)),{ok:true,order:null});
+  refused(await send(customer,check,{origin:'null'}));
+  refused(await send(customer,check,{origin:'https://example.org'}));
+  refused(await send(customer,{...check,...details()}));
+  refused(await send(customer,{check:'old'}));
+  refused(await send(owner,check));
+  assert.deepEqual(await success(await send(owner)),{ok:true,order:null});
+  const receipt=await success(await send(customer,details()));
+  assert.deepEqual(await success(await send(customer,check)),receipt);
+});
