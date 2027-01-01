@@ -137,5 +137,19 @@
     feedback.textContent = label('Calendar file for both days. No place has been booked.', 'Kalenderdatei für beide Tage. Damit ist kein Platz gebucht.');
   });
 
+
+  // The card only links back to our course finder. A visitor initiates printing.
+  const flyerButton = byId('print-card');
+  if (flyerButton && typeof window.print === 'function') {
+    flyerButton.hidden = false;
+    const resetPrint = () => document.body.classList.remove('card-only');
+    window.addEventListener('afterprint', resetPrint);
+    flyerButton.addEventListener('click', () => {
+      refresh();
+      if (byId('course-card').hidden) return;
+      document.body.classList.add('card-only');
+      try { window.print(); } finally { setTimeout(resetPrint, 30000); }
+    });
+  }
   refresh();
 })();

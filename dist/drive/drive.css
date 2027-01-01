@@ -133,3 +133,41 @@ h1 em{white-space:nowrap}
   summary:after{content:"+" / ""}
   details[open] summary:after{content:"−" / ""}
 }
+#course-card{display:grid;grid-template-columns:0.72fr 1.28fr;gap:clamp(24px,4vw,56px);align-items:center;border-top:1px solid var(--line);padding-block:42px}
+.handoff h2{font-size:clamp(28px,3vw,36px)}
+.handoff p{color:var(--muted)}
+.handoff button{margin-top:20px;color:var(--blue)}
+.flyer{border:1.5px solid #b2c2e1;border-radius:20px;padding:clamp(16px,2.2vw,28px);font-size:15px;line-height:1.4;background:white;color:var(--ink);break-inside:avoid}
+.badge,.ticket{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.badge{border-bottom:1px solid var(--line);padding-bottom:13px;font-size:12px}
+.badge .brand{font-size:18px}
+.ticket{padding:18px 0}
+.fly-title{font-size:clamp(27px,2.6vw,36px);line-height:1.05;font-weight:790;letter-spacing:-.05em}
+.fly-title em{font-style:normal;color:var(--blue)}
+.ticket p+p{margin-top:10px}
+.ticket a{display:block;flex:none;text-align:center;font-size:14px}
+.ticket img{width:156px;height:auto;display:block;margin:auto}
+.expiry,.partner-ad{font-size:14px}
+.partner-ad{font-size:13px;color:var(--muted);margin-top:10px}
+@media screen and (max-width:950px){
+ #course-card{grid-template-columns:minmax(0,1fr)}
+}
+@media screen and (max-width:560px){
+ .ticket{flex-direction:column;align-items:start}
+ .ticket a{align-self:center}
+}
+@media print{
+ .card-only>header,.card-only>footer,.card-only main>:not(#course-card),.card-only .handoff{display:none!important}
+ .card-only main.wrap{width:100%;margin:0;padding:0}
+ .card-only #course-card{display:block;border:0;padding:0}
+ .card-only .flyer{padding:8mm;border:1pt solid #192e58;border-radius:5mm;font-size:12pt}
+ .card-only .badge{padding-bottom:5mm}
+ .card-only .badge .brand{font-size:17pt}
+ .card-only .ticket{gap:4mm;padding:7mm 0;flex-wrap:wrap}
+ .card-only .fly-title{font-size:24pt}
+ .card-only .ticket img{width:40mm;height:40mm}
+ .card-only .expiry{font-size:12pt}
+ .card-only .partner-ad{font-size:10pt}
+ .card-only .brand i{border-inline-style:solid}
+ button{display:none!important}
+}
