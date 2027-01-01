@@ -29,11 +29,11 @@
   {
     "id": "wow",
     "discount": 10,
-    "checked": "2026-12-31"
+    "checked": "2027-01-01"
   },
   {
     "id": "zurichcard",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "places": [
       [
         "Bruno Weber Park – Fantasielandschaft mit Kunst zum Anfassen",
@@ -103,8 +103,15 @@
   },
   {
     "id": "flugtipps",
-    "checked": "2026-12-31",
+    "checked": "2027-01-01",
     "links": [
+      {
+        "url": "https://travelfree.info/cheap-flights-from-european-cities-to-seychelles-mahe/",
+        "day": "2026-12-31",
+        "cities": [
+          "Zürich"
+        ]
+      },
       {
         "url": "https://travelfree.info/cheap-flights-from-european-cities-to-alaska/",
         "day": "2026-12-31",
@@ -115,13 +122,6 @@
       {
         "url": "https://travelfree.info/cheap-flights-from-european-cities-to-cape-town-south-africa/",
         "day": "2026-12-30",
-        "cities": [
-          "Zürich"
-        ]
-      },
-      {
-        "url": "https://travelfree.info/flights-from-european-cities-to-new-york-usa/",
-        "day": "2026-12-29",
         "cities": [
           "Zürich"
         ]
