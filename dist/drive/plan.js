@@ -21,12 +21,13 @@
     return {link, date, start, name, url: canonical + '#' + date};
   });
 
-  let chosen, timer;
+  let chosen, timer, requested;
   function refresh() {
     const now = Date.now();
-    const requested = weekends.find(w => '#' + w.date === location.hash);
+    // The compare link scrolls to the planner without changing a deliberate choice.
+    if (location.hash !== '#dates') requested = weekends.find(w => '#' + w.date === location.hash);
     const available = weekends.filter(w => now < w.start && now < end);
-    const next = requested || chosen || available[0];
+    const next = requested || available[0];
     const active = available.includes(next) ? next : null;
     if (active !== chosen) {
       feedback.textContent = '';
@@ -48,9 +49,9 @@
     const preview = byId('quick-date');
     preview.hidden = !requested;
     preview.textContent = !requested ? '' : chosen
-      ? label('Your plan · ', 'Dein Plan · ') + chosen.name
+      ? chosen.name + label(' · Select again on DriveLab', ' · Bei DriveLab nochmals wählen')
       : label('This weekend has started. Check the other dates.', 'Dieser Kurs hat begonnen. Prüfe die anderen Termine.');
-    language.href = alternate + (next ? '#' + next.date : '');
+    language.href = alternate + (requested ? '#' + requested.date : '');
     clearTimeout(timer);
     // Keep an open tab current and stay below the timer's signed integer limit.
     if (available.length) timer = setTimeout(refresh, Math.min(day, available[0].start - now + 50, end - now + 50));

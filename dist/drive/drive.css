@@ -126,3 +126,10 @@ footer a{padding:11px 0}
 }
 #quick-date{color:var(--blue);font-weight:720;margin:12px 0 0}
 .rate{row-gap:2px}
+h1 em{white-space:nowrap}
+@media(min-width:761px){html:lang(de) h1 em{display:block}}
+@supports(content:"+" / ""){
+  li:before{content:counter(stop) / ""}
+  summary:after{content:"+" / ""}
+  details[open] summary:after{content:"−" / ""}
+}
