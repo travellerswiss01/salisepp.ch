@@ -82,7 +82,7 @@ async function typography(doc,core){
 function localPhoto(src){
  try{
   const url=new URL(src,assets);
-  const allowed=/^(wohnen|atelier|am-laptop|gaststube|garten|backstube|laden|coiffure|plaene|beratung|studio|kaffee|obstgarten|bodensee)\.jpg$/;
+  const allowed=/^(wohnen|atelier|atelierbesuch|arbeit|am-laptop|gaststube|garten|backstube|laden|coiffure|plaene|beratung|studio|kaffee|obstgarten|bodensee)\.jpg$/;
   if(url.origin===location.origin && !url.username&&!url.password &&
     url.pathname.startsWith(assets.pathname)&&allowed.test(url.pathname.slice(assets.pathname.length)))return url.pathname;
  }catch{}
@@ -96,7 +96,7 @@ async function artwork(doc,src,kind,longName=false){
    img.src=new URL(src,assets).href;
   });
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  const [w,h]=kind==='cover'?[1600,718]:kind==='plan'?[510,768]:kind==='portrait'?[440,440]:[704,200];
+  const [w,h]=kind==='cover'?[1600,640]:kind==='plan'?[510,768]:kind==='portrait'?[440,440]:[704,200];
   canvas.width=w;canvas.height=h;ctx.imageSmoothingQuality='high';
   if(kind==='mark'){
    ctx.drawImage(im,48,287,704,200,0,0,w,h);
@@ -139,7 +139,7 @@ window.makeSeoPdf=async function(data){
  const [[base,bold,roman,italic],mark,photo,portrait,desk]=await Promise.all([
   typography(doc,StandardFonts),artwork(doc,'/assets/salisepp-original.webp','mark'),
   artwork(doc,cover,'cover',String(data.company||data.host).length>24),artwork(doc,'/assets/sepp-rotes-hemd.jpg','portrait'),
-  artwork(doc,cover.endsWith('am-laptop.jpg')?'atelier.jpg':'am-laptop.jpg','plan')
+  artwork(doc,cover.endsWith('arbeit.jpg')?'atelier.jpg':'arbeit.jpg','plan')
  ]);
  const valid=new Set(base.getCharacterSet());
  function safe(t){
@@ -154,7 +154,7 @@ window.makeSeoPdf=async function(data){
  doc.setTitle('SEO-Report für '+host);doc.setAuthor('Sepp Zehnder · salisepp.ch');doc.setLanguage('de-CH');
  if(photo&&data.photoAlt)doc.setSubject('Symbolbild · '+safe(data.photoAlt).slice(0,220));
  const col=v=>rgb(...v.match(/../g).map(c=>parseInt(c,16)/255));
- const navy=col('091737'),blue=col('153efd'),ivory=col('faf7f0'),grey=col('475674'),line=col('d7dce5'),white=col('ffffff');
+ const navy=col('091937'),blue=col('1445ed'),ivory=col('faf7f0'),grey=col('475674'),line=col('d7dce5'),white=col('ffffff');
  const orange=col('ff795b'),teal=col('087465'),rust=col('b3411f'),soft=col('eff3ff');
  let p;
  const rect=(x,y,w,h,color)=>p.drawRectangle({x,y:H-y-h,width:w,height:h,color});
@@ -203,59 +203,108 @@ window.makeSeoPdf=async function(data){
   const annot=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x,H-y-h,x+w,H-y],Border:[0,0,0],A:{Type:'Action',S:'URI',URI:PDFHexString.of(hex)}});
   p.node.addAnnot(doc.context.register(annot));
  }
+ // Link the three report pages without sending the reader to a website.
+ const pages=Array.from({length:3},()=>doc.addPage([W,H]));
+ function jump(x,y,w,h,index){
+  const annot=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x,H-y-h,x+w,H-y],Border:[0,0,0],Dest:[pages[index].ref,'Fit']});
+  p.node.addAnnot(doc.context.register(annot));
+ }
  function page(n,title){
-  p=doc.addPage([W,H]);
+  p=pages[n-1];
   if(mark)put(mark,M-4,14,100,28.4);else write('salisepp.ch',M,34,bold,18,blue);
   end(title,R,32,bold,10,navy);
   const mid=R-width(title,bold,10)-12;
   dot(mid,28.6,2.1,orange);end('SEO-REPORT',mid-11,32,bold,9.3,blue);
   if(n>1)rule(54);
   rule(800);
-  block(host,M,822,L-120,bold,10,navy);
-  end('0'+n,R-33,823,bold,12,blue);
-  end('/    03',R,822,base,10,grey);
+  let right=R;
+  const tabs=['01  Überblick','02  Befunde','03  Plan & Offerte'];
+  for(let i=2;i>=0;i--){
+   const label=tabs[i],w=width(label,bold,10.3);
+   end(label,right,824,bold,10.3,n===i+1?blue:grey);
+   if(n===i+1)stroke(right-w,800,right,800,blue,2.2);
+   else jump(right-w-7,802,w+14,32,i);
+   right-=w+19;
+  }
+  block(host,M,824,right-M,bold,10.3,navy,1,11,8.5);
  }
  const checks=data.checks.slice(0,16),priorities=data.priorities.slice(0,3);
  const counts={ok:0,review:0,info:0};
  const state=c=>c.state==='ok'||c.state==='review'?c.state:'info';
  for(const c of checks)counts[state(c)]++;
- const advice=s=>String(s).replace('Einen Entwurf findest du unten.','Den Entwurf findest du auf Seite 2.');
+ const advice=s=>String(s||'').replace(/Den Entwurf findest du (?:unten|in der Vorschau)\./g,'Den Entwurf findest du auf Seite 2.')
+  .replace('Vorschlag für den Titel: «','Verwende «').replace(/^Textvorschlag: «/,'«');
+ // The first page carries the suggested copy. Use the calendar for the
+ // implementation check when a step would otherwise repeat it verbatim.
+ function calendarStep(it,i){
+  const first=priorities[0];
+  if(i!==1||!first||it.action!==first.action)return advice(it.action);
+  if(first.step==='Titel überarbeiten')return 'Trage den neuen Titel in der Seitenverwaltung ein. Öffne die Startseite in einem neuen Browser-Tab und kontrolliere den Titel.';
+  if(first.step==='Kurztext ergänzen')return 'Ergänze die Meta-Beschreibung in der Seitenverwaltung. Starte den Website-Check erneut und vergleiche den ausgelesenen Text.';
+  if(first.step==='Überschrift ergänzen')return 'Passe die Hauptüberschrift der Startseite an. Öffne die Seite am Handy und prüfe, ob die Leistung auf den ersten Blick erkennbar ist.';
+  if(first.kind==='contact')return 'Verlinke den Button mit dem gewünschten Kontaktweg. Tippe ihn auf dem Handy an und kontrolliere das Ziel.';
+  if(first.kind==='trial')return 'Teste den Kontakt vom ersten Klick bis zum Eingang im Betrieb. Halte die Zahl der Schritte und die benötigte Zeit fest.';
+  return advice(it.action);
+ }
+ const statuses={ok:['Gefunden',blue,blue],review:['Prüfen',rust,col('e46438')],info:['Hinweis',grey,col('b7c5df')]};
 
- // 01 · Full-bleed photograph, the business name and prioritised findings.
+ // 01 · Show the distribution of observations, without inventing a ranking.
  page(1,safe(data.date).slice(0,30));
- if(photo)put(photo,0,54,W,267);else rect(0,54,W,267,navy);
+ if(photo)put(photo,0,54,W,238);else rect(0,54,W,238,navy);
  let title=fit(company,L,roman,46,1,33);
  if(title.list[0].endsWith('…'))title=fit(company,L,roman,36,2,22);
- const titleY=290-(title.list.length-1)*(title.sz+1);
+ const titleY=261-(title.list.length-1)*(title.sz+1);
  const kicker=titleY-title.sz-7;
- rect(M,kicker-5,24,2.7,orange);tag('DEIN WEBSITE-CHECK',M+34,kicker,white,9.6);
+ rect(M,kicker-5,24,2.7,orange);tag('WEBSITE-CHECK',M+34,kicker,white,9.6);
  print(title,M-1,titleY,white,title.sz+1);
- if(photo)end('Symbolbild',R,313,base,8.5,white);
- rect(0,321,W,67,ivory);
- dot(M+13,354.5,13,blue);tick(M+7.5,355,white,1.35);
- const intro=fit(data.positive,L-42,base,12.25,3,10.5);
- print(intro,M+42,358.5-(intro.list.length-1)*7.5,navy,15);
+ if(photo)end('Symbolbild',R,284,base,8.5,white);
+ rect(0,292,W,68,ivory);
+ write(String(checks.length),M,337,roman,32,navy);
+ write('Prüfpunkte',M+width(String(checks.length),roman,32)+8,334,bold,12,navy);
+ const startX=M+156,barWidth=L-156;
+ let segment=startX;
+ const keys=['ok','review','info'];
+ keys.forEach((key,i)=>{
+  const [name,c,paint]=statuses[key],count=counts[key];
+  const w=barWidth*count/Math.max(checks.length,1);
+  if(w>0)rect(segment,311,w-(segment+w<R-.1?2:0),7,paint);
+  segment+=w;
+  const text=count+' '+(key==='info'?(count===1?'Hinweis':'Hinweise'):key==='review'?'zu prüfen':name.toLowerCase());
+  const labelWidth=width(text,bold,11.3);
+  const left=startX+(barWidth-labelWidth-12)*i/2;
+  dot(left+3.1,333.4,3.3,paint);write(text,left+12,337.4,bold,11.3,c);
+ });
+ jump(M,298,L,57,1);
  const single=priorities.length===1;
- headline('Deine ',single?'Priorität.':'Prioritäten.',429,30);
- const start=445,stop=711,step=single?119:(stop-start)/Math.max(1,priorities.length);
- const tx=M+57,tw=L-57;
+ headline('Empfohlene ',single?'Massnahme':'Massnahmen',427,30);
+ const positive=safe(data.positive);
+ if(positive){
+  dot(M+6,375,6,teal);tick(M+2.6,375,white,.83);
+  block(positive,M+19,378.5,L-19,base,11.3,navy,2,13,9.9);
+ }
+ const start=442,stop=711,step=single?119:(stop-start)/Math.max(1,priorities.length);
+ const tx=M+56,tw=L-56;
  priorities.forEach((it,i)=>{
-  const y=start+i*step+(priorities.length===2?10:0);
+  const gap=priorities.length===2?11:0;
+  const y=start+i*step+gap;
   rule(start+i*step);
   write('0'+(i+1),M,y+34,italic,30,blue);
   block(it.title,tx,y+20,tw,bold,14,navy,1,16,11.5);
-  const proof=fit(it.proof,tw,base,10.7,2,9.6);
-  const last=print(proof,tx,y+36,grey,12.5);
-  const maxRows=Math.max(2,Math.floor((step-(last-y)-9-(priorities.length===2?10:0))/14));
+  const original=it.kind==='trial'&&single?'':it.step==='Titel überarbeiten'&&/zweimal/.test(it.proof)&&data.before.title?'«'+data.before.title+'»':it.proof;
+  const proof=fit(original,tw,base,10.8,2,9.6);
+  const last=proof.list.length?print(proof,tx,y+36,grey,12.5):y+26;
+  const maxRows=Math.max(2,Math.floor((step-(last-y)-9-gap)/14));
   block(advice(it.action),tx,last+16,tw,base,11.4,navy,maxRows,14,9.5);
  });
  if(single){
-  const q=safe(data.query);
-  rect(M,564,L,131,soft);
-  tag(q?'EIN SUCHBEGRIFF ZUM TESTEN':'EINLADUNG ZUM KONTAKT',M+17,586);
-  const focus=fit(q||data.after.cta,L-34,italic,23,2,17);
-  const bottom=print(focus,M+17,617,blue,24);
-  block(q?'Gib diese Wörter bei Google ein. Welche Treffer sprechen dich an? Vergleiche deren Titel mit deinem Entwurf auf Seite 2.':'Zeige einer Kundin diesen Text. Was erwartet sie nach dem Klick? Prüfe, ob die Schaltfläche genau dorthin führt.',M+17,bottom+20,L-34,base,11.4,navy,2,14,10);
+  const q=safe(data.query),cta=safe(data.after.cta);
+  if(q||cta){
+   rect(M,564,L,131,soft);
+   tag(q?'SUCHBEGRIFF ZUM VERGLEICH':'BUTTON-TEXT FÜR DEINE WEBSITE',M+17,586);
+   const focus=fit(q||cta,L-34,italic,23,2,17);
+   const bottom=print(focus,M+17,617,blue,24);
+   block(q?'Vergleiche bei Google die angezeigten Seitentitel mit dem Entwurf auf Seite 2. Die Leistung sollte bereits am Anfang des Titels stehen.':'Platziere den Button direkt beim Angebot und verlinke ihn mit dem passenden Kontaktweg.',M+17,bottom+20,L-34,base,11.4,navy,2,14,10);
+  }
  }
  rule(stop);
  tag('GEPRÜFT',M,730);
@@ -263,52 +312,53 @@ window.makeSeoPdf=async function(data){
  if(data.otherUrl)block(data.otherUrl,M+59,743,L-59,base,9.4,grey,1,11,8.5);
  block(data.scope,M,data.otherUrl?760:754,L,base,9.7,grey,3,12.2,9);
 
- // 02 · Paired search snippets and the actual evidence, with status counts.
- page(2,'Suchvorschau und Befunde');
- headline('Dein Auftritt in der ','Suche.',100,32);
- block('Die Vorschau basiert auf deiner Startseite. Google kann andere Texte anzeigen.',M,121,L,base,11,grey);
+ // 02 · Separate the actual page text from the suggested replacement.
+ page(2,'Textvergleich und Befunde');
+ headline('Titel und ','Kurzbeschreibung',99,31);
+ block('Google wählt den Textauszug passend zur Suchanfrage.',M,119,L,base,11,grey);
  function preview(s,y,newText){
   const x=M+16,w=L-32;
-  rect(M,y,L,108,newText?soft:ivory);
-  if(newText)rect(M,y,3,108,blue);
-  const a=fit(s.title||'Kein Titel erkannt',w,bold,15.2,2,12);
-  const b=fit(s.description||'Keine Kurzbeschreibung erkannt',w,base,11.6,a.list.length===2?2:3,9.6);
+  rect(M,y,L,107,newText?soft:ivory);
+  if(newText)rect(M,y,3,107,blue);
+  const a=fit(s.title||'Seitentitel fehlt',w,bold,15.2,2,12);
+  const b=fit(s.description||'Kurzbeschreibung fehlt',w,base,11.6,a.list.length===2?2:3,9.6);
   const v=y+Math.max(0,16-(a.list.length-1)*8-(b.list.length-1)*7);
-  tag(newText?'TEXTVORSCHLAG':'HEUTE',x,v+18,newText?blue:grey);
-  const offset=newText?95:45;
+  const identical=data.before.title===data.after.title&&data.before.description===data.after.description;
+  const label=newText?(data.contactDraft?'KONTAKTENTWURF':identical?'TEXT BEIBEHALTEN':'TEXTVORSCHLAG'):'AKTUELL';
+  tag(label,x,v+18,newText?blue:grey);
+  const offset=width(label,bold,9)+14;
   block(host,x+offset,v+18,w-offset,base,9.5,grey);
   const t=print(a,x,v+41,newText?blue:navy,16.8);
   print(b,x,t+18,navy,14.2);
  }
- preview(data.before,139,false);preview(data.after,253,true);
- tag('SCHALTFLÄCHE',M,382);block('«'+data.after.cta+'»',M+83,382,L-83,bold,11.5,navy,1,14,9);
- headline('Die ','Befunde.',429,26);
- const statuses={ok:['Gefunden',teal],review:['Prüfen',rust],info:['Info',grey]};
- let right=R;
- for(const key of ['info','review','ok']){
-  const [txt,c]=statuses[key],label=counts[key]+' '+(key==='info'?(counts.info===1?'Hinweis':'Hinweise'):txt.toLowerCase());
-  end(label,right,427,bold,10.5,c);
-  right-=width(label,bold,10.5)+9;dot(right,423.3,3,c);right-=18;
+ preview(data.before,136,false);preview(data.after,249,true);
+ if(safe(data.after.cta)){
+  tag('BUTTON-TEXT',M,377);block('«'+data.after.cta+'»',M+77,377,L-77,bold,11.5,navy,1,14,9);
  }
+ headline('Alle '+checks.length+' ','Prüfpunkte',412,25.5);
+ tag('BEREICH',M,436,grey,8.9);tag('BEFUND',M+129,436,grey,8.9);tag('STATUS',R-61,436,grey,8.9);
  const rh=Math.min(32,347/Math.max(checks.length,1));
  checks.forEach((v,i)=>{
   const y=446+i*rh,t=y+rh/2+3.5;
-  const [label,tone]=statuses[state(v)];
+  const [label,tone,paint]=statuses[state(v)];
   rule(y);
   block(v.name,M,t,121,bold,10.5,navy,1,12,9.2);
-  const cell=fit(v.value,L-211,base,10.5,1,9.5);
-  if(cell.list[0]?.endsWith('…')&&rh>=23)block(v.value,M+129,t-5.3,L-211,base,9.7,grey,2,10.5,9);
+  const verbatim=v.name==='Kurzbeschreibung'?data.before.description:v.name==='Seitentitel'?data.before.title:'';
+  const measured=verbatim&&v.value.endsWith('…')&&verbatim.startsWith(v.value.slice(0,-1))&&verbatim.length<300;
+  const value=measured?Array.from(verbatim).length+' Zeichen im Quelltext':v.value;
+  const cell=fit(value,L-196,base,10.5,1,9.5);
+  if(cell.list[0]?.endsWith('…')&&rh>=23)block(value,M+129,t-5.3,L-196,base,9.7,grey,2,10.5,9);
   else print(cell,M+129,t,grey);
-  dot(R-58,t-3.4,2.7,tone);write(label,R-49,t,bold,9.9,tone);
+  dot(R-58,t-3.4,2.7,paint);write(label,R-49,t,bold,9.9,tone);
  });
 
- // 03 · An action plan and a separate, non-binding proposal.
+ // 03 · Keep the fixed scope and the optional monthly work distinct.
  page(3,'30-Tage-Plan und Offerte');
  if(desk){
   put(desk,W-170,54,170,256);
   end('Symbolbild',W-12,299,base,8.5,white);
  }
- headline('Deine nächsten ','30 Tage.',100);
+ headline('Deine nächsten ','30 Tage',100);
  const plan=data.plan.slice(0,3);
  const timeline=desk?W-170-21-M:L;
  stroke(M+6,127,M+6,127+(plan.length-1)*61,line,1.5);
@@ -319,12 +369,15 @@ window.makeSeoPdf=async function(data){
   const prefix=parts.length>1?parts.shift():'0'+(i+1);
   block(prefix,M+22,y,50,bold,11.4,blue,1,12,9.5);
   block(parts.join(' · '),M+78,y,timeline-78,bold,12.6,navy,1,14,10);
-  block(advice(it.action),M+22,y+15,timeline-22,base,10.65,grey,3,12.6,9.4);
+  block(calendarStep(it,i),M+22,y+15,timeline-22,base,10.65,grey,3,12.6,9.4);
  });
  const o=data.offer;
- rect(0,310,W,340,ivory);
- tag('PERSÖNLICHE RICHTOFFERTE',M,336,blue,9.6);
+ rect(0,310,W,375,ivory);
+ const offerLabel='RICHTOFFERTE';
+ tag(offerLabel,M,336,blue,9.6);
  const ow=L-(portrait?124:0);
+ const offset=width(offerLabel,bold,9.6)+14;
+ block(host,M+offset,336,ow-offset,base,10.1,grey,1,12,9);
  block(o.name,M,370,ow,roman,26.5,navy,1,28,19);
  write('CHF 490',M,403,bold,25,blue);
  write('einmalig',M+width('CHF 490',bold,25)+8,402,base,12,navy);
@@ -333,26 +386,35 @@ window.makeSeoPdf=async function(data){
   const label='Sepp Zehnder';
   write(label,R-48-width(label,bold,10.5)/2,422,bold,10.5,navy);
  }
- block(o.reason,M,427,ow,base,10.9,grey,3,13,9.5);
- rule(466);
+ const summary=o.summary&&!o.items.includes(o.summary)?o.summary:o.reason;
+ block(summary,M,427,ow,base,11.3,navy,3,13,9.5);
+ rule(461);
  o.items.slice(0,3).forEach((s,i)=>{
-  const y=487+34.5*i;
+  const y=480+33*i;
   tick(M+1,y-4,blue,1.1);
   block(s,M+21,y,L-21,base,11.3,navy,2,13.7,10);
  });
- rule(584);
- block(o.terms,M,603,L,base,9.8,grey,4,12,9.1);
- block('Optionale Betreuung · CHF 990 pro Monat',M,673,L,bold,11.5,navy);
- block('Eine Seite pro Monat, monatlich kündbar. Start erst nach separater schriftlicher Zusage.',M,690,L,base,10.5,grey,2,12.5);
+ rule(571);
+ block(o.terms,M,589,L,base,9.8,grey,3,12,9.1);
+ block('Optionale Betreuung · CHF 990 pro Monat',M,710,L,bold,11.5,navy);
+ const monthly='Betreuung anfragen';
+ end(monthly,R,710,bold,10.8,blue);
+ const mw=width(monthly,bold,10.8);
+ rule(712,R-mw,R,blue);
+ const subject='Monatsbetreuung für '+host;
+ const body='Hoi Sepp, ich interessiere mich für die Betreuung von '+host+' für CHF 990 pro Monat. Bitte sende mir die Offerte.';
+ link(R-mw-6,694,mw+10,25,safeContact('mailto:sepp@salisepp.ch?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body),'mail'));
+ block('Eine Seite erstellen oder überarbeiten, den Anfrageweg prüfen und die Ergebnisse in 20 Minuten besprechen. Bis zu sechs Stunden pro Monat. Separater schriftlicher Auftrag, monatlich kündbar.',M,729,L,base,10.5,grey,2,12.5,10);
  const button=(left,label,channel)=>{
-  const b=(L-12)/2,y=714,h=42;
+  const b=(L-12)/2,y=626,h=42;
   rect(left,y,b,h,channel==='wa'?blue:navy);
   write(label,left+17,y+25.5,bold,12.4,white);
   const xx=left+b-18,yy=y+16;
   stroke(xx-10,yy+10,xx,yy,white,1.45);stroke(xx-9,yy,xx+.7,yy,white,1.45);stroke(xx,yy,xx,yy+9,white,1.45);
   link(left,y,b,h,safeContact(o[channel],channel));
  };
- button(M,'Per WhatsApp besprechen','wa');button(M+(L+12)/2,'Per E-Mail anfragen','mail');
+ button(M,'Per WhatsApp anfragen','wa');button(M+(L+12)/2,'Per E-Mail anfragen','mail');
+ rule(759);
  block('Sepp Zehnder   ·   Guntershausen TG   ·   076 255 22 56   ·   sepp@salisepp.ch',M,780,L,base,10.4,grey);
  return doc.save();
 };

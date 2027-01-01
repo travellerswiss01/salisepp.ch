@@ -4,138 +4,225 @@ const $=id=>document.getElementById(id);
 const set=(id,v)=>$(id).textContent=v;
 const short=(v,n)=>v.length<=n?v:v.slice(0,n-1).replace(/[\ud800-\udbff]$/,'').trimEnd()+'…';
 const tidy=s=>s.replace(/[\s.‒–—|•·,-]+$/g,'').trim();
-const generic=s=>!s||/^(?:home(?:page)?|start(?:seite)?|willkommen|herzlich willkommen|untitled(?: document)?|accueil|welcome|startpage|neue seite|index|website|default)(?:\s*[.!-]*)$/i.test(s);
+// Separate the observations in the returned HTML from proposed website copy.
+const generic=s=>!s||/^(?:home(?:page)?|start(?:seite)?|(?:herzlich )?willkommen|untitled(?: document)?|accueil|welcome|startpage|neue seite|index|website|default|aktuell(?:es)?|news|über uns|angebote?|kontakt|leistungen|mehr erfahren|unser(?:e)? (?:angebot|leistungen|angebote|team)|[a-z]{2}(?:[-_][a-z]{2})?)(?:\s*[.!-]*)$/i.test(s);
 const normal=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
 const hostOf=s=>new URL(s).hostname.replace(/^www\./,'');
-const quote=s=>'«'+short(s,110)+'»';
+const quote=s=>'«'+short(s,145)+'»';
 function analyse(data){
  const h=data.home,o=data.other,host=hostOf(h.url);
  const company=h.business&&h.business.length<=72&&!generic(h.business)?h.business:host;
  const date=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',day:'numeric',month:'long',year:'numeric'}).format(new Date(data.checkedAt));
  const checks=[],priorities=[],good=[];
  const add=(name,value,state='info')=>checks.push({name,value,state});
- const note=(kind,title,proof,action)=>priorities.push({kind,title,proof,action});
- const title=h.title||'', desc=h.description||'', heading=h.h1s[0]||'';
- const label=host.split('.')[0];
- const names=[company,host,label].map(normal).filter(v=>v.length>2);
+ const note=(kind,title,proof,action,focus,step)=>priorities.push({kind,title,proof,action,focus,step});
+ const title=h.title||'',desc=h.description||'',heading=h.h1s[0]||'';
+ const names=[company,host,host.split('.')[0]].map(normal).filter(v=>v.length>2);
  const isName=s=>names.includes(normal(s));
- const basic=generic(title)||title.split(/\s+[–—|\-·]\s+|\s*\|\s*/).every(part=>generic(part)||isName(part));
- const tag=title?quote(title):'Kein Seitentitel gefunden.';
+ const compact=s=>s.replace(/\s+/g,' ').replace(/\s+(?:ag|gmbh|genossenschaft)$/i,'').trim();
+ const split=s=>s.split(/\s+[–—|\-·]\s+|\s*[|•]\s*/).map(tidy).filter(Boolean);
+ const parts=split(title),named=parts.filter(isName);
+ const normalizedName=normal(compact(company));
+ const repeats=Math.max(named.length,normalizedName.length>=5?normal(title).split(normalizedName).length-1:0);
+ const repeat=repeats>1;
+ const basic=!title||generic(title)||parts.every(s=>generic(s)||isName(s));
+ const stock=s=>generic(s)||isName(s)||/^(?:(?:herzlich )?willkommen|bienvenue|welcome|wir sind|mehr erfahren|entdecken sie|schön, dass|aktuelle meldungen|unsere (leistungen|angebote|dienstleistungen|projekte)|aus meiner werkstatt|projekte und einblicke|aktuelles|impressum|jetzt buchen|jetzt anfragen)\b/i.test(s);
+ const strong=heading.length>4&&!stock(heading);
  const canAlien=h.canonical&&hostOf(h.canonical)!==host;
- const contact=[h.phone&&'Telefonlink',h.email&&'E-Mail-Link',h.contact&&'Kontaktverweis'].filter(Boolean).join(', ');
- const place=h.locality||'';
- const actions=fromSector(h,o);
- if(actions.service==='Immobilienberatung'&&/verkauf|verkaufen/i.test([title,desc,...h.h1s,...h.serviceHints,o?.title].join(' ')))actions.service='Immobilien verkaufen';
- const strong=heading.length>4&&!generic(heading)&&!isName(heading)&&!/^(herzlich )?willkommen\b/i.test(heading);
- const titleParts=title.split(/\s+[–—|\-·]\s+|\s*\|\s*/);
- const subject=[strong&&heading,...titleParts,actions.service,h.serviceHints.find(s=>s.length>6&&s.length<62&&!/cookie|newsletter|datenschutz|einstellungen|öffnungszeiten|kontakt|willkommen|nachrichten|news|über uns|unsere (leistungen|angebote)/i.test(s))].find(s=>s&&s.length>=5&&s.length<72&&!generic(s)&&!/^((herzlich )?willkommen|unsere |wir sind|mehr erfahren)/i.test(s)&&!isName(s)&&!/[!?]\s*$/.test(s));
- const core=subject?tidy(subject):actions.service||'[dein Angebot]';
- const location=place&&!core.toLowerCase().includes(place.toLowerCase())&&!/\b(in|im|für die region|aus|rund um|am|vom)\s+\S+/i.test(core)?' in '+place:'';
- const candidate=actions.service||core;
- const query=candidate.includes('[')||candidate.length>60||candidate.includes('…')?'':candidate+(place&&!candidate.toLowerCase().includes(place.toLowerCase())&&!/\b(im|in|aus|am|vom)\s+\S+/i.test(candidate)?' '+place:'');
- const brand=normal(company).length>=4&&normal(core).includes(normal(company))?'':' | '+company;
- const newTitle=core+location+brand;
- const copy=actions.question||'Welche Lösung passt zu Ihrem Vorhaben?';
- const newDesc=(actions.service?'':core+location+' · ')+copy+' '+(actions.follow||'Schildern Sie uns kurz, was Sie brauchen. Wir besprechen mit Ihnen den nächsten Schritt.');
- const after={title:newTitle,description:newDesc,cta:actions.cta||'Mein Anliegen besprechen'};
- const before={title:title||'Kein Seitentitel im HTML',description:desc||'Keine Meta-Beschreibung im HTML'};
- if(before.title.toLowerCase()===after.title.toLowerCase()&&!basic&&brand&&title.length<80)after.title=company+' – '+core+location;
- if(strong)good.push('Die Startseite begrüsst deine Kundschaft mit '+quote(tidy(heading))+'.');
- else if(!basic)good.push('Der Seitentitel lautet '+tag+'.');
- if(h.phone&&h.email)good.push('Wer dich erreichen möchte, kann direkt anrufen oder eine E-Mail schreiben.');
- else if(h.phone)good.push('Auf dem Handy ist deine Telefonnummer direkt anwählbar.');
- else if(h.email)good.push('Deine E-Mail-Adresse ist direkt verlinkt.');
- else if(h.contact)good.push('Ein Link weist den Weg zum Kontakt.');
- if(place)good.push('Der Ort «'+short(place,50)+'» ist in den strukturierten Daten hinterlegt.');
- if(!good.length&&strong)good.push('Die Hauptüberschrift nennt '+quote(heading)+'.');
- if(!good.length&&h.lang)good.push('Die Sprache der Seite ist mit «'+h.lang+'» gekennzeichnet.');
- add('Indexierung',h.noindex?'Hinweis «noindex» gefunden':'Kein «noindex» erkannt',h.noindex?'review':'info');
- add('Seitentitel',title?short(title,105):'Nicht gefunden',basic?'review':'ok');
- add('Kurzbeschreibung',desc?short(desc,130):'Keine Meta-Beschreibung',!desc?'review':'ok');
- add('Hauptüberschrift',heading?(h.h1s.length>1?(h.h1s.length===4?'4+':h.h1s.length)+' H1 · ':'')+short(heading,98):'Kein H1-Text erkannt',strong?'ok':'review');
- add('Kontaktweg',contact|| (h.form?'Formular vorhanden, Zweck offen':'Kein direkter Kontakt erkannt'),contact?'ok':'review');
- add('Mobile Darstellung',h.viewport?'Viewport-Angabe vorhanden':'Viewport-Angabe fehlt',h.viewport?'ok':'review');
- add('Bilder',h.images?h.images+' Bilder · '+h.missingAlt+' ohne Alt-Attribut · '+h.emptyAlt+' mit leerem Alt-Text':'Keine img-Elemente',h.missingAlt||(h.images>=4&&h.images===h.emptyAlt)?'review':'info');
- add('Verlinkung',h.internalLinks+' interne Verweise bei '+h.links+' erkannten Links',h.internalLinks?'info':'review');
- add('Hauptadresse',h.canonical?short(h.canonical.split('?')[0],98):'Keine Canonical-Angabe',canAlien?'review':'info');
- add('Sprache',h.lang||'Keine Sprachangabe',h.lang?'ok':'review');
- add('Unternehmensdaten',h.localBusiness?'Lokaler Betriebstyp erkannt':h.schema?'Strukturierte Daten erkannt':'Keine gängigen strukturierten Daten erkannt');
- add('Ortsangabe',place?'In den Firmendaten: '+place:'Kein Ort aus Firmendaten ausgelesen');
- add('Beim Teilen',[h.ogTitle&&'Titel',h.ogDescription&&'Text',h.ogImage&&'Bild'].filter(Boolean).join(' · ')||'Keine Vorschauangaben erkannt',h.ogTitle&&h.ogImage?'ok':'review');
+ const contact=[h.phone&&'Telefonlink',h.email&&'E-Mail-Link',h.contact&&'Kontaktlink'].filter(Boolean).join(', ');
+ const place=(h.locality||'').trim();
+ const service=fromSector(h,o);
+ const usable=s=>s&&s.length>=4&&s.length<=58&&!stock(s)&&!/[!?…]|\[|\]|https?:|@|cookie|newsletter|datenschutz|einstellungen|öffnungszeiten|kontakt|nachrichten|über uns|herzlich|aktuelle projekte|angebote ansehen|navigation|mehr dazu|\b(?:home|startseite)\b/i.test(s);
+ // Keep stated specialities. Never infer a town from the audience or the domain.
+ const cleanSubject=s=>{
+  const bits=split(s).filter(v=>!isName(v)&&!generic(v));
+  return bits.length===1?bits[0]:tidy(s);
+ };
+ const headline=strong&&cleanSubject(heading);
+ const key=parts.find(s=>usable(s)&&!isName(s));
+ const hint=h.serviceHints.find(usable);
+ let core=(usable(headline)&&headline)||key||service.name||hint||'';
+ if(host==='salisepp.ch'&&service.name&&/360°/.test(service.name))core=service.name;
+ if(service.name&&(!core||/^(?:liegenschaften|immobilien|angebote|dienstleistungen|unser team|wir über uns|unsere kompetenzen|garten|galerie|willkommen|was wir tun)$/i.test(core)))core=service.name;
+ if(service.name&&core&&core.length>42&&normal(core).includes(normal(company)))core=service.name;
+ if(core&&!usable(core))core=service.name||'';
+ const withPlace=s=>{
+  if(!s||!place||place.length>38||normal(s).includes(normal(place))||/\b(in|im|für die region|aus|rund um|am|vom)\s+\S+/i.test(s))return s;
+  return s+' in '+place;
+ };
+ let subject=withPlace(core);
+ const query=core&&(service.name||subject).length<=64?withPlace(service.name||core):'';
+ const branded=s=>normal(company).length>=4&&normal(s).includes(normal(company));
+ // When no specific service is evidenced, draft a contact text instead of inventing one.
+ const contactDraft=!subject;
+ if(contactDraft)subject='Kontakt';
+ let newTitle=subject;
+ if(!branded(subject)&&subject.length+company.length+3<=79)newTitle+=' | '+company;
+ if(contactDraft&&newTitle==='Kontakt')newTitle='Kontakt zu '+short(company,54);
+ const cta=service.cta||(h.phone&&!h.email?'Jetzt anrufen':h.email&&!h.phone?'E-Mail schreiben':'Anfrage senden');
+ const conciseDescription=desc&&desc.length<=155&&!/willkommen|herzlich|auf unserer (web)?seite/i.test(desc);
+ const newDesc=service.description||(conciseDescription?desc:
+   h.phone&&h.email?'Rufen Sie uns an oder schreiben Sie uns eine E-Mail. Nennen Sie uns Ihr Anliegen und Ihre Rückrufnummer.':
+   h.phone?'Rufen Sie uns an und schildern Sie Ihr Anliegen. Nennen Sie uns auch Ihren gewünschten Termin.':
+   h.email?'Schreiben Sie uns eine E-Mail mit Ihrem Anliegen, Ihrem Wunschtermin und einer Rückrufnummer.':
+   'Beschreiben Sie kurz Ihr Anliegen und geben Sie Ihre E-Mail-Adresse oder Telefonnummer für die Antwort an.');
+ const after={title:newTitle,description:newDesc,cta};
+ const before={title:title||'Seitentitel fehlt',description:desc||'Keine Kurzbeschreibung hinterlegt.'};
+ const lo=s=>s.toLocaleLowerCase('de-CH').trim();
+ // A good existing title can stay. Only label a change where the text actually differs.
+ const unchangedTitle=lo(title)===lo(newTitle);
+ const proofTitle=repeat?'Der aktuelle Titel lautet '+quote(title)+'.':!title?'Die Startseite hat keinen Seitentitel.':basic?'Der Titel '+quote(title)+' nennt keine konkrete Leistung.':title.length>80?'Der Seitentitel umfasst '+title.length+' Zeichen.':'Der aktuelle Titel lautet '+quote(title)+'.';
+ if(h.phone&&h.email)good.push('Telefon und E-Mail sind auf der Startseite direkt verlinkt.');
+ else if(h.phone)good.push('Deine Kundschaft kann dich direkt von der Startseite aus anrufen.');
+ else if(h.email)good.push('Auf der Startseite ist deine E-Mail-Adresse direkt verlinkt.');
+ else if(h.contact)good.push('Die Startseite verlinkt den Kontakt.');
+ if(place)good.push('In den Firmendaten ist '+quote(short(place,44))+' hinterlegt.');
+ else if(strong&&heading.length<75)good.push('Die Hauptüberschrift lautet '+quote(heading)+'.');
+ else if(!basic&&!repeat&&title.length<=68)good.push('Der Seitentitel lautet '+quote(title)+'.');
+ if(!good.length&&h.viewport)good.push('Die Startseite enthält die Einstellung für die Bildschirmbreite auf dem Handy.');
+ if(!good.length&&h.lang)good.push('Die Seitensprache ist im Quelltext angegeben.');
+ const tagProblem=basic||repeat||title.length>80;
+ add('Google-Suche',h.noindex?'«noindex» schliesst die Seite von der Indexierung aus':'Keine «noindex»-Anweisung im Abruf',h.noindex?'review':'info');
+ add('Seitentitel',title?short(title,105):'Fehlt auf der Startseite',tagProblem?'review':'ok');
+ add('Kurzbeschreibung',desc?short(desc,130):'Keine Meta-Beschreibung hinterlegt',!desc?'review':'ok');
+ add('Hauptüberschrift',heading?(h.h1s.length>1?(h.h1s.length===4?'4+':h.h1s.length)+' Überschriften · ':'')+short(heading,98):'Keine Hauptüberschrift im Quelltext',strong?'ok':'review');
+ add('Kontakt',contact||(h.form?'Formular vorhanden, kein direkter Kontaktlink':'Kein Telefon-, E-Mail- oder Kontaktlink'),contact?'ok':'review');
+ add('Handyansicht',h.viewport?'Bildschirmbreite im Quelltext definiert':'Angabe zur Bildschirmbreite fehlt',h.viewport?'ok':'review');
+ add('Bildtexte',h.images?[h.images+(h.images===1?' Bild':' Bilder'),h.missingAlt&&h.missingAlt+' ohne Alt-Attribut',h.emptyAlt&&h.emptyAlt+' mit leerem Alt-Text'].filter(Boolean).join(' · '):'Keine Bildelemente im Quelltext',h.missingAlt||(h.images>=4&&h.images===h.emptyAlt)?'review':'info');
+ add('Interne Links',h.links?h.internalLinks+' von '+h.links+(h.links===1?' Link':' Links'):'Keine Links im Quelltext',h.internalLinks?'info':'review');
+ add('Hauptadresse',h.canonical?short(h.canonical.split('?')[0],98):'Keine bevorzugte URL angegeben',canAlien?'review':'info');
+ add('Sprache',h.lang||'Keine Sprachangabe im Quelltext',h.lang?'ok':'info');
+ add('Firmendaten',h.localBusiness?'Lokaler Betrieb im Quelltext ausgezeichnet':h.schema?'Strukturierte Daten vorhanden':'Keine strukturierten Daten im Abruf');
+ add('Standort',place||'Keine Ortsangabe in den strukturierten Firmendaten');
+ add('Linkvorschau',[h.ogTitle&&'Titel',h.ogDescription&&'Text',h.ogImage&&'Bild'].filter(Boolean).join(' · ')||'Titel und Vorschaubild fehlen',h.ogTitle&&h.ogImage?'ok':'review');
  if(o){
-  add('Zweite Seite',short(o.title||o.url,105),!o.title||o.title===title||o.noindex?'review':'info');
-  add('Kontakt dort',[o.phone&&'Telefonlink',o.email&&'E-Mail-Link',o.contact&&'Kontaktverweis'].filter(Boolean).join(', ')||'Kein direkter Kontakt erkannt');
+  add('Unterseite',short(o.title||o.url,105),!o.title||o.title===title||o.noindex?'review':'info');
+  add('Kontakt dort',[o.phone&&'Telefonlink',o.email&&'E-Mail-Link',o.contact&&'Kontaktlink'].filter(Boolean).join(', ')||'Kein direkter Kontaktlink im Abruf');
  }
- if(h.noindex)note('access','Soll deine Startseite in der Suche erscheinen?','Im Seitenkopf oder in der Serverantwort steht «noindex».','Kläre zuerst, ob das Absicht ist. Bei einer öffentlichen Startseite kannst du die Einstellung mit deinem Webteam prüfen und danach die URL in der Search Console kontrollieren.');
- if(canAlien)note('access','Die bevorzugte Adresse zeigt auf eine andere Domain.','Die Canonical-Angabe nennt '+hostOf(h.canonical)+'.','Prüfe, welche Adresse tatsächlich in der Suche erscheinen soll. Eine andere Domain kann bei einem Umzug beabsichtigt sein.');
- if(basic)note('intro','Zeig im Titel, was du anbietest.',tag,'Nenne die wichtigste Leistung und, wenn relevant, den Ort. Ergänze danach deinen Firmennamen. Den Entwurf findest du in der Vorschau.');
- if(!contact)note('contact','Verkürze den Weg zum ersten Gespräch.',h.form?'Ein Formular ist vorhanden. Ob es zu dir führt, ist aus dem HTML offen.':'Ich finde keinen direkten Link zu Telefon, E-Mail oder Kontakt.','Prüfe zuerst die sichtbare Seite auf dem Handy. Falls der direkte Weg fehlt, verlinke «'+after.cta+'» mit der passenden Anfrage.');
- if(!desc)note('intro','Gib der Startseite eine kurze Beschreibung.','Auf '+host+' fehlt eine auslesbare Meta-Beschreibung.','Beantworte die wichtigste Frage vor dem ersten Kontakt in zwei Sätzen. Google kann diesen Text für den Suchtreffer verwenden.');
- if(!strong)note('intro','Setze dein Angebot in die Hauptüberschrift.',heading?'Die erste Hauptüberschrift lautet '+quote(heading)+'.':'Im HTML finde ich keine ausgefüllte H1-Überschrift.','Prüfe den sichtbaren Einstieg. Was bietest du an, für wen und in welcher Region? Verwende dafür die Worte deiner Kundschaft.');
- if(o&&(!o.title||o.title===title||o.noindex))note(o.noindex?'access':'second','Prüfe die verlinkte Unterseite.',new URL(o.url).pathname+(o.noindex?' weist «noindex» aus.':o.title?' hat denselben Titel wie die Startseite.':' enthält keinen auslesbaren Titel.'),o.noindex?'Kläre, ob die Unterseite öffentlich auffindbar sein soll.':'Gib der Seite einen eigenen Titel, der die konkrete Leistung nennt. Verlinke sie mit einer passenden Frage auf der Startseite.');
- if(!h.viewport)note('mobile','Teste die Seite auf einem kleinen Handy.','Im HTML fehlt die Viewport-Angabe.','Öffne die Seite ohne Zoom. Sind Schrift, Navigation und die wichtigste Schaltfläche gut bedienbar? Den Darstellungsfehler kann nur ein Gerätetest bestätigen.');
- if(h.images>=4&&h.images===h.emptyAlt)note('image','Welche Bilder erklären dein Angebot?','Alle '+h.images+' erkannten Bilder haben einen leeren Alt-Text.','Prüfe ein wichtiges Produkt- oder Projektbild. Wenn es etwas zeigt, das im Text fehlt, beschreibe genau diesen Unterschied. Reine Dekoration darf leer bleiben.');
- if(h.missingAlt)note('image','Prüfe die Bildbeschreibungen.',h.missingAlt+' von '+h.images+' Bildern ohne Alt-Attribut.','Ergänze bei inhaltlich wichtigen Bildern eine kurze Beschreibung. Für rein dekorative Bilder ist ein bewusst leerer Alt-Text passend.');
- if(!h.ogTitle||!h.ogImage)note('social','Mach geteilte Links verständlicher.',!h.ogTitle&&!h.ogImage?'Für die Linkvorschau fehlen ein eigener Titel und ein Bild.':!h.ogImage?'Für die Linkvorschau fehlt ein Bild.':'Für die Linkvorschau fehlt ein eigener Titel.','Wähle ein freigegebenes Foto aus dem Betrieb. Prüfe gemeinsam mit einer Kollegin, wie Titel, Bild und Einstieg beim Teilen erscheinen.');
- if(title.length>80&&!basic)note('intro','Stell das Wichtigste im Titel nach vorne.',tag,'Der Titel ist ausführlich. Prüfe eine kürzere Fassung mit Angebot und Ort am Anfang. Die Darstellung hängt von Gerät und Suchanfrage ab.');
- if(!h.internalLinks)note('second','Gibt es einen nächsten Schritt zum Angebot?','Keine internen Seitenlinks im HTML erkannt.','Wenn du separate Angebotsseiten hast, verlinke eine davon direkt im Einstieg. Bei einer Einzelseite prüfe den Sprung zum Kontakt.');
- if(!place&&!priorities.length)note('local','Ist deine Region für neue Kundinnen klar?','Im ausgelesenen Unternehmensdatensatz steht kein Ort. Im sichtbaren Text kann er trotzdem vorkommen.','Falls du regional arbeitest, prüfe, ob das Einsatzgebiet beim Angebot steht und mit deiner Kontaktseite übereinstimmt.');
- if(priorities.length<2)note('trial','Teste eine echte Anfrage auf dem Handy.',contact?'Gefunden habe ich '+contact+'. Ob eine Anfrage ankommt, ist offen.':'Die Zustellung wurde nicht geprüft.','Bitte eine Kollegin, eine als Test markierte Anfrage zu starten. Wie schnell findet sie den Kontakt? Prüfe zusammen mit ihr den Eingang.');
+ if(h.noindex)note('access','Freigabe für die Suche klären','Die Startseite enthält die Anweisung «noindex».','Soll Google die Seite aufnehmen, entferne «noindex» und kontrolliere die URL in der Search Console. Bei einer privaten Seite bleibt die Anweisung bestehen.','«noindex» schliesst die Startseite von der Suche aus.','Freigabe klären');
+ if(canAlien)note('access','Hauptadresse abgleichen','Als bevorzugte Adresse ist '+hostOf(h.canonical)+' eingetragen.','Vergleiche die hinterlegte Adresse mit der gewünschten Zielseite. Bei einem Domainwechsel zählt die neue Adresse.','Die bevorzugte Adresse führt zu einer anderen Domain.','Adresse abgleichen');
+ if(tagProblem)note('intro',repeat?'Firmennamen nur einmal nennen':!title?'Seitentitel ergänzen':basic?'Leistung im Titel nennen':'Seitentitel kürzen',proofTitle,
+  contactDraft?'Schreibe zuerst, welche Leistung du anbietest. Setze den Firmennamen ans Ende.':unchangedTitle?'Nenne die wichtigste Leistung am Anfang und den Firmennamen einmal am Ende.':'Stelle die Leistung vor den Firmennamen. Verwende '+quote(newTitle)+'.',
+  repeat?(repeats===2?'Im Seitentitel steht der Firmenname zweimal.':'Im Seitentitel steht der Firmenname mehrfach.'):!title?'Der Startseite fehlt ein Seitentitel.':basic?'Im Seitentitel fehlt die Leistung.':'Der Titel umfasst '+title.length+' Zeichen.','Titel überarbeiten');
+ if(!contact)note('contact','Kontakt direkt verlinken',h.form?'Die Seite enthält ein Formular, aber keinen direkten Kontaktlink.':'Im Quelltext fehlt ein Telefon-, E-Mail- oder Kontaktlink.','Setze «'+cta+'» direkt unter dein Angebot und verlinke '+(h.form?'das Formular.':'deine Kontaktseite oder E-Mail-Adresse.'),'Im Quelltext fehlt ein direkter Kontaktlink.','Kontakt verlinken');
+ if(!desc)note('intro','Kurzbeschreibung ergänzen','Für '+host+' ist keine Meta-Beschreibung hinterlegt.',contactDraft?'Nenne deine Hauptleistung im ersten Satz. Ergänze im zweiten Satz, welche Angaben du für eine Anfrage brauchst.':'Verwende als Kurzbeschreibung '+quote(newDesc),'Auf der Startseite fehlt die Kurzbeschreibung.','Kurztext ergänzen');
+ if(!strong)note('intro','Hauptüberschrift präzisieren',heading?'Die Überschrift lautet '+quote(heading)+'.':'Im Quelltext fehlt eine Hauptüberschrift.',contactDraft?'Setze die wichtigste Leistung als Hauptüberschrift über das erste Angebot.':'Setze '+quote(subject)+' als Hauptüberschrift über das Angebot.','Die Hauptüberschrift benennt noch keine Leistung.','Überschrift ergänzen');
+ if(o&&(!o.title||o.title===title||o.noindex))note(o.noindex?'access':'second',o.noindex?'Freigabe der Unterseite klären':'Unterseite eindeutig benennen',short(new URL(o.url).pathname,65)+(o.noindex?' enthält «noindex».':o.title?' hat denselben Titel wie die Startseite.':' hat keinen eigenen Seitentitel.'),o.noindex?'Prüfe, ob die Unterseite öffentlich auffindbar sein soll. Entferne «noindex» nur für eine öffentliche Suchseite.':'Beginne den Titel der Unterseite mit der dort beschriebenen Leistung. Verlinke sie auf der Startseite unter demselben Namen.',o.noindex?'Die verlinkte Unterseite ist von der Suche ausgeschlossen.':'Der Unterseite fehlt ein eigener Titel.',o.noindex?'Freigabe prüfen':'Unterseite benennen');
+ if(!h.viewport)note('mobile','Handyansicht prüfen','Die Einstellung für die Bildschirmbreite fehlt im Quelltext.','Öffne die Startseite auf einem Handy. Prüfe, ob sich die Seite ohne seitliches Schieben lesen und der Kontakt ohne Zoomen antippen lässt.','Im Quelltext fehlt die Einstellung für die Handybreite.','Handyansicht testen');
+ if(h.missingAlt||h.images>=4&&h.images===h.emptyAlt)note('image','Bilder mit Inhalt beschreiben',h.missingAlt?(h.images===1?'Beim Bild fehlt das Alt-Attribut.':'Bei '+h.missingAlt+' von '+h.images+' Bildern fehlt das Alt-Attribut.'):'Alle '+h.images+' Bilder haben einen leeren Alternativtext.','Beschreibe bei Produkt- und Projektfotos das wichtigste sichtbare Detail. Bei reinen Schmuckbildern bleibt der Alternativtext leer.',h.missingAlt?h.missingAlt+(h.missingAlt===1?' Bild hat kein Alt-Attribut.':' Bilder haben kein Alt-Attribut.'):'Alle '+h.images+' Bilder haben leere Alternativtexte.','Bildtexte ergänzen');
+ if(!h.ogTitle||!h.ogImage)note('social','Linkvorschau vervollständigen',!h.ogTitle&&!h.ogImage?'Für geteilte Links fehlen Titel und Vorschaubild.':!h.ogImage?'Für geteilte Links fehlt das Vorschaubild.':'Für geteilte Links fehlt ein Titel.','Hinterlege einen kurzen Titel und ein freigegebenes Foto aus deinem Betrieb. Kontrolliere die Vorschau, bevor du den Link verschickst.','Für geteilte Links fehlen Vorschauangaben.','Linkbild auswählen');
+ if(!h.internalLinks)note('second','Das Angebot direkt verlinken','Die Startseite enthält keine internen Seitenlinks.','Verlinke die passende Angebotsseite direkt beim Angebot. Bei einer einseitigen Website führt der Link zum Kontaktabschnitt.','Die Startseite enthält keine internen Seitenlinks.','Angebot verlinken');
+ if(!h.lang&&priorities.length)note('language','Seitensprache angeben','Im Quelltext fehlt die Angabe der Seitensprache.','Wähle die Sprache der Startseite in der Seitenverwaltung. Für Schweizer Hochdeutsch lautet der Sprachcode «de-CH».','Im Quelltext fehlt die Sprachangabe.','Sprache festlegen');
+ if(!place&&!priorities.length&&h.localBusiness)note('local','Einsatzgebiet sichtbar machen','Die strukturierten Firmendaten enthalten keinen Ort.','Wenn du regional arbeitest, nenne deinen Standort dort, wo du deine Leistung beschreibst. Gleiche die Ortsangabe mit deiner Kontaktseite ab.','In den strukturierten Firmendaten fehlt der Ort.','Region ergänzen');
+ if(!priorities.length)note('trial','Eine Anfrage bis zum Eingang testen','Im automatischen Check ist der Kontakt auf der Startseite direkt verlinkt.','Öffne die Startseite am Handy. Starte eine gekennzeichnete Testanfrage und vergleiche die Uhrzeit mit dem Eingang im Betrieb.',h.phone&&h.email?'Telefon und E-Mail sind direkt verlinkt.':h.phone?'Die Telefonnummer ist direkt anwählbar.':h.email?'Die E-Mail-Adresse ist direkt verlinkt.':'Ein Link führt direkt zum Kontakt.','Kontaktweg testen');
  const top=priorities.slice(0,3);
  const offer=proposal(host,top[0],after);
+ const implementation={
+  'Titel überarbeiten':'Trage den neuen Titel in der Seitenverwaltung ein. Öffne die Startseite in einem neuen Browser-Tab und kontrolliere den Titel.',
+  'Kurztext ergänzen':'Trage die Beschreibung in den SEO-Einstellungen ein. Starte den Check erneut und vergleiche den ausgelesenen Text.',
+  'Überschrift ergänzen':'Passe die Überschrift an. Öffne die Startseite am Handy und prüfe, ob das Angebot ohne Scrollen zu sehen ist.',
+  'Kontakt verlinken':'Verlinke den Button direkt mit deiner Kontaktseite oder E-Mail-Adresse. Teste ihn am Handy und am Computer.',
+  'Kontaktweg testen':'Teste den Weg vom ersten Klick bis zum Eingang der Anfrage. Halte die Zahl der Schritte und die Zeit fest.',
+  'Bildtexte ergänzen':'Ergänze die Bildbeschreibungen in der Medienverwaltung. Kontrolliere an einem Bild, welchen Text ein Screenreader vorliest.',
+  'Linkbild auswählen':'Hinterlege einen Titel und ein freigegebenes Foto. Füge den Link in einen Nachrichtenentwurf ein und kontrolliere die Vorschau.',
+  'Region ergänzen':'Ergänze bei deiner Hauptleistung das tatsächliche Einsatzgebiet und vergleiche es mit der Region auf der Kontaktseite.'
+ };
  const plan=[
-  {title:'Tag 1 · Ausgangslage festhalten',action:'Sichere die heutige Ansicht von '+host+' auf dem Handy. Notiere passende Anfragen und, falls verfügbar, die Google-Klicks der letzten 28 Tage.'},
-  {title:'Tag 2–7 · Eine Änderung testen',action:top[0].action},
-  {title:'Tag 30 · Bilanz ziehen',action:'Vergleiche gleich lange Zeiträume vor und nach der Änderung. Zähle echte Anfragen und daraus entstandene Gespräche getrennt. Bei kleinen Zahlen länger beobachten.'}
+  {title:'Tag 1 · Stand erfassen',action:'Speichere ein Bildschirmfoto der Startseite von '+host+'. Notiere die Zahl der Website-Anfragen der letzten 30 Tage.'},
+  {title:'Tag 2–7 · '+top[0].step,action:implementation[top[0].step]||top[0].action},
+  {title:'Tag 30 · Anfragen vergleichen',action:'Vergleiche gleich viele Tage vor und nach der Änderung. Zähle die Anfragen über die Website und die daraus entstandenen Gespräche getrennt.'}
  ];
- return {...chooseScene(h),host,company,date,query,source:h.url,otherUrl:o?.url||'',positive:good.slice(0,2).join(' ')||'Die öffentliche Startseite war lesbar. Die folgenden Punkte kannst du direkt auf deiner Website prüfen.',priorities:top,checks,before,after,plan,offer,
- scope:'Automatische HTML-Stichprobe der Startseite'+(o?' und einer verlinkten Unterseite':'')+'. Nachgeladene Inhalte können fehlen. Keine Aussage über Google-Positionen, tatsächliche Indexierung oder verlorene Kundschaft. Es wurde keine Anfrage abgeschickt.'};
+ return {...chooseScene(h),host,company,date,query,source:h.url,otherUrl:o?.url||'',positive:good.slice(0,2).join(' ')||'Die Startseite von '+host+' ist über HTTPS erreichbar.',priorities:top,checks,before,after,plan,offer,contactDraft,
+ scope:'Geprüft wurde der beim Abruf gelieferte Quelltext der Startseite'+(o?' und einer Unterseite':'')+'. Google-Platzierungen und die Zustellung von Anfragen erfordern separate Tests.'};
 }
 function fromSector(h,o){
- const words=[h.title,h.business,...h.h1s,h.description,...h.serviceHints,o?.title,...(o?.h1s||[])].filter(Boolean);
- // The suggestion is an editable example, never a measured outcome.
+ const words=[h.business,h.title,...h.h1s,h.description,...h.serviceHints,o?.title,...(o?.h1s||[])].filter(Boolean);
+ const allText=words.join(' ');
+ // The chosen words describe the field. Copy invites a concrete enquiry without promising a result.
  const cases=[
- [/immobilien|liegenschaft|hausverkauf|maklerbüro/i,'Immobilienberatung','Was ist Ihre Immobilie heute wert?','Besprechen wir den möglichen Verkauf und den Zeitplan, der zu Ihnen passt.','Meine Immobilie besprechen'],
- [/treuhand|buchhaltung|steuerberatung/i,'Treuhand und Buchhaltung','Möchten Sie Ihre Buchhaltung abgeben?','Im ersten Gespräch klären wir, welche Aufgaben Sie abgeben möchten und welche Unterlagen dafür nötig sind.','Erstgespräch zur Buchhaltung anfragen'],
- [/malerarbeit|malergeschäft|malerbetrieb|malerei/i,'Malerarbeiten','Was kostet ein neuer Anstrich?','Schicken Sie uns ein Foto und die ungefähren Masse. Wir klären, was es für eine Offerte braucht.','Malerarbeiten anfragen'],
- [/gärtnerei|gartenpflege|gartenbau|landschaftsgärt/i,'Gartenpflege','Wo braucht Ihr Garten Unterstützung?','Zeigen Sie uns, was Sie verändern möchten. Gemeinsam klären wir, welche Arbeiten sinnvoll sind.','Gartenbesichtigung anfragen'],
- [/coiff|friseur|haarschnitt/i,'Haarschnitt und Beratung','Welcher Schnitt passt zu Ihrem Alltag?','Schreiben Sie uns, was Sie verändern möchten, und fragen Sie nach einem passenden Termin.','Termin im Salon anfragen'],
- [/hofladen|balsamico|direktverkauf|geschenkkorb/i,'Spezialitäten aus dem Hofladen','Suchen Sie ein Geschenk aus der Region?','Nennen Sie uns Anlass und Budget. Wir zeigen Ihnen, welche Produkte dazu passen.','Geschenk anfragen'],
- [/käse(rei|platte)|chäslädeli/i,'Käsespezialitäten','Welcher Käse passt zu Ihrem Anlass?','Nennen Sie uns die Gästezahl und Ihren Wunschtermin. Wir beraten Sie bei der Auswahl.','Käseauswahl besprechen'],
- [/restaurant|gaststätte|gasthaus|bankett|pizzeria/i,'Restaurant und Anlässe','Ist ein Tisch für Sie frei?','Nennen Sie uns Datum, Uhrzeit und die Anzahl Gäste. Wir prüfen, ob der Termin passt.','Tisch anfragen'],
- [/webdesign|webagentur|webentwicklung/i,'Webdesign für KMU','Wie kommen neue Kundinnen auf Ihrer Website zur Anfrage?','Senden Sie uns Ihren Link. Wir zeigen Ihnen, wo Sie den Weg zum ersten Gespräch vereinfachen können.','Meine Website besprechen'],
- [/schreinerei|innenausbau|möbel nach mass/i,'Schreinerei','Möchten Sie einen Raum neu einrichten?','Schicken Sie uns eine Skizze oder ein Foto und die ungefähren Masse. Wir besprechen die Möglichkeiten.','Mein Projekt besprechen'],
- [/fotogra(f|ph)|fotoshooting/i,'Fotografie','Welche Bilder wünschen Sie sich?','Nennen Sie uns Anlass, Ort und Wunschtermin. Wir klären, wie die Aufnahmen zu Ihrem Vorhaben passen.','Fototermin anfragen'],
- [/reinigungs(firma|service)|unterhaltsreinigung|endreinigung/i,'Reinigung','Welche Räume sollen gereinigt werden?','Teilen Sie uns Fläche, Ort und Wunschtermin mit. Wir klären die Details für Ihre Offerte.','Reinigung anfragen'],
- [/physiotherapie|physiopraxis/i,'Physiotherapie','Suchen Sie einen Termin für Physiotherapie?','Fragen Sie nach einem passenden Zeitpunkt und erfahren Sie, was Sie zum ersten Besuch mitbringen sollten.','Termin anfragen'],
- [/blumenladen|floristik|blumengeschäft/i,'Floristik','Zu welchem Anlass möchten Sie Blumen schenken?','Teilen Sie uns Ihren Wunschtermin, Ihre Lieblingsfarben und das Budget mit. Wir beraten Sie zur Auswahl.','Blumen anfragen'],
- [/elektroinstall|elektrotechnik|elektriker/i,'Elektroinstallationen','Planen Sie einen Umbau?','Beschreiben Sie kurz Ihr Vorhaben und den Standort. Wir besprechen, welche Arbeiten nötig sind.','Vorhaben besprechen'],
- [/kosmetikstudio|gesichtsbehandlung/i,'Kosmetikstudio','Welche Behandlung passt zu Ihnen?','Fragen Sie nach einem Beratungstermin und erfahren Sie, wie der erste Besuch abläuft.','Beratung anfragen'],
- [/velo(service|werkstatt|reparatur)|fahrrad/i,'Veloservice','Wann kann Ihr Velo in die Werkstatt?','Teilen Sie uns mit, was nicht funktioniert und wann Sie das Velo wieder brauchen.','Veloservice anfragen']
+ [/immobilien|liegenschaft|hausverkauf|maklerbüro/i,'Immobilienberatung','Wir bereiten Ihr Erstgespräch vor. Nennen Sie uns dafür Ort, Objektart und Ihre Fragen.','Beratung anfragen'],
+ [/treuhand|buchhaltung/i,'Treuhand','Welche Aufgaben möchten Sie abgeben? Nennen Sie uns die Rechtsform und die Grösse Ihres Betriebs.','Erstgespräch anfragen'],
+ [/steuerberatung|steuererklärung/i,'Steuerberatung','Nennen Sie Kanton und Steuerjahr. Wir klären, welche Unterlagen Sie für die Beratung brauchen.','Steuerberatung anfragen'],
+ [/malerarbeit|malergeschäft|malerbetrieb|malerei/i,'Malerarbeiten','Welche Räume sollen einen neuen Anstrich erhalten? Senden Sie uns Fotos und die ungefähren Masse.','Offerte anfragen'],
+ [/gartenpflege|gartenbau|landschaftsgärt|gärtnerei|gartengestaltung/i,'Gartenbau','Nennen Sie uns den Ort, die Gartenfläche und die gewünschten Arbeiten. Ein Foto hilft bei der Planung.','Gartenprojekt anfragen'],
+ [/coiff|friseur|haarschnitt|haarstudio/i,'Haarschnitt und Beratung','Nennen Sie Ihren Wunschtermin und die gewünschte Haarlänge. Bringen Sie gern ein Foto zum Termin mit.','Termin anfragen'],
+ [/käse(rei|platte)|chäslädeli/i,'Käsespezialitäten','Für wie viele Gäste planen Sie? Nennen Sie uns Anlass und Datum für Ihre Käseauswahl.','Käseauswahl anfragen'],
+ [/hofladen|balsamico|direktverkauf|produkte vom hof|geschenkkorb/i,'Produkte vom Hof','Welche Produkte möchten Sie abholen? Fragen Sie mit Menge und Abholdatum nach der Verfügbarkeit.','Verfügbarkeit anfragen'],
+ [/bäckerei|konditorei|backstube|beckerei/i,'Backwaren','Geben Sie für Ihre Vorbestellung die gewünschten Backwaren, die Menge und den Abholtag an.','Vorbestellung anfragen'],
+ [/restaurant|gaststätte|gasthaus|gasthof|pizzeria|bistro|café/i,'Tischreservation','Nennen Sie uns Datum, Uhrzeit und Personenzahl für Ihre Tischanfrage.','Tisch anfragen'],
+ [/webdesign|webagentur|webentwicklung/i,'Webdesign','Senden Sie uns Ihre Webadresse und nennen Sie uns das Angebot, für das Sie mehr Anfragen wünschen.','Website besprechen'],
+ [/architekt|bauplanung|bauleitung/i,'Architektur','Schildern Sie Ihr Bauvorhaben mit Ort, Zeitrahmen und Budget. Vorhandene Pläne helfen beim Erstgespräch.','Bauvorhaben besprechen'],
+ [/schreinerei|innenausbau|möbel nach mass/i,'Innenausbau','Senden Sie uns eine Skizze oder ein Foto mit den ungefähren Massen und Ihrem Materialwunsch.','Projekt anfragen'],
+ [/fotogra(f|ph)|fotoshooting/i,'Fotografie','Für Ihre Terminanfrage brauchen wir Anlass, Aufnahmeort und Datum.','Fototermin anfragen'],
+ [/reinigungs(firma|service)|unterhaltsreinigung|endreinigung/i,'Reinigung','Welche Räume sollen gereinigt werden? Nennen Sie Fläche, Ort und Wunschtermin für eine Offerte.','Reinigung anfragen'],
+ [/physiotherapie|physiopraxis/i,'Physiotherapie','Fragen Sie nach einem freien Termin und den Unterlagen für Ihren ersten Besuch.','Termin anfragen'],
+ [/blumenladen|floristik|blumengeschäft/i,'Floristik','Nennen Sie uns Anlass, Lieblingsfarben und Budget für Ihren Blumenschmuck.','Blumen anfragen'],
+ [/elektroinstall|elektrotechnik|elektriker/i,'Elektroinstallationen','Beschreiben Sie die gewünschte Installation. Geben Sie die Adresse und den Zeitrahmen an.','Installation anfragen'],
+ [/kosmetikstudio|gesichtsbehandlung/i,'Kosmetikstudio','Wählen Sie die gewünschte Behandlung und nennen Sie zwei Termine, die Ihnen passen.','Termin anfragen'],
+ [/velo(service|werkstatt|reparatur)|fahrrad/i,'Veloservice','Nennen Sie das Velomodell und beschreiben Sie die gewünschte Reparatur.','Veloservice anfragen'],
+ [/autogarage|autoreparatur|autoservice/i,'Autoservice','Nennen Sie uns Fahrzeugmodell, Kilometerstand und gewünschten Werkstatttermin.','Werkstatttermin anfragen'],
+ [/rechtsanw|rechtsberatung|kanzlei/i,'Rechtsberatung','Fragen Sie nach einem Erstgespräch und den Unterlagen, die Sie dafür benötigen.','Erstgespräch anfragen'],
+ [/hotel|ferienwohnung|übernachtung/i,'Übernachtung','Geben Sie Anreise, Abreise und die Anzahl Gäste für Ihre Buchungsanfrage an.','Verfügbarkeit anfragen'],
+ [/weiterbildung|sprachkurs|kursangebot/i,'Kursangebot','Fragen Sie nach freien Plätzen für den gewünschten Kurs und dem nächsten Starttermin.','Kursplatz anfragen']
  ];
  const m=words.map(word=>cases.find(v=>v[0].test(word))).find(Boolean);
- return m?{service:m[1],question:m[2],follow:m[3],cta:m[4]}:{};
+ if(!m)return {};
+ let [,name,description,cta]=m;
+ if(name==='Immobilienberatung'){
+  if(/(?:haus|wohnungs|immobilien|liegenschafts)?verkauf(?:en|s)?\b|veräusser/i.test(allText)){
+   name='Immobilien verkaufen';description='Für das erste Verkaufsgespräch genügen Ort, Objektart und Ihr gewünschter Verkaufszeitpunkt.';cta='Verkauf besprechen';
+  }else if(/vermietung|mietwohnung|zu vermieten/i.test(allText)){
+   name='Immobilien mieten';description='Teilen Sie uns Wunschort, Zimmerzahl und Mietbudget für Ihre Wohnungssuche mit.';cta='Mietanfrage stellen';
+  }
+ }
+ if(name==='Gartenbau'&&/gartenpflege/i.test(allText))name='Gartenpflege';
+ if(name==='Gartenbau'&&/gärtnerei/i.test(allText)&&!/gartenbau|gartengestaltung|landschaftsgärt/i.test(allText)){
+  name='Gärtnerei';description='Für welche Fläche suchen Sie Pflanzen? Nennen Sie uns die Grösse und die Lichtverhältnisse am Standort.';cta='Pflanzen anfragen';
+ }
+ if(name==='Treuhand'&&/buchhaltung/i.test(allText))name='Buchhaltung';
+ if(name==='Webdesign'&&hostOf(h.url)==='salisepp.ch'&&/360°/.test(allText)&&/\bthurgau\b/i.test(allText)){
+  name='Webdesign und 360° im Thurgau';description='Website, Onlineshop oder 360°-Rundgang? Senden Sie mir den Link zu Ihrem Betrieb und Ihr Projektziel.';cta='Projekt besprechen';
+ }
+ return {name,description,cta};
 }
 function proposal(host,first,after){
  const versions={
-  intro:['Dein Einstieg in die Suche','Ich überarbeite Titel, Kurzbeschreibung und Hauptüberschrift der Startseite.','Ich überarbeite den Einstieg und passe die Schaltfläche «'+after.cta+'» an dein Angebot an.'],
-  access:['Sichtbarkeit prüfen','Ich prüfe die gefundene Vorgabe und die bevorzugte Adresse mit dir oder deinem Webteam.','Ich dokumentiere die passende Einstellung und prüfe sie nach der freigegebenen Anpassung.'],
-  contact:['Direkt zur Anfrage','Ich schreibe eine klare Schaltfläche für dein wichtigstes Angebot und verlinke sie mit dem bestehenden Kontakt.','Ich teste den Weg am Handy und Computer. Mit deinem Okay prüfen wir eine Testanfrage bis zum Eingang.'],
-  second:['Deine Angebotsseite','Ich überarbeite Titel und Kurzbeschreibung einer bestehenden Angebotsseite.','Ich formuliere den Link von der Startseite und die Einladung zur Anfrage auf der Angebotsseite.'],
-  image:['Bilder, die dein Angebot erklären','Ich prüfe bis zu zehn Bilder der Startseite auf Zweck und Bildbeschreibung.','Ich schreibe die passenden Alternativtexte und kennzeichne rein dekorative Bilder.'],
-  mobile:['Startseite auf dem Handy','Ich prüfe die Startseite auf kleinen und grossen Bildschirmen mit einer konkreten Kundenaufgabe.','Du erhältst die wichtigsten Anpassungen mit Bildbelegen für dein Webteam und einen Nachtest.'],
-  social:['Deine Vorschau beim Teilen','Ich erstelle Titel und Kurztext für die Linkvorschau der Startseite und wähle mit dir ein freigegebenes Bild aus.','Ich hinterlege die Angaben in deiner Vorlage und prüfe die Vorschau am Handy.'],
-  local:['Dein Angebot vor Ort','Ich gleiche Ortsangaben und Einsatzgebiet auf der Startseite mit deinen Angaben ab.','Ich überarbeite den lokalen Einstieg, Seitentitel und Kurzbeschreibung.'],
-  trial:['Den Anfrageweg testen','Ich teste eine konkrete Kundenaufgabe am Handy und Computer. Mit deiner Freigabe prüfen wir eine Testanfrage.','Du erhältst einen Vorher-Nachher-Vergleich und einen überarbeiteten Einstieg zur Anfrage.']
+  intro:['Texte für die Startseite','Ich überarbeite Seitentitel, Kurzbeschreibung, Hauptüberschrift und Kontaktbutton.',
+   'Du erhältst einen Seitentitel und eine Kurzbeschreibung für die Suche sowie die Hauptüberschrift für die Startseite.',
+   'Ich stimme den Button «'+after.cta+'» auf dein Angebot und den gewünschten Kontaktweg ab.'],
+  access:['Freigabe für die Suche','Ich prüfe mit dir oder deinem Webteam die Suchfreigabe und die bevorzugte Webadresse.',
+   'Ich dokumentiere die aktuelle Einstellung und die gewünschte Zieladresse.',
+   'Nach der freigegebenen Anpassung kontrolliere ich die Angaben im Quelltext.'],
+  contact:['Vom Angebot zur Anfrage','Ich verlinke dein Angebot direkt mit dem Kontakt und teste die Anfrage am Handy und Computer.',
+   'Ich formuliere den Button und verknüpfe ihn mit dem bestehenden Kontaktweg.',
+   'Mit deiner Freigabe sende ich eine Testanfrage und prüfe mit dir den Eingang.'],
+  second:['Texte für die Angebotsseite','Ich überarbeite eine Angebotsseite und den Link, der von deiner Startseite dorthin führt.',
+   'Ich schreibe den Seitentitel und die Kurzbeschreibung für eine bestehende Angebotsseite.',
+   'Ich formuliere den Link auf der Startseite und die Einladung zur Anfrage.'],
+  image:['Bildtexte für die Startseite','Ich prüfe bis zu zehn Bilder und schreibe die passenden Alternativtexte.',
+   'Ich unterscheide zwischen Bildern mit Informationen und reinen Schmuckbildern.',
+   'Ich beschreibe relevante Details und kennzeichne dekorative Bilder mit einem leeren Alternativtext.'],
+  mobile:['Startseite auf dem Handy','Ich teste eine Kundenaufgabe bei verschiedenen Bildschirmgrössen und dokumentiere die nötigen Anpassungen.',
+   'Ich prüfe die Lesbarkeit und die Bedienung am Handy und am Computer.',
+   'Dein Webteam erhält Screenshots mit konkreten Hinweisen. Nach der Anpassung prüfe ich die Seite erneut.'],
+  social:['Linkvorschau mit Foto','Ich gestalte die Vorschau, die beim Teilen deiner Startseite erscheint.',
+   'Ich schreibe Titel und Kurztext und wähle mit dir ein freigegebenes Foto aus.',
+   'Ich hinterlege die Angaben in deiner Vorlage und kontrolliere die Vorschau am Handy.'],
+  local:['Dein Angebot in der Region','Ich ergänze deinen Standort und dein Einsatzgebiet im Seitentitel und in der Beschreibung.',
+   'Wir gleichen den Firmensitz und die Region ab, in der du Aufträge annimmst.',
+   'Ich überarbeite Seitentitel, Kurzbeschreibung und den Einstieg auf der Startseite.'],
+  trial:['Kontaktweg im Praxistest','Ich teste die Kontaktaufnahme auf zwei Geräten und überarbeite den Einstieg zur Anfrage.',
+   'Mit deiner Freigabe verfolgen wir eine Testanfrage bis zum Eingang.',
+   'Du erhältst einen Vorher-Nachher-Vergleich und einen neuen Einstieg für die Kontaktaufnahme.']
  };
- const [name,a,b]=versions[first.kind];
- const items=[a,b,'Eine Korrekturrunde. Nach 30 Tagen besprechen wir die verfügbaren Zahlen in 20 Minuten.'];
- const reason=first.kind==='intro'&&first.proof.startsWith('«')?'Dein Seitentitel '+first.proof+' nennt vor allem den Betrieb. Ich stelle die Leistung in den Vordergrund.':first.kind==='trial'?'Deine Seite enthält bereits viele wichtige Angaben. Teste zuerst selbst, ob eine Anfrage ankommt. Falls du dabei unsicher bist, prüfe ich den Ablauf für dich.':first.proof;
- const terms='Richtofferte für eine bestehende Website. Zugang und Umfang klären wir vorab. Programmierung und Fremdkosten sind ausgenommen. Start erst nach schriftlicher Bestätigung beider Seiten. Kein Abo.';
- const msg='Hoi Sepp, ich habe den SEO-Report für '+host+' angeschaut. Können wir die Offerte «'+name+'» für einmalig CHF 490 unverbindlich besprechen?';
+ const [name,summary,a,b]=versions[first.kind];
+ const items=[a,b,'Eine Korrekturrunde ist inbegriffen. Nach 30 Tagen werten wir die Ergebnisse in einem 20-minütigen Gespräch aus.'];
+ const reason=first.proof;
+ const terms='Richtofferte für die bestehende Website. Vorab klären wir Umfang und Zugang. Programmierung und Fremdkosten sind ausgenommen. Der Auftrag beginnt mit der schriftlichen Bestätigung beider Seiten.';
+ const msg='Hoi Sepp, ich habe den Check für '+host+' gemacht. Ich möchte die Offerte «'+name+'» (einmalig CHF 490) mit dir besprechen. Wann passt es dir?';
  const wa='https://wa.me/41762552256?text='+encodeURIComponent(msg);
- const mail='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Website-Check · '+host)+'&body='+encodeURIComponent(msg);
- return {name,reason,items,terms,wa,mail};
+ const mail='mailto:sepp@salisepp.ch?subject='+encodeURIComponent(name+' · '+host)+'&body='+encodeURIComponent(msg);
+ return {name,summary,reason,items,terms,wa,mail};
 }
 const el=(parent,tag,value,cls)=>{
  const elem=document.createElement(tag);if(cls)elem.className=cls;
@@ -167,12 +254,12 @@ const sourceIDs={"atelier":"1499750310107-5fef28a66643","wohnen":"1600210492486-
 sourceIDs.atelierbesuch='https://unsplash.com/photos/O9PEo38zOss';
 sourceIDs.arbeit='1515378960530-7c0da6231fb1';
 const examples=[
- ['Immobilien','Muster Immobilien','Herzlich willkommen bei Ihrer Immobilienagentur.','Wohnung in Frauenfeld verkaufen','Was ist Ihre Wohnung heute wert? Besprechen wir den Verkauf und Ihren Zeitplan.','Erstgespräch anfragen'],
- ['Gartenbau','Unsere Leistungen','Wir sind für Sie da, wenn es um Ihren Garten geht.','Obstbaumschnitt in Weinfelden','Wir bringen Ihre Apfelbäume in Form. Senden Sie uns ein Foto für eine erste Einschätzung.','Baumschnitt anfragen'],
- ['Gastronomie','Willkommen bei uns','Wir freuen uns auf Ihren Besuch in unserem Restaurant.','Sonntagsbrunch in Arbon','Frisches Brot, Käse und Konfi vom Hof. Sonntags ab 9 Uhr direkt am See.','Tisch reservieren'],
- ['Coiffure','Studio & Team','Schön, dass Sie unsere Website besuchen.','Lockenschnitt in Kreuzlingen','Welche Form passt zu Ihren Locken? Wir besprechen den Schnitt direkt am Spiegel.','Termin wählen'],
- ['Bäckerei','Startseite','Entdecken Sie unsere feinen Spezialitäten.','Frischer Sonntagszopf in Aadorf','Bis Freitag bestellen und am Sonntag ab 7 Uhr ofenfrisch abholen.','Zopf vorbestellen'],
- ['Architektur','Büro für Architektur','Hier finden Sie unsere Projekte und Kontaktdaten.','Altbau sanieren in Romanshorn','Was lässt sich erhalten? Wir schauen uns Ihr Haus an und besprechen den Umbau.','Besichtigung anfragen']
+ ['Immobilien','Muster Immobilien','Verkauf, Vermietung und Verwaltung von Immobilien.','Wohnung in Frauenfeld verkaufen','Wie viel ist Ihre Wohnung wert? Nennen Sie uns Lage, Wohnfläche und Baujahr für das erste Gespräch.','Erstgespräch anfragen'],
+ ['Gartenbau','Unsere Leistungen','Gartenunterhalt und Baumschnitt für Privatgärten.','Obstbaumschnitt in Weinfelden','Senden Sie uns ein Foto Ihres Apfelbaums und die ungefähre Höhe für eine erste Offerte.','Baumschnitt anfragen'],
+ ['Gastronomie','Willkommen bei uns','Restaurant am See mit Brunch am Wochenende.','Sonntagsbrunch in Arbon','Frisches Brot, Käse und Konfi vom Hof. Sonntags ab 9 Uhr direkt am See.','Tisch reservieren'],
+ ['Coiffure','Studio & Team','Haarschnitte, Farbe und Styling für lockiges Haar.','Lockenschnitt in Kreuzlingen','Wir schneiden Ihre Locken trocken, damit Sie Länge und Form direkt im Spiegel sehen.','Termin wählen'],
+ ['Bäckerei','Startseite','Brot, Zopf und Kleingebäck aus der eigenen Backstube.','Frischer Sonntagszopf in Aadorf','Bis Freitag bestellen und am Sonntag ab 7 Uhr ofenfrisch abholen.','Zopf vorbestellen'],
+ ['Architektur','Büro für Architektur','Wir planen Neubauten und Sanierungen.','Altbau sanieren in Romanshorn','Wir besichtigen Ihr Haus und zeigen Ihnen, welche Bauteile Sie beim Umbau erhalten können.','Besichtigung anfragen']
 ];
 const all=(s,p=document)=>[...p.querySelectorAll(s)];
 const svgIcon=id=>{
@@ -217,7 +304,12 @@ function buildScreen(screen,wrap,d){
  function show(suggest){
    const f=suggest?d.after:d.before;
    before.setAttribute('aria-pressed',String(!suggest));after.setAttribute('aria-pressed',String(suggest));
-   box.querySelector('h3').textContent=f.title;
+   const heading=box.querySelector('h3');
+   heading.textContent=f.title;
+   if(suggest&&d.company&&f.title.endsWith(' | '+d.company)){
+    heading.textContent=f.title.slice(0,-d.company.length-3);
+    el(heading,'small',d.company,'mockBrand');
+   }
    box.querySelector('p').textContent=f.description;
    const call=box.querySelector('span');call.textContent=f.cta||'';call.hidden=!f.cta;
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&box.animate)box.animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'ease-out'});
@@ -229,7 +321,7 @@ for(const btn of all('[data-pick]')){
   const [name,oldTitle,oldDesc,title,description,cta]=examples[Number(btn.dataset.pick)];
   const photo=btn.querySelector('img').src;
   $('samplePhoto').src=photo;set('sampleTitle',name);
-  buildScreen($('sampleScreen'),$('glimpse'),{photo,host:'beispiel.test',before:{title:oldTitle,description:oldDesc},after:{title,description,cta}});
+  buildScreen($('sampleScreen'),$('glimpse'),{photo,host:'Musterbetrieb · '+name,before:{title:oldTitle,description:oldDesc},after:{title,description,cta}});
   openBox($('glimpse'))
  }
 }
@@ -289,13 +381,14 @@ function dashboard(d){
   arc.push(colors[i]+' '+last+'deg '+(next-2)+'deg','#fff '+(next-2)+'deg '+next+'deg');last=next;
  });
  for(const ring of all('.ring,.miniRing'))ring.style.background='conic-gradient('+arc.join(',')+')';
- set('brief',counts[1]?counts[1]+' von '+total+' prüfen':total+' Punkte geprüft');
+ set('brief',total+' Punkte geprüft');
  const hero=$('sectorPhoto');
- hero.alt=d.photoAlt+' · Symbolbild';set('pictureNote','Beispiellayout mit Symbolbild');
+ hero.alt=d.photoAlt+' · Symbolbild';set('pictureNote','Textvorschau · Symbolbild');
  hero.onerror=()=>{hero.onerror=null;hero.src='am-laptop.jpg';hero.alt='Arbeit am Laptop · Symbolbild'};
  hero.src=d.photo;
  buildScreen($('reportScreen'),$('vorschau'),d);makePlan(d);
- set('offerLine',d.offer.items[0]);$('conditions').open=false;
+ set('leadFinding',d.priorities[0].focus);set('draftLabel',d.contactDraft?'Entwurf für den Kontakt':d.before.title===d.after.title&&d.before.description===d.after.description?'Text beibehalten':'Textvorschlag');
+ set('offerLine',d.offer.summary);$('conditions').open=false;
  chapter('vorschau');
 }
 let printOpened=[];
@@ -316,7 +409,7 @@ function render(d){
  for(const [id,f] of [['oldSnippet',d.before],['newSnippet',d.after]]){
   const node=$(id);node.textContent='';
   el(node,'small',d.host);el(node,'h3',short(f.title,160));el(node,'p',short(f.description,270));
-  if(f.cta)el(node,'p','Button-Vorschlag · «'+f.cta+'»','suggestedBtn');
+  if(f.cta)el(node,'p','Kontaktbutton · «'+f.cta+'»','suggestedBtn');
  }
  $('localQuery').hidden=!d.query;
  if(d.query){set('queryIdea',d.query);$('tryQuery').href='https://www.google.ch/search?q='+encodeURIComponent(d.query)}
@@ -328,10 +421,10 @@ function render(d){
  set('scope',d.scope);
  dashboard(d);
  const o=d.offer;
- set('offerName',o.name);set('offerFor','Für '+d.host);set('why',o.reason);
+ set('offerName',o.name);set('offerFor',d.host);set('why',o.reason);
  $('offerItems').textContent='';o.items.forEach(t=>el($('offerItems'),'li',t));
  set('terms',o.terms);$('talkWa').href=o.wa;$('talkMail').href=o.mail;
- $('monthlyEmail').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Laufende Betreuung · '+d.host)+'&body='+encodeURIComponent('Hoi Sepp, können wir die optionale Betreuung von '+d.host+' für CHF 990 pro Monat unverbindlich besprechen?');
+ $('monthlyEmail').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Laufende Betreuung · '+d.host)+'&body='+encodeURIComponent('Hoi Sepp, ich interessiere mich für die Betreuung von '+d.host+' für CHF 990 pro Monat. Bitte sende mir die Offerte.');
  $('monthly').open=false;
  $('home').hidden=true;$('autoReport').hidden=false;
  document.body.classList.add('hasReport');
@@ -348,22 +441,22 @@ function inputHost(val){
  }catch{return ''}
 }
 const why={
- address:'Gib eine vollständige Webadresse ein, zum Beispiel salisepp.ch.',
- blocked:'Die Website erlaubt gerade keinen automatischen Abruf. Daraus lässt sich nichts über ihre Qualität ableiten.',
- redirect:'Die Website leitet auf eine andere Adresse weiter. Gib die endgültige öffentliche Domain ein.',
- limit:'Die Seite ist für diesen Kurzcheck zu gross. Sepp kann sie mit dir persönlich anschauen.',
- html:'Unter dieser Adresse war keine auswertbare Webseite verfügbar.',
- dynamic:'Die Seite liefert zu wenig lesbaren Inhalt. Vielleicht lädt sie ihre Texte erst im Browser.',
- unavailable:'Die Startseite war über HTTPS gerade nicht erreichbar. Prüfe die Adresse oder versuche es später erneut.',
+ address:'Gib deine Webadresse ein, zum Beispiel salisepp.ch.',
+ blocked:'Die Website blockiert den automatischen Abruf. Du kannst direkt eine persönliche Prüfung anfragen.',
+ redirect:'Die Website leitet weiter. Kopiere die Adresse aus dem Browser, nachdem die Seite geladen hat.',
+ limit:'Die Startseite überschreitet die Grösse für den automatischen Check. Frage eine persönliche Prüfung an.',
+ html:'Diese Adresse liefert keine Webseite. Gib die Adresse der Startseite ein.',
+ dynamic:'Der Quelltext enthält zu wenig Text für einen automatischen Report. Frage eine persönliche Prüfung an.',
+ unavailable:'Die Startseite ist über HTTPS nicht erreichbar. Kontrolliere die Schreibweise der Webadresse.',
  busy:'Zu viele Anfragen in kurzer Zeit. Versuche es in einer Minute erneut.',
- offline:'Der Check ist gerade nicht erreichbar. Bitte versuche es später noch einmal oder nutze den Selbstcheck.'
+ offline:'Der Abruf ist fehlgeschlagen. Starte die Prüfung erneut oder nutze den Selbstcheck.'
 };
 let report=null,running=false;
 function problem(code,host){
  $('progressMsg').hidden=true;
  $('errorBox').hidden=false;set('errorMsg',why[code]||why.offline);
  $('help').hidden=!host||code==='address';
- $('help').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Persönlicher Website-Check')+'&body='+encodeURIComponent('Hoi Sepp, könntest du meine Website '+host+' persönlich anschauen? Der automatische Check konnte sie nicht auswerten.');
+ $('help').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Persönlicher Website-Check')+'&body='+encodeURIComponent('Hoi Sepp, ich möchte '+host+' persönlich mit dir prüfen. Wann hast du Zeit?');
  if(code==='address')$('webaddress').focus();
 }
 async function scan(){
@@ -376,7 +469,7 @@ async function scan(){
  const buttons=['analyse','manualStart','peerStart','example','webaddress'];
  buttons.forEach(k=>$(k).disabled=true);all('[data-pick]').forEach(btn=>btn.disabled=true);
  $('seoForm').setAttribute('aria-busy','true');
- set('progressMsg','Ich prüfe '+host+' …');
+ set('progressMsg','SEO-Check für '+host+' läuft …');
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),19500);
  try{
   const response=await fetch('/api/kmu-seo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host}),credentials:'omit',referrerPolicy:'same-origin',cache:'no-store',signal:ctrl.signal});
@@ -415,7 +508,7 @@ async function savePdf(){
  const names=pdfButtons.map(btn=>[...btn.childNodes]);
  pdfButtons.forEach(btn=>{btn.disabled=true;btn.textContent='PDF …'});
  try{
-  if(!loading)loading=Promise.all([loadScript('pdf-1.17.1.js'),loadScript('bericht-pdf.js?v=foto1')]);
+  if(!loading)loading=Promise.all([loadScript('pdf-1.17.1.js'),loadScript('bericht-pdf.js?v=redaktion2')]);
   await loading;
   const bytes=await window.makeSeoPdf(data);
   if(report!==data||$('autoReport').hidden)return;

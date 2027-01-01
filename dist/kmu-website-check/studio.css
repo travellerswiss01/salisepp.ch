@@ -28,7 +28,7 @@ body:not(.quizMode) .hero .layout{display:flex;flex-direction:column;justify-con
 .deck:before{content:'';background:#ff926e;width:29px;height:2px;flex-shrink:0}
 .over{color:var(--blue)}
 .hero .intro h1,#reportTitle{font-size:clamp(56px,6.1vw,93px);line-height:1.04;letter-spacing:-.052em;margin:23px 0 34px}
-.hero .intro em{display:block;color:white;font-size:1.13em;line-height:1.01}
+.hero .intro em{display:block;color:white;font-size:1.035em;line-height:1.01}
 body:not(.quizMode) #start{background:none;border:0;padding:0;box-shadow:none;width:min(562px,53%)}
 #seoForm{padding:6px;min-height:72px;display:flex;align-items:stretch;border-radius:50px;background:#fff;box-shadow:0 10px 28px #08163238}
 #seoForm:focus-within{box-shadow:0 0 0 3px #8db4ff,0 8px 26px #08163240}
@@ -123,6 +123,7 @@ footer a:hover,.last button:hover,.footerTop .link:hover{text-decoration:underli
 .mobileShot{height:57em;overflow:hidden}
 .mobileShot img{display:block;width:100%;height:100%;object-fit:cover}
 .previewCopy{padding:6.3em 6.4em 0}
+.previewCopy .mockBrand{display:block;font:700 .61em/1.26 DM,Arial,sans-serif;letter-spacing:-.01em;color:#3f5069;margin-top:.38em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .previewCopy h3,.previewCopy p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .previewCopy h3{font-size:8.2em;line-height:1.05;-webkit-line-clamp:3;margin:0;text-wrap:pretty}
 .previewCopy p{font-size:4.92em;line-height:1.42;margin-top:.85em;color:#3b4a64;-webkit-line-clamp:4}
@@ -150,7 +151,7 @@ footer a:hover,.last button:hover,.footerTop .link:hover{text-decoration:underli
 .findings .btn{display:none}
 #priorities{margin-top:24px}
 #priorities details,.quote details{border-top:1px solid #d5dbe6}
-#priorities details:last-child,#monthly{border-bottom:1px solid #d5dbe6}
+#priorities details:last-child,#conditions{border-bottom:1px solid #d5dbe6}
 #priorities summary,.quote summary{list-style:none;display:flex;align-items:center;gap:14px;padding-block:20px;color:var(--ink);font-size:19px;line-height:1.35}
 #priorities summary::-webkit-details-marker,.quote summary::-webkit-details-marker{display:none}
 #priorities summary:after,.quote summary:after{content:"+";font:400 25px/1 DM;flex:none;margin-left:auto;color:var(--blue)}
@@ -174,7 +175,7 @@ footer a:hover,.last button:hover,.footerTop .link:hover{text-decoration:underli
 .person small{display:block;font-size:15px}
 .quote{padding-block:16px;align-self:center;overflow-wrap:anywhere}
 .quote h2{margin-top:14px}
-#offerFor{margin-top:8px;font-size:15px;color:#526282}
+.quote .over{flex-wrap:wrap;row-gap:5px}#offerFor{font-size:15px;letter-spacing:0;text-transform:none;color:#526282;font-weight:400}
 #offerLine{margin-top:20px;max-width:54ch}
 .money{display:flex;align-items:baseline;gap:13px;color:#445472;margin:20px 0;font-size:15px}
 .money strong{font:400 clamp(33px,3.2vw,53px)/1.1 Hof;letter-spacing:-.05em;color:var(--blue)}
@@ -183,7 +184,7 @@ footer a:hover,.last button:hover,.footerTop .link:hover{text-decoration:underli
 .quote p#terms{font-size:14px}
 #monthlyEmail{margin-bottom:14px}
 .quote small{display:block;font-size:13px;color:#526282;margin:9px 0 0}
-.quote .actions{margin-top:24px}
+.quote .actions{margin-top:22px}
 body:has(dialog[open]){overflow:hidden}
 dialog{background:var(--paper);max-width:min(91vw,635px);max-height:91svh;overscroll-behavior:contain;border-radius:26px;padding:45px;text-align:left;overflow-wrap:anywhere}
 dialog::backdrop{background:#05122caa;backdrop-filter:blur(7px)}
@@ -306,7 +307,7 @@ dialog .over{margin-right:32px;font-size:11px}
  .mainPhoto{width:100%;object-position:40% 15%;mask-image:none;height:85%}
  .hero:before{background:linear-gradient(180deg,#0a173308 10%,#0a173324 30%,#091836cc 64%,#091836 85%)}
  body:not(.quizMode) .hero .layout{min-height:clamp(476px,64svh,593px);justify-content:flex-end;padding:190px 0 23px}
- .hero .intro h1{margin:12px 0 24px;font-size:clamp(44px,11.8vw,64px);line-height:1.04}
+ .hero .intro h1{margin:12px 0 24px;font-size:clamp(42px,11.5vw,64px);line-height:1.04}
  .intro .deck,.deck{font-size:10px;letter-spacing:.11em;gap:9px}
  .deck:before{width:23px}
  body:not(.quizMode) #start{width:100%;max-width:460px}
@@ -394,7 +395,7 @@ dialog .over{margin-right:32px;font-size:11px}
  .quote{padding:0;width:100%}
  .quote h2{margin-top:9px}
  #offerLine{margin-top:12px}
- #offerFor{margin-top:6px;font-size:14px}
+ #offerFor{font-size:14px}
  .money{margin:14px 0}
  .quote summary{font-size:15px;padding-block:13px}
  .quote .actions{margin-top:16px}
@@ -415,7 +416,7 @@ dialog .over{margin-right:32px;font-size:11px}
  .demoBack:after{background:linear-gradient(180deg,#07142ecf,#08182b26 60%,#08182bcd)}
  .exampleInfo .deck{display:none}
  #sampleTitle{margin:0 0 13px;font-size:31px;grid-area:info}
- #sampleTitle:before{content:'Fiktives Beispiel';display:block;font:700 10px/1.5 DM;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+ #sampleTitle:before{content:'Branchenbeispiel';display:block;font:700 10px/1.5 DM;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
  #glimpse .switch{grid-area:switch;margin-top:16px}
  #sampleGo{grid-area:cta;margin:14px auto 0}
  #glimpse .mobileFrame{--unit:clamp(1.86px,calc((91svh - 243px) / 188),2.48px)}
@@ -429,7 +430,7 @@ dialog .over{margin-right:32px;font-size:11px}
  .headLink svg{display:none}
  header .btn{padding:8px 11px}
  .headShare{width:35px;height:35px}
- .hero .intro h1{font-size:12.3vw}
+ .hero .intro h1{font-size:11.45vw}
  #analyse{font-size:13px;padding:0 12px;gap:5px}
  #analyse svg{width:16px;height:16px}
  #seoForm{min-height:54px}
@@ -450,6 +451,59 @@ dialog .over{margin-right:32px;font-size:11px}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+/* Keep the first finding next to the proposal and the scope next to the price. */
+#leadFinding{margin:17px 0 0;max-width:37ch;text-wrap:pretty;font-size:clamp(17px,1.42vw,21px);line-height:1.42;font-weight:400;text-shadow:0 1px 5px #0a162b55}
+.visualControls{margin-top:27px}
+#reportTitle{margin-block:18px 10px}
+#reportTitle.long{hyphens:auto}
+#reportScreen .previewCopy h3{line-height:1.065;max-height:3.24em}
+#afterReport .shortResult{font-variant-numeric:tabular-nums}
+.quote #monthly{margin-top:19px;border-top-color:#d5dbe6}
+#monthly summary{font-size:15px;font-weight:400;color:#33496f}
+#monthly summary::after{font-size:22px}
+.included{display:flex;align-items:flex-start;gap:7px;margin:0 0 19px;font-size:15px}
+.included svg{width:18px;height:18px;color:var(--blue);margin-top:2px;stroke-width:2.5}
+.quote .money{margin-bottom:11px}
+.quote #offerLine{margin-top:17px}
+.quote h2{text-wrap:balance}
+.quote #why{font-weight:bold;color:var(--ink)}
+.quote summary{line-height:1.4}
+#offerItems li::marker{color:var(--blue)}
+#priorities details>div{padding-right:10px}
+#priorities .proof{font-weight:400;color:#40506a}
+#priorities .proof+p{color:var(--ink)}
+#priorities summary{padding:18px 0}
+#stats li{white-space:nowrap}
+#sampleScreen .browserLine span{font-size:3.85em}
+#schedule button b{hyphens:auto}
+@media(min-width:651px) and (max-width:830px){
+ .hero .intro h1{font-size:6.5vw}
+ .hero .intro em{font-size:1.02em}
+}
+@media(max-width:650px){
+ #leadFinding{margin:7px auto 0;font-size:14px;max-width:34ch;line-height:1.3;text-wrap:balance}
+ .visualControls{margin-top:11px}
+ #reportTitle{margin:5px 0 0}
+ .showcase{padding-top:16px;padding-bottom:5px}
+ #reportScreen{margin:11px 0 0}
+ #vorschau:before{background:linear-gradient(180deg,#06162ede 0,#06162eb3 15%,#08183526 51%,#08183565 68%,#06142de0 94%)}
+ .included{font-size:14px;margin-bottom:12px;text-wrap:pretty}
+ .quote .money{margin-bottom:9px}
+ .quote #offerLine{margin-top:10px}
+ #monthly summary{font-size:14px}
+ .quote #monthly{margin-top:16px}
+ #priorities summary{padding:15px 0}
+ #priorities details>div{padding-right:0}
+ .quote .over{gap:4px 11px}
+ .quote .over #offerFor{font-size:13px}
+}
+@media(max-width:374px){
+ .footerTop .link{font-size:12px}
+ #contactHome .btn{font-size:13px;padding:12px 9px}
+ #monthly summary{font-size:13px}
+ #leadFinding{font-size:13px}
+}
+
 @media print{
  body,main,.wrap,.hero{width:100%!important;max-width:none!important;color:#111!important;background:white!important}
  header,footer,#chapters,#afterReport,#pdfFallback,.gallery,.mainPhoto,.offerPhoto,.visualControls,.photoNote,.screen,.grade,.actions,#monthly,dialog:not(#proofs):not(#comparison),dialog .dismiss,.demoBack,#localQuery,#schedule img,#schedule svg,#schedule button:before{display:none!important}

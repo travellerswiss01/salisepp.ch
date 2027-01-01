@@ -3,90 +3,95 @@
 const $=id=>document.getElementById(id);
 const url='https://www.salisepp.ch/kmu-website-check/';
 const prompts=[
- ['Angebot & Ort','Erkennt man sofort, was du anbietest und wo?', 'Öffne deine Startseite. Was siehst du in fünf Sekunden, ohne zu scrollen?',
-  'Sag im ersten Satz, was du wo anbietest.', 'Ersetze eine allgemeine Begrüssung durch deine wichtigste Leistung und den Ort. Verwende die Wörter deiner Kundinnen.',
-  'Zeig einer Person den ersten Bildschirm für fünf Sekunden. Kann sie danach Leistung und Ort nennen?'],
- ['Kundenfrage','Findet eine Kundin die Antwort auf ihre wichtigste Frage?', 'Denk an die letzte Frage vor einem Auftrag. Steht die Antwort beim Angebot, noch bevor man dich kontaktieren muss?',
-  'Beantworte die Frage vor dem Anruf.', 'Nimm eine Frage aus einem echten Kundengespräch als Überschrift. Gib gleich darunter eine kurze Antwort und sag, was als Nächstes hilft.',
-  'Lass jemanden eine häufige Frage auf deiner Seite nachschlagen. Achte darauf, unter welcher Überschrift die Person sucht.'],
- ['Vertrauen','Zeigst du, wie du einen ähnlichen Auftrag gelöst hast?', 'Suche auf deiner Angebotsseite nach einem echten Beispiel. Sieht man den Wunsch der Kundin und deine Lösung?',
-  'Zeig einen Auftrag aus deiner Praxis.', 'Beschreibe kurz, was jemand brauchte und wie du geholfen hast. Nutze nur freigegebene Beispiele. Die Formulierung unten ist eine Vorlage.',
-  'Zeig deiner Kollegin das Beispiel. Kann sie ohne deine Erklärung sagen, welches Problem du gelöst hast?'],
- ['Anfrage','Kommt eine Kundin mit einem Tippen zur richtigen Person?', 'Tippe beim Angebot auf die wichtigste Schaltfläche. Erreichst du direkt den Anruf, die Buchung oder das passende Formular?',
-  'Mach aus «Kontakt» eine konkrete Einladung.', 'Sag direkt auf der Schaltfläche, was die Kundin tun kann. Verlinke sie mit der passenden Nummer, dem Formular oder der Buchung.',
-  'Probiere die Schaltfläche auf einem zweiten Handy aus. Ist der nächste Schritt sofort sichtbar und erreichbar?'],
- ['Rückmeldung','Weiss die Kundin, wie es nach ihrer Anfrage weitergeht?', 'Schau direkt beim Kontakt nach. Steht dort, wer sich wie meldet und was als Nächstes passiert?',
-  'Sag, was nach der Anfrage passiert.', 'Schreib beim Kontakt, wie du antwortest. Nenne nur eine Frist, die du einhalten kannst. Prüfe mit einer markierten Testanfrage, ob sie bei dir ankommt.',
-  'Prüfe mit einer internen Testanfrage den Eingang und die Bestätigung. Weiss eine Kundin danach, wann und wie sie von dir hört?']
+ ['Angebot & Ort','Sind Angebot und Ort sofort sichtbar?', 'Öffne die Startseite auf dem Handy. Was steht dort, bevor du scrollst?',
+  'Nenne Leistung und Ort in der ersten Zeile.', 'Schreib in die Überschrift, was Kundinnen bei dir buchen oder kaufen können. Ergänze deinen Ort oder dein Einsatzgebiet.',
+  'Zeig einer Kollegin die Startseite für fünf Sekunden. Lass sie danach dein Angebot und die Region nennen.',
+  'Leistung und Ort sind auf den ersten Blick erkennbar.'],
+ ['Kundenfrage','Beantwortet deine Seite die häufigste Kundenfrage?', 'Denk an deine letzten drei Gespräche. Steht die Antwort direkt beim Angebot?',
+  'Beantworte die häufigste Frage beim Angebot.', 'Nimm die Frage deiner Kundin als Überschrift. Gib gleich darunter in ein bis zwei Sätzen die Antwort.',
+  'Bitte eine Kollegin, die Antwort auf deiner Seite zu suchen. Achte darauf, welche Überschrift sie zuerst liest.',
+  'Die Antwort steht direkt beim Angebot.'],
+ ['Praxisbeispiel','Zeigst du einen abgeschlossenen Auftrag?', 'Prüfe, ob das Beispiel den Wunsch der Kundin und das Ergebnis zeigt.',
+  'Zeig einen Auftrag aus deiner Praxis.', 'Beschreibe in zwei Sätzen, was die Kundin brauchte und wie du den Auftrag gelöst hast. Wähle ein freigegebenes Beispiel.',
+  'Zeig einer Kollegin das Beispiel. Lass sie in eigenen Worten beschreiben, was du für die Kundin erreicht hast.',
+  'Ein Auftrag zeigt deine Arbeit und das Ergebnis.'],
+ ['Anfrage','Führt ein Tipp vom Angebot zur Anfrage?', 'Teste den Kontakt direkt beim Angebot. Öffnet sich die Anruffunktion, das Formular oder die Buchung?',
+  'Verlinke die Anfrage direkt beim Angebot.', 'Beschrifte den Button mit der konkreten Handlung. Verknüpfe ihn mit dem passenden Formular, der Buchung oder deiner Telefonnummer.',
+  'Öffne die Angebotsseite auf einem zweiten Handy. Prüfe, ob ein Tipp zum passenden Formular, zur Buchung oder zum Anruf führt.',
+  'Der Kontakt ist vom Angebot aus direkt erreichbar.'],
+ ['Rückmeldung','Steht beim Kontakt, wie du antwortest?', 'Prüfe, ob die Kundin vor dem Absenden weiss, wie es weitergeht.',
+  'Erkläre, was nach der Anfrage passiert.', 'Schreib beim Kontakt, wie du dich meldest und was ihr dann besprecht. Nenne eine Antwortzeit, die du einhalten kannst.',
+  'Bitte eine Kollegin, den Text beim Kontakt zu lesen. Frag sie, auf welchem Weg und mit welchen Angaben du dich meldest.',
+  'Die Kundin weiss vor dem Absenden, wie sie von dir hört.']
 ];
-// Texte für fiktive Branchenbeispiele, keine Referenzen oder Zusagen von Dritten.
+// Fiktive Textbeispiele. Das Ergebnis kennzeichnet sie auch beim Kopieren als Beispiele.
 const content={
  all:[
  'Gartenpflege in Frauenfeld',
- 'Muss ich für die Offerte zu Hause sein? Für eine erste Einschätzung reichen uns Fotos und die ungefähre Fläche.',
- 'Ein Garten sollte weniger Arbeit machen. Wir ersetzten den steilen Rasen durch ein pflegeleichtes Staudenbeet.',
- 'Besichtigung meines Gartens anfragen',
- 'Wir rufen Sie an und vereinbaren gemeinsam einen Termin vor Ort.'
+ 'Braucht es für die Offerte einen Besuch vor Ort? Für die erste Einschätzung reichen Fotos und die ungefähre Gartenfläche.',
+ 'Die steile Böschung war schwer zu mähen. Wir ersetzten den Rasen durch ein Staudenbeet.',
+ 'Gartenbesichtigung anfragen',
+ 'Wir rufen Sie an und vereinbaren einen Termin in Ihrem Garten.'
  ],
  immo:[
  'Haus oder Wohnung in Frauenfeld verkaufen',
- 'Kann ich mein Haus verkaufen, wenn ich noch keine neue Wohnung habe? Wir besprechen zuerst, wie viel Spielraum Sie beim Auszug brauchen.',
- 'Ein Eigentümer suchte noch eine Gartenwohnung. Wir fanden Käufer, die beim Einzugstermin flexibel waren.',
- 'Meinen Hausverkauf besprechen',
- 'Ich rufe Sie an. Wir besprechen Ihren Zeitplan und klären, welche Unterlagen für die Bewertung hilfreich sind.'
+ 'Wann muss ich ausziehen? Den Übergabetermin legen wir mit Ihnen und der Käuferschaft vor dem Verkauf fest.',
+ 'Der Eigentümer zog erst im Mai um. Wir vereinbarten mit der Käuferin die Schlüsselübergabe für Ende Mai.',
+ 'Hausverkauf besprechen',
+ 'Ich rufe Sie an. Wir besprechen Ihren Zeitplan und die Unterlagen für die Bewertung.'
  ],
  bau:[
- 'Malerarbeiten für Wohnungen in Kreuzlingen und Umgebung',
- 'Muss ich das Zimmer vorher leeren? Kleine Gegenstände räumen Sie weg. Welche Möbel wir abdecken können, besprechen wir vor Ort.',
- 'Die Wohnung sollte während der Arbeiten bewohnbar bleiben. Wir strichen ein Zimmer nach dem anderen.',
- 'Offerte für Malerarbeiten anfragen',
- 'Wir sehen uns Ihre Fotos an und rufen Sie an, falls wir für die Offerte noch Masse brauchen.'
+ 'Malerarbeiten in Kreuzlingen und Umgebung',
+ 'Muss ich das Zimmer leeren? Räumen Sie Kleinteile weg. Wir decken Ihre Möbel vor dem Streichen ab.',
+ 'Die Familie wollte während der Arbeiten in der Wohnung bleiben. Wir strichen ein Zimmer nach dem anderen.',
+ 'Malerofferte anfragen',
+ 'Wir prüfen Ihre Fotos und rufen Sie an, um die Masse für die Offerte zu klären.'
  ],
  beratung:[
- 'Buchhaltung für kleine Unternehmen im Thurgau',
- 'Kann ich die Treuhand mitten im Jahr wechseln? Wir klären zuerst, welche Abschlüsse vorliegen und wie die Übergabe ablaufen kann.',
- 'Eine Ladeninhaberin hatte Belege in drei verschiedenen Ablagen. Wir richteten mit ihr einen einzigen Eingang für alle Belege ein.',
- 'Erstgespräch zur Buchhaltung vereinbaren',
- 'Ich schicke Ihnen zwei Terminvorschläge und eine kurze Liste der Unterlagen für unser erstes Gespräch.'
+ 'Buchhaltung für KMU im Thurgau',
+ 'Kann ich das Treuhandbüro im laufenden Jahr wechseln? Ja. Wir vereinbaren mit Ihrem bisherigen Büro den Stichtag für die Übergabe.',
+ 'Eine Ladeninhaberin sammelte Belege an drei Orten. Wir richteten für alle Rechnungen ein gemeinsames Postfach ein.',
+ 'Erstgespräch vereinbaren',
+ 'Ich schicke Ihnen per E-Mail zwei Terminvorschläge und eine Liste der Unterlagen für unser erstes Gespräch.'
  ],
  handel:[
- 'Geschenkkörbe mit Thurgauer Spezialitäten zum Abholen in Aadorf',
- 'Kann ich zehn Geschenkkörbe bis Freitag abholen? Nennen Sie uns Stückzahl und Budget. Wir prüfen, was bis dahin frisch bereitsteht.',
- 'Für einen Firmenanlass waren zwölf Geschenke ohne Alkohol gefragt. Wir packten Most, Käse und Birnenbalsamico in jeden Korb.',
- 'Geschenkkörbe für meinen Abholtag anfragen',
- 'Wir bestätigen Ihnen Inhalt, Preis und Abholzeit per E-Mail. Erst mit Ihrer Zusage packen wir die Körbe.'
+ 'Geschenkkörbe aus dem Thurgau in Aadorf abholen',
+ 'Kann ich den Inhalt selbst wählen? Ja. Wir stellen Ihren Korb nach Ihren Wünschen und Ihrem Budget zusammen.',
+ 'Ein Betrieb bestellte zwölf Geschenke ohne Alkohol. Wir packten Most, Käse und Birnenbalsamico in jeden Korb.',
+ 'Geschenkkörbe anfragen',
+ 'Wir senden Ihnen Inhalt, Preis und Abholzeit per E-Mail. Nach Ihrer Zusage packen wir die Körbe.'
  ],
  gastro:[
- 'Firmenapéro für kleine Teams in Weinfelden',
- 'Was machen wir, wenn es regnet? Für Ihren Apéro reservieren wir neben der Terrasse auch einen Raum im Haus.',
- 'Eine Gruppe wollte draussen anstossen. Als es regnete, war der Tisch im Wintergarten schon gedeckt.',
- 'Datum für meinen Apéro anfragen',
- 'Wir prüfen Ihr Wunschdatum und senden Ihnen per E-Mail eine Auswahl mit Preisen pro Person.'
+ 'Firmenapéro in Weinfelden',
+ 'Was passiert bei Regen? Neben der Terrasse reservieren wir für Ihren Apéro auch einen Raum im Haus.',
+ 'Eine Gruppe wollte draussen anstossen. Als es regnete, war der Tisch im Wintergarten bereits gedeckt.',
+ 'Wunschtermin anfragen',
+ 'Wir prüfen Ihr Wunschdatum und senden Ihnen per E-Mail Menüvorschläge mit Preisen pro Person.'
  ],
  salon:[
  'Lockenschnitt und Farbberatung in Romanshorn',
- 'Wie komme ich zum ersten Lockenschnitt? Tragen Sie Ihre Haare offen und trocken, damit ich den natürlichen Fall sehen kann.',
- 'Eine Kundin wollte morgens weniger Zeit fürs Styling brauchen. Wir passten den Schnitt an ihre natürlichen Locken an.',
- 'Termin für eine Farbberatung anfragen',
- 'Ich bestätige Ihren Termin per SMS und teile Ihnen mit, wie lange Sie für die Beratung einplanen können.'
+ 'Wie bereite ich mich auf den Lockenschnitt vor? Tragen Sie Ihr Haar offen und trocken. So sehe ich, wie Ihre Locken fallen.',
+ 'Eine Kundin wollte morgens weniger Zeit fürs Styling brauchen. Wir passten den Schnitt an den natürlichen Fall ihrer Locken an.',
+ 'Farbberatung buchen',
+ 'Ich bestätige Ihren Termin per SMS und teile Ihnen mit, wie lange die Beratung dauert.'
  ],
  service:[
  'Veloreparaturen und E-Bike-Service in Arbon',
- 'Kann ich mein Velo vor der Arbeit bringen? Wir vereinbaren bei der Anmeldung eine passende Abgabezeit.',
- 'Ein Pendler brauchte sein Velo am Abend wieder. Wir klärten vorab, welche Bremsbeläge passen, und legten sie für den Termin bereit.',
- 'Mein Velo zum Service anmelden',
- 'Wir bestätigen den Abgabetermin. Vor zusätzlichen Reparaturen rufen wir Sie an und besprechen die Kosten.'
+ 'Kann ich mein Velo vor der Arbeit bringen? Ja. Wir vereinbaren die Abgabezeit bei der Anmeldung.',
+ 'Ein Pendler brauchte sein Velo am selben Abend zurück. Wir bestellten die passenden Bremsbeläge vor seinem Termin.',
+ 'Velo zum Service anmelden',
+ 'Wir bestätigen die Abgabezeit per E-Mail. Vor zusätzlichen Reparaturen besprechen wir die Kosten mit Ihnen am Telefon.'
  ],
  kurse:[
  'Töpferkurse für Einsteigerinnen in Frauenfeld',
- 'Brauche ich Vorkenntnisse? Im ersten Kurs formen wir gemeinsam eine kleine Schale. Das Material liegt für Sie bereit.',
- 'Ein Team wollte zusammen etwas gestalten. In zwei Stunden formte jede Person ihre eigene Tasse.',
- 'Freie Plätze im Töpferkurs anfragen',
+ 'Brauche ich Vorkenntnisse? Nein. Im ersten Kurs formen wir gemeinsam eine kleine Schale.',
+ 'Ein Team suchte einen gemeinsamen Kreativkurs. In zwei Stunden drehte jede Teilnehmerin ihre eigene Tasse.',
+ 'Freie Kursplätze anfragen',
  'Sie erhalten per E-Mail den Kurstermin, den Preis und eine Wegbeschreibung zum Atelier.'
  ]
 };
-const topicLabels=['Erste Zeile','Frage & Antwort','Kundenbeispiel','Schaltfläche','Nächster Schritt'];
-const answers={yes:'Ja',no:'Nein',check:'Unsicher'};
+const topicLabels=['Überschrift','Frage und Antwort','Referenz','Button','Rückmeldung'];
+const answers={yes:'Ja',no:'Nein',check:'Offen'};
 const empty=()=>Array(5).fill(null);
 let mine=empty(),guest=null,step=0,second=false,editing=false,plan='',timer;
 const keys=[...document.querySelectorAll('[data-answer]')];
@@ -114,22 +119,22 @@ function question(focus=true){
  text('step',(second?'Kollegin · ':'Frage ')+(step+1)+' von 5');
  text('topic',name);
  text('question',second?[
-  'Erkennst du sofort, was es hier gibt und wo?',
+  'Erkennst du sofort Angebot und Ort?',
   'Findest du die Antwort auf deine wichtigste Frage?',
-  'Siehst du, wie ein ähnlicher Auftrag gelöst wurde?',
-  'Erreichst du mit einem Tippen den passenden Kontakt?',
-  'Weisst du, was nach deiner Anfrage passiert?'
+  'Siehst du einen abgeschlossenen Auftrag?',
+  'Führt ein Tipp vom Angebot zur Anfrage?',
+  'Weisst du, wie du eine Antwort erhältst?'
  ][step]:title);
  text('desc',second?[
-  'Schau dir die Website deiner Kollegin fünf Sekunden an. Was bietet sie an und in welcher Region?',
-  'Überlege, was du vor dem ersten Anruf wissen möchtest. Kannst du die Antwort auf der Website finden?',
-  'Suche ein Beispiel, das dir zeigt, wie der Betrieb einer Kundin geholfen hat.',
-  'Tippe auf die wichtigste Schaltfläche beim Angebot. Kommst du ans Ziel? Du brauchst nichts abzuschicken.',
-  'Lies den Text beim Kontakt. Sagt er dir, wie du eine Rückmeldung bekommst?'
+  'Schau dir die Startseite fünf Sekunden an. Was bietet der Betrieb in welcher Region an?',
+  'Was möchtest du vor deiner Anfrage wissen? Suche die Antwort direkt beim Angebot.',
+  'Schau dir das Beispiel an. Was wollte die Kundin und wie hat der Betrieb den Auftrag gelöst?',
+  'Öffne den Kontakt beim Angebot. Der Test endet vor dem Absenden oder Anrufen.',
+  'Lies den Text beim Kontakt. Auf welchem Weg meldet sich der Betrieb bei dir?'
  ][step]:help);
  $('hint').hidden=second;
  const hint=example(step);
- text('sample','«'+(step===1?hint.split('?')[0]+'?':hint)+'»');
+ text('sample','«'+hint+'»');
  bars.forEach((b,i)=>b.className=i===step?'now':i<step?'passed':'');
  keys.forEach(k=>k.setAttribute('aria-pressed',String(k.dataset.answer===a[step])));
  $('back').hidden=step===0;
@@ -138,7 +143,7 @@ function question(focus=true){
  if(focus)focusStep($('question'));
 }
 function action(i,value){
- return value==='yes'?'Das ist aus deiner Sicht klar.':prompts[i][value==='check'?5:4];
+ return prompts[i][value==='yes'?6:value==='check'?5:4];
 }
 function entry(parent,tag,value){
  const e=document.createElement(tag);e.textContent=value;parent.appendChild(e);return e;
@@ -153,43 +158,46 @@ function result(){
  const diff=priority.filter(mismatch);
  const open=priority.filter(i=>issue(i)==='no').concat(priority.filter(i=>issue(i)==='check'));
  const first=open[0],focus=first==null?3:first;
- const tally=pair?(diff.length===0?'Ihr seid euch einig':diff.length===1?'1 Unterschied bei 5 Fragen':diff.length+' Unterschiede bei 5 Fragen'):count+' von 5 mit Ja beantwortet';
+ const tally=pair?(diff.length===0?'5 gleiche Antworten':diff.length===1?'1 Unterschied bei 5 Fragen':diff.length+' Unterschiede bei 5 Fragen'):count+' von 5 Punkten bestätigt';
  text('tally',tally);
- text('resTitle',open.length?(issue(first)==='check'?'Zuerst prüfen · '+prompts[first][0]:prompts[first][3]):pair?'Fünfmal ein doppeltes Ja.':'Fünfmal Ja. Und deine Kundin?');
- const extra=pair&&open.length&&mismatch(first)?'Bei «'+prompts[first][0]+'» sagst du «'+answers[mine[first]]+'», deine Kollegin «'+answers[guest[first]]+'». ':'';
- text('lead',extra+(open.length?action(first,issue(first)):pair?'Probiert jetzt eine als Test markierte Anfrage. Prüft den Eingang im Betrieb und die Rückmeldung an die Absenderin.':'Zeig einer Kollegin deine Website. Kann sie ohne einen Tipp von dir das Angebot finden und die passende Anfrage starten?'));
+ const title=first==null?'Teste den Weg bis zur Antwort.':issue(first)==='check'?prompts[first][0]+' prüfen':prompts[first][3];
+ text('resTitle',title);
+ const extra=pair&&first!=null&&mismatch(first)?'Du hast «'+answers[mine[first]]+'» gewählt, deine Kollegin «'+answers[guest[first]]+'». ':'';
+ const test='Bitte eine Kollegin, eine Testanfrage zu stellen. Prüft gemeinsam, ob ihre Anfrage bei dir und deine Antwort bei ihr ankommen.';
+ text('lead',extra+(first==null?test:action(first,issue(first))));
  const branch=$('sector').selectedOptions[0].textContent;
- text('type',(section()==='all'?'Beispiel':branch)+' · '+topicLabels[focus]);
+ text('type','Textbeispiel · '+topicLabels[focus]);
  text('sampleResult',example(focus));
- const lines=['Dein Website-Check · '+branch,'Beispieltexte vor der Verwendung an deinen Betrieb anpassen.',tally,$('resTitle').textContent,$('lead').textContent,$('type').textContent+'\n'+example(focus)];
+ const lines=['Website-Check · '+branch,tally,title,$('lead').textContent,'Deine fünf Prüfpunkte'];
  $('todos').textContent='';
- text('moreLabel',pair?'Vergleich und fünf Textideen':'Alle fünf Textideen und Tipps');
- $('more').open=pair;
+ text('moreLabel',pair?'Eure Antworten vergleichen':'Alle Antworten und Textbeispiele');
+ $('more').open=false;
  prompts.forEach((p,i)=>{
   const div=entry($('todos'),'div','');
   const label=(i+1)+'. '+p[0];
-  const summary=pair?'Du: '+answers[mine[i]]+' · Kollegin: '+answers[guest[i]]:answers[mine[i]];
+  const summary=pair?'Du · '+answers[mine[i]]+' | Kollegin · '+answers[guest[i]]:answers[mine[i]];
   entry(div,'b',label);entry(div,'span',summary);
-  const instruction=pair&&issue(i)==='yes'?'Das ist für euch beide klar.':action(i,issue(i));
+  const instruction=action(i,issue(i));
   entry(div,'p',instruction);
   const idea=entry(div,'p','«'+example(i)+'»');
   idea.className='copyIdea';
   const btn=entry(div,'button','Text kopieren');
   btn.className='link';btn.setAttribute('aria-label',topicLabels[i]+' kopieren');
   btn.onclick=()=>copyText(example(i));
-  lines.push([label,summary,instruction,example(i)].join('\n'));
+  lines.push([label,summary,i===first?'':instruction,'Beispiel · «'+example(i)+'»'].filter(Boolean).join('\n'));
  });
- entry($('todos'),'p','Die Texte sind Beispiele. Passe Orte, Abläufe und Leistungen an deinen Betrieb an. Nutze nur echte, freigegebene Kundengeschichten.');
+ const note='Passe die Beispiele an deinen Betrieb an. Verwende für Referenzen eigene, freigegebene Aufträge.';
+ entry($('todos'),'p',note);lines.push(note);
  plan=[...lines,'Website-Check · Sepp Zehnder · sepp@salisepp.ch\n'+url].join('\n\n');
  resetContact();
  const by=entry($('callout'),'div','');
  const photo=entry(by,'img','');photo.src='/assets/sepp-rotes-hemd.jpg';photo.width=47;photo.height=47;photo.alt='';
- entry(by,'h3','Soll ich kurz auf deine Website schauen?');
+ entry(by,'h3','Website mit Sepp besprechen');
  $('ask').href='#callout';
  $('callout').appendChild($('channels'));
  $('duo').hidden=pair;
  $('edit').hidden=pair;
- text('again',pair?'Vergleich löschen & neu starten':'Neu starten');
+ text('again',pair?'Vergleich löschen und neu starten':'Neu starten');
  $('quiz').hidden=true;$('result').hidden=false;
  document.body.classList.add('finished');
  focusStep($('resTitle'));
@@ -241,11 +249,10 @@ $('qr').onclick=()=>{
  if($('code').showModal)$('code').showModal();else window.open('check.svg','_blank','noopener')
 };
 // Nachrichten enthalten weder Antworten noch Branche oder Angaben zu anderen Teilnehmerinnen.
-const send='Hoi Sepp, ich komme vom Website-Check. Wo würdest du als Kunde zögern? Ich wünsche mir mehr Anfragen für …\n\nMeine Website: ';
-const sendmail='Hoi Sepp\n\nWas würdest du auf meiner Website als Erstes ändern?\n\nMeine Website: \nMehr Anfragen wünsche ich mir für: ';
-$('whatsapp').href='https://wa.me/41762552256?text='+encodeURIComponent(send);
-$('email').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Ein zweiter Blick auf meine Website')+'&body='+encodeURIComponent(sendmail);
-const shareText='Was erfahren neue Kundinnen auf deiner Website? Gib deine Webadresse ein und hol dir deinen kostenlosen SEO-Report mit konkreten Tipps und einer unverbindlichen Offerte. Ohne Anmeldung.';
+const contactText='Hoi Sepp\n\nIch möchte den Weg vom Angebot zur Anfrage auf meiner Website mit dir prüfen. Wann passt dir ein kurzes Gespräch?';
+$('whatsapp').href='https://wa.me/41762552256?text='+encodeURIComponent(contactText);
+$('email').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Website-Check · Gespräch mit Sepp Zehnder')+'&body='+encodeURIComponent(contactText);
+const shareText='Hier kannst du deine Website gratis prüfen. Deine Webadresse genügt. Du erhältst einen SEO-Report mit Textvorschlag, 30-Tage-Plan und Offerte.';
 $('forward').href='https://wa.me/?text='+encodeURIComponent(shareText+'\n\n'+url);
 $('mailShare').href='mailto:?subject='+encodeURIComponent('Dein persönlicher Website-Check')+'&body='+encodeURIComponent(shareText+'\n\n'+url);
 if(navigator.share){
@@ -261,8 +268,8 @@ function switchMode(manual){
  $('addressPanel').hidden=manual;$('backSeo').hidden=!manual;$('quiz').hidden=!manual;
  $('result').hidden=true;
  document.body.classList.remove('finished');
- $('mainTitle').textContent=manual?'Würdest du bei dir anfragen?':'Wie wirkt deine ';
- if(!manual)entry($('mainTitle'),'em','Website?');
+ $('mainTitle').textContent=manual?'Vom Angebot zur Anfrage':'SEO-Check für ';
+ if(!manual)entry($('mainTitle'),'em','deine Website.');
  document.querySelector('.deck').textContent=manual?'Fünf Fragen aus Kundensicht':'Für Unternehmerinnen im Thurgau';
  if(manual){erase();mine=empty();guest=null;step=0;second=false;editing=false;lastClick=-Infinity;$('sector').value='all';question()}
  else {erase();$('webaddress').focus({preventScroll:true});window.scrollTo(0,0)}
