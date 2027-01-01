@@ -361,6 +361,103 @@ if(!demo&&location.hash==='#menu'&&!get('#tharu').open)openMenu();
   const bar = document.getElementById('hostbar');
   const info = document.getElementById('host-info');
   const more = document.getElementById('host-more');
+  // Tharu is a draft based on western (Dangaura) usage. An Italian gloss
+  // accompanies the welcome, quote request and preview-only actions.
+  const west = {
+    lang:'thl', heading:'राम राम!', by:'मोर नाउँ सेप हो।',
+    hello:'आज मै यहाँ खाना खैनु ओ फोटो खिच्नु। न्यू इन्डियाके लाग मै ई वेबसाइट तयार कर्नु।',
+    helloIt:'Ciao, sono Sepp. Oggi ho mangiato qui. Con le foto che ho scattato ho preparato questa anteprima per il New India.',
+    website:'वेबसाइट हेरी', menu:'मेनु हेरी', trial:'ई नमुना हो।',
+    title:'मै इमेलमे वेबसाइटके खर्चके हिसाब पठाउँ?',
+    ask:'मन परल से कृपया आपन इमेल ठेगाना बताई।',
+    askIt:'Posso mandarle un preventivo per il sito? Se le va, mi dica a quale indirizzo email scriverle.',
+    thanks:'धेरै धेरै धन्यवाद!', again:'फेन हेरी', language:'भाषा', start:'सुरु', proposal:'प्रस्ताव', close:'बन्द',
+    scan:'फोनसे ई क्यूआर कोड स्क्यान करी।', back:'फेन हेरी', introLink:'Italiano  /  नेपाली  /  English'
+  };
+  const neutral = {
+    it:{lang:'it',start:'Inizio',language:'Lingua',proposal:'Proposta',close:'Chiudi'},
+    en:{
+      lang:'en',heading:'Hello, I’m <em>Sepp.</em>',
+      hello:'I ate here today and took a few photos. Would you like to see the website I put together for New India?',
+      website:'See the site',menu:'Try the menu',trial:'This is a preview. No orders or reservations will be sent.',
+      title:'May I send you <em>a quote?</em>',ask:'If you like the idea, just tell me which email address to use when you hand back the tablet.',
+      thanks:'Thank you for having me!',again:'See the site again',language:'Language',start:'Start',proposal:'Proposal',close:'Close',
+      scan:'Scan the QR code to open the preview on your phone.',back:'Continue',introLink:'थारू  /  Italiano  /  नेपाली'
+    },
+    ne:{
+      lang:'ne',heading:'नमस्ते, म सेप हुँ।',
+      hello:'आज मैले यहाँ खाना खाएँ र केही फोटो खिचेँ। तिनै फोटो राखेर न्यु इन्डियाका लागि वेबसाइटको नमुना बनाएको छु। हेर्नुहुन्छ?',
+      website:'वेबसाइट हेर्नुहोस्', menu:'मेनु हेर्नुहोस्', trial:'यो नमुना हो। यहाँबाट अर्डर वा बुकिङ पठाइँदैन।',
+      title:'वेबसाइटको लागतको विवरण पठाऊँ?', ask:'मन परेमा ट्याब्लेट फिर्ता दिँदा मलाई आफ्नो इमेल ठेगाना बताइदिनुहोस्।',
+      thanks:'आतिथ्यका लागि धन्यवाद!',again:'फेरि हेर्नुहोस्',language:'भाषा',start:'सुरु',proposal:'प्रस्ताव',close:'बन्द गर्नुहोस्',
+      scan:'फोनमा यो नमुना हेर्न क्यूआर कोड स्क्यान गर्नुहोस्।',back:'फर्कनुहोस्',introLink:'थारू  /  Italiano  /  English'
+    }
+  };
+  const hostScreens=[panel.querySelector('[data-view=intro]'),panel.querySelector('[data-view=pitch]')];
+  const initialScreens=hostScreens.map(s=>s.innerHTML);
+  const local=(el,selector,content)=>{const entry=el.querySelector(selector);if(entry)entry.innerHTML=content};
+  const itLine=(text)=>'<small class="host-it" lang="it">'+text+'</small>';
+  const westBtn=(primary,italian)=>primary+'<small lang="it">'+italian+'</small>';
+  const regional=new Set(['tharu','thl','thr','the','thq','tkt']);
+  let active, returnTo='site';
+  function translateHost(chosen){
+    const isTh=regional.has(chosen);
+    active=isTh?west:(['it','ne','en'].includes(chosen)?neutral[chosen]:neutral.it);
+    const v=active;
+    for(const n of [panel,bar,info]){
+      n.lang=v.lang;
+      n.classList.toggle('host-th',isTh);
+      n.classList.toggle('host-dev',isTh||v.lang==='ne');
+    }
+    hostScreens.forEach((s,i)=>s.innerHTML=initialScreens[i]);
+    const [welcome,offer]=hostScreens;
+    for(const [key,caption] of [['intro',v.start],['language',v.language],['pitch',v.proposal]]){
+      local(bar,'[data-host='+key+']',caption);
+    }
+    local(bar,'.host-word small',isTh?'थारू · Bozza':v.lang==='it'?'Anteprima':v.lang==='ne'?'नमुना':'Preview');
+    bar.setAttribute('aria-label',v.lang==='it'?'Presentazione di Sepp':'Sepp · New India');
+    for(const el of panel.querySelectorAll('.host-x'))el.setAttribute('aria-label',v.close);
+    const picker=panel.querySelector('[data-view=language]');
+    local(picker,'h2',v.language);
+    const docs={
+      it:['Il testo in tharu è una bozza in dangaura con traduzione italiana. Il menù è in inglese.','Varianti regionali del tharu','Cambiano il saluto e alcune parole sul sito. La presentazione resta in dangaura.'],
+      en:['The introduction is a Dangaura Tharu draft with an Italian translation. The menu is in English.','Regional Tharu options','Change the greeting and some words on the site. The presentation stays in Dangaura.'],
+      ne:['परिचय डंगौरा थारूमा लेखिएको मस्यौदा हो। इटालियन अनुवाद पनि छ। मेनु अङ्ग्रेजीमा छ।','थारूका स्थानीय रूप','वेबसाइटमा अभिवादन र केही शब्द फेरिन्छन्। परिचय डंगौरामै रहन्छ।']
+    }[isTh?'it':v.lang];
+    local(picker,'.host-note',docs[0]);local(more,'summary',docs[1]);local(more,'p',docs[2]);
+    for(const node of picker.querySelectorAll('p,summary'))node.lang=isTh?'it':v.lang;
+    for(const node of picker.querySelectorAll('[data-choice]'))node.setAttribute('aria-pressed',String(node.dataset.choice===chosen));
+    local(info,'h2',isTh?'ई नमुना हो।':v.lang==='it'?'Siete in anteprima':v.lang==='ne'?'यो नमुना हो।':'Preview only');
+    local(info,'[data-host=return]',isTh?westBtn(v.back,'Continua'):v.back||'Continua a esplorare');
+    if(v.lang==='it'){
+      local(welcome,'[data-host=language]','थारू · Tharu  /  नेपाली  /  English');
+      return;
+    }
+    const label=(first,it)=>isTh?westBtn(first,it):first;
+    local(welcome,'h2',v.heading);
+    local(welcome,'.host-content > p',isTh?'<b>'+v.by+'</b> '+v.hello+itLine(v.helloIt):v.hello);
+    local(welcome,'[data-host=site]',label(v.website,'Vedi il sito'));
+    local(welcome,'[data-host=menu]',label(v.menu,'Prova il menù'));
+    local(welcome,'.host-note',isTh?v.trial+' <i lang="it">Solo una prova. Nessun ordine o prenotazione.</i>':v.trial);
+    local(welcome,'[data-host=language]',v.introLink);
+    local(offer,'h2',v.title);
+    local(offer,'.host-content > p',v.ask+(isTh?itLine(v.askIt):''));
+    local(offer,'.host-sign',v.thanks+'<strong>Sepp</strong><span>sepp@salisepp.ch</span>');
+    local(offer,'[data-host=site]',label(v.again,'Rivedi il sito'));
+    local(offer,'[data-host=intro]',label(v.start,'Inizio'));
+    local(offer,'.host-scan p',v.scan+(isTh?itLine('Inquadri il QR per riaprire la demo sul telefono.'):''));
+    if(isTh){
+      for(const area of hostScreens){
+        area.querySelector('.host-brand').insertAdjacentHTML('beforeend','<small lang="it">Tharu · Dangaura · Bozza</small>');
+      }
+      const code=offer.querySelector('.host-scan img');
+      code.src='/newindia-media/show-pisa-tharu.svg';
+      code.width=270;code.height=270;
+    }
+  }
+  translateHost(new URLSearchParams(location.search).get('lang')||'it');
+  document.addEventListener('newindia:language',e=>translateHost(e.detail.lang));
+
   function present(view) {
     if (info.open) info.close();
     for (const section of panel.querySelectorAll('[data-view]')) {
@@ -383,15 +480,27 @@ if(!demo&&location.hash==='#menu'&&!get('#tharu').open)openMenu();
   function action(event) {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.choice) return showSite(button.dataset.choice);
+    if (button.dataset.choice) {
+      if(returnTo==='site')return showSite(button.dataset.choice);
+      pickLanguage(button.dataset.choice);
+      present(returnTo);
+      return;
+    }
     switch (button.dataset.host) {
-      case 'intro': case 'language': case 'pitch': present(button.dataset.host); break;
+      case 'intro': case 'pitch': present(button.dataset.host); break;
+      case 'language':
+        returnTo=panel.open ? panel.dataset.screen : 'site';
+        present('language');
+        break;
       case 'menu':
         panel.close();
         window.dispatchEvent(new Event('india:menu'));
         break;
       case 'site': showSite(); break;
-      case 'close': panel.close(); break;
+      case 'close':
+        if(panel.dataset.screen==='language'&&returnTo!=='site')present(returnTo);
+        else panel.close();
+        break;
       case 'return': info.close(); break;
     }
   }
@@ -422,7 +531,10 @@ if(!demo&&location.hash==='#menu'&&!get('#tharu').open)openMenu();
     else if(/deliveroo|justeat|just-eat|glovoapp/.test(host)) message='Qui si aprirebbe il servizio di consegna. Non è stato inviato alcun ordine.';
     else if(host.includes('nordqr.')) message='Qui si aprirebbe il menù originale su NordQR. Potete già sfogliare i piatti in questa anteprima.';
     else if(host.includes('salisepp.')) message='Qui si aprirebbe il sito di Sepp. Per rivedere la sua proposta, toccate «Proposta» nella barra in basso.';
-    info.querySelector('#host-explain').textContent=message;
+    const explain=info.querySelector('#host-explain');
+    explain.lang=active===west?'it':active.lang;
+    explain.textContent=active===neutral.en?'This link would open an external service. No order or reservation has been sent.':
+      active===neutral.ne?'यो लिङ्कले बाहिरी सेवा खोल्छ। अर्डर वा बुकिङ पठाइएको छैन।':message;
     if(!info.open) info.showModal();
   }
   for(const type of ['click','auxclick','contextmenu','dragstart']) window.addEventListener(type,intercept,true);

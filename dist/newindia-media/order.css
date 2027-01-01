@@ -217,3 +217,56 @@ html.host-mode a{-webkit-touch-callout:none}
  #host-panel .host-actions{margin-top:.8rem}
  #host-panel .host-note{margin-top:.75rem}
 }
+
+/* Bilingual presenter cards. Give matras generous vertical space. */
+#host-panel.host-dev h2,#host-info.host-dev h2{font-family:EczarNE,var(--display);letter-spacing:normal;line-height:1.26;text-wrap:pretty}
+#host-panel.host-dev [data-view=pitch] h2{font-size:clamp(2rem,3.8vw,3rem);line-height:1.34}
+#host-panel.host-dev p,#host-panel.host-dev .host-sign{line-height:1.77;max-width:none}
+#host-panel.host-dev .host-actions button,#hostbar.host-dev button,#host-info.host-dev button{line-height:1.55}
+#host-panel.host-th .host-content{padding:clamp(1.7rem,3.6vw,3.1rem)}
+#host-panel.host-th .host-brand{flex-wrap:wrap;row-gap:.2rem;margin-bottom:1.15rem;letter-spacing:.08em}
+#host-panel.host-th .host-brand small{color:#57616d;font:.84rem/1.3 DM,sans-serif;letter-spacing:normal;text-transform:none;padding-left:.72rem;border-left:1px solid #c8b49a;margin-left:.28rem}
+#host-panel.host-th h2{margin-bottom:.55rem}
+#host-panel.host-th [data-view=intro] h2{font-size:clamp(3.2rem,5.5vw,4.4rem);color:#893e19}
+#host-panel.host-th .host-it{display:block;color:#575d63;font:1rem/1.46 DM,sans-serif;margin-top:.7rem;max-width:49ch}
+#host-panel.host-th .host-scan .host-it{color:#e0e9f2;font-size:.94rem}
+#host-panel.host-th .host-actions{margin-top:1.35rem}
+#host-panel.host-th .host-actions button{min-width:8.7rem;font-size:1.12rem;padding:.68rem 1.15rem;border-radius:1rem;line-height:1.55}
+#host-panel.host-th .host-actions small,#host-info.host-th button small{display:block;color:inherit;font:400 .86rem/1.26 DM,sans-serif;margin:.11rem 0 0}
+#host-panel.host-th .host-note i{font:400 .9rem/1.45 DM,sans-serif}
+#host-panel.host-th .host-note{margin-top:1rem}
+#host-panel.host-th .host-link{margin-top:.1rem}
+#host-panel .host-choices button[data-choice]{background:transparent;color:var(--ink)}
+#host-panel .host-choices button[data-choice] i{color:var(--ochre)}
+#host-panel .host-choices button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+#host-panel .host-choices button[aria-pressed=true] i{color:var(--gold)}
+@media(max-width:980px){
+ #host-panel.host-th .host-brand small{font-size:.77rem}
+ #host-panel.host-th .host-split[data-view=pitch]{grid-template-columns:58% 42%}
+ #host-panel.host-th .host-actions button{min-width:7.45rem;padding-inline:.96rem}
+ #host-panel.host-th .host-content{padding:1.8rem}
+ #host-panel.host-th .host-it{font-size:.94rem}
+}
+@media(max-width:560px){
+ #host-panel.host-th .host-content{padding:1.2rem}
+ #host-panel.host-th .host-photo{height:clamp(6.7rem,17dvh,10rem)}
+ #host-panel.host-th .host-brand{font-size:.72rem;gap:.32rem;margin-bottom:.6rem;letter-spacing:.035em}
+ #host-panel.host-th .host-brand small{font-size:.72rem;padding-left:.42rem;margin-left:0}
+ #host-panel.host-th .host-brand img{width:2.1rem}
+ #host-panel.host-th [data-view=intro] h2{font-size:2.75rem;margin:.28rem 0 .45rem}
+ #host-panel.host-th [data-view=pitch] h2{font-size:1.88rem;margin-right:1.7rem}
+ #host-panel.host-th .host-actions{margin-top:1rem}
+ #host-panel.host-th .host-actions button{min-width:0;font-size:1.03rem;padding:.6rem .45rem}
+ #host-panel.host-th .host-actions small{font-size:.8rem}
+ #host-panel.host-th .host-it{font-size:.91rem;line-height:1.4;margin-top:.6rem}
+ #host-panel.host-th .host-note{font-size:.87rem;line-height:1.5;margin-top:.75rem}
+ #host-panel.host-th .host-note i{font-size:.83rem}
+ #host-panel.host-th .host-link{font-size:.89rem}
+ #host-panel.host-th .host-sign{margin-top:.6rem}
+ #host-panel.host-th .host-scan{grid-template-columns:min(46%,11.25rem) 1fr;gap:1.15rem;padding:.95rem 1.1rem}
+ #host-panel.host-th .host-scan img{width:100%;outline-offset:3px}
+ #host-panel.host-th .host-scan p,#host-panel.host-th .host-scan small{font-size:.84rem;line-height:1.45}
+}
+@media(max-width:350px){
+ #host-panel.host-th .host-brand small{border:0;padding:0;display:block;width:100%;margin-left:2.42rem}
+}
