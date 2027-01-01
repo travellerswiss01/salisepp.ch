@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alpenblick · Zihlschlacht | SALISEPP für Häberlin</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fcfbf7">
+<meta name="description" content="Eine Musterküche in 360° für Alpenblick in Zihlschlacht. Wohnungen vergleichen, Küchenbudget prüfen und die Auswahl mitnehmen. Konzept von SALISEPP.">
+<meta property="og:title" content="Alpenblick · Eine Küche, drei Budgets">
+<meta property="og:description" content="20 Wohnungen in Zihlschlacht. Küchen vergleichen und mit dem eigenen Angebot rechnen. Ein Vorschlag von SALISEPP für Häberlin.">
+<meta property="og:image" content="https://www.salisepp.ch/neubau/assets/wohnatelier.jpg">
+<meta property="og:image:alt" content="360°-Musterküche von SALISEPP mit Kochinsel und Eichenboden">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_CH">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" as="image" href="/neubau/assets/raum.webp">
+<link rel="preload" as="image" href="/neubau/assets/zonen.webp">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/neubau/assets/lora.woff2">
+<style>
+@font-face{font-family:DM;src:url(/neubau/assets/dm-400.woff2);font-display:swap}
+@font-face{font-family:DM;src:url(/neubau/assets/dm-700.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Lora;src:url(/neubau/assets/lora.woff2);font-display:swap}
+:root{--ink:#172e39;--pine:#152d38;--pale:#eef1ef;--bronze:#99572f;--paper:#fcfbf7;--line:#deded4;--dim:#5b6661;--pad:clamp(25px,2.4vw,47px);--head:72px;font:16px DM,Arial,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none;scrollbar-color:#b0bab0 transparent;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{min-width:300px}body:has(dialog[open]),body.wide{overflow:hidden}
+button,input,a{font:inherit;color:inherit}button,.cta,.btn{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0;text-decoration:none;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+button:active,a:active{opacity:.82}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #b88e4c;outline-offset:3px}
+a{color:var(--pine);text-underline-offset:3px}
+button:disabled{opacity:.5;cursor:progress}
+i{display:inline-flex;font-style:normal;align-items:center;justify-content:center;flex:none}
+svg,img{display:block;flex:none}i svg{width:19px;height:19px}
+[hidden]{display:none!important}
+header,.brand,.row,.topbar,.tools,.total,.place,#views,.personal,.options label,.actions,.priceLine,.miniLinks{display:flex;align-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(450px,34vw,550px);align-items:start}
+#stage{background:#c9c4b8 url(/neubau/assets/wohnatelier.jpg) center/cover;position:sticky;top:0;isolation:isolate;overflow:hidden;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));min-height:480px}
+#pano,#loader,#stage:after,#compareLayer{position:absolute;inset:0;width:100%;height:100%}
+#pano{touch-action:none;cursor:grab}#pano:active{cursor:grabbing}
+#loader{background:#2b29225e;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:white;font-size:16px;z-index:6}
+#loader .secondary{background:white;color:var(--ink);padding:12px;border-radius:6px}
+#stage:after{content:'';pointer-events:none;background:linear-gradient(180deg,#100e0b33,transparent 19%,transparent 65%,#0d0e0b55);z-index:1}
+.topbar,.tools,.zoom,#hint{position:absolute;z-index:3}
+.topbar,.tools{pointer-events:none}.topbar>*,.tools>*{pointer-events:auto}
+.topbar{left:28px;right:28px;top:26px;justify-content:space-between}
+.glass,#views,.zoom{background:#132b35d1;color:white;backdrop-filter:blur(16px);border:1px solid #ffffff3b;border-radius:99px;box-shadow:0 3px 20px #0001}
+.glass:hover,#views button:hover,.zoom button:hover{background:#1e3843ed}
+.glass{height:44px;padding:0 16px;font-size:14px;font-weight:700}
+.square{width:44px;padding:0}
+.badge{font-size:13px;font-weight:400;letter-spacing:.1px}
+.badge i svg{width:23px;height:23px}
+.tools{left:50%;bottom:32px;transform:translateX(-50%);white-space:nowrap;gap:10px}
+#views{height:49px;padding:4px}#views button{height:100%;padding:0 17px;border-radius:50px;font-size:14px}
+#views button[aria-pressed=true],.compareBtn[aria-pressed=true]{color:var(--ink);background:var(--paper);font-weight:700}
+.compareBtn{height:48px;font-weight:400}
+.zoom{display:grid;bottom:32px;right:28px;padding:3px}
+.zoom button{height:40px;width:40px;border-radius:50%}
+.zoom button+button{border-top:1px solid #ffffff2a}
+#hint{pointer-events:none;bottom:94px;left:50%;transform:translateX(-50%);width:max-content;color:white;text-shadow:0 1px 5px #000b;font-size:14px;transition:opacity .28s}
+#compareLayer{pointer-events:none;z-index:2;--pos:50%}
+#line{position:absolute;left:var(--pos);height:100%;width:2px;transform:translateX(-50%);background:#fffc;box-shadow:0 0 5px #34231338}
+#grip{position:absolute;border-radius:100%;width:51px;height:51px;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--pine);background:#fff;box-shadow:0 2px 20px #0003;display:grid;place-items:center}
+#grip svg{width:28px;height:28px}
+#split{appearance:none;position:absolute;pointer-events:auto;top:50%;left:4%;width:92%;transform:translateY(-50%);height:60px;margin:0;cursor:ew-resize;opacity:0;touch-action:none}
+#split::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:60px}
+#split::-moz-range-thumb{width:1px;height:60px}
+#compareLayer:has(:focus-visible) #grip{outline:4px solid var(--bronze)}
+.la,.lb{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;color:white;letter-spacing:.2px;text-shadow:0 1px 4px #0007;padding:7px 12px;border:1px solid #fff4;background:#191e196b;backdrop-filter:blur(15px);border-radius:24px}
+.la{left:28px}.lb{right:28px}
+.wide #stage{position:fixed;inset:0;z-index:8;height:100dvh;min-height:0}
+dialog{width:min(calc(100vw - 32px),530px);max-width:100%;max-height:92dvh;background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:0;box-shadow:0 12px 64px #16261736;overscroll-behavior:contain}
+dialog::backdrop{background:#121c18a6;backdrop-filter:blur(5px)}
+.shell{position:relative}
+.close{z-index:5;position:absolute;top:15px;right:15px;width:40px;height:40px;background:var(--paper);border:1px solid var(--line);border-radius:50%}
+.close:hover{background:#eee}
+.dialogBody{padding:30px}
+.dialogBody>p{font-size:15px;line-height:1.55;margin:13px 0}
+#modalName{font-size:34px;margin-top:8px}
+.eyebrow{line-height:1.6}
+.dialogBody .fine{font-size:12.5px;line-height:1.55;color:var(--dim);margin:13px 0 0}
+.feed{position:relative;background:var(--pale)}
+.feed>img:first-child{width:100%;height:166px;object-fit:cover}
+.feed .sepp{position:absolute;bottom:-29px;left:30px;border-radius:50%;border:4px solid var(--paper);width:84px;height:84px;object-fit:cover}
+.feed+.dialogBody.seller{padding-top:40px}
+.dialogBody h3{margin:18px 0 10px;font-size:17px}
+.priceLine{gap:12px;justify-content:space-between;font-size:14.5px;padding:10px 0}
+.priceLine dd{white-space:nowrap;font-weight:700}
+.priceLine+.priceLine{border-top:1px solid var(--line)}
+.last{font-size:18px;color:var(--pine);font-weight:700;letter-spacing:-.4px}
+summary{cursor:pointer}
+.summaryName{font-weight:700;margin:3px 0}
+.actions{gap:10px;margin-top:18px;flex-wrap:wrap}
+.actions a,.actions button{flex:1 1 auto}
+.btn{border:1px solid #bec9bf;background:transparent;color:var(--pine)}
+.btn:hover{background:var(--pale)}
+.miniLinks{gap:15px;color:var(--dim);font-size:13px;flex-wrap:wrap;margin-top:17px}
+.miniLinks a{color:inherit}
+#copyNote{font-size:13px;color:var(--pine);margin:7px 0 0}
+#urlBox{width:100%;font-size:15px;padding:10px;border:1px solid var(--line);border-radius:7px;background:white;margin-top:12px}
+.fee{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:15px 0;margin-top:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fee strong{font-size:16px}.fee small{display:block;color:var(--dim);margin-top:3px}
+.big{font-size:30px;white-space:nowrap}
+ul{list-style:none;padding:0;margin:13px 0}
+li{display:flex;align-items:start;gap:10px;font-size:14px;line-height:1.5;margin:8px 0}
+li i{color:var(--bronze)}
+.coverA{display:grid;grid-template-columns:1fr 1fr;height:145px;gap:2px}
+.coverA img{width:100%;height:145px;object-fit:cover}
+body.shared .offer,body.shared .personal{display:none}
+:root{--accent:#b36438;--soft:#f1ece2;--muted:#5e696d;--pad:clamp(25px,2.4vw,47px);--gap:clamp(13px,2.15vh,27px)}
+header{height:var(--head);gap:21px;padding:0 clamp(20px,2.55vw,52px);border-bottom:1px solid var(--line);background:#fff}
+.brand{height:43px;overflow:hidden;width:151px;display:grid;place-content:center}
+.brand img{width:181px;max-width:none;transform:translateY(2px)}
+.recipient{border-left:1px solid var(--line);padding-left:22px;font-size:15px;color:var(--muted)}
+.recipient strong{color:var(--ink)}
+.choose{margin-left:auto;font-size:15px;min-height:44px;font-weight:700}
+.choose:hover,.info:hover,.link:hover,#subtotal:hover{color:var(--bronze)}
+.offer,.cta,.btn,.park,.box,.unitBtn{font-weight:700;min-height:46px;padding:0 18px;font-size:15px;border-radius:8px}
+.offer,.cta{background:var(--pine);color:#fff}.offer:hover,.cta:hover{background:#275368}
+.offer{padding-left:10px;padding-right:15px;border-radius:50px;gap:10px}
+.offer img{width:31px;height:31px;border-radius:50%}
+.offer svg{width:16px}
+aside{padding:0 var(--pad);display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - var(--head))}
+.project{padding:var(--gap) 0 0}
+.topline,.row,.mast,.calcRow,#unitPick,#uNotes,.detail,.materials,.park,.change,.box,.innerhead,.blockHeading,.houseRow,.sortRow,.unitStats,.priceBar,.compLine{display:flex;align-items:center}
+.topline,.mast,.row,#unitPick,.calcRow,.total,.blockHeading,.priceBar,.compLine{justify-content:space-between}
+.place,.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.75px;text-transform:uppercase;color:var(--bronze)}
+.sales{display:none}
+.info{width:28px;height:28px;color:var(--muted)}
+.massif{color:#ac8053;width:30%;height:auto;margin-right:2px}
+h1,#modalName,.big{font:400 clamp(38px,3.3vw,54px)/1.13 Lora,Georgia,serif;letter-spacing:-.048em;color:var(--pine)}
+#modalName{font-size:33px;margin:6px 0 10px}.big{font-size:32px}
+h2{font-size:18px;line-height:1.3;letter-spacing:-.45px}
+#unitPick{width:100%;margin:16px 0 8px;padding:10px 11px;background:#edf0ef;border:1px solid #d6dfdd;border-radius:9px;font-size:15px;gap:10px}
+#unitPick:hover{background:#e2e8e7}
+#uid{background:var(--pine);padding:6px 10px;color:white;font-size:15px;border-radius:5px}
+#spec{font-variant-numeric:tabular-nums}
+.change{color:var(--pine);font-weight:700;font-size:13px;gap:4px;margin-left:auto}
+.change svg{width:16px}
+#uNotes{font-size:12px;gap:12px;color:var(--muted);padding:1px 1px 0;line-height:1.55}
+#plan{margin-left:auto;color:inherit;text-underline-offset:2px}
+#avail{display:inline-flex;align-items:center;gap:6px;color:#37664b}
+#avail:before,.status:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#609776}
+#avail.reserved,.status.reserved{color:#94672f}
+#avail.reserved:before,.reserved .status:before,.status.reserved:before{background:#c6955b}
+.config{padding:var(--gap) 0}
+#looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:13px 0}
+#looks button{flex-direction:column;align-items:center;gap:6px;font-size:14px;letter-spacing:-.2px;color:var(--muted)}
+.sample{position:relative;display:block;width:100%;height:clamp(67px,9.8vh,123px);border-radius:8px;overflow:hidden;background:#d6d3c9}
+.sample img{object-fit:cover;width:100%;height:100%;object-position:center;transition:transform .35s ease}
+.sample i{position:absolute;top:7px;right:7px;border-radius:50%;background:white;width:22px;height:22px;box-shadow:0 1px 7px #0001;color:var(--pine);opacity:0}
+.sample i svg{width:15px;height:15px;stroke-width:2.6}
+#looks button[aria-pressed=true]{color:var(--pine)}
+#looks button[aria-pressed=true] .sample i{opacity:1}
+#looks button[aria-pressed=true] .sample{outline:2px solid var(--pine);outline-offset:2px}
+#looks button:hover img{transform:scale(1.05)}
+.detail{gap:10px;font-size:13px;color:var(--muted)}
+.materials span{width:23px;height:23px;border:1.5px solid var(--paper);border-radius:50%;margin-right:-4px;background-size:cover}
+.calc{border-top:1px solid var(--line);padding:var(--gap) 0}
+.link{color:var(--bronze);font-size:13px;gap:2px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c3a78e}
+.link svg{width:15px}.calcRow{margin-top:13px;font-size:14px}
+.box{padding:0 11px;gap:8px;min-height:39px;border:1px solid #bbc3c3;background:white}
+.box i{color:var(--muted);pointer-events:none}
+.box svg{width:15px}
+.box:focus-within{outline:2px solid var(--bronze)}
+#estimate{width:82px;height:36px;border:0;text-align:right;font-size:16px;outline:none;padding:0;background:transparent;font-variant-numeric:tabular-nums}
+.rail{background:#e4e6e2;margin:13px 0 8px;height:7px;border-radius:4px;overflow:hidden}
+.rail.over{background:var(--accent)}
+#bar{display:block;background:var(--pine);height:100%;width:0;transition:width .25s ease}
+.rail.over #bar{border-right:2px solid var(--paper)}
+.caption{margin-top:0;font-size:13px;gap:6px;flex-wrap:wrap}
+#difference{color:#356349;font-weight:700}#difference.over{color:var(--bronze)}
+.park{border-radius:8px;min-height:43px;border:1px solid var(--line);margin-top:17px;padding:0;position:relative;background:white;font-size:14px;font-weight:400}
+.park i{position:absolute;pointer-events:none;color:var(--muted);left:11px}
+.park i:last-child{left:auto;right:12px}
+.park select{width:100%;color:var(--ink);font:inherit;appearance:none;border:0;cursor:pointer;background:transparent;padding:0 38px;height:43px;outline-offset:3px}
+.total{border-top:1px solid var(--line);padding:var(--gap) 0;gap:10px}
+#subtotal{font-size:13px;color:var(--muted);gap:4px}#subtotal svg{width:15px;height:15px}
+#sum{font-size:clamp(24px,1.93vw,32px);font-weight:700;display:block;letter-spacing:-1.1px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+#save{min-height:50px}
+.personal{width:100%;text-align:left;background:var(--soft);padding:12px 14px;justify-content:flex-start;gap:12px;border-radius:11px;margin:0 0 var(--gap);line-height:1.48}
+.personal img{border-radius:50%;object-fit:cover}
+.personal small{display:block;font-size:13px;color:var(--muted)}
+.personal i{margin-left:auto;color:var(--bronze)}.personal:hover{background:#eae1d2}
+#sharedNote{margin:0 0 22px;color:var(--muted);font-size:13px}
+body.shared .sales{display:none}
+#modal.homes{width:min(920px,96vw)}
+#modal.homes .dialogBody{padding:27px 28px}
+#modal.homes .eyebrow{padding-right:34px}
+.innerhead{gap:6px;margin:10px 0 16px;flex-wrap:wrap}
+.innerhead strong{font-size:14px;color:var(--ink);margin-right:auto}
+.innerhead .status{font-size:13px}
+.status{display:flex;align-items:center;gap:6px}
+.estate{display:grid;grid-template-columns:1fr 1fr 1.4fr;align-items:end;gap:22px}
+.house{min-width:0}
+.blockHeading{margin:0 auto 2px;padding:0 5px}
+.blockHeading strong{font:22px Lora,serif}.blockHeading small{font-size:13px;color:var(--muted)}
+.roof{display:block;color:#9e8062;width:100%;height:50px}
+.floors{border:1px solid #b2b6b4;padding:0 5px;background:#e6e3d9;border-radius:2px;border-bottom-width:5px}
+.houseRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 0}
+.houseRow+.houseRow{border-top:2px solid #b3b8b6}
+.houseRow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.unitBtn{background:white;flex-direction:column;gap:2px;color:var(--ink);position:relative;border-radius:4px;border:1px solid #ced6d2;padding:8px 0;line-height:1.32}
+.unitBtn span{font-size:11.5px;font-weight:400}.unitBtn small{font-size:12px;font-weight:400}
+.unitBtn.reserved{background:#fbf4e8;color:#79522c}
+.unitBtn[aria-pressed=true]{color:white;background:var(--pine)}
+.unitBtn:hover{outline:2px solid var(--bronze);outline-offset:1px}
+.unitBtn strong{font-size:14px}.unitBtn strong:before{width:6px;height:6px}
+.unitBtn[aria-pressed=true] .status{color:white}
+.sortRow{justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0;font-size:14px}
+.sortRow label{display:flex;align-items:center;gap:7px}.sortRow input{accent-color:var(--pine);width:18px;height:18px}
+.sortRow button{font-size:13px}
+.unitBtn:disabled{opacity:.42;cursor:default}
+.unitBtn:disabled:hover{outline:none}
+.compLine{margin:10px 0 0;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;display:flex;width:100%;text-align:left;background:white}
+.compLine[aria-pressed=true]{border:1px solid var(--pine);box-shadow:0 0 0 1px var(--pine)}
+.compLine:hover{background:var(--pale)}
+.compLine b{display:block;font-size:16px}.compLine small{font-size:12.5px;color:var(--muted);display:block;margin-top:3px}
+.compLine .diff{margin-left:auto;text-align:right;color:#32604c}.compLine .over{color:var(--bronze)}
+.compLine i{color:var(--muted)}
+.dialogBody .fine{font-size:13px;color:var(--muted)}
+.dialogBody p strong{color:var(--ink)}
+.dialogBody .actions{margin-top:16px}
+.compLine .diff b{font-size:15px}
+.modPic{width:100%;height:145px;object-fit:cover}
+.miniLinks button{font-size:13px}
+.miniLinks{gap:10px 14px}
+.terms{background:var(--soft);border-radius:10px;padding:14px;margin:14px 0}
+.terms p{font-size:14px;line-height:1.5}.terms strong{display:block;margin-bottom:7px}
+.seller ul{margin-bottom:0}
+.wordmark{font-size:11px;color:var(--muted)}
+.actions a:hover{text-decoration:none}
+@media(min-width:901px) and (max-height:840px){
+ :root{--head:62px;--gap:13px}
+ h1{font-size:36px}
+ .massif{max-width:107px}
+ #unitPick{margin:11px 0 5px;padding:7px 10px}
+ #looks{margin:11px 0 8px}
+ .sample{height:clamp(64px,9.8vh,84px)}
+ .calcRow{margin-top:8px}.caption{margin-top:0}
+ .rail{margin:9px 0 6px}
+ .park{margin-top:11px}
+ .personal{padding:9px 13px}.personal img{width:41px;height:41px}
+}
+@media(min-width:901px) and (max-height:755px){
+ :root{--head:57px;--gap:10px}
+ .offer{min-height:40px}
+ h1{font-size:33px}.place{font-size:10px}.topline{height:21px}
+ .sample{height:64px}.detail{font-size:12px}.materials span{width:20px;height:20px}
+ .park,.park select{height:38px;min-height:38px}
+ #unitPick{margin:8px 0 5px;padding:6px 10px}
+ .personal{padding:7px 12px;line-height:1.32}
+ h2{font-size:16px}
+}
+@media(max-width:1110px){
+ .zoom{display:none}.recipient{font-size:13px;padding-left:16px}header{gap:14px}.brand{width:127px}.brand img{width:153px}
+ .la{left:16px}.lb{right:16px}.topbar{left:17px;right:17px;top:17px}.tools{bottom:22px}#views button{padding:0 12px}
+ .compareBtn{padding:0 11px}
+}
+@media(max-width:900px){
+ :root{--head:63px;--pad:clamp(19px,4vw,45px);--gap:17px}
+ main{display:block}#stage{position:relative;height:min(44dvh,520px);min-height:330px}
+ header{gap:14px}.recipient{font-size:13px}.brand{width:114px}.brand img{width:138px}
+ .offer{font-size:14px;min-height:42px}
+ aside{padding-bottom:env(safe-area-inset-bottom);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
+ .project,.personal,.total,#sharedNote{grid-column:1/-1}
+ .mast{justify-content:flex-start;gap:26px}.massif{max-width:109px}
+ h1{font-size:37px}.config{padding-bottom:0}
+ .sample{height:85px}#looks{gap:10px}
+ .calc{border-top:0}.caption{font-size:12px}.calc .link{font-size:12px}
+ .detail{font-size:12px;gap:8px}
+ .materials span{width:19px;height:19px}
+ .tools{bottom:16px}#hint{bottom:76px}
+ .estate{gap:12px}.unitBtn span{font-size:11px}
+ .houseRow{gap:4px}.floors{padding:0 4px}
+ h2{font-size:16px}.park select{font-size:13px}
+}
+@media(max-width:752px){
+ :root{--head:60px;--pad:clamp(16px,5vw,36px);--gap:16px}
+ header{gap:11px;padding:0 15px}
+ .brand{width:103px}.brand img{width:124px}
+ .offer{font-size:12px;gap:4px;padding:0 10px;min-height:36px;border-radius:20px}
+ .offer img,.long,.recipient{display:none}
+ .offer svg{width:13px}
+ .choose{font-size:12px;gap:4px}.choose svg{width:17px}
+ .sales{display:inline;white-space:pre}
+ aside{display:flex;align-items:stretch}
+ .project{padding:14px 0 0}.topline{height:20px}
+ .place,.eyebrow{font-size:10px;letter-spacing:1.35px}.place{display:block}
+ .info{width:32px;height:32px}
+ .mast{justify-content:space-between}
+ h1{font-size:34px}.massif{max-width:96px}
+ #unitPick{margin:11px 0 6px;padding:8px;gap:9px;font-size:14px}
+ #uid{font-size:14px;padding:5px 8px}
+ #uNotes{font-size:12px;gap:11px}
+ .change{font-size:12px;gap:0}
+ #stage{height:clamp(259px,36svh,427px);min-height:0}
+ .topbar{top:12px;left:13px;right:13px}
+ .glass{font-size:12px;height:37px;padding:0 11px;gap:6px}.square{padding:0;width:38px}
+ .badge i svg{width:20px}.la,.lb{font-size:12px;padding:5px 10px}
+ #grip{width:42px;height:42px}#grip svg{width:23px}
+ #views{height:40px;padding:3px}#views button{font-size:12px;padding:0 12px}
+ .compareBtn{height:40px}.compareBtn i svg{width:16px}
+ .tools{gap:7px;bottom:13px}
+ #hint{bottom:60px;font-size:12px}
+ h2{font-size:16px}
+ .config{padding:15px 0 13px}
+ #looks{gap:11px;margin:11px 0 9px}#looks button{font-size:13px}
+ .sample{height:clamp(64px,9svh,97px)}
+ .sample i{height:18px;width:18px;top:6px;right:6px}
+ .sample i svg{width:13px}
+ .detail{font-size:12.5px}
+ .calc{padding:14px 0;border-top:1px solid var(--line)}
+ .calcRow{margin-top:9px}.caption{font-size:12.5px;margin-top:0}
+ .park{margin-top:14px}
+ .park select{font-size:14px}
+ .rail{margin:9px 0 7px}
+ .total{padding:13px 0}
+ .cta,.btn{font-size:14px;min-height:47px;padding:0 14px;gap:6px}#save{min-height:48px}
+ #subtotal{font-size:12px}#sum{font-size:23px}
+ .personal{padding:11px;gap:10px;margin:1px 0 19px;font-size:15px}.personal img{width:42px;height:42px}
+ .personal small{font-size:12px}
+ .dialogBody,#modal.homes .dialogBody{padding:20px}.dialogBody .eyebrow{padding-right:26px}
+ .dialogBody>p{font-size:14px;margin:11px 0}.fee strong{font-size:15px}.big{font-size:26px}
+ .feed>img:first-child,.modPic{height:130px}.feed .sepp{width:74px;height:74px;left:20px}
+ .close{top:11px;right:11px}.priceLine{font-size:14px}.last{font-size:16px}
+ #modalName{font-size:29px;padding-right:10px}
+ dialog,#modal.homes{width:calc(100vw - 20px);max-height:94dvh;border-radius:15px}
+ .seller .actions{margin-top:11px}
+ .seller .actions .cta,.seller .actions .btn{font-size:13px;padding:0 12px;min-height:44px}
+ .dialogBody .fine{font-size:12px}
+ .fee{margin:10px 0;padding:10px 0}
+ .seller ul{margin:9px 0}.seller li{font-size:13px;margin:6px 0}
+ .seller .miniLinks{margin-top:12px}
+ .estate{grid-template-columns:1fr;gap:18px}
+ .house{position:relative}
+ .roof{width:35%;position:absolute;top:-3px;right:32%;height:34px}
+ .blockHeading{margin-bottom:4px}.blockHeading strong{font-size:19px}
+ .houseRow{padding:4px 0}
+ .unitBtn{padding:6px 0;gap:0;min-height:54px}.unitBtn span{font-size:11.5px}
+ .unitBtn small{font-size:12px}
+ .innerhead{margin:8px 0 12px}.innerhead strong{font-size:13px}
+ .innerhead .status{font-size:12px}
+ .sortRow{margin:11px 0 17px}
+ .compLine{padding:11px;gap:4px}
+ .compLine .diff b{font-size:14px}
+ .compLine small{font-size:12px}
+}
+@media(max-width:389px){
+ :root{--pad:15px}header{padding:0 10px;gap:9px}
+ .brand{width:89px}.brand img{width:108px}
+ .offer{padding:0 9px;font-size:12px}
+ .offer i{display:none}
+ #views button{padding:0 9px}.compareBtn{padding:0 9px;gap:4px}
+ #unitPick{font-size:13px;gap:6px}
+ #uNotes{gap:8px;font-size:11.5px}
+ .detail{font-size:11.5px}
+ #save{font-size:13px;padding:0 11px}#sum{font-size:21px}
+ .dialogBody,#modal.homes .dialogBody{padding:17px}.big{font-size:23px}
+ .priceLine{font-size:13px}.last{font-size:15px}.place{font-size:9px}
+ .innerhead strong{width:100%}.personal i{display:none}
+}
+@media(max-width:345px){
+ .choose svg{display:none}.change{font-size:0}.caption{font-size:11px}
+ .materials{display:none}.personal small{font-size:11px}
+ #unitPick{font-size:13px}
+ .links{flex-wrap:wrap}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .wide #stage{height:100dvh}.wide #hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.terms p{margin:8px 0}.terms p:last-child{margin-bottom:0}
+#plan,.miniLinks a{font-variant-emoji:text}
+@media(min-width:753px) and (max-width:825px){.unitBtn span{font-size:10px}.unitBtn small{font-size:11px}}
+@media(max-width:345px){.unitBtn span{font-size:10px}.unitBtn small{font-size:10px}.compLine .diff b{font-size:13px}.compLine b{font-size:14px}.compLine small{font-size:11px}.priceLine{font-size:12px}.last{font-size:14px}}
+#plan i,.miniLinks a i{margin-left:2px;vertical-align:middle}
+#plan svg,.miniLinks a i svg{width:13px;height:13px}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img alt="salisepp.ch" src="/assets/salisepp-original.webp"></div>
+ <div class="recipient">Vorschlag für <strong>Häberlin AG</strong></div>
+ <button class="choose" data-open="homes"><i data-i="houses"></i>20 Wohnungen</button>
+ <button class="offer" data-open="pilot"><img src="/assets/sepp-rotes-hemd.jpg" alt=""><span>Pilot <span class="long">für </span>CHF 990</span><i data-i="arrow"></i></button>
+</header>
+<main>
+ <section id="stage" aria-label="Wohnraum in 360 Grad">
+  <canvas tabindex="0" aria-label="Musterraum. Zum Drehen ziehen oder Pfeiltasten verwenden. Plus und Minus zum Zoomen." id="pano"></canvas>
+  <div id="loader" role="status">360°-Raum wird geladen …</div>
+  <div class="topbar">
+   <button class="glass badge" data-open="info"><i data-i="orbit"></i>360° · Musterraum</button>
+   <button class="glass square" id="expand" aria-label="Grosse Raumansicht" aria-pressed="false"><i data-i="max"></i></button>
+  </div>
+  <div id="compareLayer" hidden>
+    <div id="line"><div id="grip"><i data-i="grip"></i></div></div>
+    <input id="split" type="range" min="4" max="96" step="1" value="50" aria-label="Anteil der beiden Stile">
+    <strong class="la"></strong><strong class="lb"></strong>
+  </div>
+  <div class="tools">
+   <div id="views" aria-label="Blickrichtung">
+    <button data-view="0" aria-pressed="true">Küche</button>
+    <button data-view="1" aria-pressed="false">Essplatz</button>
+    <button data-view="2" aria-pressed="false">Wohnen</button>
+   </div>
+   <button class="glass compareBtn" id="compare" aria-pressed="false"><i data-i="compare"></i><span>Stilvergleich</span></button>
+  </div>
+  <div class="zoom"><button aria-label="Vergrössern" id="plus"><i data-i="plus"></i></button><button aria-label="Verkleinern" id="minus"><i data-i="minus"></i></button></div>
+  <div id="hint">Zum Drehen ziehen</div>
+ </section>
+ <aside>
+  <section class="project">
+   <div class="topline"><div class="place"><span class="sales">Für Häberlin AG · </span>Zihlschlacht TG</div><button data-open="info" class="info" aria-label="Projekt und Quellen"><i data-i="info"></i></button></div>
+   <div class="mast"><h1>Alpenblick</h1>
+   <svg class="massif" width="117" height="38" viewBox="0 0 145 48" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 43 19 32 25 32 44 14 54 22 67 15 74 7 82 13 85 12 96 24 106 18 123 34 130 33 143 43M19 43 38 29 44 14M34 41 51 24 55 21M40 43 62 26 74 7 71 22 65 26 56 39M74 7 80 22 87 27 93 39M74 28 71 33 65 41M85 12 96 31 102 36M87 31 106 18 101 29 110 40M110 32 117 38 123 40"/></svg>
+   </div>
+   <button id="unitPick" data-open="homes"><strong id="uid">A002</strong><span id="spec">4½ Zi. · 103,2 m² · EG</span><span class="change">Wechseln<i data-i="down"></i></span></button>
+   <div id="uNotes"><span id="avail"></span><span id="sArea"></span><a id="plan" target="_blank" rel="noopener noreferrer">Grundriss ↗</a></div>
+  </section>
+  <section class="config">
+   <h2>Ihre Musterküche</h2>
+   <div id="looks">
+    <button data-style="0" aria-pressed="true"><span class="sample"><img id="image0" alt="" src="/neubau/assets/wohnatelier.jpg"><i data-i="check"></i></span><strong>Salbei</strong></button>
+    <button data-style="1" aria-pressed="false"><span class="sample"><img id="image1" alt="" src="/neubau/assets/wohnatelier.jpg"><i data-i="check"></i></span><strong>Sand</strong></button>
+    <button data-style="2" aria-pressed="false"><span class="sample"><img id="image2" alt="" src="/neubau/assets/wohnatelier.jpg"><i data-i="check"></i></span><strong>Graphit</strong></button>
+   </div>
+   <div class="detail"><div class="materials" aria-hidden="true"></div><span id="material"></span></div>
+  </section>
+  <section class="calc">
+   <div class="row"><h2>Küchenbudget</h2><button class="link" data-open="budgets">3 Budgets vergleichen <i data-i="arrow"></i></button></div>
+   <div class="calcRow"><label for="estimate">Beispielofferte in CHF</label><div class="box"><input id="estimate" type="text" inputmode="numeric" autocomplete="off" maxlength="12" value="29’000" aria-describedby="difference"><i data-i="edit"></i></div></div>
+   <div class="rail" aria-hidden="true"><span id="bar"></span></div>
+   <div class="calcRow caption"><span id="included"></span><output id="difference" aria-live="polite"></output></div>
+   <label class="park"><i data-i="parking"></i><select id="parking" aria-label="Tiefgaragenplatz"></select><i data-i="down"></i></label>
+  </section>
+  <section class="total">
+   <div><button id="subtotal" data-open="selection">Rechenbeispiel <i data-i="up"></i></button><output id="sum" aria-live="polite"></output></div>
+   <button class="cta" id="save" data-open="selection">Auswahl sichern<i data-i="right"></i></button>
+  </section>
+  <button class="personal" data-open="pilot">
+    <img alt="" src="/assets/sepp-rotes-hemd.jpg" width="45" height="45">
+    <span><strong>Grüezi Herr Hildebrandt</strong><small>Mein Vorschlag für Wohnung A002</small></span><i data-i="arrow"></i>
+  </button>
+  <div id="sharedNote" hidden>Musteransicht von SALISEPP · <button class="link" data-open="info">Daten &amp; Hinweise</button></div>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="modalName">
+ <div class="shell">
+  <button class="close" id="close" aria-label="Schliessen"><i data-i="x"></i></button>
+  <div id="content"></div>
+ </div>
+</dialog>
+<noscript>Bitte JavaScript aktivieren, um den Raum zu drehen und Wohnungen zu vergleichen.</noscript>
+<script>
+'use strict';
+// Preise und Flächen aus der Preisliste vom 24.11.2026. Abgleich Projektseite 01.01.2027.
+const facts=[  ["A001",4.5,110.5,890000,"reserviert",15],
+  ["A002",4.5,103.2,860000,"frei",15],
+  ["A101",4.5,110.5,870000,"reserviert",14.6],
+  ["A102",4.5,110.5,840000,"frei",14.6],
+  ["A201",3.5,95.4,780000,"frei",18.2],
+  ["A202",3.5,95.4,760000,"frei",18.2],
+  ["B001",4.5,110.5,870000,"frei",15],
+  ["B002",4.5,103.2,840000,"frei",15],
+  ["B101",4.5,110.5,850000,"frei",14.6],
+  ["B102",4.5,110.5,820000,"frei",14.6],
+  ["B201",3.5,95.4,760000,"frei",18.2],
+  ["B202",3.5,95.4,745000,"frei",18.2],
+  ["C001",4.5,111.6,920000,"reserviert",15],
+  ["C002",3.5,83.5,780000,"frei",15],
+  ["C003",4.5,111.5,910000,"reserviert",15],
+  ["C101",4.5,111.6,895000,"reserviert",14.9],
+  ["C102",3.5,83.5,770000,"frei",14.9],
+  ["C103",4.5,115.8,890000,"reserviert",14.9],
+  ["C201",5.5,154.9,1100000,"frei",18.7],
+  ["C202",5.5,147.9,1080000,"frei",18.7]
+];
+const units=facts.map(([id,rooms,area,price,status,out])=>({
+  id,rooms,area,price,status,out,level:['EG','1. OG','2. OG'][Number(id[1])],
+  budget:id[0]==='C'?({3.5:24000,4.5:27000,5.5:30000})[rooms]:27000
+}));
+const parks=[['Ohne Tiefgaragenplatz',0],['Tiefgarage Standard',37000],['Tiefgarage Nr. 1',38000],['Tiefgarage Nr. 18',39000],['Tiefgarage Nr. 43',40000]].map(([label,price])=>({label,price}));
+const looks=[
+ {name:'Salbei',detail:'Salbeigrün · Heller Stein · Eiche natur',samples:[0,3,6],colors:[[.638,.778,.692],[.977,.984,1],[1,1,1]]},
+ {name:'Sand',detail:'Sandbeige · Naturstein · Eiche weiss geölt',samples:[1,4,7],colors:[[1.02,.985,.922],[.679,.661,.637],[1.047,1.14,1.32]]},
+ {name:'Graphit',detail:'Graphit · Anthrazit · Eiche geräuchert',samples:[2,5,8],colors:[[.337,.375,.402],[.45,.455,.453],[.638,.573,.567]]}
+];
+const basis=looks[0],tint=s=>s.colors;
+const num=n=>n.toLocaleString('en-US').replace(/,/g,'’'),money=n=>'CHF '+num(n);
+const fraction=n=>String(n).replace('.5','½'),m2=n=>String(n).replace('.',',')+' m²';
+const site='https://alpenblick.haeberlinag.ch/',source=site+'fileadmin/user_upload/Projekte/21-02_Alpenblick_Mitteldorf_Zihlschlacht/';
+const pdfList=source+'21-02_Preisliste_Mitteldorf_Zihlschlacht_aktuell.pdf';
+const planURL=id=>['A201','B101'].includes(id)?null:source+'Downloads/21-02__'+id+'.pdf';
+
+;
+'use strict';
+function room(canvas,hotspots) {
+  const TAU=Math.PI*2, PI=Math.PI, clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+  const cameras=[[-.246,-.115],[1.365,-.157],[3.232,-.146]];
+  let yaw=cameras[0][0],pitch=cameras[0][1],zoom=1,now=basis,ref=null,split=.5,loaded=false;
+  let draw,queued=false,moving=false,restore=0,flight=0;
+  let aspect=1,scale=1;
+  const images=['raum','zonen'].map(name=>{const im=new Image(); im.src='/neubau/assets/'+name+'.webp';return im});
+  const $=s=>document.querySelector(s);
+  function glRenderer(gl){
+    const prog=gl.createProgram();
+    function shader(type,source){
+      const o=gl.createShader(type);gl.shaderSource(o,source);gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));
+      gl.attachShader(prog,o);
+    }
+    shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 uv;void main(){uv=p;gl_Position=vec4(p,0.,1.);}');
+    shader(gl.FRAGMENT_SHADER,`
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D photo, zones;
+    uniform vec4 view;
+    uniform float edge;
+    uniform mat3 a,b;
+    void main(){
+      vec2 k=vec2(uv.x,uv.y/view.w)*view.z;
+      float c=cos(view.y),s=sin(view.y),f=c-k.y*s,h=s+k.y*c;
+      vec2 p=vec2(fract(0.5+(view.x+atan(k.x,f))/6.28318530718),.5-atan(h,length(vec2(k.x,f)))/3.14159265359);
+      vec3 rgb=texture2D(photo,p).rgb, m=texture2D(zones,p).rbg;
+      vec3 delta=(uv.x<edge?a*m:b*m);
+      vec3 col=rgb*(1.0+delta);
+      col+=max(-delta,vec3(0.))*smoothstep(.82,1.,min(rgb.r,min(rgb.g,rgb.b)))*.21;
+      gl_FragColor=vec4(col,1.);
+    }`);
+    gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('WebGL');
+    gl.useProgram(prog);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const attr=gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(attr);gl.vertexAttribPointer(attr,2,gl.FLOAT,false,0,0);
+    const u=n=>gl.getUniformLocation(prog,n);
+    images.forEach((im,i)=>{
+      gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.uniform1i(u(i?'zones':'photo'),i);
+    });
+    const data=s=>new Float32Array(tint(s).flat().map(v=>v-1));
+    return (w,h,y,p,k,sel,l,r)=>{
+      gl.viewport(0,0,w,h);gl.uniform4f(u('view'),y,p,k,w/h);gl.uniform1f(u('edge'),l?r*2-1:-2);
+      gl.uniformMatrix3fv(u('a'),false,data(l||sel));gl.uniformMatrix3fv(u('b'),false,data(sel));gl.drawArrays(gl.TRIANGLES,0,3);
+    };
+  }
+  function cpuRenderer(){
+    const ctx=canvas.getContext('2d',{alpha:false});
+    const W=4096,H=W/2;
+    const [pix,mask]=images.map(im=>{const c=document.createElement('canvas');c.width=W;c.height=H;const ct=c.getContext('2d');ct.drawImage(im,0,0,W,H);const d=ct.getImageData(0,0,W,H).data;c.width=c.height=1;return d});
+    return (w,h,yaw,pitch,k,sel,l,r)=>{
+      const s=Math.sin(pitch),c=Math.cos(pitch),frame=ctx.createImageData(w,h),out=frame.data;
+      const matrix=s=>tint(s).flat().map(v=>(v-1)/255),A=matrix(l||sel),B=matrix(sel);
+      for(let j=0;j<h;j++){
+        const dy=(h-2*j-1)*k/w, f=c-dy*s, z=s+dy*c;
+        for(let i=0;i<w;i++){
+          const dx=(2*i+1-w)*k/w,xx=(yaw+Math.atan2(dx,f))*W/TAU+W*.5-.5,yy=clamp(H*.5-Math.atan2(z,Math.sqrt(f*f+dx*dx))*W/TAU-.5,0,H-1.001);
+          const L=Math.floor(xx),T=Math.floor(yy),ax=xx-L,ay=yy-T;
+          const ix=4*(W*T+(L&(W-1))),ix2=4*(W*T+((L+1)&(W-1))),I=4*(i+j*w),d=i<w*r?A:B;
+          const m=4*(W*Math.round(yy)+(Math.round(xx)&(W-1)));
+          for(let a=0;a<3;a++){
+            const t=ix+a,b=ix2+a;
+            const v=(pix[t]*(1-ax)+pix[b]*ax)*(1-ay)+(pix[t+4*W]*(1-ax)+pix[b+4*W]*ax)*ay;
+            out[I+a]=v*(1+mask[m]*d[a]+mask[m+1]*d[6+a]+mask[m+2]*d[3+a]);
+          }
+          out[I+3]=255;
+        }
+      }
+      ctx.putImageData(frame,0,0);
+    }
+  }
+  let cpu=false;function install(){
+    let gl=canvas.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+    try{
+      if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<4096)throw Error('CPU');
+      draw=glRenderer(gl)
+    }catch(e){
+      if(gl){const repl=canvas.cloneNode();canvas.replaceWith(repl);canvas=repl}
+      cpu=true;draw=cpuRenderer();
+    }
+    loaded=true;bind();paint();$('#loader').hidden=true
+  }
+  Promise.all(images.map(i=>i.decode())).then(install).catch(()=>{
+    $('#loader').innerHTML='Der Raum konnte nicht geladen werden.<button class="secondary">Erneut versuchen</button>';$('#loader button').onclick=()=>location.reload()
+  });
+  const dir=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function paint(){
+    if(!loaded)return;
+    const cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
+    aspect=cw/ch;
+    const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt((cpu?(moving?120000:1200000):2600000)/(cw*ch)));
+    const width=Math.round(cw*dpr),height=Math.round(ch*dpr);
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    scale=clamp(aspect*.73,.935,1.27)/zoom;
+    draw(width,height,yaw,pitch,scale,now,ref,split);
+    document.querySelectorAll('[data-view]').forEach((el,i)=>el.setAttribute('aria-pressed',Math.abs(dir(yaw-cameras[i][0]))<.83));
+    hotspots.forEach(({el,az,elv})=>{
+      const a=az-yaw,b=Math.cos(a),q=Math.tan(elv),d=b*Math.cos(pitch)+q*Math.sin(pitch);
+      const x=cw*(.5+Math.sin(a)/(2*scale*d)),y=ch/2-(q*Math.cos(pitch)-b*Math.sin(pitch))*cw/(2*scale*d);
+      const off=d<.02||x<24||x>cw-24||y<30||y>ch-25||(y<76&&(x>cw-122||x<200))||(y>ch-(ch<470?66:92)&&Math.abs(x-cw/2)<185)||(y>ch-137&&x>cw-73);
+      el.hidden=off;if(!off){el.style.left=x+'px';el.style.top=y+'px'}
+    });
+  }
+  function schedule(fast=false){
+    if(fast&&cpu){moving=true;clearTimeout(restore);restore=setTimeout(()=>{moving=false;schedule()},120)}
+    if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
+  }
+  function go(id,down=false,instant=false){
+    cancelAnimationFrame(flight);
+    const [az,p]=cameras[id],sy=yaw,sp=pitch,sz=zoom,t0=performance.now(),delta=dir(az-yaw);
+    const tp=down?-.39:p;
+    const duration=(instant||matchMedia('(prefers-reduced-motion: reduce)').matches)?0:Math.min(800,280+Math.abs(delta)*177);
+    const step=t=>{
+      let f=duration?clamp((t-t0)/duration,0,1):1;f=f*f*(3-2*f);
+      yaw=sy+delta*f;pitch=sp+(tp-sp)*f;zoom=sz+(1-sz)*f;schedule(f<1);
+      if(f<1)flight=requestAnimationFrame(step);
+    };
+    flight=requestAnimationFrame(step)
+  }
+  function magnify(r){cancelAnimationFrame(flight);zoom=clamp(zoom*r,.82,2.1);schedule(true)}
+  function bind(){
+    const touch=new Map();let prev=0;
+    const dist=()=>{const [a,b]=[...touch.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+    canvas.onpointerdown=e=>{
+      cancelAnimationFrame(flight);canvas.setPointerCapture(e.pointerId);touch.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touch.size===2)prev=dist();
+    };
+    canvas.onpointermove=e=>{
+      let pt=touch.get(e.pointerId);if(!pt)return;
+      const dx=e.clientX-pt.x,dy=e.clientY-pt.y;pt.x=e.clientX;pt.y=e.clientY;
+      if(touch.size===2){const n=dist();if(prev>0)magnify(n/prev);prev=n}
+      else {const k=1.64*scale/canvas.clientWidth;yaw=dir(yaw-dx*k);pitch=clamp(pitch+dy*k,-1.35,1.35);schedule(true)}
+    };
+    canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>touch.delete(e.pointerId);
+    canvas.onwheel=e=>{if(!e.ctrlKey){e.preventDefault();magnify(Math.exp(-e.deltaY*.0012))}};
+    canvas.onkeydown=e=>{
+      const a=e.key;if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','='].includes(a))return;
+      e.preventDefault();cancelAnimationFrame(flight);
+      if(a==='ArrowUp')pitch+=.1;else if(a==='ArrowDown')pitch-=.1;else if(a==='ArrowLeft')yaw-=.13;else if(a==='ArrowRight')yaw+=.13;else magnify(a==='-'?.83:1.2);
+      pitch=clamp(pitch,-1.35,1.35);schedule()
+    };
+    new ResizeObserver(()=>schedule()).observe(canvas);
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loader').hidden=false});
+    canvas.addEventListener('webglcontextrestored',()=>{draw=glRenderer(canvas.getContext('webgl'));paint();$('#loader').hidden=true})
+  }
+  function jpeg(cfg){
+    if(!loaded)return null;
+    canvas.width=1260;canvas.height=535;
+    draw(1260,535,-.245,-.172,1.27,cfg,null,0);
+    const data=canvas.toDataURL('image/jpeg',.91).split(',')[1];paint();return data?atob(data):null;
+  }
+  return {go,magnify,jpeg,ready:()=>loaded,update:(s,l,r)=>{now=s;ref=l;split=r;schedule()}}
+}
+
+;
+'use strict';
+// Single-page selection summary. JPEG is a binary string from viewer.jpeg(look).
+function alpenPDF({unit,style,park,estimate,jpeg,day,url}){
+  const href=String(url);
+  if(!/^https:\/\/(?:www\.)?salisepp\.ch\/haeberlin\/#[-A-Za-z0-9._~]+$/.test(href)||href.length>62)
+    throw Error('Auswahllink prüfen');
+  // QR version 4-M, byte mode. Local encoding keeps the selection on the device.
+  function matrix(payload){
+    const bits=[],push=(v,n)=>{for(let k=n-1;k>=0;k--)bits.push((v>>k)&1)};
+    push(4,4);push(payload.length,8);
+    for(const c of payload)push(c.charCodeAt(0),8);
+    push(0,4);
+    for(let i=0;bits.length<512;i++)push(i%2?17:236,8);
+    const bytes=Array.from({length:64},(_,i)=>bits.slice(i*8,i*8+8).reduce((a,b)=>a*2+b,0));
+    // Two equal blocks, each with 32 data bytes and 18 error-correction bytes.
+    function mul(a,b){
+      let r=0;
+      while(b){if(b&1)r^=a;b>>=1;a=(a<<1)^((a&128)?285:0)}
+      return r;
+    }
+    const poly=[1];
+    let factor=1;
+    for(let n=0;n<18;n++){
+      poly.push(0);
+      for(let j=n+1;j>0;j--)poly[j]^=mul(factor,poly[j-1]);
+      factor=mul(factor,2);
+    }
+    function block(a){
+      const temp=a.concat(Array(18).fill(0));
+      for(let i=0;i<32;i++){
+        const lead=temp[i];
+        for(let j=0;j<=18;j++)temp[i+j]^=mul(lead,poly[j]);
+      }
+      return a.concat(temp.slice(32));
+    }
+    const left=block(bytes.slice(0,32)),right=block(bytes.slice(32));
+    bits.length=0;
+    for(let i=0;i<50;i++){push(left[i],8);push(right[i],8)}
+    push(0,7);
+    const N=33,map=Array.from({length:N},()=>Array(N).fill(-1));
+    for(let i=0;i<N;i++)map[6][i]=map[i][6]=1-i%2;
+    for(const [x,y] of [[3,3],[29,3],[3,29],[26,26]]){
+      const radius=x===26?2:4;
+      for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++){
+        if(x+a<0||y+b<0||x+a>=N||y+b>=N)continue;
+        const d=Math.max(Math.abs(a),Math.abs(b));
+        map[y+b][x+a]=Number(radius===2?d!==1:d===3||d<2);
+      }
+    }
+    const scales=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,
+      (x,y)=>((y/2|0)+(x/3|0))%2,(x,y)=>(x*y)%2+(x*y)%3,
+      (x,y)=>((x*y)%2+(x*y)%3)%2,(x,y)=>((x+y)%2+(x*y)%3)%2];
+    let best,penalty=Infinity;
+    for(let m=0;m<8;m++){
+      const rows=map.map(r=>r.slice());
+      let rem=m<<10;
+      for(let k=14;k>=10;k--)if(rem&(1<<k))rem^=0x537<<(k-10);
+      const format=(rem|(m<<10))^0x5412;
+      for(let i=0;i<15;i++){
+        const value=(format>>i)&1;
+        if(i<8)rows[i<6?i:i+1][8]=value;
+        else rows[8][i===8?7:14-i]=value;
+        if(i<8)rows[8][32-i]=value;
+        else rows[18+i][8]=value;
+      }
+      rows[25][8]=1;
+      let ptr=0,up=true;
+      for(let col=32;col>0;col-=2){
+        if(col===6)col--;
+        for(let j=0;j<33;j++){
+          const y=up?32-j:j;
+          for(let x=col;x>=col-1;x--)if(rows[y][x]===-1)
+            rows[y][x]=bits[ptr++]^Number(scales[m](x,y)===0);
+        }
+        up=!up;
+      }
+      if(ptr!==bits.length)throw Error('QR-Länge prüfen');
+      let cost=0,black=0;
+      for(let i=0;i<N;i++){
+        for(const row of [rows[i],rows.map(r=>r[i])]){
+          const str=row.join('');
+          for(const run of str.match(/0{5,}|1{5,}/g)||[])cost+=run.length-2;
+          cost+=40*(str.match(/(?=10111010000|00001011101)/g)||[]).length;
+        }
+        for(let x=0;x<N;x++){
+          const c=rows[i][x];black+=c;
+          if(i&&x&&c===rows[i][x-1]&&c===rows[i-1][x]&&c===rows[i-1][x-1])cost+=3;
+        }
+      }
+      cost+=10*Math.floor(Math.abs(black*20/(N*N)-10));
+      if(cost<penalty){best=rows;penalty=cost}
+    }
+    return best;
+  }
+  const sea='.082 .176 .22', ink='.115 .165 .19', grey='.285 .336 .36';
+  const copper='.62 .325 .184', cream='.971 .958 .928', white='1 1 1';
+  const escape=s=>String(s).replace(/[’‘]/g,'\x92').replace(/[–—]/g,'\x96')
+    .replace(/[\u202f\u2009]/g,' ').replace(/•/g,'·').replace(/²/g,'\xb2')
+    .replace(/[^\x20-\xff]/g,' ').replace(/[()\\]/g,m=>'\\'+m);
+  const number=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'’');
+  const chf=n=>'CHF '+number(n);
+  const price=Number(unit.price),budget=Number(unit.budget),parking=Number(park.price);
+  const proposed=Number(estimate)||0,extra=Math.max(0,proposed-budget),total=price+parking+extra;
+  const rooms=String(unit.rooms).replace(/[.,]5$/,'½');
+  const area=String(unit.area).replace('.',',');
+  const status=String(unit.status).toLowerCase()==='frei'?'Frei':'Reserviert';
+  let stream='';
+  function text(x,y,value,size=12,font=1,color=ink){
+    stream+='BT /F'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+(842-y)+' Tm ('+escape(value)+') Tj ET\n';
+  }
+  function box(x,y,w,h,color){stream+=color+' rg '+x+' '+(842-y-h)+' '+w+' '+h+' re f\n'}
+  function rule(y){box(40,y,515,.6,'.814 .831 .826')}
+  function amount(y,value,size=12,font=1,color=ink,right=555){
+    // Helvetica and Helvetica Bold, digits, CHF prefix, and typographic apostrophes.
+    const n=String(value).length;
+    const width=size*((font===2?2.389:2.334)+.556*n+(font===2?.278:.222)*Math.floor((n-1)/3));
+    text((right-width).toFixed(2),y,chf(value),size,font,color);
+  }
+  box(40,28,5,14,copper);
+  text(53,39,'SALISEPP 360°',11,2,sea);
+  text(351,39,'MERKLISTE     /     '+unit.id+'     /     '+day,10,2,grey);
+  rule(54);
+  text(39,93,'Alpenblick · Zihlschlacht',32,3,sea);
+  text(40,117,'Wohnung '+unit.id+'    ·    '+unit.level+'    ·    '+rooms+' Zimmer    ·    '+area+' m²',12,2,sea);
+  text(447,117,'Status · '+status,11,2,copper);
+  if(jpeg)stream+='q 515 0 0 218.67 40 488 cm /Img Do Q\n';
+  else{
+    box(40,135,515,219,cream);
+    text(60,234,'360°-Ansicht',26,3,sea);
+    text(60,260,'Die Auswahl lässt sich über den Link unten wieder öffnen.',12,1,grey);
+  }
+  box(40,135,110,24,sea);
+  text(51,151,'MUSTERRAUM',10,2,white);
+  text(40,384,style.name,23,3,sea);
+  text(40,405,style.detail,12,1,grey);
+  text(433,382,'KÜCHENBUDGET',10,2,copper);
+  text(433,404,chf(budget),16,2,sea);
+  rule(420);
+  text(40,441,'Kaufpreis der Wohnung',12,2);
+  amount(441,price,12,2);
+  text(40,460,'Küchenbudget von '+chf(budget)+' im Kaufpreis enthalten',11,1,grey);
+  rule(472);
+  text(40,491,'Küchenpreis inkl. MWST',12,1);
+  text(243,491,'Annahme',11,1,copper);
+  if(proposed)amount(491,proposed);
+  else text(472,491,'Keine Angabe',12,1,grey);
+  text(40,515,'Mehrkosten Küche');
+  text(243,515,'Über dem Budget',11,1,grey);
+  amount(515,extra);
+  text(40,539,park.label);
+  text(243,539,'Parkplatz',11,1,grey);
+  amount(539,parking);
+  box(40,556,515,46,sea);
+  text(57,585,'Gesamtpreis im Beispiel',15,2,white);
+  amount(586,total,19,2,white,538);
+  text(40,623,'Nur der Betrag über dem Küchenbudget zählt als Mehrpreis. Das Beispiel enthält keine Gutschrift.',11,1,grey);
+  text(40,640,'Die Ansicht zeigt einen Musterraum. Materialien und Kosten sind mit dem Anbieter zu klären.',11,1,grey);
+  box(40,659,515,109,cream);
+  box(455,671,84,84,white);
+  const qr=matrix(href);
+  stream+='q 2 0 0 -2 464 162 cm 0 g\n';
+  qr.forEach((row,y)=>row.forEach((c,x)=>{if(c)stream+=x+' '+y+' 1 1 re\n'}));
+  stream+='f Q\n';
+  text(57,693,'Auswahl wieder öffnen',21,3,sea);
+  text(58,716,'Link antippen oder QR-Code scannen.',11,1,ink);
+  text(58,742,href,11,2,copper);
+  text(40,791,'Preise und Wohnungsstatus gemäss alpenblick.haeberlinag.ch, abgerufen am 01.01.2027.',10,1,grey);
+  text(40,807,'Unverbindliche Merkliste. Die Verfügbarkeit kann sich ändern. Keine Reservation.',10,1,grey);
+  const objects=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [8 0 R] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> '+(jpeg?'/XObject << /Img 9 0 R >>':'')+' >> /Contents 7 0 R >>',
+    ...['Helvetica','Helvetica-Bold','Times-Roman'].map(name=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+name+' /Encoding /WinAnsiEncoding >>'),
+    '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream',
+    '<< /Type /Annot /Subtype /Link /Rect [40 74 555 183] /Border [0 0 0] /A << /S /URI /URI ('+escape(href)+') >> >>'
+  ];
+  if(jpeg)objects.push('<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width 1260 /Height 535 /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n'+jpeg+'\nendstream');
+  let file='%PDF-1.4\n%\xff\xff\xff\xff\n';
+  const offsets=[];
+  objects.forEach((v,i)=>{offsets.push(file.length);file+=(i+1)+' 0 obj\n'+v+'\nendobj\n'});
+  const x=file.length,count=objects.length+1;
+  file+='xref\n0 '+count+'\n0000000000 65535 f \n'+offsets.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  const data=new Uint8Array(file.length);
+  for(let i=0;i<file.length;i++)data[i]=file.charCodeAt(i);
+  return data;
+}
+
+;
+'use strict';
+(()=>{
+const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
+const symbols={
+ down:'m6 9 6 6 6-6',houses:'M3 21V8l7-5 7 5v13M3 21h18V11l-4-3M8 21v-6h4v6M8 10h.2M12 10h.2',edit:'M14 5l5 5M3 21l5-1L21 7l-4-4L4 16z',parking:'M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3M10 17V7h3a3 3 0 0 1 0 6h-3',
+ info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 11v5m0-9v.5',
+ arrow:'M5 19 19 5M6 5h13v13',right:'M3 12h17m-7-7 7 7-7 7',up:'M6 15l6-6 6 6',
+ check:'m4.5 12 5 5L20 6.5',x:'M6 6l12 12M6 18 18 6',
+ max:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',min:'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',grip:'M8 7l-5 5 5 5m8-10 5 5-5 5',
+ compare:'M9 5H3v14h6m6 0h6V5h-6M12 2v20M6 10v4m12-4v4',
+ orbit:'M12 4.5a7.5 7.5 0 1 1-7.5 7.5A7.5 7.5 0 0 1 12 4.5M4.8 9C-1 10.6 0 15.6 12 15.6S25 10.6 19.2 9M9.6 13.5l2.5 2-2.5 2.2',
+ download:'M12 2v12m-5-5 5 5 5-5M4 15v6h16v-6',copy:'M9 8h12v13H9zM15 5V3H3v12h3',
+ phone:'M6 3H4Q2 3 3 8c2 6 7 11 13 13q5 1 5-1v-4l-5-2-2 2q-4-2-6-6l2-2-2-5z'
+};
+const svg=n=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+symbols[n]+'"/></svg>';
+const icon=n=>'<i>'+svg(n)+'</i>';
+all('[data-i]').forEach(t=>t.innerHTML=svg(t.dataset.i));
+const panel=$('#modal'),slider=$('#split'),layer=$('#compareLayer'),view=room($('#pano'),[]);
+const host='https://salisepp.ch/haeberlin/',byId=id=>units.find(u=>u.id===id);
+const photos=[],price=$('#estimate'),places=$('#parking');
+let unit=byId('A002'),look=0,parking=0,estimate=29000,compare=false,shared=false,wide=false;
+const hash=()=>'#'+[unit.id,look,parking,estimate].join('-');
+const extra=()=>Math.max(estimate-unit.budget,0);
+const total=()=>money(unit.price+parks[parking].price+extra());
+const summary=u=>!estimate?'Keine Angabe':u.budget===estimate?'Genau im Budget':u.budget<estimate?'+ '+money(estimate-u.budget):money(u.budget-estimate)+' übrig';
+const specs=u=>fraction(u.rooms)+' Zi. · '+m2(u.area)+' · '+u.level;
+places.innerHTML=parks.map((p,i)=>'<option value="'+i+'">'+p.label+(i?' · + '+money(p.price):'')+'</option>').join('');
+function redraw(){
+ const split=+slider.value,other=look===2?0:2;
+ view.update(compare?looks[other]:looks[look],compare?looks[look]:null,split/100);
+ layer.style.setProperty('--pos',split+'%');
+ $('.la').hidden=split<24;$('.lb').hidden=split>76;
+ $('.la').textContent=looks[look].name;$('.lb').textContent=looks[other].name;
+ slider.setAttribute('aria-valuetext',split+' % '+looks[look].name+', '+(100-split)+' % '+looks[other].name);
+}
+function calculate(){
+ $('#included').textContent='Inklusive '+money(unit.budget);
+ $('#difference').textContent=summary(unit);
+ $('#difference').classList.toggle('over',estimate>unit.budget);
+ $('.rail').classList.toggle('over',estimate>unit.budget);
+ $('#bar').style.width=100*Math.min(estimate,unit.budget)/Math.max(estimate,unit.budget)+'%';
+ $('#sum').textContent=total();
+ if(shared&&location.hash!==hash())history.replaceState(null,'',location.pathname+location.search+hash());
+}
+function refresh(){
+ $('#uid').textContent=unit.id;$('#spec').textContent=specs(unit);
+ $('#avail').textContent=unit.status;$('#avail').classList.toggle('reserved',unit.status==='reserviert');
+ $('#sArea').textContent=m2(unit.out)+(unit.level==='EG'?' Sitzplatz':' Aussenfläche');
+ const plan=planURL(unit.id);
+ $('#plan').href=plan||pdfList;$('#plan').innerHTML=(plan?'Grundriss':'Preisliste')+icon('arrow');
+ $('#plan').title=plan?'Originalplan '+unit.id:'Kein eindeutig zugeordneter Plan für '+unit.id;
+ all('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.style===look)));
+ $('#material').textContent=looks[look].detail;
+ $('.materials').innerHTML=looks[look].samples.map(n=>'<span style="background-image:url(/neubau/assets/s'+n+'.webp)"></span>').join('');
+ $('#compare').setAttribute('aria-pressed',String(compare));layer.hidden=!compare;
+ places.value=parking;price.value=estimate?num(estimate):'';
+ calculate();redraw();
+}
+function hideHint(){$('#hint').style.opacity=0}
+const routes={'#pilot':'pilot','#vergleich':'budgets','#wohnungen':'homes'};
+function openRoute(){
+ const m=location.hash.match(/^#([A-C][012]0[1-3])-([0-2])-([0-4])-(\d{1,6})$/);
+ shared=!!(m&&byId(m[1]));
+ unit=byId(shared?m[1]:'A002');look=shared?+m[2]:0;parking=shared?+m[3]:0;estimate=shared?+m[4]:29000;
+ compare=false;slider.value=50;
+ document.body.classList.toggle('shared',shared);
+ $('.recipient').innerHTML=shared?'Unverbindliche Musteransicht':'Vorschlag für <strong>Häberlin AG</strong>';
+ $('#sharedNote').hidden=!shared;
+ refresh();
+ if(routes[location.hash])show(routes[location.hash]);else if(panel.open)panel.close();
+}
+window.addEventListener('hashchange',openRoute);
+$('#stage').addEventListener('pointerdown',hideHint);
+slider.oninput=()=>{hideHint();redraw()};
+$('#compare').onclick=()=>{hideHint();compare=!compare;if(compare)slider.value=50;refresh()};
+function setWide(v){
+ wide=v;document.body.classList.toggle('wide',v);
+ $('aside').inert=v;$('header').inert=v;
+ const b=$('#expand');b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',v?'Grosse Ansicht schliessen':'Grosse Raumansicht');
+ b.innerHTML=icon(v?'min':'max');
+}
+$('#expand').onclick=()=>setWide(!wide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.open&&wide)setWide(false)});
+$('#plus').onclick=()=>view.magnify(1.19);$('#minus').onclick=()=>view.magnify(1/1.19);
+all('[data-view]').forEach(b=>b.onclick=()=>view.go(+b.dataset.view));
+all('[data-style]').forEach(b=>b.onclick=()=>{
+ hideHint();look=+b.dataset.style;compare=false;refresh();
+ if($('#stage').getBoundingClientRect().bottom<145)$('#stage').scrollIntoView({block:'start'});
+});
+places.onchange=()=>{parking=+places.value;calculate()};
+price.placeholder='–';
+price.onfocus=()=>{price.value=estimate?String(estimate):'';price.select()};
+price.oninput=()=>{
+ let digits=price.value.trim().replace(/[\s'’]/g,'').replace(/[.,]0{1,2}$/,'');
+ if(/^\d{1,3}[.,]\d{3}$/.test(digits))digits=digits.replace(/[.,]/,'');
+ if(!/^\d{0,6}$/.test(digits)){price.value=estimate?String(estimate):'';return}
+ estimate=+digits;calculate();
+};
+price.onblur=()=>price.value=estimate?num(estimate):'';
+price.onkeydown=e=>{if(e.key==='Enter')price.blur()};
+$('.box').onclick=e=>{if(e.target!==price)price.focus()};
+function loadPreviews(){
+ if(!view.ready()){if(!$('#loader button'))setTimeout(loadPreviews,90);return}
+ for(let i=0;i<3;i++){
+  const jpg=view.jpeg(looks[i]);photos[i]=jpg;
+  if(jpg)$('#image'+i).src='data:image/jpeg;base64,'+btoa(jpg);
+ }
+ if(panel.open)fillMedia();
+ setTimeout(hideHint,4600);
+}
+function shot(i){return '<img class="shot" data-look="'+i+'" src="/neubau/assets/wohnatelier.jpg" alt="Musterküche in '+looks[i].name+'">'}
+function fillMedia(){all('.shot').forEach(x=>x.src=$('#image'+x.dataset.look).src)}
+const row=(a,b,cls='')=>'<div class="priceLine '+cls+'"><dt>'+a+'</dt><dd>'+b+'</dd></div>';
+const title=(a,b)=>'<div class="eyebrow">'+a+'</div><h2 id="modalName">'+b+'</h2>';
+const ext=(u,s)=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+s+icon('arrow')+'</a>';
+const smallprint='<div class="miniLinks">'+ext('/impressum','Impressum')+ext('/datenschutz','Datenschutz')+'</div>';
+function house(h){
+ const list=units.filter(u=>u.id.startsWith(h));
+ const roof='<svg class="roof" viewBox="0 0 220 54" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 53L110 3 219 53Z" fill="#eee7da"/><path d="M0 49 110 0l110 49M80 53V34h60v19m-30-19v19M55 53V29m110 0v24"/></svg>';
+ return '<section class="house"><div class="blockHeading"><strong>Haus '+h+'</strong><small>'+list.filter(u=>u.status==='frei').length+' frei</small></div>'+roof+
+  '<div class="floors">'+[2,1,0].map(f=>{
+   const floor=list.filter(u=>+u.id[1]===f);
+   return '<div class="houseRow '+(floor.length===3?'three':'')+'">'+floor.map(u=>
+    '<button data-unit="'+u.id+'" class="unitBtn '+(u.status==='frei'?'':'reserved')+'" aria-pressed="'+(u===unit)+'" aria-label="'+[u.id,u.status,specs(u),money(u.price)].join(', ')+'"><strong class="status">'+u.id+'</strong><span>'+fraction(u.rooms)+' Zi. · '+m2(u.area)+'</span><small>'+money(u.price)+'</small></button>').join('')+'</div>';
+  }).join('')+'</div></section>';
+}
+function homes(){
+ return '<div class="dialogBody">'+title('Alpenblick · Zihlschlacht','Wohnung wählen')+
+ '<div class="innerhead"><strong>Stand 01.01.2027</strong><span class="status">14 frei</span><span class="status reserved">6 reserviert</span></div>'+
+ '<div class="sortRow"><label><input id="free" type="checkbox">Nur freie Wohnungen</label><button data-open="budgets" class="link">3 Budgets vergleichen '+icon('arrow')+'</button></div>'+
+ '<div class="estate">'+['A','B','C'].map(house).join('')+'</div>'+
+ '<p class="fine">Schematische Ansicht der drei Häuser. Ein Klick wechselt die Wohnungsdaten und das Budget. Ihre Küchenwahl und der Musterraum bleiben gleich.</p>'+
+ '<div class="miniLinks">'+ext(pdfList,'Offizielle Preisliste')+ext(site,'Aktuelle Verfügbarkeit')+'<button data-close>Zurück zur Küche</button></div></div>';
+}
+function budgets(){
+ return '<div class="feed">'+shot(look)+'</div><div class="dialogBody">'+title('Alpenblick · Zihlschlacht','Eine Küche, drei Budgets')+
+ '<p>'+(estimate?'Die Beispielküche kostet <strong>'+money(estimate)+'</strong>. Wie viel davon ist im Wohnungspreis enthalten?':'Wählen Sie eine Wohnung und tragen Sie den Küchenpreis ein.')+'</p>'+
+ ['C002','A002','C201'].map(id=>{
+  const u=byId(id),d=estimate-u.budget;
+  return '<button class="compLine" data-unit="'+id+'" aria-pressed="'+(unit===u)+'"><span><b>'+id+' · '+fraction(u.rooms)+' Zi.</b><small>'+money(u.budget)+' inkl.</small></span><span class="diff '+(d>0?'over':'')+'"><b>'+(estimate?money(Math.abs(d)):'–')+'</b><small>'+(!estimate?'offen':d===0?'im Budget':d>0?'über Budget':'unter Budget')+'</small></span>'+icon('right')+'</button>';
+ }).join('')+
+ '<p class="fine">Wohnung antippen und selbst nachrechnen. Nur Mehrkosten werden addiert. Das Beispiel nimmt keine Gutschrift an.</p>'+
+ '<div class="actions"><button class="btn" data-open="homes">'+icon('houses')+'Alle 20 Wohnungen</button>'+(shared?'<button data-close class="cta">Zur Küche</button>':'<button data-open="pilot" class="cta">Pilot für CHF 990 '+icon('right')+'</button>')+'</div></div>';
+}
+function info(){
+ return '<div class="dialogBody">'+title('SALISEPP · 360°','Alpenblick')+
+ '<p>20 Eigentumswohnungen in drei Häusern in Zihlschlacht TG. Die Wohnungsdaten stammen von Häberlin. Die 360°-Ansicht zeigt einen von SALISEPP gestalteten Musterraum. Grundriss, Aussicht und Materialien weichen vom Bauprojekt ab.</p>'+
+ '<h3>Enthaltenes Küchenbudget inkl. MWST</h3><dl>'+row('Häuser A und B','CHF 27’000')+row('Haus C · 3½ Zimmer','CHF 24’000')+row('Haus C · 4½ Zimmer','CHF 27’000')+row('Haus C · 5½ Zimmer','CHF 30’000')+'</dl>'+
+ '<p class="fine">Die Beispielofferte ist frei änderbar und unabhängig vom Küchenstil. Das Ergebnis enthält den Kaufpreis, einen allfälligen Parkplatz und nur den Teil der Offerte, der das Budget übersteigt.</p>'+
+ '<h3>Projektangaben und Pläne</h3><p class="fine">Preisliste vom 24.11.2026, Abgleich am 01.01.2027. Für A201 und B101 ist die Zuordnung des Grundrisses auf der Projektseite unklar. Hier führt der Link zur Preisliste.</p>'+
+ '<div class="miniLinks">'+ext(site,'Projektseite von Häberlin')+ext(pdfList,'Preisliste')+'</div>'+
+ '<p class="fine">Eigenständige Demo von Sepp Zehnder. Preise, Materialien und Verfügbarkeit bitte mit Häberlin klären. Die Auswahl ist unverbindlich und löst keine Reservation aus.</p>'+
+ '<p class="fine">Wer den Auswahllink oder das PDF erhält, kann Ihre Auswahl sehen. Im Link stehen Wohnung, Stil, Parkplatz und Küchenpreis. Umgebung im 3D-Modell von Greg Zaal, Poly Haven (CC0).</p>'+
+ smallprint+'<div class="actions"><button class="cta" data-close>Zurück zum Raum</button></div></div>';
+}
+function pilot(){
+ return '<div class="feed"><div class="coverA">'+shot(0)+shot(2)+'</div><img class="sepp" src="/assets/sepp-rotes-hemd.jpg" alt="Sepp Zehnder"></div>'+
+ '<div class="dialogBody seller">'+title('Sepp Zehnder · Guntershausen TG','Grüezi Herr Hildebrandt')+
+ '<p>«Liegt die Küche für CHF 29’000 noch drin?» In A002 fehlen dafür CHF 2’000. In C201 bleiben sogar CHF 1’000 Spielraum.</p>'+
+ '<p>Für den Start schlage ich die 28,7 m² für Küche und Essplatz in A002 vor. Ihre Kunden vergleichen zwei Varianten am Handy. Das PDF zeigt Ihrer Bauleitung die Auswahl mit Bild und Mehrpreis auf einer Seite.</p>'+
+ '<div class="fee"><div><strong>Pilot für A002</strong><small>Ein Raum · einmalig</small></div><div class="big">CHF 990</div></div>'+
+ '<ul><li>'+icon('check')+'360°-Ansicht nach Ihrem freigegebenen Küchenplan</li><li>'+icon('check')+'Zwei Materialvarianten mit Ihren Preisangaben</li><li>'+icon('check')+'Budgetvergleich, teilbarer Link und PDF mit QR-Code</li></ul>'+
+ '<p class="fine">Die Demo nutzt für alle 20 Wohnungen denselben Musterraum. Der Pilot umfasst die Umsetzung für A002. Weitere Grundrisse können wir separat besprechen.</p>'+
+ '<div class="actions"><button class="cta" data-open="order">Auftrag vorbereiten '+icon('right')+'</button><a class="btn" href="tel:+41762552256">'+icon('phone')+'Anrufen</a></div>'+
+ '<div class="miniLinks"><button data-open="budgets">Budgets vergleichen</button><a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a><button data-close>Zur Demo</button></div></div>';
+}
+function order(){
+ const subject='Alpenblick Zihlschlacht · Pilot A002 für CHF 990';
+ const intro='Grüezi Herr Zehnder';
+ const message='Wir möchten Sie mit dem Pilot für Wohnung A002 in Zihlschlacht zum einmaligen Preis von CHF 990 beauftragen. Der Pilot umfasst eine 360°-Ansicht der Küche mit Essplatz, zwei Materialvarianten, den Budgetvergleich sowie Link und PDF mit QR-Code.';
+ const ending='Bitte bestätigen Sie den Auftrag und teilen Sie uns mit, wie wir Ihnen den freigegebenen Plan, die Materialauswahl und die Preise übergeben können.';
+ const mail='mailto:sepp@salisepp.ch?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent([intro,message,ending,'Freundliche Grüsse\n'].join('\n\n'));
+ return '<div class="dialogBody">'+title('Alpenblick · A002','Auftrag per E-Mail')+
+ '<div class="terms"><strong>An sepp@salisepp.ch</strong><p>'+intro+'</p><p>'+message+'</p><p>'+ending+'</p><p>Freundliche Grüsse</p></div>'+
+ '<p class="fine">Die Mail-App öffnet einen Entwurf. Sie können den Text bearbeiten und Ihre Signatur ergänzen. Erst Sie senden die E-Mail ab.</p>'+
+ '<div class="actions"><a class="cta" href="'+mail+'">In Mail-App öffnen '+icon('arrow')+'</a><button class="btn" data-open="pilot">Zurück</button></div></div>';
+}
+function selection(){
+ const p=parks[parking];
+ return '<div class="feed">'+shot(look)+'</div><div class="dialogBody">'+title('Alpenblick · '+unit.id+' · '+unit.status,'Ihre Auswahl')+
+ '<p><strong>'+looks[look].name+'</strong> · '+looks[look].detail+'</p>'+
+ '<dl>'+row(unit.id+' · '+specs(unit),money(unit.price))+row('Küchenbudget inklusive',money(unit.budget))+row('Beispielofferte',estimate?money(estimate):'Keine Angabe')+
+ row('Mehrkosten Küche','+ '+money(extra()))+row(p.label,'+ '+money(p.price))+row('Gesamt im Beispiel',total(),'last')+'</dl>'+
+ '<p class="fine">Musterraum und unverbindliche Beispielrechnung. Nur der Betrag über dem Küchenbudget wird addiert. Die Auswahl reserviert keine Wohnung.</p>'+
+ '<div class="actions"><button class="cta" id="download">'+icon('download')+'Merkliste als PDF</button><button class="btn" id="copy">'+icon('copy')+'Link kopieren</button></div>'+
+ '<input id="urlBox" aria-label="Link zur Auswahl" readonly hidden><p id="copyNote" role="status"></p><div class="miniLinks"><button data-close>Auswahl ändern</button>'+ext(site,'Aktuelle Projektdaten')+'</div></div>';
+}
+function show(mode){
+ panel.classList.toggle('homes',mode==='homes');
+ $('#content').innerHTML=({info,pilot,order,homes,budgets,selection})[mode]();
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;$('#close').focus({preventScroll:true});
+ all('[data-close]').forEach(x=>x.onclick=()=>panel.close());
+ all('#content [data-open]').forEach(x=>x.onclick=()=>show(x.dataset.open));
+ all('[data-unit]').forEach(x=>x.onclick=()=>{
+  unit=byId(x.dataset.unit);refresh();panel.close();
+  if(innerWidth<=900)$('#unitPick').scrollIntoView({block:'center'});
+ });
+ if(photos.length)fillMedia();
+ if(mode==='homes')$('#free').onchange=e=>all('.unitBtn.reserved').forEach(b=>b.disabled=e.target.checked);
+ if(mode!=='selection')return;
+ const url=host+hash(),note=$('#copyNote'),box=$('#urlBox');
+ $('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);note.textContent='Link zur Auswahl kopiert.'}
+  catch{box.value=url;box.hidden=false;box.select();note.textContent='Markierten Link zum Kopieren gedrückt halten.'}
+ };
+ $('#download').onclick=()=>{
+  const day=new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+  const file=alpenPDF({unit,style:looks[look],park:parks[parking],estimate,day,url,jpeg:photos[look]||null});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'application/pdf'}));a.download='Alpenblick-'+unit.id+'-'+looks[look].name+'.pdf';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ };
+}
+$('#close').onclick=()=>panel.close();
+panel.onclick=e=>{if(e.target===panel)panel.close()};
+panel.addEventListener('close',()=>{if(!panel.open&&routes[location.hash])history.replaceState(null,'',location.pathname+location.search)});
+all('[data-open]').forEach(b=>b.onclick=()=>show(b.dataset.open));
+openRoute();loadPreviews();
+})();
+</script>
+</body></html>
