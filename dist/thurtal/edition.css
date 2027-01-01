@@ -83,7 +83,7 @@ html:has(#gallery[open]){overflow:hidden}
 .demo-intro h3{margin-bottom:13px;font-size:clamp(33px,3.55vw,52px)}
 .demo{display:grid;grid-template-columns:45% 55%;background:var(--pine);color:#fff;overflow:hidden}
 .demo-figure{isolation:isolate;position:relative;background:#354643}
-.demo-figure img{object-position:36% center}
+.demo-figure img{object-position:40% 67%}
 .demo .credit{right:auto;left:17px;bottom:16px}
 .demo-copy{padding:clamp(27px,3.4vw,47px);align-self:center;min-height:466px}
 .demo-copy .tiny{color:#f3d9b3;margin-bottom:10px}
@@ -108,7 +108,7 @@ html:has(#gallery[open]){overflow:hidden}
  .hero .wrap.cover{min-height:482px}
  .hero .tiny{font-size:11px}.hero h1{font-size:75px}
  .hero:after{background:linear-gradient(90deg,#081e24f2 4%,#0b2026c9 45%,#10212721 90%)}
- .hero .sub{max-width:410px}
+ .hero .sub{max-width:430px}
  .reveal-grid{grid-template-columns:42% 54%;gap:0 4%}
  .intro{grid-template-columns:31% 1fr}
  .demo-copy{min-height:485px}
@@ -134,7 +134,7 @@ html:has(#gallery[open]){overflow:hidden}
  .cover-actions .btn{min-height:48px;font-size:14px;gap:12px;padding:11px 15px}
  .look{font-size:14px;gap:7px;min-height:44px}
  .look svg{width:18px;height:18px}
- nav div.wrap{padding:0 4.5%;gap:19px;justify-content:space-between;scroll-padding-inline:20px}
+ nav div.wrap{padding:0 4%;gap:12px;justify-content:space-between;scroll-padding-inline:20px}
  nav a{font-size:14px;line-height:50px}
  nav a.gift-link{margin-left:0}
  #ueberblick.chapter{padding-block:42px}
@@ -163,7 +163,7 @@ html:has(#gallery[open]){overflow:hidden}
  .reach-body .proof{margin-top:16px}
  .demo{grid-template-columns:1fr}
  .demo-figure{height:clamp(168px,48vw,285px)}
- .demo-figure img{object-position:50% 52%}
+ .demo-figure img{object-position:50% 64%}
  .demo-copy{padding:24px;min-height:0}
  .demo-copy .tiny{font-size:10.5px}
  .demo .choices{margin-bottom:19px;gap:24px}
@@ -175,7 +175,7 @@ html:has(#gallery[open]){overflow:hidden}
  .showroom{margin-top:40px}
  .demo-copy .out{padding-inline:13px;gap:8px}
 }
-@media(max-width:410px){
+@media(max-width:430px){
  .cover-actions{gap:0;justify-content:space-between}
  .cover-actions .btn{font-size:13px;padding:12px;gap:8px}
  .look{font-size:13px;gap:5px}
@@ -185,10 +185,10 @@ html:has(#gallery[open]){overflow:hidden}
  .compare-foot>*{font-size:13px}
  .demo-copy{padding:21px 19px}
 }
-@media(max-width:359px){
+@media(max-width:374px){
  .cover-actions{flex-direction:column;align-items:flex-start;gap:3px}
  .cover-actions .btn{font-size:14px;padding-inline:16px}
- .hero .wrap.cover{padding:108px 0 38px}
+ .hero .wrap.cover{padding:106px 0 38px}
  .letterlinks{display:block}
  .letterlinks a{display:flex}
  .gallery-bottom .switch button,#scale{font-size:12px}
@@ -206,4 +206,10 @@ html:has(#gallery[open]){overflow:hidden}
  .demo{background:white;color:var(--body)}.demo-copy{min-height:0;padding:0}
  .panel.compare{box-shadow:none}
  .greeting{margin-bottom:10px}
+}
+@media(max-width:365px){nav div.wrap{padding-inline:3%;gap:7px}nav a{font-size:13px}}
+@media(max-width:374px) and (min-width:350px){
+ .cover-actions{flex-direction:row;align-items:center;gap:6px}
+ .cover-actions .btn{font-size:13px;gap:7px;padding-inline:11px}
+ .look svg{display:none}
 }
