@@ -319,3 +319,17 @@ body:has(#receipt:not([hidden])) :is(.endpanel,.sticky),body:has(#order[open]) .
   footer.wrap{padding:7pt 0;border:0}
   .receipt{padding:7pt 0!important;margin:0!important}
 }
+.initialcost strong,.total strong,.points article span,#basket b,.estimate>div b{white-space:nowrap;flex-shrink:0}
+@media print{
+  .leadin{padding:10pt 0;min-height:188pt}
+  .initialcost{flex-wrap:nowrap}
+  .points article{padding:6pt 0}
+  .points article span{min-width:16pt}
+  #incluso,#end{padding:9pt 0}
+  #end .eyebrow{display:none}
+  .chapter,.wrap,footer.wrap,#end{margin-top:0;margin-bottom:0}
+  .scopegrid .next{padding:10pt 0 0}
+  .endpanel{padding:0}
+  .endpanel #end p:not(.note,.eyebrow,.contact){margin:0}
+  footer.wrap{padding:9pt 0 0}
+}
