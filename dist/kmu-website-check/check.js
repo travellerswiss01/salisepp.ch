@@ -1,86 +1,259 @@
 'use strict';
 (()=>{
- const $=id=>document.getElementById(id);
- const url='https://www.salisepp.ch/kmu-website-check/';
- const q=[
-  ['Angebot und Ort','Weiss ich nach fünf Sekunden, was ich hier bekomme und wo?','Lies nur den ersten Bildschirm. Sind die konkrete Leistung und das bediente Gebiet erkennbar?','Nenne Leistung und Ort in der ersten Überschrift.','Zeige den ersten Bildschirm fünf Sekunden einer Person, die deinen Betrieb kaum kennt. Kann sie beides nennen?'],
-  ['Kundenfrage','Finde ich die Antwort, die ich vor einer Anfrage brauche?','Denk an die letzte echte Frage am Telefon. Findet man die Antwort vor dem Kontaktformular?','Schreibe die häufigste Frage als Überschrift auf die Angebotsseite. Beantworte sie in zwei Sätzen.','Lass eine Person die Antwort suchen, ohne ihr den Weg zu zeigen.'],
-  ['Erfahrung','Sehe ich, wie ihr eine ähnliche Aufgabe gelöst habt?','Suche einen konkreten Auftrag mit Ausgangslage und Lösung. Ein allgemeines Versprechen reicht hier kaum.','Erzähle einen echten Fall aus deinem Betrieb in drei Sätzen. Verwende nur freigegebene Inhalte.','Prüfe, ob das Beispiel die Frage des Kunden und die konkrete Lösung zeigt.'],
-  ['Kontaktweg','Komme ich mit einem Tippen zum passenden Kontakt?','Tippe auf dem Handy auf die wichtigste Schaltfläche. Landest du direkt beim richtigen Formular, der passenden Nummer oder der Buchung?','Benenne den nächsten Schritt konkret und verlinke ihn direkt. Prüfe, dass nichts die Eingabefelder verdeckt.','Teste den Weg auf einem zweiten Handy. Sind das erste Feld und die richtige Ansprechperson sofort zu finden?'],
-  ['Eingang','Weiss ich, ob die Anfrage im Betrieb ankommt?','Denke an die letzte Testanfrage. Kam sie im richtigen Postfach an und war klar, wer antwortet?','Schicke im eigenen Betrieb eine als Test markierte Anfrage. Prüfe Bestätigung, Posteingang und Zuständigkeit.','Prüfe den letzten Eingang mit der zuständigen Person. Vermerkt ihr, wie der Kunde euch gefunden hat?']
- ];
- const samples=[
-  ['Vorlage für die erste Zeile','«[Leistung] für [Zielgruppe] in [Ort und Region]»'],
-  ['Mögliche Kundenfrage','«Was muss ich für ein erstes Gespräch bereithalten?»'],
-  ['Gerüst für einen echten Fall','«Gewünscht war … Die Schwierigkeit lag bei … So haben wir sie gelöst …»'],
-  ['Vorschlag für eine Schaltfläche','«Rückruf zu meinem Anliegen anfragen»'],
-  ['Text für die interne Probe','«TEST · Bitte kurz bestätigen, wem diese Nachricht zugestellt wurde. Keine Bestellung.»']
- ];
- const sectors=[
-  [],
-  ['«Fenster ersetzen in Frauenfeld und Umgebung»','«Können wir während des Fenstertauschs im Haus bleiben?»','Zeige an einem realen Auftrag, wie ihr Zimmer für Zimmer vorgegangen seid.','«Termin fürs Ausmessen anfragen»'],
-  ['«Buchhaltung für kleine Betriebe im Thurgau»','«Kann ich während des Jahres die Treuhand wechseln?»','Erkläre an einem anonymisierten Beispiel den Ablauf der Übergabe und den ersten gemeinsamen Abschluss.','«Erstgespräch zur Buchhaltung vereinbaren»'],
-  ['«Geschenkkörbe aus dem Thurgau zum Abholen in Aadorf»','«Kann ich zehn Geschenke bis Freitag abholen?»','Zeige eine echte Zusammenstellung mit Stückzahl, Vorlaufzeit und Abholung.','«Geschenke für meinen Abholtag anfragen»'],
-  ['«Firmenapéro für kleine Teams in Weinfelden»','«Was passiert bei schlechtem Wetter?»','Beschreibe an einem Anlass, wie das Team kurzfristig von der Terrasse nach drinnen gewechselt hat.','«Freies Datum für meinen Apéro prüfen»']
- ];
- const captions=['Formulierungsbeispiel','Mögliche Kundenfrage','Idee für ein Beispiel aus deinem Betrieb','Vorschlag für eine Schaltfläche'];
- const choices=[...document.querySelectorAll('[data-answer]')];
- const dots=[...document.querySelectorAll('.steps i')];
- const a=Array(5).fill(null);
- let step=0,plan='',timer;
- const place=(el)=>{el.focus({preventScroll:true});const rect=$('start').getBoundingClientRect();if(rect.top<0||rect.top>innerHeight*.32||innerWidth<731)$('start').scrollIntoView({block:'start'})};
- function show(focus=true){
-   $('quiz').hidden=false;$('result').hidden=true;
-   const [label,title,detail]=q[step];
-   $('step').textContent=(step+1)+' von 5  ·  '+label;
-   $('question').textContent=title;
-   $('desc').textContent=detail;
-   dots.forEach((d,i)=>d.className=i===step?'now':i<step?'passed':'');
-   choices.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.answer===a[step])));
-   $('back').disabled=step===0;
-   $('back').style.visibility=step?'visible':'hidden';
-   $('next').disabled=!a[step];$('next').textContent=step===4?'Auswertung →':'Weiter →';
-   if(focus)place($('question'));
+const $=id=>document.getElementById(id);
+const url='https://www.salisepp.ch/kmu-website-check/';
+const prompts=[
+ ['Angebot & Ort','Erkennt man sofort, was du anbietest und wo?', 'Öffne deine Startseite. Was siehst du in fünf Sekunden, ohne zu scrollen?',
+  'Sag im ersten Satz, was du wo anbietest.', 'Ersetze eine allgemeine Begrüssung durch deine wichtigste Leistung und den Ort. Verwende die Wörter deiner Kundinnen.',
+  'Zeig einer Person den ersten Bildschirm für fünf Sekunden. Kann sie danach Leistung und Ort nennen?'],
+ ['Kundenfrage','Findet eine Kundin die Antwort auf ihre wichtigste Frage?', 'Denk an die letzte Frage vor einem Auftrag. Steht die Antwort beim Angebot, noch bevor man dich kontaktieren muss?',
+  'Beantworte die Frage vor dem Anruf.', 'Nimm eine Frage aus einem echten Kundengespräch als Überschrift. Gib gleich darunter eine kurze Antwort und sag, was als Nächstes hilft.',
+  'Lass jemanden eine häufige Frage auf deiner Seite nachschlagen. Achte darauf, unter welcher Überschrift die Person sucht.'],
+ ['Vertrauen','Zeigst du, wie du einen ähnlichen Auftrag gelöst hast?', 'Suche auf deiner Angebotsseite nach einem echten Beispiel. Sieht man den Wunsch der Kundin und deine Lösung?',
+  'Zeig einen Auftrag aus deiner Praxis.', 'Beschreibe kurz, was jemand brauchte und wie du geholfen hast. Nutze nur freigegebene Beispiele. Die Formulierung unten ist eine Vorlage.',
+  'Zeig deiner Kollegin das Beispiel. Kann sie ohne deine Erklärung sagen, welches Problem du gelöst hast?'],
+ ['Anfrage','Kommt eine Kundin mit einem Tippen zur richtigen Person?', 'Tippe beim Angebot auf die wichtigste Schaltfläche. Erreichst du direkt den Anruf, die Buchung oder das passende Formular?',
+  'Mach aus «Kontakt» eine konkrete Einladung.', 'Sag direkt auf der Schaltfläche, was die Kundin tun kann. Verlinke sie mit der passenden Nummer, dem Formular oder der Buchung.',
+  'Probiere die Schaltfläche auf einem zweiten Handy aus. Ist der nächste Schritt sofort sichtbar und erreichbar?'],
+ ['Rückmeldung','Weiss die Kundin, wie es nach ihrer Anfrage weitergeht?', 'Schau direkt beim Kontakt nach. Steht dort, wer sich wie meldet und was als Nächstes passiert?',
+  'Sag, was nach der Anfrage passiert.', 'Schreib beim Kontakt, wie du antwortest. Nenne nur eine Frist, die du einhalten kannst. Prüfe mit einer markierten Testanfrage, ob sie bei dir ankommt.',
+  'Prüfe mit einer internen Testanfrage den Eingang und die Bestätigung. Weiss eine Kundin danach, wann und wie sie von dir hört?']
+];
+// Texte für fiktive Branchenbeispiele, keine Referenzen oder Zusagen von Dritten.
+const content={
+ all:[
+ 'Gartenpflege in Frauenfeld',
+ 'Muss ich für die Offerte zu Hause sein? Für eine erste Einschätzung reichen uns Fotos und die ungefähre Fläche.',
+ 'Ein Garten sollte weniger Arbeit machen. Wir ersetzten den steilen Rasen durch ein pflegeleichtes Staudenbeet.',
+ 'Besichtigung meines Gartens anfragen',
+ 'Wir rufen Sie an und vereinbaren gemeinsam einen Termin vor Ort.'
+ ],
+ immo:[
+ 'Haus oder Wohnung in Frauenfeld verkaufen',
+ 'Kann ich mein Haus verkaufen, wenn ich noch keine neue Wohnung habe? Wir besprechen zuerst, wie viel Spielraum Sie beim Auszug brauchen.',
+ 'Ein Eigentümer suchte noch eine Gartenwohnung. Wir fanden Käufer, die beim Einzugstermin flexibel waren.',
+ 'Meinen Hausverkauf besprechen',
+ 'Ich rufe Sie an. Wir besprechen Ihren Zeitplan und klären, welche Unterlagen für die Bewertung hilfreich sind.'
+ ],
+ bau:[
+ 'Malerarbeiten für Wohnungen in Kreuzlingen und Umgebung',
+ 'Muss ich das Zimmer vorher leeren? Kleine Gegenstände räumen Sie weg. Welche Möbel wir abdecken können, besprechen wir vor Ort.',
+ 'Die Wohnung sollte während der Arbeiten bewohnbar bleiben. Wir strichen ein Zimmer nach dem anderen.',
+ 'Offerte für Malerarbeiten anfragen',
+ 'Wir sehen uns Ihre Fotos an und rufen Sie an, falls wir für die Offerte noch Masse brauchen.'
+ ],
+ beratung:[
+ 'Buchhaltung für kleine Unternehmen im Thurgau',
+ 'Kann ich die Treuhand mitten im Jahr wechseln? Wir klären zuerst, welche Abschlüsse vorliegen und wie die Übergabe ablaufen kann.',
+ 'Eine Ladeninhaberin hatte Belege in drei verschiedenen Ablagen. Wir richteten mit ihr einen einzigen Eingang für alle Belege ein.',
+ 'Erstgespräch zur Buchhaltung vereinbaren',
+ 'Ich schicke Ihnen zwei Terminvorschläge und eine kurze Liste der Unterlagen für unser erstes Gespräch.'
+ ],
+ handel:[
+ 'Geschenkkörbe mit Thurgauer Spezialitäten zum Abholen in Aadorf',
+ 'Kann ich zehn Geschenkkörbe bis Freitag abholen? Nennen Sie uns Stückzahl und Budget. Wir prüfen, was bis dahin frisch bereitsteht.',
+ 'Für einen Firmenanlass waren zwölf Geschenke ohne Alkohol gefragt. Wir packten Most, Käse und Birnenbalsamico in jeden Korb.',
+ 'Geschenkkörbe für meinen Abholtag anfragen',
+ 'Wir bestätigen Ihnen Inhalt, Preis und Abholzeit per E-Mail. Erst mit Ihrer Zusage packen wir die Körbe.'
+ ],
+ gastro:[
+ 'Firmenapéro für kleine Teams in Weinfelden',
+ 'Was machen wir, wenn es regnet? Für Ihren Apéro reservieren wir neben der Terrasse auch einen Raum im Haus.',
+ 'Eine Gruppe wollte draussen anstossen. Als es regnete, war der Tisch im Wintergarten schon gedeckt.',
+ 'Datum für meinen Apéro anfragen',
+ 'Wir prüfen Ihr Wunschdatum und senden Ihnen per E-Mail eine Auswahl mit Preisen pro Person.'
+ ],
+ salon:[
+ 'Lockenschnitt und Farbberatung in Romanshorn',
+ 'Wie komme ich zum ersten Lockenschnitt? Tragen Sie Ihre Haare offen und trocken, damit ich den natürlichen Fall sehen kann.',
+ 'Eine Kundin wollte morgens weniger Zeit fürs Styling brauchen. Wir passten den Schnitt an ihre natürlichen Locken an.',
+ 'Termin für eine Farbberatung anfragen',
+ 'Ich bestätige Ihren Termin per SMS und teile Ihnen mit, wie lange Sie für die Beratung einplanen können.'
+ ],
+ service:[
+ 'Veloreparaturen und E-Bike-Service in Arbon',
+ 'Kann ich mein Velo vor der Arbeit bringen? Wir vereinbaren bei der Anmeldung eine passende Abgabezeit.',
+ 'Ein Pendler brauchte sein Velo am Abend wieder. Wir klärten vorab, welche Bremsbeläge passen, und legten sie für den Termin bereit.',
+ 'Mein Velo zum Service anmelden',
+ 'Wir bestätigen den Abgabetermin. Vor zusätzlichen Reparaturen rufen wir Sie an und besprechen die Kosten.'
+ ],
+ kurse:[
+ 'Töpferkurse für Einsteigerinnen in Frauenfeld',
+ 'Brauche ich Vorkenntnisse? Im ersten Kurs formen wir gemeinsam eine kleine Schale. Das Material liegt für Sie bereit.',
+ 'Ein Team wollte zusammen etwas gestalten. In zwei Stunden formte jede Person ihre eigene Tasse.',
+ 'Freie Plätze im Töpferkurs anfragen',
+ 'Sie erhalten per E-Mail den Kurstermin, den Preis und eine Wegbeschreibung zum Atelier.'
+ ]
+};
+const topicLabels=['Erste Zeile','Frage & Antwort','Kundenbeispiel','Schaltfläche','Nächster Schritt'];
+const answers={yes:'Ja',no:'Nein',check:'Unsicher'};
+const empty=()=>Array(5).fill(null);
+let mine=empty(),guest=null,step=0,second=false,editing=false,plan='',timer;
+const keys=[...document.querySelectorAll('[data-answer]')];
+const bars=[...document.querySelectorAll('.steps i')];
+const section=()=>$('sector').value;
+const example=i=>content[section()][i];
+const mode=()=>second?guest:mine;
+const complete=list=>!!list&&list.every(Boolean);
+const text=(id,value)=>{$(id).textContent=value};
+function focusStep(node){
+ node.focus({preventScroll:true});
+ const card=$('start').getBoundingClientRect();
+ if(card.top<0||card.top>innerHeight*.32||card.bottom>innerHeight)$('start').scrollIntoView({block:'start'});
+}
+function resetContact(){
+ $('contactHome').appendChild($('channels'));$('ask').href='#kontakt';
+ $('callout').textContent='';
+}
+function question(focus=true){
+ document.body.classList.remove('finished');
+ const a=mode(), [name,title,help]=prompts[step];
+ $('quiz').hidden=false;$('result').hidden=true;
+ $('sector').disabled=second;
+ $('sector').previousElementSibling.textContent=second?'Branche':'Deine Branche';
+ text('step',(second?'Kollegin · ':'Frage ')+(step+1)+' von 5');
+ text('topic',name);
+ text('question',second?[
+  'Erkennst du sofort, was es hier gibt und wo?',
+  'Findest du die Antwort auf deine wichtigste Frage?',
+  'Siehst du, wie ein ähnlicher Auftrag gelöst wurde?',
+  'Erreichst du mit einem Tippen den passenden Kontakt?',
+  'Weisst du, was nach deiner Anfrage passiert?'
+ ][step]:title);
+ text('desc',second?[
+  'Schau dir die Website deiner Kollegin fünf Sekunden an. Was bietet sie an und in welcher Region?',
+  'Überlege, was du vor dem ersten Anruf wissen möchtest. Kannst du die Antwort auf der Website finden?',
+  'Suche ein Beispiel, das dir zeigt, wie der Betrieb einer Kundin geholfen hat.',
+  'Tippe auf die wichtigste Schaltfläche beim Angebot. Kommst du ans Ziel? Du brauchst nichts abzuschicken.',
+  'Lies den Text beim Kontakt. Sagt er dir, wie du eine Rückmeldung bekommst?'
+ ][step]:help);
+ $('hint').hidden=second;
+ const hint=example(step);
+ text('sample','«'+(step===1?hint.split('?')[0]+'?':hint)+'»');
+ bars.forEach((b,i)=>b.className=i===step?'now':i<step?'passed':'');
+ keys.forEach(k=>k.setAttribute('aria-pressed',String(k.dataset.answer===a[step])));
+ $('back').hidden=step===0;
+ $('cancel').hidden=!second;
+ $('undo').hidden=!editing;
+ if(focus)focusStep($('question'));
+}
+function action(i,value){
+ return value==='yes'?'Das ist aus deiner Sicht klar.':prompts[i][value==='check'?5:4];
+}
+function entry(parent,tag,value){
+ const e=document.createElement(tag);e.textContent=value;parent.appendChild(e);return e;
+}
+function result(){
+ second=false;editing=false;
+ const pair=complete(guest);
+ const priority=[3,0,1,4,2];
+ const mismatch=i=>pair&&guest[i]!==mine[i];
+ const issue=i=>mine[i]==='no'||(pair&&guest[i]==='no')?'no':mine[i]==='check'||(pair&&guest[i]==='check')?'check':'yes';
+ const count=mine.filter(v=>v==='yes').length;
+ const diff=priority.filter(mismatch);
+ const open=priority.filter(i=>issue(i)==='no').concat(priority.filter(i=>issue(i)==='check'));
+ const first=open[0],focus=first==null?3:first;
+ const tally=pair?(diff.length===0?'Ihr seid euch einig':diff.length===1?'1 Unterschied bei 5 Fragen':diff.length+' Unterschiede bei 5 Fragen'):count+' von 5 mit Ja beantwortet';
+ text('tally',tally);
+ text('resTitle',open.length?(issue(first)==='check'?'Zuerst prüfen · '+prompts[first][0]:prompts[first][3]):pair?'Fünfmal ein doppeltes Ja.':'Fünfmal Ja. Und deine Kundin?');
+ const extra=pair&&open.length&&mismatch(first)?'Bei «'+prompts[first][0]+'» sagst du «'+answers[mine[first]]+'», deine Kollegin «'+answers[guest[first]]+'». ':'';
+ text('lead',extra+(open.length?action(first,issue(first)):pair?'Probiert jetzt eine als Test markierte Anfrage. Prüft den Eingang im Betrieb und die Rückmeldung an die Absenderin.':'Zeig einer Kollegin deine Website. Kann sie ohne einen Tipp von dir das Angebot finden und die passende Anfrage starten?'));
+ const branch=$('sector').selectedOptions[0].textContent;
+ text('type',(section()==='all'?'Beispiel':branch)+' · '+topicLabels[focus]);
+ text('sampleResult',example(focus));
+ const lines=['Dein Website-Check · '+branch,'Beispieltexte vor der Verwendung an deinen Betrieb anpassen.',tally,$('resTitle').textContent,$('lead').textContent,$('type').textContent+'\n'+example(focus)];
+ $('todos').textContent='';
+ text('moreLabel',pair?'Vergleich und fünf Textideen':'Alle fünf Textideen und Tipps');
+ $('more').open=pair;
+ prompts.forEach((p,i)=>{
+  const div=entry($('todos'),'div','');
+  const label=(i+1)+'. '+p[0];
+  const summary=pair?'Du: '+answers[mine[i]]+' · Kollegin: '+answers[guest[i]]:answers[mine[i]];
+  entry(div,'b',label);entry(div,'span',summary);
+  const instruction=pair&&issue(i)==='yes'?'Das ist für euch beide klar.':action(i,issue(i));
+  entry(div,'p',instruction);
+  const idea=entry(div,'p','«'+example(i)+'»');
+  idea.className='copyIdea';
+  const btn=entry(div,'button','Text kopieren');
+  btn.className='link';btn.setAttribute('aria-label',topicLabels[i]+' kopieren');
+  btn.onclick=()=>copyText(example(i));
+  lines.push([label,summary,instruction,example(i)].join('\n'));
+ });
+ entry($('todos'),'p','Die Texte sind Beispiele. Passe Orte, Abläufe und Leistungen an deinen Betrieb an. Nutze nur echte, freigegebene Kundengeschichten.');
+ plan=[...lines,'Website-Check · Sepp Zehnder · sepp@salisepp.ch\n'+url].join('\n\n');
+ resetContact();
+ const by=entry($('callout'),'div','');
+ const photo=entry(by,'img','');photo.src='/assets/sepp-rotes-hemd.jpg';photo.width=47;photo.height=47;photo.alt='';
+ entry(by,'h3','Soll ich kurz auf deine Website schauen?');
+ $('ask').href='#callout';
+ $('callout').appendChild($('channels'));
+ $('duo').hidden=pair;
+ $('edit').hidden=pair;
+ text('again',pair?'Vergleich löschen & neu starten':'Neu starten');
+ $('quiz').hidden=true;$('result').hidden=false;
+ document.body.classList.add('finished');
+ focusStep($('resTitle'));
+}
+let lastClick=-Infinity;
+keys.forEach(k=>k.onclick=e=>{
+ const now=performance.now();
+ if(e.detail>0&&now-lastClick<275)return;
+ lastClick=now;
+ mode()[step]=k.dataset.answer;
+ if(step===4)result();else{step++;question()}
+});
+$('back').onclick=()=>{if(step>0){step--;question()}};
+$('sector').onchange=()=>{
+ if(!second)question(false);
+};
+function erase(){
+ resetContact();
+ $('todos').textContent='';$('more').open=false;
+ ['tally','resTitle','lead','sampleResult','type','buffer'].forEach(id=>text(id,''));
+ $('buffer').value='';plan='';
+}
+$('again').onclick=()=>{
+ erase();mine=empty();guest=null;step=0;second=false;editing=false;lastClick=-Infinity;
+ $('sector').value='all';question();
+};
+$('edit').onclick=()=>{erase();step=0;editing=true;question()};
+$('undo').onclick=result;
+$('second').onclick=()=>{erase();guest=empty();step=0;second=true;lastClick=-Infinity;question()};
+$('cancel').onclick=()=>{guest=null;result()};
+function tell(s){
+ clearTimeout(timer);text('message',s);timer=setTimeout(()=>text('message',''),2500);
+}
+async function copyText(s){
+ try{await navigator.clipboard.writeText(s);tell('Kopiert')}
+ catch(err){
+  if(!$('manual').showModal){window.prompt('Zum Kopieren markieren',s);return}
+  $('buffer').value=s;$('manual').showModal();$('buffer').select()
  }
- function result(){
-   const order=[4,3,0,1,2];
-   const todo=order.filter(i=>a[i]==='no').concat(order.filter(i=>a[i]==='check'));
-   const first=todo[0], count=a.filter(i=>i==='yes').length;
-   const action=i=>q[i][a[i]==='check'?4:3];
-   const titles=['Dein Angebot auf den Punkt bringen','Die Frage vor dem Anruf beantworten','Einen echten Fall zeigen','Den Kontaktweg verkürzen','Den Eingang der Anfragen sichern'];
-   const sector=Number($('sector').value);
-   $('tally').textContent=count+' von 5 mit Ja beantwortet';
-   $('resTitle').textContent=todo.length?(a[first]==='check'?'Zuerst prüfen · '+q[first][0]:titles[first]):'Alle fünf Punkte sind klar.';
-   $('lead').textContent=todo.length?action(first):'Teste jetzt mit einer zweiten Person. Bitte sie, in einer Minute ein Angebot zu finden und den passenden Kontakt zu zeigen. Was hat sie gesucht und nicht sofort gefunden?';
-   const index=first==null?1:first;
-   $('type').textContent=sector&&index<4?captions[index]:samples[index][0];
-   $('sample').textContent=sectors[sector][index]||samples[index][1];
-   const lines=[$('tally').textContent,$('resTitle').textContent,$('lead').textContent,$('type').textContent+'\n'+$('sample').textContent];
-   if($('todos').replaceChildren)$('todos').replaceChildren();else $('todos').textContent='';
-   todo.slice(1).forEach(i=>{
-     const block=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
-     b.textContent=(a[i]==='check'?'Prüfen · ':'Danach · ')+q[i][0];p.textContent=action(i);
-     block.append(b,p);$('todos').append(block);lines.push(b.textContent+'\n'+p.textContent);
-   });
-   plan=[...lines,'Website-Check für KMU · Sepp Zehnder\n'+url].join('\n\n');
-   $('quiz').hidden=true;$('result').hidden=false;
-   place($('resTitle'));
- }
- async function copyText(s){
-   try{await navigator.clipboard.writeText(s);clearTimeout(timer);$('message').textContent='Kopiert';timer=setTimeout(()=>$('message').textContent='',2400)}
-   catch(err){ $('buffer').value=s;$('manual').showModal();$('buffer').select() }
- }
- choices.forEach(c=>c.addEventListener('click',()=>{a[step]=c.dataset.answer;show(false)}));
- $('back').onclick=()=>{if(step){step--;show()}};
- $('next').onclick=()=>{if(!a[step])return;if(step===4)result();else{step++;show()}};
- $('edit').onclick=()=>{step=0;show()};
- $('again').onclick=()=>{a.fill(null);step=0;plan='';if($('todos').replaceChildren)$('todos').replaceChildren();else $('todos').textContent='';show()};
- $('copy').onclick=()=>copyText(plan);
- $('url').onclick=()=>copyText(url);
- $('print').onclick=()=>window.print();
- if(navigator.share){$('share').hidden=false;$('share').onclick=async()=>{
-    try{await navigator.share({title:'Website-Check für KMU',text:'Fünf Fragen zur eigenen Website. Die Auswertung funktioniert ohne Anmeldung.',url})}
-    catch(e){if(e.name!=='AbortError')await copyText(url)}
- }};
- show(false);
+}
+$('copySample').onclick=()=>copyText($('sampleResult').textContent);
+$('copy').onclick=()=>copyText(plan);
+$('url').onclick=()=>copyText(url);
+let prevOpen=false;
+window.addEventListener('beforeprint',()=>{prevOpen=$('more').open;$('more').open=true});
+window.addEventListener('afterprint',()=>{$('more').open=prevOpen});
+$('print').onclick=()=>window.print();
+$('qr').onclick=()=>{
+ if($('code').showModal)$('code').showModal();else window.open('check.svg','_blank','noopener')
+};
+// Nachrichten enthalten weder Antworten noch Branche oder Angaben zu anderen Teilnehmerinnen.
+const send='Hoi Sepp, ich komme vom Website-Check. Wo würdest du als Kunde zögern? Ich wünsche mir mehr Anfragen für …\n\nMeine Website: ';
+const sendmail='Hoi Sepp\n\nWas würdest du auf meiner Website als Erstes ändern?\n\nMeine Website: \nMehr Anfragen wünsche ich mir für: ';
+$('whatsapp').href='https://wa.me/41762552256?text='+encodeURIComponent(send);
+$('email').href='mailto:sepp@salisepp.ch?subject='+encodeURIComponent('Ein zweiter Blick auf meine Website')+'&body='+encodeURIComponent(sendmail);
+const shareText='Würdest du bei dir selbst anfragen? Teste deine Website in 3 Minuten. Du bekommst fünf Textideen für deine Branche. Geht auch zu zweit, ohne Anmeldung.';
+$('forward').href='https://wa.me/?text='+encodeURIComponent(shareText+'\n\n'+url);
+$('mailShare').href='mailto:?subject='+encodeURIComponent('Drei Minuten für deine Website')+'&body='+encodeURIComponent(shareText+'\n\n'+url);
+if(navigator.share){
+ $('share').hidden=false;
+ $('share').onclick=async()=>{
+  try{await navigator.share({title:'Würdest du bei dir anfragen?',text:shareText,url})}
+  catch(e){if(e.name!=='AbortError')await copyText(url)}
+ };
+}
+question(false);
 })();
