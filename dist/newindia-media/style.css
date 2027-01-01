@@ -204,29 +204,29 @@ footer .wrap{flex-direction:column;gap:.8rem}footer p{font-size:.875rem}
  .address{margin-top:.55rem}
 }
 
-/* Nepali typography. Retain the original Latin wordmark and street address. */
+/* Devanagari typography. Retain the original Latin wordmark and street address. */
 @font-face{font-family:PoppinsNE;src:url(Poppins_400Regular-dev.woff2) format("woff2");font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
 @font-face{font-family:PoppinsNE;src:url(Poppins_700Bold-dev.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
 @font-face{font-family:EczarNE;src:url(Eczar_400Regular-dev.woff2) format("woff2");font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
-.lang [data-lang=ne],span[lang=ne]{font-family:PoppinsNE,DM,sans-serif;letter-spacing:normal;line-height:1.72;font-style:normal;text-transform:none}
+.lang [data-lang=ne],:is(span[lang=ne],[data-th-term]){font-family:PoppinsNE,DM,sans-serif;letter-spacing:normal;line-height:1.72;font-style:normal;text-transform:none}
 .lang [data-lang=ne]{font-size:1rem;min-width:3.75rem}
-html[lang=ne] :is(h2,h3,.subtitle) span[lang=ne]{font-family:EczarNE,Georgia,serif;line-height:1.35}
-html[lang=ne] .subtitle{font-size:clamp(1.7rem,2.7vw,2.5rem)}
-html[lang=ne] :is(.eyebrow,.kicker) span[lang=ne]{font-size:1.03rem}
-html[lang=ne] .btn{font-size:1.05rem}
-html[lang=ne] .hero .btn{white-space:nowrap}
-html[lang=ne] :is(.blurb,.portrait p,li p){text-wrap:pretty;line-height:1.75}
-html[lang=ne] .tabs button{font-size:1.12rem}
-html[lang=ne] .tabs{gap:clamp(1.2rem,4vw,2rem)}
-html[lang=ne] .visit h2{font-family:var(--display)}
-html[lang=ne] .visit em{font-family:var(--accent)}
+html:is([lang=ne],.th-mode) :is(h2,h3,.subtitle) :is(span[lang=ne],[data-th-term]){font-family:EczarNE,Georgia,serif;line-height:1.35}
+html:is([lang=ne],.th-mode) .subtitle{font-size:clamp(1.7rem,2.7vw,2.5rem)}
+html:is([lang=ne],.th-mode) :is(.eyebrow,.kicker) :is(span[lang=ne],[data-th-term]){font-size:1.03rem}
+html:is([lang=ne],.th-mode) .btn{font-size:1.05rem}
+html:is([lang=ne],.th-mode) .hero .btn{white-space:nowrap}
+html:is([lang=ne],.th-mode) :is(.blurb,.portrait p,li p){text-wrap:pretty;line-height:1.75}
+html:is([lang=ne],.th-mode) .tabs button{font-size:1.12rem}
+html:is([lang=ne],.th-mode) .tabs{gap:clamp(1.2rem,4vw,2rem)}
+html:is([lang=ne],.th-mode) .visit h2{font-family:var(--display)}
+html:is([lang=ne],.th-mode) .visit em{font-family:var(--accent)}
 @media(max-width:760px){
- html[lang=ne] .subtitle{font-size:clamp(1.4rem,6.45vw,1.9rem)}
+ html:is([lang=ne],.th-mode) .subtitle{font-size:clamp(1.4rem,6.45vw,1.9rem)}
  header .right{gap:.32rem}
  .lang button{min-width:2.28rem}
  .lang [data-lang=ne]{min-width:3.5rem}
- html[lang=ne] .welcome .btn{padding-inline:1rem}
- html[lang=ne] .hero .buttons{gap:.6rem}
+ html:is([lang=ne],.th-mode) .welcome .btn{padding-inline:1rem}
+ html:is([lang=ne],.th-mode) .hero .buttons{gap:.6rem}
  footer p{text-align:center}
 }
 @media(max-width:398px){
@@ -234,12 +234,64 @@ html[lang=ne] .visit em{font-family:var(--accent)}
  header .brand .icon{width:2.08rem}
  .lang button{min-width:2.15rem}
  .lang [data-lang=ne]{min-width:3.3rem}
- html[lang=ne] .welcome .btn{padding-inline:.75rem}
+ html:is([lang=ne],.th-mode) .welcome .btn{padding-inline:.75rem}
 }
 @media(max-width:355px){
  header .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
  header .brand .icon{width:2.85rem}
  .lang button{min-width:2.55rem}
  .lang [data-lang=ne]{min-width:3.6rem}
- html[lang=ne] .welcome .btn .icon{display:none}
+ html:is([lang=ne],.th-mode) .welcome .btn .icon{display:none}
+}
+
+/* Bilingual Tharu previews retain English detail and the full-menu link. */
+html:not(.th-mode) [data-th-term]{display:none}
+html.th-mode span[lang=en].th-en,html.th-mode .full span[lang=en]{display:inline!important}
+html.th-mode #food p span[lang=en].th-en{display:block!important;font-size:.96rem;line-height:1.55}
+html.th-mode #food p [data-th-term]{color:var(--ochre);font-size:1.03rem}
+html.th-mode .kicker [data-th-term]{font:700 1rem/1.5 PoppinsNE,DM,sans-serif}
+html.th-mode .kicker b{width:clamp(1.35rem,8vw,3rem)}
+html.th-mode .kicker{gap:.65rem}
+html.th-mode .subtitle{font-size:clamp(1.48rem,2.4vw,2.2rem)}
+html.th-mode .subtitle [data-th-term]{text-wrap:balance}
+html.th-mode .portrait h2 [data-th-term]{font-family:EczarNE,var(--display)}
+#tharu-open{font:1rem/1.65 PoppinsNE,DM,sans-serif;min-width:3.58rem}
+#tharu-open[aria-pressed=true]{font-weight:700}
+#tharu-note{font:400 .86rem/1.45 DM,sans-serif;color:#d9e3f0;padding:.6rem .5rem;min-height:2.75rem}
+#tharu-note::after,#tharu-options a::after{content:'';display:inline-block;width:.37em;height:.37em;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 0 .19em .7em}
+#tharu{width:min(28rem,calc(100vw - 1.6rem));height:fit-content;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);padding:clamp(1.1rem,5vw,2rem);border:1px solid #d5ab67a3;border-radius:1rem;background:var(--blue);box-shadow:0 15px 64px #01081777;overscroll-behavior:contain}
+#tharu::backdrop{background:#020f21b8}
+#tharu-title{display:flex;align-items:baseline;gap:.45em;font-size:2.3rem;margin:0 2.3rem .55rem 0}
+#tharu i{font:400 1.08rem/1.5 PoppinsNE,sans-serif;color:var(--gold)}
+#tharu-title i{font:400 1.75rem/1.25 EczarNE,serif;letter-spacing:normal}
+#tharu-intro{font:.94rem/1.6 PoppinsNE,DM,sans-serif;color:#d5dfeb;text-wrap:pretty;margin-bottom:1.3rem}
+#tharu-close{position:absolute;top:.7rem;right:.7rem;width:2.75rem;height:2.75rem;font-size:1.2rem}
+#tharu-options a{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.6rem;border-top:1px solid #ffffff36;min-height:3.65rem;padding:.65rem .5rem}
+#tharu-options a::after{transform:rotate(-45deg);margin:0 .25em 0 .4em;color:var(--gold)}
+#tharu-options a[aria-current]{background:#ffcf8014;color:var(--gold)}
+#tharu-options a[aria-current]::after{transform:rotate(45deg);width:.34em;height:.65em}
+@media(hover:hover){
+ #tharu-options a:hover{background:#ffffff0d}
+ #tharu-note:hover,#tharu-close:hover,#tharu-open:hover{color:var(--gold)}
+}
+@media(min-width:761px) and (max-width:970px){
+ header .right{gap:.75rem}
+ header nav{gap:1.15rem}
+ header .brand{font-size:1.58rem}
+ header .brand .icon{width:2.45rem}
+}
+@media(max-width:760px){
+ html.th-mode .hero{padding-top:1.2rem}
+ html.th-mode .arch{margin-top:1rem}
+ html.th-mode .subtitle{font-size:clamp(1.22rem,5.85vw,1.8rem)}
+ #tharu-open{min-width:3.2rem}
+}
+@media(max-width:436px){
+ header .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ header .brand .icon{width:2.7rem}
+}
+@media(max-width:355px){
+ header .brand .icon{width:2.2rem}
+ .lang button{min-width:2.15rem}
+ .lang [data-lang=ne],#tharu-open{min-width:3.2rem}
 }
