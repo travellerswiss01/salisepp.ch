@@ -1,3 +1,4 @@
+import {upload} from '../../../lib/chantal-upload.js';
 import {configured,beginConnect,finishConnect,resolveAccount,setProfile} from '../../../lib/chantal-connect.js';
 import {enabled,merchantStatus,merchantReady,seller,readyToSell,startCheckout,checkOrder,webhook,artistOrders} from '../../../lib/chantal-commerce.js';
 // Cloudflare Pages Function. This digest identifies a randomly generated, private access card.
@@ -115,6 +116,11 @@ export async function onRequest({request:req,params,env}){
    return reply({version:r.version,offers:visible,...(production&&seller(env)?{seller:seller(env)}:{})})
   }
   if(!production)return reply({error:'domain'},403);
+  if(path==='aufnahme'){
+   if(req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('x-atelier')!=='1')return reply({error:'origin'},403);
+   if(!await auth(req,db,grant))return reply({error:'denied'},401);
+   return await upload(req,db,reply)
+  }
   if(!['session','login','save','logout','checkout','payment-status','webhook','orders','delivered','connect','vip','profile'].includes(path))return reply({error:'missing'},404);
   if(req.method!==(['session','orders'].includes(path)?'GET':'POST'))return reply({error:'method'},405);
   if(path==='webhook')return await webhook(db,env,req,reply);

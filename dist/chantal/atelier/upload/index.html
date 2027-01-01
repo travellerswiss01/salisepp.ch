@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12100f">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Deine Aufnahme · Chantal Largier</title>
+  <link rel="icon" href="/chantal/infinity-mark.svg">
+  <link rel="preload" href="/chantal/bodoni.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="upload.css">
+  <script defer src="upload.js"></script>
+</head>
+<body>
+  <main>
+    <div class="cover">
+      <picture>
+        <source media="(max-width:780px)" srcset="/chantal/at-the-piano.jpg">
+        <img class="photo" src="/chantal/atelier/portrait.jpg" alt="Chantal Largier am Flügel">
+      </picture>
+      <a class="brand" href="/chantal/"><img src="/chantal/infinity-mark.svg" width="54" height="54" alt="Infinity">Chantal Largier</a>
+      <div class="caption"><span>Planetarium</span>360°</div>
+    </div>
+    <section class="pane" aria-label="Aufnahmestudio">
+      <header>
+        <a href="/chantal/atelier/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Privates Studio</a>
+        <button id="leave" class="link" hidden>Abmelden</button>
+      </header>
+      <div class="body">
+        <div id="enter">
+          <h1>Dein Konzert.<br><em>Noch einmal.</em></h1>
+          <p>Wer den Abend verpasst, könnte später ein Ticket für deine Aufzeichnung kaufen.</p>
+          <ol class="steps"><li>Aufnahme starten</li><li>Konzert spielen</li><li>Aufnahme hochladen</li></ol>
+          <form id="login">
+            <label for="key">Schlüssel deiner Studiokarte</label>
+            <input id="key" name="key" type="password" maxlength="64" required placeholder="Schlüssel einfügen" autocomplete="current-password" spellcheck="false">
+            <button type="submit" class="gold" disabled>Zum Upload</button>
+            <output id="loginStatus" role="status">Studio wird geöffnet …</output>
+          </form>
+          <noscript>Bitte aktiviere JavaScript zum Hochladen.</noscript>
+        </div>
+        <div id="studio" hidden>
+          <div id="mainFlow">
+            <h1>Deine <em>Aufnahme</em></h1>
+            <p>Hoi Chantal. Hier legst du die Aufnahme für Sepp ab. Du entscheidest, ob sie später online geht.</p>
+            <div class="modes" role="group" aria-label="Art der Aufnahme">
+              <button id="big" aria-pressed="true">Konzert</button>
+              <button id="small" aria-pressed="false">Kurzer Test</button>
+            </div>
+            <div id="large">
+              <ol class="guide">
+                <li>Wähle die Originaldateien.<a class="gold" href="https://www.swisstransfer.com/de/" rel="noopener noreferrer" target="_blank">SwissTransfer öffnen</a></li>
+                <li>Wähle «Link» und kopiere ihn.</li>
+                <li><label for="url">Füge den Link hier ein.</label></li>
+              </ol>
+              <form id="sendLink">
+                <input id="url" type="url" placeholder="https://www.swisstransfer.com/d/…" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="255" required>
+                <button class="gold" type="submit">Für Sepp bereitstellen</button>
+              </form>
+              <details><summary>Welche Dateien brauche ich?</summary>
+                <p>Bis 50 GB je Transfer. Wähle alle Originale eines Clips, bei der X5 auch die .insv- und .lrv-Dateien. Lass die Namen unverändert. Fehlt etwas am Handy, schliesse die Kamera per USB am Computer an und öffne DCIM / Camera01.</p>
+                <p>Wähle 7 Tage Gültigkeit. Ein Passwort gibst du Sepp separat. Wer den Link hat, kann ohne Passwort auf die Dateien zugreifen. Gib nur freigegebene Aufnahmen weiter.</p>
+              </details>
+            </div>
+            <div id="clip" hidden>
+              <p>Bis 64 MB zusammen. Für grössere Dateien wähle «Konzert».</p>
+              <form id="sendFiles">
+                <label class="picker">Dateien wählen<input type="file" id="files" multiple></label>
+                <div id="chosen"></div>
+                <button class="gold" type="submit" disabled>Test hochladen</button>
+              </form>
+              <progress max="100" value="0" aria-label="Fortschritt" hidden></progress>
+              <button id="cancel" class="link" hidden>Abbrechen</button>
+            </div>
+          </div>
+          <div id="success" hidden>
+            <h1>Für Sepp<br><em>bereit.</em></h1>
+            <p id="receipt"></p>
+            <p>Behalte die Originale, bis Sepp sie gesichert hat.</p>
+            <button class="gold" id="more">Weitere Aufnahme</button>
+          </div>
+          <output role="status" id="status"></output>
+          <details id="inbox">
+            <summary>Eingang <span id="count"></span></summary>
+            <p class="note">Nur mit Studiokarte sichtbar. Einträge sind 7 Tage abrufbar. Externe Links können früher ablaufen.</p>
+            <div id="items"></div>
+            <button id="refresh" class="link">Aktualisieren</button>
+          </details>
+        </div>
+      </div>
+      <footer>Chantal Studio <span>·</span> SALISEPP</footer>
+    </section>
+  </main>
+</body></html>

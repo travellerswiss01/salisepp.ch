@@ -42,7 +42,7 @@ function mount(host,{initial,result='',request,orderList,logout}){
  node.className='ca-shell';
  node.innerHTML=`<header class="ca-top">
    <div class="ca-brand">Chantal <em>Largier</em></div>
-   <div class="ca-tools"><a href="/chantal/?view=360&amp;angebot=vip" class="ca-text" target="_blank" rel="noopener noreferrer">Fanansicht ↗</a>
+   <div class="ca-tools"><a class="ca-text" href="/chantal/atelier/upload/" target="_blank" rel="noopener noreferrer">Aufnahmen</a><a href="/chantal/?view=360&amp;angebot=vip" class="ca-text" target="_blank" rel="noopener noreferrer">Fanansicht ↗</a>
    <button type="button" class="ca-text" data-exit>Abmelden</button></div>
    </header>
    <nav class="cv-menu" aria-label="Mein Studio">
