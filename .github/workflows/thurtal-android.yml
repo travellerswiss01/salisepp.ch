@@ -67,6 +67,8 @@ jobs:
                step=1; v.postDelayed(()->checkHome(),1200);
               }else if(step==2 && url.contains("/thurtal/demo/immobilienbewertung-frauenfeld/")){
                step=3; v.postDelayed(()->checkForm(),900);
+              }else if(step==4 && url.contains("/thurtal/demo/haus-verkaufen-frauenfeld/")){
+               step=5; v.postDelayed(()->checkPlanner(),800);
               }else log("URL "+url);
              }
             });
@@ -75,13 +77,21 @@ jobs:
            void checkHome(){
             w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s), box=s=>q(s).getBoundingClientRect(), a=box('.hero .btn'),pic=q('.portrait img'),p=box('.portrait img'),m=box('.menu');q('.menu').click();const nav=q('.menu').getAttribute('aria-expanded')==='true'&&box('#nav').height>0;q('.menu').click();return [innerWidth,innerHeight,document.documentElement.scrollWidth,Math.round(a.bottom),Math.round(a.height),Math.round(p.top),pic.naturalWidth,Math.round(m.width),Math.round(m.height),nav,document.fonts.status,document.title]})()", r->{
               log("START width,height,scrollWidth,ctaBottom,ctaHeight,portraitTop,imageWidth,menuWidth,menuHeight,menuWorks,fonts,title "+r);
-              step=2; w.evaluateJavascript("document.querySelector('.hero .btn').click()",null);
+              w.evaluateJavascript("document.querySelectorAll('.places button')[2].click()",null);
+              w.postDelayed(()->w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s),current=q('.homes .property[data-current]'),menu=q('.menu'),button=q('.hero .btn');return [current?.querySelector('.town')?.innerText,innerWidth===document.documentElement.scrollWidth,button.getBoundingClientRect().bottom<=innerHeight,menu.offsetWidth>=48&&menu.offsetHeight>=48,document.title.includes('Entwurf für Monika'),q('.portrait img').naturalWidth===1000]})()",z->{
+                log("PREVIEW selectedTown,noOverflow,ctaVisible,touchSize,finalPage,portrait "+z);
+                step=2; w.evaluateJavascript("document.querySelector('.hero .btn').click()",null);
+              }),850);
             });
            }
            void checkForm(){
             w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s),f=q('form.request');if(!f||f.method!=='dialog'||f.hasAttribute('action'))return 'unsafe'; const top=Math.round(f.getBoundingClientRect().top);q('input[value=Wohnung]').click();q('#ort').value='8500 Frauenfeld';q('input[name=kontakt]').value='test@example.ch';let tip=q('.tip').textContent.length>0; f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));let ok=!q('.done').hidden&&q('textarea').value.includes('Wohnung');q('.restart').click();return [innerWidth,document.documentElement.scrollWidth,top,tip,ok,!f.hidden,Math.round(q('input[name=kontakt]').getBoundingClientRect().height)]})()",r->{
-              log("FORM width,scrollWidth,formTop,tip,localPreview,edit,inputHeight "+r);log("FINISHED");
+              log("FORM width,scrollWidth,formTop,tip,localPreview,edit,inputHeight "+r);
+              step=4; w.loadUrl("https://www.salisepp.ch/thurtal/demo/haus-verkaufen-frauenfeld/#zeitplan");
             });
+           }
+           void checkPlanner(){
+            w.evaluateJavascript("(()=>{const q=s=>document.querySelector(s);document.querySelectorAll('[data-plan]')[2].click();return [innerWidth===document.documentElement.scrollWidth,q('.planner a').href.includes('wohnen-seuzach'),q('.planner a').textContent]})()",r->{ log("PLANNER noOverflow,case,text "+r);log("FINISHED"); });
            }
           }
           JAVA
@@ -98,17 +108,32 @@ jobs:
           adb shell input keyevent 82
           adb install test.apk
           adb shell wm density 480
-          for size in 1080x2220 1170x2532 1236x2745; do
+          for size in 960x1920 1080x2220 1170x2532 1236x2745; do
             adb shell am force-stop test.salisepp
             adb shell wm size "$size"
             sleep 2
             adb logcat -c
             adb shell am start -n test.salisepp/.Check
-            for i in {1..35}; do
+            for i in {1..60}; do
               sleep 1
               adb logcat -d -s ThurtalQA:I AndroidRuntime:E > check.log
               grep -q FINISHED check.log && break
             done
             grep -E 'ThurtalQA|AndroidRuntime' check.log |tail -15
             grep -q FINISHED check.log || exit 1
+            grep 'ThurtalQA:' check.log >> allchecks.txt
           done
+          
+          python3 - <<'PY'
+          import re,json
+          checks=open('allchecks.txt').read().splitlines()
+          def values(tag):
+           return [json.loads(x[x.index('['):]) for x in checks if 'ThurtalQA: '+tag+' ' in x]
+          for tag in ['START','FORM','PREVIEW','PLANNER']:assert len(values(tag))==4,tag
+          for w,st,fo,pr,pl in zip([320,360,390,412],*(values(k) for k in ['START','FORM','PREVIEW','PLANNER'])):
+           assert st[0]==st[2]==fo[0]==fo[1]==w and st[9] and st[10]=='loaded',st
+           assert all(fo[3:6]) and fo[6]>=48,fo
+           assert pr[0]=='Berlingen' and all(pr[1:]),pr
+           assert all(pl[:2]),pl
+           print('PASS',w,st[1],st[3],st[7:9],fo[6])
+          PY
