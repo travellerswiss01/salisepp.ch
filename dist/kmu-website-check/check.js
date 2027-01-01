@@ -256,13 +256,14 @@ if(navigator.share){
  };
 }
 function switchMode(manual){
+ document.body.classList.toggle('quizMode',manual);
  $('ask').href='#kontakt';
  $('addressPanel').hidden=manual;$('backSeo').hidden=!manual;$('quiz').hidden=!manual;
  $('result').hidden=true;
  document.body.classList.remove('finished');
  $('mainTitle').textContent=manual?'Würdest du bei dir anfragen?':'Dein persönlicher ';
  if(!manual)entry($('mainTitle'),'em','SEO-Report.');
- document.querySelector('.deck').textContent=manual?'Fünf Fragen aus Kundensicht. Du bekommst einen konkreten Tipp und fünf Textideen für deine Branche.':'Was erfahren neue Kundinnen über deinen Betrieb? Sieh, was deine Startseite schon zeigt und was du als Erstes verbessern kannst.';
+ document.querySelector('.deck').textContent=manual?'Fünf Fragen aus Kundensicht':'Für Unternehmerinnen im Thurgau';
  if(manual){erase();mine=empty();guest=null;step=0;second=false;editing=false;lastClick=-Infinity;$('sector').value='all';question()}
  else {erase();$('webaddress').focus()}
 }
