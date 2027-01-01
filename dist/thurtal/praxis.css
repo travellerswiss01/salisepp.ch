@@ -1,0 +1,44 @@
+/* Personal letter, supporting evidence and a separate resource for local businesses. */
+.gift-jump,.draftlink{font-weight:700;font-size:15px;text-underline-offset:5px;color:var(--accent)}
+.draftlink{margin-left:18px;text-decoration:underline}
+.gift-link{margin-left:auto;color:var(--blue)}
+.handoff{margin-top:-1px;padding-bottom:clamp(35px,4.2vw,66px)}
+#anfrage .chapter{padding-bottom:32px}
+#handoff-text{overflow-wrap:anywhere;font-size:16px}
+.do,.by,.previewdots{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
+.do{margin-top:13px;font-size:15px}
+.do a{display:inline-flex;align-items:center;min-height:44px}
+.bench,.gift>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,75px);align-items:center}
+.bench{margin:28px 0}
+.bench>*{min-width:0}
+.plot,.checkcard{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3vw,39px)}
+.plot h3{margin-bottom:26px}
+.band{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;align-items:center;gap:10px;font-size:16px;margin:17px 0}
+.band span{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.band i{height:16px;background:#e4e9e3;border-radius:3px}
+.band .on{background:#146052}
+.band strong{text-align:right;font-size:.95em;font-variant-numeric:tabular-nums}
+.plot .note,.fresh .note{margin-top:18px}.read p:not(.tiny){margin-top:14px}
+.rank{width:100%;border-collapse:collapse;line-height:1.35;font-size:16px;margin:22px 0}
+.rank th,.rank td{padding:14px 6px;border-bottom:1px solid var(--line);text-align:center}
+.rank th:first-child{padding-left:0;text-align:left;width:48%}
+.rank td{font-variant-numeric:tabular-nums}.rank thead{font-size:.92em;color:var(--grey)}
+.fresh{margin:32px 0 42px;border-left:3px solid var(--accent);padding:4px 0 4px clamp(18px,3vw,34px);max-width:820px}
+.fresh h3{margin-bottom:12px}.fresh .tiny{margin-bottom:12px}
+.fresh .do a{padding:10px 15px;background:var(--pine);color:#fff;border-radius:5px}
+.gift{background:#e8efe7;padding-block:clamp(48px,6.6vw,92px)}
+.checkcard{max-width:475px;width:100%;justify-self:end}
+.checkcard p{margin:12px 0 19px}
+.checkcard .btn{width:100%}.previewdots{gap:0;flex-wrap:nowrap;margin-bottom:26px}
+.previewdots i{display:flex;align-items:center;font-size:14px;font-style:normal;font-weight:bold}
+.previewdots i:before{display:block;width:13px;height:13px;content:'';border-radius:50%;border:2px solid var(--accent);margin-right:7px}
+.previewdots i:first-child:before{background:var(--accent)}
+.previewdots i:not(:last-child){flex:1}
+.previewdots i:not(:last-child):after{content:'';height:1px;flex:1;background:var(--line);margin:0 10px}
+.by{margin-bottom:25px;gap:16px;font-weight:bold}
+.by img{object-fit:cover;border-radius:50%;border:2px solid var(--soft)}
+.by small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+@media(max-width:980px){.bench,.gift>.wrap{grid-template-columns:1fr 1fr;gap:24px}.band{font-size:14px}.band i{height:13px}.band span{gap:3px}}
+@media(max-width:800px){.bench,.gift>.wrap{grid-template-columns:1fr;gap:28px}.checkcard{max-width:none}.read .tiny{margin-bottom:10px}.gift-jump{display:inline-block;margin-bottom:18px}.draftlink{display:block;margin-left:10px}.gift-link{margin:0}.plot{padding:22px}.rank{font-size:14px;table-layout:fixed}.rank th:first-child{width:44%}.rank th,.rank td{padding:12px 3px;overflow-wrap:anywhere}.rank .out:after{display:none}.band{font-size:15px}.rank thead{font-size:13px}.rank th:first-child a{font-weight:400;text-decoration:underline}.do{gap:0 16px}.checkcard .do{justify-content:space-between}.band span{gap:4px}nav div.wrap{gap:13px}}
+@media(max-width:480px){nav div.wrap{padding-inline:3.3%;gap:6px}nav a{font-size:clamp(11.6px,3.22vw,14px)}.draftlink{margin-left:0}.band{font-size:14px;gap:6px}.gift h2{max-width:13ch}.checkcard{padding:19px}.rank th:first-child{width:41%}.rank{font-size:13px}.rank thead{font-size:12px}.rank th,.rank td{padding-inline:2px}.rank th:first-child{hyphens:auto}.previewdots i:not(:last-child):after{margin:0 6px}.gift .do{gap:0 12px}.plot{padding:17px}.band span{gap:2px}.band i{height:12px}}
+@media print{nav,.actions,.copy,.gift,.do,.gift-jump,.draftlink,.pdf,.tools,#more{display:none!important}.hero,.closing{color:#103b36;background:white}.hero *,.closing *,.hero h1 em{color:#103b36!important}.hero img{display:none}.chapter{padding-block:20px}.hero .wrap{padding:15px 0;display:block}.grid,.pair,.bench{display:block}.panel,.read,.tasks,.plot,.fresh,li{break-inside:avoid}h2,h3{break-after:avoid}.mini{display:none}body{font-size:12pt}.wrap{width:100%}}

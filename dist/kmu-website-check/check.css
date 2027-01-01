@@ -1,0 +1,59 @@
+@font-face{font-family:DM;src:url('/genussclub/DMSans_400Regular.woff') format('woff');font-display:swap}
+@font-face{font-family:DM;src:url('/genussclub/DMSans_700Bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular.woff') format('woff');font-display:swap}
+@font-face{font-family:Hof;src:url('/genussclub/Fraunces_400Regular_Italic.woff') format('woff');font-style:italic;font-display:swap}
+:root{--ink:#103b36;--teal:#086155;--paper:#fbf8f2;--light:#eff2eb;--line:#c8d2c9;--orange:#ffbf84;--grey:#455f58}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:17px/1.53 DM,Arial,sans-serif;background:var(--paper);-webkit-font-smoothing:antialiased}
+.wrap{margin:auto;width:min(89%,1120px)}
+a{color:inherit;text-underline-offset:4px}
+.head,footer,.controls,.next,.person,.qrline{display:flex;align-items:center;gap:14px 22px}
+.head{min-height:80px;justify-content:space-between}
+.logo{white-space:nowrap;font:bold clamp(28px,3vw,39px)/1 DM,sans-serif;letter-spacing:-.083em;color:#241e19;text-decoration:none}
+.logo b{color:#80283b}
+.jumper,.link{font-weight:bold;font-size:15px;display:inline-flex;align-items:center;min-height:44px;gap:8px;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.wash{background:var(--ink);color:var(--paper)}
+.main,.bottom{display:grid;grid-template-columns:42% 51%;justify-content:space-between;align-items:start;padding-block:clamp(44px,6vw,90px)}
+.welcome{padding-block:26px}
+h1,h2,h3,p{margin:0}p+p{margin-top:14px}
+h1,h2,h3{font-family:Hof,Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.042em;text-wrap:balance}
+h1{font-size:clamp(54px,6.6vw,87px);margin:24px 0}
+em{display:block;color:#c6e4d1}h2{font-size:clamp(29px,2.7vw,39px);line-height:1.14;margin:12px 0 16px}
+.label{font-size:12px;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:bold}
+.welcome .label{color:var(--orange)}.welcome>p:not(.label){font-size:20px;max-width:400px;color:#e2efe9}
+.person{margin-top:34px;gap:14px}.person img{border-radius:50%;object-fit:cover;border:2px solid #e2efe9}.person small{display:block;color:#c6e4d1}
+.card,dialog{background:var(--paper);padding:clamp(25px,3vw,43px);color:var(--ink);border-radius:14px;min-width:0}
+button,select,textarea{font:inherit;color:inherit;background:transparent;cursor:pointer;border:none;padding:0}
+button{font-weight:700;min-height:46px;font-size:15px}
+:focus-visible{outline:3px solid #cc6c38;outline-offset:4px}
+h2:focus{outline:0}
+select,textarea{display:block;width:100%;border:1px solid #839b90;border-radius:6px;padding:12px 8px;min-height:48px;font-size:16px;background:white}
+label{display:block;margin-bottom:8px;font-size:14px;font-weight:700}
+.steps,.options{display:flex;gap:7px;margin:26px 0}
+.steps i{flex:1;background:#d3dcd4;height:5px;border-radius:3px}
+.steps .passed{background:var(--teal)}.steps .now{background:#c36232}
+.options button{border:1px solid #869a90;flex:1;border-radius:6px;background:#fff;min-height:50px}
+.options button:hover{border-color:var(--ink)}
+.options [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.next{justify-content:space-between}
+.solid{background:var(--orange);color:#142b28;min-height:48px;padding:12px 20px;border-radius:6px}
+.solid:disabled{background:#dce1db;color:#51605a;cursor:default}
+.solid:hover:not(:disabled){background:#ffd3a9}
+.note{font-size:13px;color:var(--grey);margin-top:18px}
+#desc{color:var(--grey)}
+.controls{flex-wrap:wrap;gap:8px 20px;margin-top:18px}
+.minor{margin-top:4px}.minor button{font-size:14px}
+.example{background:#e5eee4;padding:18px;border-left:3px solid var(--teal);margin:22px 0;break-inside:avoid}
+.example b{font-size:14px}.example p{margin:7px 0 0}
+#todos div{font-size:15px;padding:12px 0;border-top:1px solid var(--line);break-inside:avoid}
+#todos p{margin:3px 0 0;color:var(--grey)}
+.bottom{grid-template-columns:45% 45%}
+.practical .link{margin-top:12px}.qrline img{border:1px solid var(--line);border-radius:6px}
+footer.wrap{border-top:1px solid var(--line);font-size:14px;padding-block:23px;flex-wrap:wrap;gap:10px 24px}
+footer a:first-child{margin-right:auto}
+#message{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border:1px solid var(--paper);padding:12px 20px;border-radius:6px;font-size:15px;width:max-content;max-width:90%}#message:empty{display:none}
+dialog{max-width:min(500px,92vw);border:0}dialog::backdrop{background:#122c2980}textarea{margin-bottom:20px;cursor:text}
+@media(max-width:900px){.main{grid-template-columns:40% 56%}.qrline{display:block}.qrline img{float:left;margin:0 12px 4px 0}.welcome>p:not(.label){font-size:18px}}
+@media(max-width:730px){.main,.bottom{display:block;padding-block:30px 38px}.wrap{width:90%}.head{min-height:66px;gap:8px}.jumper{font-size:13px;gap:4px}.welcome{padding:0 0 23px}.welcome .label{font-size:11px}.welcome>p:not(.label){font-size:16px;max-width:500px}body{font-size:16px}h1{font-size:clamp(43px,11vw,63px);margin:12px 0}h2{font-size:28px}.person{margin-top:15px;gap:10px;font-size:14px}.person img{width:37px;height:37px}.person small{display:inline;margin-left:9px;font-size:13px}.card{padding:22px 18px}.steps,.options{margin:20px 0}.options button{font-size:14px}.bottom section{margin:16px 0 22px}.bottom section+section{padding-top:30px;border-top:1px solid var(--line)}.qrline img{width:94px;height:94px}.controls{clear:both}#start{scroll-margin:10px}footer{font-size:13px}.solid{padding-inline:13px}}
+@media print{body{background:white;color:black;font-size:11pt}.main,.bottom{display:block;padding:0}.welcome,.jumper,.controls,.bottom,footer.wrap,.note,#quiz,#message{display:none!important}.card,.wash{padding:0;background:white;color:black}header .wrap{min-height:45px}.wrap{width:100%}#todos div{font-size:10pt}#result:after{content:'salisepp.ch/kmu-website-check/    ·    Sepp Zehnder    ·    sepp@salisepp.ch';display:block;border-top:1px solid #ccc;padding-top:12px;margin-top:12px;font-size:10pt}}
