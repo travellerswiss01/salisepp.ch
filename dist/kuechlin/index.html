@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180f15"><meta name="referrer" content="no-referrer">
+<title>GV in Saal 1 im Küchlin Basel · SALISEPP 360° Demo</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="description" content="Interaktive Demo von Sepp Zehnder. Die Bühne in Saal 1 entdecken und eine unverbindliche Anfrage für eine Generalversammlung vorbereiten.">
+<meta property="og:title" content="Von der Bühne zur GV-Anfrage · Küchlin Basel">
+<meta property="og:description" content="Saal 1 in 360° erkunden und eine Generalversammlung anfragen. Eine interaktive Konzeptdemo von SALISEPP 360°.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_CH">
+<meta property="og:url" content="https://www.salisepp.ch/kuechlin/">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--cream:#fff2d6;--gold:#ffda8f;--muted:#c2b5ae;--hair:#ffffff26;--paper:#241920;--bg:#140f13}
+body{margin:0 auto;background:radial-gradient(ellipse at 50% 20%,#361e28,transparent 63%),var(--bg);color:var(--cream);font:16px/1.45 system-ui,-apple-system,Arial,sans-serif;min-height:100svh}
+button,input,a,select{font:inherit;color:inherit}button,a{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a.btn{border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:650;font-size:14px;min-height:46px;padding:10px 15px;border-radius:11px;text-decoration:none}
+button:hover,a:hover{filter:brightness(1.13)}button:active,a.btn:active{scale:.98}
+a{text-underline-offset:4px}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #ffbd51;outline-offset:3px}[hidden]{display:none!important}
+main,header,footer{max-width:1076px;margin:auto;width:calc(100% - clamp(24px,6vw,68px))}
+header,footer,.between,.switch{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:64px;border-bottom:1px solid var(--hair)}
+.brand{font-size:14px;letter-spacing:1.35px;font-weight:820;white-space:nowrap}.brand span{color:var(--gold);letter-spacing:0}
+.owner{color:#e1cfc2;font-size:13px;text-align:right}.intro{padding:24px 3px 20px;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.over{font-size:10px;letter-spacing:2.1px;font-weight:700;color:var(--gold);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.over:before{content:'';background:currentColor;width:18px;height:1px}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.04;letter-spacing:-.04em;margin:8px 0 0}
+h1{font-size:clamp(35px,5.3vw,58px)}h2{font-size:clamp(30px,5vw,39px);margin-bottom:10px}p{margin:0}.cap{color:#e7d8cd;font-size:14px;display:flex;align-items:center;gap:9px;padding-bottom:3px}
+#scene{position:relative;background:#180f13;isolation:isolate;border-radius:18px;overflow:hidden;height:clamp(330px,56svh,575px);box-shadow:0 12px 38px #0004,0 0 0 1px #eaba6c44}
+canvas,#viewer,#viewer iframe{display:block;width:100%;height:100%;border:0}canvas{touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+#viewer{position:absolute;inset:0;background:#181218}
+.plate,.spin,.hotspot{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.plate,.spin{pointer-events:none;border-radius:30px;font-size:12px;background:#120a10d9;color:#ffe9bb;display:flex;align-items:center;gap:7px;line-height:1.2}
+.plate{top:14px;padding:8px 13px;border:1px solid #fff1cd30;font-size:11px;letter-spacing:.5px}
+.spin{bottom:15px;padding:7px 14px}.spin svg{height:16px;width:18px}
+.hotspot,.gold,a.btn.gold{background:linear-gradient(112deg,#ffe6b7,#ffcb73);color:#28160e;border:1px solid #ffebc5;min-height:50px;font-weight:730;font-size:16px}
+.hotspot{top:45%;box-shadow:0 4px 24px #12050caa,0 0 0 5px #ffdb9325;border-radius:30px;padding:12px 22px;z-index:2;min-height:52px}
+.hotspot:after,.hotspot:before{content:'';position:absolute;left:50%;pointer-events:none}
+.hotspot:after{top:calc(100% + 24px);width:10px;height:10px;border-radius:50%;background:#ffe5a7;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #ffcb7040,0 0 0 9px #ffe7b228,0 0 17px #ffd288}
+.hotspot:before{top:100%;height:24px;width:1px;background:#ffe5a7}#scene.live .hotspot{top:auto;bottom:62px}#scene.live .hotspot:after,#scene.live .hotspot:before{display:none}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#1b0e16ab;border:1px solid #ffebc859;box-shadow:0 2px 6px #0004}
+#left{left:10px}#right{right:10px}
+.switch{margin:15px 0 0;gap:8px}.switch button,.switch a.btn{border:1px solid #dec8b33d;background:#ffffff06;flex:1}
+#real{color:var(--gold)}.hint,footer{font-size:12px;color:var(--muted)}.hint{padding:13px 2px 0;text-align:center;line-height:1.6}
+footer{padding:15px 2px 24px;margin-top:18px;border-top:1px solid var(--hair);flex-wrap:wrap}footer a{color:var(--cream)}
+dialog{margin:auto;padding:0;border:1px solid #bb946055;box-shadow:0 24px 120px #0009;border-radius:22px;background:var(--paper);width:min(94vw,480px);max-width:100%;max-height:92svh;color:var(--cream);overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}dialog::backdrop{background:#0d050ac2;backdrop-filter:blur(4px)}
+.sheet{padding:0 22px 22px}.sheet .between{position:sticky;top:0;z-index:1;background:var(--paper);padding:10px 0 5px}
+#close{background:#ffffff0b;min-height:42px;width:42px;border-radius:30px;padding:8px}.lead{font-size:14px;color:#e3cfc0;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-bottom:16px}
+label,legend{font-weight:620;font-size:14px;display:block;min-width:0}select,input:not([type=checkbox]){min-width:0;width:100%;display:block;border:1px solid #735762;border-radius:9px;padding:11px 9px;background:#180f15;font-size:16px;min-height:49px;color:var(--cream);margin:7px 0 0;outline-offset:1px}
+fieldset{border:0;border-top:1px solid var(--hair);margin:14px 0 12px;padding:7px 0 0}legend{padding:0 9px 0 0}
+.check{display:flex;align-items:center;min-height:44px;gap:11px;font-size:15px;font-weight:450;cursor:pointer}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--gold);margin:0;flex:none}
+.full,a.btn.full{display:flex;width:100%}.soft{border:1px solid #ffffff38;background:#ffffff06}
+.summary{user-select:text;white-space:pre-line;font-size:15px;line-height:1.52;background:#140f13;border:1px solid var(--hair);border-radius:11px;padding:15px;margin-bottom:14px;overflow-wrap:anywhere}
+#share .between{position:static;padding:8px 0 0;gap:8px}
+#share .between>*{flex:1}.official{display:flex;justify-content:center;align-items:center;min-height:44px;margin:6px auto 0;color:var(--gold);font-size:14px;font-weight:550}
+#format{margin-bottom:13px}.formnote{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+#fallback{font-size:13px;color:var(--gold);margin-top:7px}
+@media(min-width:740px){.switch{justify-content:center}.switch button,.switch a.btn{flex:0 1 270px}#scene{height:clamp(390px,58svh,600px)}.arr{top:50%}#left{left:22px}#right{right:22px}.hotspot{padding:14px 26px}.plate,.spin{font-size:13px}}
+@media(max-width:600px){header{height:54px}.brand{font-size:12px}.owner{font-size:12px}.intro{padding:16px 3px 14px;gap:9px;display:block}.cap{font-size:13px;padding:0;margin-top:10px}.cap svg{width:17px;height:17px}.arr{top:auto;transform:none;bottom:10px}#scene{height:clamp(307px,51svh,495px)}.spin{bottom:16px;font-size:11px}.switch button,.switch a.btn{font-size:13px;gap:6px;min-height:50px;padding:9px 5px}.switch svg{width:18px}.hint{font-size:12px}dialog{border-radius:20px 20px 0 0;max-height:95svh;margin:auto auto 0;width:100%;max-width:100%}.sheet{padding:0 17px max(16px,env(safe-area-inset-bottom))}footer{margin-top:14px}.grid label{font-size:13px}}
+@media(max-width:350px){.brand{letter-spacing:.5px}.owner{max-width:118px}#scene{height:318px}.grid{grid-template-columns:1fr}.spin{font-size:10px}.switch button{font-size:12px}}
+</style></head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="pan" viewBox="0 0 24 24"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M4 15c-5-1-3-8 8-8s14 7 4 9H8l3-3m-3 3 3 3"/><circle cx="12" cy="7" r="3" fill="#241920"/></symbol>
+<symbol id="seats" viewBox="0 0 24 24"><path d="M5 11V6q0-3 3-3h8q3 0 3 3v5M6 19v2m12-2v2M6 14v-2a2 2 0 0 0-4 0v5q0 2 2 2h16q2 0 2-2v-5a2 2 0 0 0-4 0v2Z"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-14 5h4"/></symbol>
+</defs></svg>
+<header><div class="brand">SALISEPP <span>360°</span></div><div class="owner">Demo für Oliver Martinez</div></header>
+<main>
+<div class="intro"><div><div class="over">Küchlin Basel</div><h1>Saal 1 im Küchlin</h1></div>
+<p class="cap"><svg><use href="#seats"/></svg>Bis 500 Plätze mit Balkon · Theaterbestuhlung</p></div>
+<section id="scene" aria-label="Interaktive Bühne">
+<canvas id="pano" tabindex="0" role="img" aria-label="Illustriertes 360°-Panorama. Mit den Pfeiltasten oder durch Wischen drehen."></canvas>
+<div id="viewer" hidden></div>
+<div id="overlay"><div class="plate" id="position">Bühne · Illustration</div>
+<button id="left" class="arr" aria-label="Nach links drehen"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button id="right" class="arr" aria-label="Nach rechts drehen"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<div class="spin"><svg><use href="#pan"/></svg>Zum Drehen wischen</div></div>
+<button id="pin" class="hotspot" aria-haspopup="dialog"><svg><use href="#calendar"/></svg>GV anfragen<svg><use href="#next"/></svg></button>
+</section>
+<div class="switch">
+<button id="real"><svg><use href="#eye"/></svg><span>Originaltour</span></button>
+<button id="other" aria-haspopup="dialog">Firmenfeier <svg><use href="#next"/></svg></button>
+</div>
+<p class="hint" id="hint">Interaktive Illustration von SALISEPP. Die Originaltour lädt erst beim Antippen über MPskin.</p>
+<footer><span>Entwurf von Sepp Zehnder</span><a target="_blank" rel="noopener noreferrer" href="https://saal1.ch/raum/saal1/">Saalinfos ↗</a></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+<div class="sheet">
+<div class="between"><div class="over">Küchlin · Saal 1</div><button id="close" aria-label="Schliessen"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<h2 id="heading">GV anfragen</h2>
+<form id="details" autocomplete="off">
+<p class="lead" id="info">Wählen Sie, was Sie für Ihre Generalversammlung brauchen.</p>
+<div class="grid"><label>Wunschdatum<input type="date" id="date" required></label>
+<label>Personen<input id="guests" type="number" step="1" min="1" max="500" inputmode="numeric" placeholder="z. B. 120" required></label></div>
+<label>Bestuhlung<select id="format"><option value="500">Theater · bis 500</option><option value="100">Parlament · bis 100</option><option value="250">Bankett · bis 250</option></select></label>
+<fieldset><legend>Zusätzlich anfragen</legend>
+<label class="check"><input type="checkbox" id="tech" checked>Bühne, Mikrofone und Leinwand</label>
+<label class="check"><input type="checkbox" id="apero">Apéro nach dem Anlass</label>
+<label class="check"><input type="checkbox" id="food">Nachtessen mit Catering</label>
+</fieldset>
+<button class="gold full" type="submit">Anfrage ansehen <svg><use href="#next"/></svg></button>
+<p class="formnote">Der Entwurf bleibt auf Ihrem Gerät. Kein Versand.</p>
+</form>
+<div id="share" hidden>
+<p class="lead">An das Küchlin-Team · hallo@saal1.ch</p>
+<div class="summary" id="message" tabindex="0"></div>
+<a id="mail" class="gold full btn">E-Mail-Entwurf öffnen ↗</a>
+<div class="between"><button id="copy" class="soft">Text kopieren</button><button id="edit" class="soft">Ändern</button></div>
+<p id="fallback" role="status"></p>
+<p class="formnote">Sie entscheiden in Ihrer Mail-App, ob Sie die Anfrage senden. Die Verfügbarkeit bestätigt das Küchlin.</p>
+</div>
+<a class="official" href="https://saal1.ch/raum-anfrage/?betreff=Saal%201" rel="noopener noreferrer" target="_blank">Direkt zum Saal-1-Formular ↗</a>
+<p class="formnote" style="margin-top:0">Im Webformular ist nur der Saal vorausgewählt.</p>
+</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pano=$('pano'),display=pano.getContext('2d',{alpha:false}),art=document.createElement('canvas'),W=6000,H=1500;
+art.width=W;art.height=H;
+const c=art.getContext('2d',{alpha:false});
+function fill(col,x,y,w,h){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function grad(x,y,u,v,...cols){const g=c.createLinearGradient(x,y,u,v);cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g}
+function disk(x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function glow(x,y,r,clr){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,clr);g.addColorStop(1,'#f5892800');disk(x,y,r,g)}
+function draw(path,col,weight){const p=new Path2D(path);if(weight){c.lineWidth=weight;c.strokeStyle=col;c.stroke(p)}else{c.fillStyle=col;c.fill(p)}}
+function lamps(x,y,count,spacing,r){for(let j=0;j<count;j++){let xx=x+j*spacing;glow(xx,y,r*6,'#ffb643c0');disk(xx,y,r,'#fff2bd')}}
+function gold(y,h,x=0,w=W){fill(grad(0,y,0,y+h,'#8e4a29','#ffde85','#ba763b','#6c3623'),x,y,w,h)}
+function decor(x,y){c.save();c.translate(x,y);for(let n=0;n<8;n++){c.rotate(Math.PI/4);draw('M0 0 Q-31 -28 0 -62 Q31 -28 0 0','#d4944f',3);draw('M0 -8 L-7 -32 L0 -49 L7 -32Z','#ab623c')}disk(0,0,15,'#f8cb7d');c.restore()}
+function lamp(x,y){fill('#ce894e',x-3,0,6,y);glow(x,y,155,'#ffba61aa');gold(y,13,x-63,126);gold(y-14,13,x-40,80);for(let k=-4;k<=4;k++){const a=53-Math.abs(k)*8;fill('#f5bb69',x+k*12-3,y+10,7,a);disk(x+k*12,y+10+a,5,'#ffedaa')}glow(x,y+24,60,'#ffdf95aa')}
+function build(){
+fill(grad(0,0,0,H,'#0e0a12','#4b1f26','#2b101c','#180d17'),0,0,W,H);
+for(let x=0;x<W;x+=300){
+ fill(grad(x,0,x+300,0,'#1c1020','#5b2526','#311724','#180f16'),x,60,300,995);
+ for(let i=0;i<3;i++){let inset=28+i*10;c.strokeStyle=['#a66638','#51211f','#c7874a'][i];c.lineWidth=[7,10,2][i];c.strokeRect(x+inset,180+inset,300-2*inset,795-2*inset)}
+ decor(x+150,455);decor(x+150,765);fill('#c77c46',x+147,522,6,175);glow(x+150,602,150,'#ec772078');disk(x+150,602,24,'#fde1a0');fill('#9d5832',x+120,610,60,8);
+}
+gold(100,50);gold(160,10);gold(976,28);gold(1010,10);
+for(let x=150;x<W;x+=600)lamp(x,245);
+fill(grad(0,1015,0,H,'#5d3130','#35202b','#160e16'),0,1015,W,485);
+for(let x=0;x<W;x+=45)draw('M'+x+' 1020l'+((x-3000)*.22)+' 480','#2a141d',3);
+for(const shift of [0,6000]){
+ c.save();c.translate(shift,0);
+ fill('#130b15',-1210,114,2420,515);
+ for(let j=0;j<4;j++)for(let i=-21;i<=21;i++){
+ const x=i*56,y=270+j*62+.00007*x*x;
+ fill(grad(0,y,0,y+66,'#bb5d43','#5c1726','#220b12'),x-24,y,48,66);gold(y,3,x-22,44)}
+ for(let j=0;j<8;j++){
+ const y=613-j*10;draw('M-1220 '+(y+70)+' Q0 '+(y-400)+' 1220 '+(y+70),j%2?'#6c3322':'#d99b58',10)}
+ for(let x=-1180;x<=1180;x+=64){let y=337+x*x*.00016;fill('#efb775',x,y,3,155)}
+ for(let j=0;j<11;j++){const y=605+j*15;
+ draw('M-1220 '+(y+70)+' Q0 '+(y-400)+' 1220 '+(y+70),j===0||j===9?'#ffc676':j===1||j===10?'#985736':'#531e26',17)}
+ for(let x=-1160;x<=1160;x+=100)disk(x,520+x*x*.00016,7,'#ffc471');
+ c.restore()
+}
+c.save();c.translate(3000,0);
+const vault='M-825 1040 L-825 526 C-825 55 825 55 825 526 L825 1040Z';
+draw(vault,'#2c121c');
+for(let i=0;i<6;i++)draw(vault,['#110a0b','#b46d35','#f4bd6f','#612421','#d99e58','#4a1b1b'][i],125-20*i);
+for(let i=0;i<=52;i++){let a=Math.PI*i/52,x=825*Math.cos(a),y=528-352*Math.sin(a);glow(x,y,30,'#f5a4418c');disk(x,y,6,'#ffe49f')}
+for(let x of [-824,824])for(let i=0;i<10;i++)lamps(x,556+i*46,1,1,5);
+c.save();c.clip(new Path2D(vault));
+fill(grad(0,180,0,1030,'#3b0d1b','#170c15','#2a1019','#843028'),-815,160,1630,880);
+for(let x=-760;x<780;x+=35)fill(grad(x,0,x+35,0,'#1206119c','#ad484627','#11051180'),x,195,36,760);
+for(const side of [-1,1]){
+ c.save();c.scale(side,1);
+ for(let j=0;j<=11;j++){
+ let t=330+j*40,b=395+j*36,y=170+j*11;
+ let d='M'+t+' '+y+' Q'+(t+81)+' 571 '+(b+101)+' 694 Q'+(b+83)+' 835 '+(b+100)+' 959 L'+(b-10)+' 969 Q'+(b+26)+' 803 '+(b+62)+' 693 Q'+t+' 515 '+(t-65)+' '+y+'Z';
+ draw(d,grad(t-20,550,t+120,494,'#400617','#7b0b21','#c8362d','#800c1c','#370814'));
+ draw('M'+(t-65)+' '+y+' Q'+t+' 515 '+(b+62)+' 693 Q'+(b+26)+' 803 '+(b-10)+' 969',j===0?'#ecab54':'#690b19',j===0?8:3);
+ }
+ draw('M450 674 Q640 733 816 609','#742e22',34);draw('M450 674 Q640 733 816 609','#f6bd65',13);
+ for(let i=0;i<12;i++)draw('M471 679 Q445 728 '+(408+i*8)+' 810',i%2?'#a6592e':'#f8c56d',4);
+ c.restore()
+}
+for(let j=0;j<5;j++){
+ const h=398-j*51;
+ for(let x=-1080;x<850;x+=540){
+ let d='M'+x+' 120 V'+(h-139)+' q270 264 540 0 V80Z';
+ draw(d,grad(0,h-180,0,h,'#390716','#99152a','#e13830','#670418'));
+ draw('M'+x+' '+(h-139)+' q270 264 540 0',j===0?'#f5b859':'#46081a',j===0?10:4);
+ }
+}
+for(const x of [-280,-110,110,280]){
+ draw('M'+x+' 389 L'+(x*.5+200)+' 936 L'+(x*.5-200)+' 936Z',grad(x,389,x,938,'#ffe9925c','#fff0b518','#f9ae3a05'));
+ glow(x,395,93,'#ffc86582');disk(x,395,10,'#fffde4')
+}
+fill(grad(0,892,0,1000,'#612429','#ef9d59','#7b3026'),-800,892,1600,130);
+glow(0,850,395,'#ffd68858');
+for(let j=0;j<3;j++){gold(968+j*42,13,-812-j*43,1624+j*86);fill('#3a1720',-815-j*43,981+j*42,1630+j*86,31)}
+c.restore();
+for(let j=0;j<3;j++){gold(965+j*40,11,-815-j*44,1630+j*88);fill('#341322',-815-j*44,977+j*40,1630+j*88,30)}
+lamps(-720,971,25,60,4);
+for(let x of [-930,930]){for(let j=-4;j<=4;j++){let t=x+j*15;fill(grad(t,0,t+15,0,'#693223','#ca8750','#734025'),t,317,15,692)}gold(310,40,x-95,190);gold(947,44,x-95,190);decor(x,253)}
+for(let i=0;i<3;i++)draw('M-900 1140 Q0 1045 900 1140','#af6440',3+i*5);
+for(let j=0;j<7;j++){
+ let sz=67+j*14,sep=sz*1.08,origin=1110+j*42+j*j*4.8;
+ for(let i=-Math.floor(3000/sep);i<Math.floor(3000/sep);i++){
+ let x=(i+.5)*sep,y=origin+38*Math.cos(x*Math.PI/1150);
+ if(Math.abs(x)<103+j*18||Math.abs(Math.abs(x)-1600)<120)continue;
+ c.save();c.translate(x,y);c.scale(sz/100,sz/100);
+ let seat='M-49 90 L-49 12 Q-49 -23 0 -23 Q49 -23 49 12 L49 90 Z';
+ draw(seat,grad(0,-25,0,92,'#c4523c','#841526','#490e24','#170916'));draw(seat,'#1c0c19',4);
+ draw('M-41 64 V11 Q-40 -15 0 -15 Q40 -15 41 11 V64','#ef8d5c77',1.8);
+ fill('#2b0d19',-54,49,10,48);gold(47,6,-55,13);c.restore();
+ }}
+c.restore();
+fill(grad(0,1040,0,1500,'#180b1300','#0b0611c9'),0,1040,W,460);
+fill(grad(0,0,0,150,'#0f0712c2','#0f071200'),0,0,W,150)
+}
+build();
+let offset=0, angleStep=W/4, width=0,height=0,span=0,playing=false,anim=0;
+function wrap(v){return ((v+W/2)%W+W)%W-W/2}
+function render(){
+ const scale=width/span;let viewH=height/scale;
+ let left=(W/2+offset-span/2+W)%W,top=(H-viewH)/2,first=Math.min(W-left,span);
+ display.drawImage(art,left,top,first,viewH,0,0,first*scale,height);
+ if(first<span)display.drawImage(art,0,top,span-first,viewH,first*scale,0,(span-first)*scale,height);
+ const central=Math.abs(offset)<span*.43;
+ $('position').textContent=(central?'Bühne':Math.abs(offset)>W*.37?'Balkon':'Parkett')+' · Illustration';
+ const x=width/2-offset*scale;
+ const limit=$('pin').offsetWidth*.5+(width>600?85:12);
+ $('pin').style.left=(!playing && x>=limit && x<=width-limit?x:width/2)+'px';
+ $('pin').style.opacity=(!playing&&!central&&Math.abs(offset)<.5*span)?'.95':'1';
+}
+function resize(){
+ if(playing)return;
+ width=pano.clientWidth;height=pano.clientHeight;
+ let dpr=Math.min(devicePixelRatio||1,2);
+ pano.width=Math.round(width*dpr);pano.height=Math.round(height*dpr);
+ display.setTransform(dpr,0,0,dpr,0,0);
+ span=Math.min(W*.78,Math.min(1500*width/height,Math.max(1450,1250*width/height)));
+ render()
+}
+function rotate(delta){
+ cancelAnimationFrame(anim);const start=offset,t=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:440;
+ function frame(now){const pos=Math.max(0,Math.min(1,(now-t)/duration));offset=wrap(start+delta*(1-(1-pos)**3));render();if(pos<1)anim=requestAnimationFrame(frame)}
+ anim=requestAnimationFrame(frame)
+}
+let drag=null;
+pano.onpointerdown=e=>{if(!e.isPrimary)return;cancelAnimationFrame(anim);pano.setPointerCapture(e.pointerId);drag=[e.clientX,offset]};
+pano.onpointermove=e=>{if(drag&&e.isPrimary){offset=wrap(drag[1]-(e.clientX-drag[0])*span/width);render()}};
+pano.onpointerup=pano.onpointercancel=pano.onlostpointercapture=()=>drag=null;
+pano.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rotate(e.key==='ArrowRight'?angleStep:-angleStep)}if(e.key==='Home')rotate(-offset)};
+$('left').onclick=()=>rotate(-angleStep);$('right').onclick=()=>rotate(angleStep);
+window.addEventListener('resize',resize);resize();
+const tourLink='https://my.mpskin.com/tour/cfqy6mmwe6?play=1&sr=-3.13,.32&ss=3';
+const offlineHint=$('hint').textContent;
+$('real').onclick=()=>{
+ playing=!playing;cancelAnimationFrame(anim);
+ $('overlay').hidden=pano.hidden=playing;
+ $('viewer').hidden=!playing;$('scene').classList.toggle('live',playing);$('viewer').replaceChildren();
+ $('real').querySelector('span').textContent=playing?'Zur Illustration':'Originaltour';
+ $('hint').textContent=offlineHint;
+ if(playing){
+  const iframe=document.createElement('iframe');iframe.title='Originalrundgang Saal 1 · MPskin';iframe.allow='fullscreen; gyroscope; accelerometer';iframe.src=tourLink;
+  $('viewer').append(iframe);$('pin').style.left='50%';
+  $('hint').textContent='Kein Bild? Zur Illustration wechseln oder ';
+  const external=document.createElement('a');external.href=tourLink;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Original separat öffnen ↗';$('hint').append(external);
+ }else{offset=0;resize()}
+};
+const d=$('dialog');
+let isGV=true;
+function today(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+}
+function edit(){
+ $('details').hidden=false;$('share').hidden=true;$('heading').textContent=isGV?'GV anfragen':'Firmenfeier anfragen';
+ $('info').textContent='Was brauchen Sie für Ihre '+(isGV?'Generalversammlung':'Firmenfeier')+' in Saal 1?';
+ $('date').min=today();d.scrollTop=0
+}
+function show(gv){
+ if(isGV!==gv){$('format').value=gv?'500':'250';$('tech').checked=gv;$('food').checked=!gv}
+ isGV=gv;edit();checkCapacity();d.showModal();d.scrollTop=0
+}
+$('pin').onclick=()=>show(true);$('other').onclick=()=>show(false);
+$('close').onclick=()=>d.close();$('edit').onclick=()=>{edit();$('date').focus({preventScroll:true})};
+function checkCapacity(){
+ const max=Number($('format').value),n=$('guests');n.max=String(max);
+ n.setCustomValidity(n.valueAsNumber>max?'Für diese Bestuhlung sind höchstens '+max+' Personen möglich. Bitte passen Sie die Personenzahl oder die Bestuhlung an.':'')
+}
+$('guests').oninput=$('format').onchange=checkCapacity;
+$('details').addEventListener('submit',e=>{
+ e.preventDefault();checkCapacity();$('date').min=today();if(!$('details').reportValidity())return;
+ const event=isGV?'Generalversammlung':'Firmenfeier',date=$('date').value.split('-').reverse().join('.'),n=Number($('guests').value);
+ const style={'500':'Theaterbestuhlung','100':'Parlamentsbestuhlung','250':'Bankettbestuhlung'}[$('format').value];
+ let body='Grüezi Herr Martinez\n\nWir planen unsere '+event+' am '+date+' mit '+n+(n===1?' Person':' Personen')+'. Ist Saal 1 im Küchlin an diesem Datum verfügbar?\n\nFür den Saal wünschen wir uns eine '+style+'.';
+ if($('tech').checked)body+=' Wir benötigen eine Bühne mit Mikrofonen und Leinwand.';
+ if($('apero').checked)body+=' Können Sie uns anschliessend einen Apéro '+(n<=200?'im Foyer ':'')+'anbieten?';
+ if($('food').checked)body+=' Gerne würden wir auch die Möglichkeiten für ein gemeinsames Nachtessen besprechen.';
+ body+='\n\nKönnten Sie uns dafür eine unverbindliche Offerte zustellen?\n\nHerzlichen Dank und freundliche Grüsse';
+ $('message').textContent=body;
+ $('mail').href='mailto:hallo@saal1.ch?subject='+encodeURIComponent(event+' in Saal 1 am '+date+' · '+n+(n===1?' Person':' Personen'))+'&body='+encodeURIComponent(body.replaceAll('\n','\r\n'));
+ $('fallback').textContent='';$('heading').textContent='Ihre Anfrage';$('share').hidden=false;$('details').hidden=true;d.scrollTop=0;$('message').focus({preventScroll:true})
+});
+$('copy').onclick=async()=>{
+ let ok=false;
+ try{await navigator.clipboard.writeText($('message').textContent);ok=true}catch{
+  const selection=window.getSelection();selection.removeAllRanges();const r=document.createRange();r.selectNodeContents($('message'));selection.addRange(r);
+  try{ok=document.execCommand('copy')}catch{}
+ }
+ $('fallback').textContent=ok?'Anfragetext kopiert.':'Text ist markiert. Im Menü «Kopieren» wählen.'
+};
+</script></body></html>
