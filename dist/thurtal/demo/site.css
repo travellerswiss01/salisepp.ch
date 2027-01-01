@@ -196,3 +196,20 @@ html{overflow-wrap:break-word}
  .formcard .tip{line-height:1.45}
 }
 @media (prefers-reduced-motion:reduce){.homes .property > :not(.photo){transition:none}}
+@media(max-width:720px){
+ .subintro h1,.section h1,.section h2,.contactband h2,.homes .town,.formcard p,.subintro a,.kicker{hyphens:manual}
+ .formcard p.fine{text-wrap:pretty}
+ .homes .hd h2{line-height:1.16}
+ .hero .kicker{font-size:clamp(.685rem,3.22vw,.746rem);letter-spacing:.098em}
+}
+@media(max-width:342px){
+ .hero .kicker{gap:9px;letter-spacing:.068em}
+ .hero .kicker:before{width:20px}
+ .hero .cta{column-gap:9px}
+ .hero .cta .btn{padding-inline:7px;min-width:0}
+ .hero .cta .btn,.hero .cta .under{font-size:.82rem}
+ .hero .copy{padding-inline:17px}
+ .hero .lead{font-size:.993rem}
+ .homes .hd h2{font-size:1.64rem}
+ .hero .portrait{height:clamp(174px,30svh,200px)}
+}
