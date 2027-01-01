@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul{margin:0;padding:0}
 body{background:var(--blue);color:var(--paper);font:1rem/1.6 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-html[lang=it] span[lang=en],html[lang=en] span[lang=it],[hidden]{display:none!important}
+html:not([lang=it]) span[lang=it],html:not([lang=en]) span[lang=en],html:not([lang=ne]) span[lang=ne],[hidden]{display:none!important}
 a,button{color:inherit;cursor:pointer;text-underline-offset:.25em;text-decoration-thickness:1px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 a{text-decoration:none}
 button{border:none;background:none;padding:0;font:inherit}
@@ -139,7 +139,7 @@ h1{font-size:clamp(4rem,14vw,6rem)}
 .full small{text-align:center}.btn{padding-inline:1.25rem}
 .portrait .btn{margin-top:1.6rem}.table{aspect-ratio:.78}
 }
-@media(max-width:700px){
+@media(max-width:760px){
 header{height:4.1rem}.brand{font-size:1.45rem}.brand .icon{width:2.3rem}
 .right{gap:.7rem}
 .navtoggle{width:2.75rem;height:2.75rem;display:flex;flex-flow:column;justify-content:center;gap:6px;align-items:center;margin-right:-.45rem}
@@ -202,4 +202,44 @@ footer .wrap{flex-direction:column;gap:.8rem}footer p{font-size:.875rem}
  .arch{margin-top:1.65rem;max-width:44svh}
  .front{aspect-ratio:1.08}.welcome .buttons{margin-top:1.1rem}
  .address{margin-top:.55rem}
+}
+
+/* Nepali typography. Retain the original Latin wordmark and street address. */
+@font-face{font-family:PoppinsNE;src:url(Poppins_400Regular-dev.woff2) format("woff2");font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
+@font-face{font-family:PoppinsNE;src:url(Poppins_700Bold-dev.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
+@font-face{font-family:EczarNE;src:url(Eczar_400Regular-dev.woff2) format("woff2");font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+A8E0-A8FF}
+.lang [data-lang=ne],span[lang=ne]{font-family:PoppinsNE,DM,sans-serif;letter-spacing:normal;line-height:1.72;font-style:normal;text-transform:none}
+.lang [data-lang=ne]{font-size:1rem;min-width:3.75rem}
+html[lang=ne] :is(h2,h3,.subtitle) span[lang=ne]{font-family:EczarNE,Georgia,serif;line-height:1.35}
+html[lang=ne] .subtitle{font-size:clamp(1.7rem,2.7vw,2.5rem)}
+html[lang=ne] :is(.eyebrow,.kicker) span[lang=ne]{font-size:1.03rem}
+html[lang=ne] .btn{font-size:1.05rem}
+html[lang=ne] .hero .btn{white-space:nowrap}
+html[lang=ne] :is(.blurb,.portrait p,li p){text-wrap:pretty;line-height:1.75}
+html[lang=ne] .tabs button{font-size:1.12rem}
+html[lang=ne] .tabs{gap:clamp(1.2rem,4vw,2rem)}
+html[lang=ne] .visit h2{font-family:var(--display)}
+html[lang=ne] .visit em{font-family:var(--accent)}
+@media(max-width:760px){
+ html[lang=ne] .subtitle{font-size:clamp(1.4rem,6.45vw,1.9rem)}
+ header .right{gap:.32rem}
+ .lang button{min-width:2.28rem}
+ .lang [data-lang=ne]{min-width:3.5rem}
+ html[lang=ne] .welcome .btn{padding-inline:1rem}
+ html[lang=ne] .hero .buttons{gap:.6rem}
+ footer p{text-align:center}
+}
+@media(max-width:398px){
+ header .brand{gap:.2rem;font-size:1.32rem}
+ header .brand .icon{width:2.08rem}
+ .lang button{min-width:2.15rem}
+ .lang [data-lang=ne]{min-width:3.3rem}
+ html[lang=ne] .welcome .btn{padding-inline:.75rem}
+}
+@media(max-width:355px){
+ header .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ header .brand .icon{width:2.85rem}
+ .lang button{min-width:2.55rem}
+ .lang [data-lang=ne]{min-width:3.6rem}
+ html[lang=ne] .welcome .btn .icon{display:none}
 }

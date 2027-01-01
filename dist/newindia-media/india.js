@@ -3,23 +3,48 @@ const one = s => document.querySelector(s);
 const all = s => Array.from(document.querySelectorAll(s));
 const header = one('header'), toggle=one('.navtoggle'), gallery=one('#gallery');
 const photos=all('.photo'), thumbs=all('[data-thumb]');
-const labels=all('img[data-alt]').map(img=>({img, it:img.alt, en:img.dataset.alt}));
-const originalTitle=document.title;
+const labels=all('img[data-alt]').map(img=>({img,it:img.alt,en:img.dataset.alt,ne:img.dataset.ne}));
+const text = {
+  it:{
+    title:document.title,
+    description:one('meta[name=description]').content,
+    languages:'Lingua',gallery:'Galleria',menu:'Categorie del menù'
+  },
+  en:{
+    title:'New India · Indian & Nepali cuisine in Pisa | Preview',
+    description:'New India, Via Antonio Ceci 56, Pisa. Discover Nepali momos, Indian tandoori dishes and the menu. A preview by SALISEPP.',
+    languages:'Language',gallery:'Photo gallery',menu:'Menu categories'
+  },
+  ne:{
+    title:'New India · पिसामा भारतीय र नेपाली परिकार | पूर्वावलोकन',
+    description:'New India, Via Antonio Ceci 56, Pisa। नेपाली मःम, भारतीय तन्दुरी परिकार र पूरा मेनु हेर्नुहोस्। SALISEPP ले तयार पारेको पूर्वावलोकन।',
+    languages:'भाषा',gallery:'तस्बिरहरू',menu:'परिकारका प्रकार'
+  }
+};
 function language(lang) {
-  const en=lang==='en';
-  document.documentElement.lang=en?'en':'it';
-  document.title=en?'New India · Indian & Nepali cuisine in Pisa | Preview':originalTitle;
+  const v=text[lang];
+  document.documentElement.lang=lang;
+  document.title=v.title;
+  one('meta[name=description]').content=v.description;
+  one('.lang').setAttribute('aria-label',v.languages);
+  one('.tabs').setAttribute('aria-label',v.menu);
+  gallery.setAttribute('aria-label',v.gallery);
   for (const t of all('[data-lang]')) t.setAttribute('aria-pressed',String(t.dataset.lang===lang));
-  for (const t of labels) t.img.alt=en?t.en:t.it;
+  for (const t of labels) t.img.alt=t[lang];
 }
-for(const btn of all('[data-lang]')) btn.addEventListener('click',()=>{
+function fromURL() {
+  const lang=new URLSearchParams(location.search).get('lang');
+  language(lang==='ne'||lang==='en'?lang:'it');
+}
+for (const btn of all('[data-lang]')) btn.addEventListener('click',()=>{
   const lang=btn.dataset.lang;
   language(lang);
   const u=new URL(location.href);
-  if(lang==='en') u.searchParams.set('lang','en'); else u.searchParams.delete('lang');
+  if(lang==='it') u.searchParams.delete('lang'); else u.searchParams.set('lang',lang);
   history.replaceState(null,'',u.href);
 });
-language(new URLSearchParams(location.search).get('lang')==='en'?'en':'it');
+fromURL();
+window.addEventListener('popstate',fromURL);
 function showNav(active){
   header.classList.toggle('show',active);
   toggle.setAttribute('aria-expanded',String(active));
