@@ -265,7 +265,7 @@
     const canvas=document.createElement('canvas');
     const W=canvas.width=2*Math.floor(Math.min(8000,tau*f)/2),outF=W/tau;
     const H=canvas.height=2*Math.floor(Math.min(outF*Math.tan(usable),7e6/W));
-    const ctx=canvas.getContext('2d',{alpha:false});
+    const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
     if(!ctx || W<2*n || H<2)throw new Error('Die Bilder sind zu klein für einen Rundblick.');
     let left=pixels(frames[0]);
     for(let i=0;i<n;i++){

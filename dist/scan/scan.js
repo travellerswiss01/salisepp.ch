@@ -1,12 +1,12 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const N=12, step=360/N, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const N=12, step=360/N, sweep=window.createSweep();
   const video=$('video'), capture=$('capture'), view=window.scannerView;
   const intro=$('subtitle').textContent;
   let frames=[], selected=-1, result=null, file=null, rehearsal=false, busy=false;
   let stream=null, stopTracking, generation=0, raf, wake;
-  let pose, anchor=null, steady=null, auto=false, started=false, lastShot=0, forced=false;
+  let firstAt=0, captureTime=0, pose, anchor=null, auto=false, started=false, lastShot=0, forced=false;
   const say=(id,msg='')=>{if($(id).textContent!==msg)$(id).textContent=msg;$(id).hidden=!msg};
   const angle=a=>((a+540)%360+360)%360-180;
   const clip=(x,r)=>Math.max(-r,Math.min(x,r));
@@ -19,15 +19,16 @@
   function cancel(){
     if(!frames.length||rehearsal)return reset();
     if(!capture.hidden&&stream){sheet();return}
-    steady=null; $('confirm').showModal();
+    sweep.clear(); $('confirm').showModal();
   }
   function reset(){
-    stopCamera(); frames=[];selected=-1;rehearsal=false;result=file=null;
+    stopCamera();firstAt=captureTime=0;frames=[];selected=-1;rehearsal=false;result=file=null;
     $('title').textContent='360°-Scanner';$('subtitle').textContent=intro;
     $('scene').hidden=$('startActions').hidden=$('rehearse').hidden=false;
     $('resultActions').hidden=$('tag').hidden=true;
     $('stage').classList.remove('result');say('note');
     $('grid').replaceChildren();$('thumb').width=90;$('ghost').width=1;
+    window.roomKit?.clear();
     mode('studio');view.demo();
   }
   $('guide').onclick=()=>$('manual').showModal();
@@ -42,25 +43,28 @@
     catch{reset();say('note','Der Übungsraum konnte nicht geladen werden. Die Kamera kannst du direkt starten.')}
   };
   function progress(p){
-    $('working').textContent=p<.18?'Bilder vergleichen':p<.46?'Übergänge ausrichten':'Panorama erstellen';
-    $('meter').value=p;$('percent').textContent=Math.round(100*p)+' % · Auf diesem Gerät';
+    $('working').textContent=captureTime?'Aufnahme fertig':p<.18?'Bilder vergleichen':p<.46?'Übergänge ausrichten':'Panorama erstellen';
+    $('meter').value=p;$('percent').textContent=Math.round(100*p)+' % · '+(captureTime?'Du kannst das Handy ablegen.':'Auf diesem Gerät');
   }
   function preview(){
     mode('studio');
-    $('title').textContent=rehearsal?'Probelauf':'Dein Panorama';
-    $('subtitle').textContent=rehearsal?'12 Ansichten des 3D-Modells. Prüfe die Übergänge durch Wischen.':'Wische durch den Rundblick. Mit einem Doppeltipp zoomst du ins Bild.';
-    $('tag').textContent=result.canvas.width+' × '+result.canvas.height+' px';
+    $('title').textContent=rehearsal?'Wohnküche':'Dein Panorama';
+    $('subtitle').textContent=rehearsal?'Rundblick und drei Inseratebilder aus einer Aufnahme.':'Wische durch den Rundblick und prüfe die Übergänge.';
+    $('tag').textContent=rehearsal?'Beispiel · 3D-Modell':captureTime?captureTime+' s Aufnahme · 12 Bilder':result.canvas.width+' × '+result.canvas.height+' px';
     $('tag').hidden=$('resultActions').hidden=false;
     $('scene').hidden=$('startActions').hidden=$('rehearse').hidden=true;
     $('stage').classList.add('result');
     $('share').hidden=!file||!navigator.share||!navigator.canShare?.({files:[file]});
     $('edit').hidden=rehearsal||!frames.length;
-    $('reset').textContent=rehearsal?'Zur Kamera-Startseite':'Neuer Scan';
+    $('reset').textContent=rehearsal?'Eigenen Raum scannen':'Neuer Scan';
     $('download').disabled=!file;
     say('note',!file?'JPG konnte nicht erstellt werden. Versuche es mit kleineren Fotos.':result.weak?
       (result.weak===1?'Ein Übergang ist unsicher.':result.weak+' Übergänge sind unsicher.')+
       ' Prüfe die Nähte'+(rehearsal?'.':' nach Bild '+result.weakIndices.map(i=>i+1).join(', ')+'.'):'');
+    if(!$('note').textContent&&frames.filter(c=>c.scanQuality?.light<46).length>=3)
+      say('note','Einige Bilder sind dunkel. Prüfe die Details oder nimm den Raum mit mehr Licht nochmals auf.');
     view.show(result.canvas);
+    try{window.roomKit?.open(result,rehearsal)}catch(_){say('note','Die Inseratebilder sind nicht verfügbar. Dein Panorama kannst du speichern.')}
   }
   async function build(){
     if(frames.length!==N||busy)return;
@@ -90,7 +94,8 @@
   function snapshot(source){
     const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
     if(!w||!h||Math.min(w,h)<120||Math.max(w/h,h/w)>2.35)throw Error('Verwende normale Kamerafotos mit mindestens 120 Pixeln pro Seite.');
-    const first=frames[0], k=Math.min(1,1280/Math.max(w,h));
+    const maxSide=navigator.deviceMemory && navigator.deviceMemory<=3?1152:1440;
+    const first=frames[0], k=Math.min(1,maxSide/Math.max(w,h));
     if(first&&Math.abs((w/h)/(first.width/first.height)-1)>.035)
       throw Error('Das Bildformat hat gewechselt. Verwende für die ganze Runde dasselbe Seitenverhältnis.');
     const c=document.createElement('canvas');
@@ -98,7 +103,7 @@
     const g=c.getContext('2d',{alpha:false,willReadFrequently:true});
     g.imageSmoothingQuality='high';g.drawImage(source,0,0,c.width,c.height);return c;
   }
-  function changed(){result=file=null;selected=-1}
+  function changed(){result=file=null;selected=-1;window.roomKit?.clear()}
   function sheet(error=''){
     stopCamera();mode('sheet');say('sheetError',error);
     const n=frames.length;
@@ -143,7 +148,7 @@
     if(!list.length)return;
     if(list.length>(replace>=0?1:N-frames.length))return sheet('Zu viele Bilder. Bitte wähle nur die fehlenden Aufnahmen aus.');
     let error='';
-    mode('processing');$('working').textContent='Bilder laden';$('meter').value=0;
+    firstAt=captureTime=0;mode('processing');$('working').textContent='Bilder laden';$('meter').value=0;
     for(const [i,f] of list.entries()){
       $('percent').textContent=(i+1)+' / '+list.length;
       const im=new Image(),url=URL.createObjectURL(f);
@@ -177,7 +182,7 @@
   function stopCamera(){
     generation++;cancelAnimationFrame(raf);stopTracking?.();stopTracking=null;
     stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
-    wake?.release().catch(()=>{});wake=null;pose=null;steady=null;
+    wake?.release().catch(()=>{});wake=null;pose=null;sweep.clear();
   }
   function interrupted(){
     if(!capture.hidden){
@@ -189,7 +194,7 @@
   window.addEventListener('pagehide',interrupted);
   async function start(){
     stopCamera();const id=generation;
-    mode('capture');say('note');steady=anchor=null;started=auto=forced=false;lastShot=0;
+    firstAt=captureTime=0;$('clock').hidden=true;mode('capture');say('note');sweep.clear();anchor=null;started=auto=forced=false;lastShot=0;
     capture.classList.remove('ready');$('shutter').classList.remove('auto');
     $('shutter').disabled=$('mode').disabled=true;$('mode').textContent='Modus';
     $('cue').textContent='Kamerazugriff erlauben';$('hint').textContent='Ohne Bewegungssensor kannst du von Hand auslösen.';
@@ -197,7 +202,7 @@
     if(window.trackHeading)stopTracking=window.trackHeading(data=>{pose={...data,time:performance.now()}});
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw {name:'NotFoundError'};
-      const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1440},height:{ideal:1080}},audio:false});
+      const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1440},height:{ideal:1080},frameRate:{ideal:30}},audio:false});
       if(generation!==id){media.getTracks().forEach(t=>t.stop());return}
       stream=media;const track=stream.getVideoTracks()[0];
       track.onended=()=>{if(generation===id)interrupted()};
@@ -245,8 +250,9 @@
   // Chrome may suppress unchanged readings when a phone is stationary.
   function hasPose(){return !!pose?.valid}
   function changeMode(on){
-    auto=!!on;steady=null;started=false;
+    auto=!!on;sweep.clear();started=false;
     $('mode').textContent=auto?'Auto':'Manuell';
+    capture.classList.remove('moving','slowDown');
     $('mode').setAttribute('aria-label',auto?'Auf manuelle Aufnahme wechseln':'Automatik aktivieren');
     $('shutter').classList.remove('auto');
     $('shutter').setAttribute('aria-label','Bild aufnehmen');
@@ -256,19 +262,26 @@
   $('inspect').onclick=()=>sheet();
   $('backShot').onclick=()=>{
     frames.pop();changed();changeMode(auto);updateSteps();
-    if(!frames.length)anchor=null;
+    if(!frames.length){anchor=null;firstAt=captureTime=0;$('clock').hidden=true}
   };
-  function shoot(){
+  function shoot(candidate){
     if(auto&&!hasPose())return;
     if(!stream||video.readyState<2||$('shutter').disabled||performance.now()-lastShot<450)return;
     let c;
-    try{c=snapshot(video)}
+    try{c=candidate||snapshot(video)}
     catch(e){sheet(e.name==='Error'?e.message:'Kamerabild nicht lesbar. Bitte erneut versuchen.');return}
-    if(hasPose()&&Math.abs(pose.roll)<6)c.scanRoll=pose.roll;
+    if(!candidate&&hasPose()&&Math.abs(pose.roll)<6)c.scanRoll=pose.roll;
     if(auto&&anchor===null)anchor=pose.yaw;
-    frames.push(c);changed();lastShot=performance.now();steady=null;
-    $('flash').animate?.([{opacity:.85},{opacity:0}],{duration:210});
-    if(frames.length===N){stopCamera();build();return}
+    if(!frames.length)firstAt=performance.now();
+    frames.push(c);changed();lastShot=performance.now();
+    if(!candidate)sweep.clear();
+    if(!candidate)$('flash').animate?.([{opacity:.72},{opacity:0}],{duration:150});
+    if(frames.length===N){
+      captureTime=firstAt?Math.max(1,Math.round((lastShot-firstAt)/1000)):0;
+      stopCamera();
+      try{navigator.vibrate?.([60,55,80])}catch{}
+      build();return
+    }
     started=auto;
     $('shutter').classList.toggle('auto',started);
     $('shutter').setAttribute('aria-label',started?'Automatik pausieren':'Bild aufnehmen');
@@ -281,43 +294,63 @@
   function tick(){
     if(!stream)return;
     raf=requestAnimationFrame(tick);
-    if($('confirm').open||document.hidden){steady=null;return}
+    if($('confirm').open||document.hidden){sweep.clear();return}
     const n=frames.length, now=performance.now(),sensor=hasPose();
     if(!forced&&!n&&sensor&&!auto)changeMode(true);
-    if(auto&&!sensor){changeMode(false);forced=n>0}
-    const canSwitch=sensor&&(!n||anchor!==null);
+    if(auto&&!sensor&&(!pose||!n)){changeMode(false);forced=n>0}
+    const canSwitch=auto||(sensor&&(!n||anchor!==null));
     $('mode').disabled=!canSwitch;
     const w=video.videoWidth,h=video.videoHeight;
     const badFormat=n&&Math.abs((w/h)/(frames[0].width/frames[0].height)-1)>.035;
     const delta=auto&&anchor!==null?angle(anchor+step*n-pose.yaw):0;
     const roll=sensor?angle(pose.roll):0,pitch=sensor?pose.pitch:0;
-    const level=Math.abs(roll)<4&&Math.abs(pitch)<3;
+    const level=sensor&&Math.abs(roll)<4&&Math.abs(pitch)<3;
     const aligned=level&&Math.abs(delta)<2.3;
     const available=!badFormat&&video.readyState>=2&&now-lastShot>450;
     $('shutter').disabled=auto&&started?false:!available||(auto&&!aligned);
+    const moving=auto&&started;
+    capture.classList.toggle('moving',moving);
+    $('clock').hidden=!firstAt;
+    if(firstAt){
+      const seconds=Math.floor((now-firstAt)/1000);
+      say('clock',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
+    }
     $('bubble').hidden=!auto;
     $('horizon').style.transform='translate(-50%,-50%) rotate('+(-roll)+'deg)';
-    $('bubble').style.transform='translate(-50%,-50%) translate('+clip(delta*8,innerWidth*.39)+'px,'+clip(pitch*8,innerHeight*.19)+'px)';
-    capture.classList.toggle('ready',auto&&aligned);
-    let cue='',hint='';
+    $('bubble').style.transform='translate(-50%,-50%) translate('+(moving?0:clip(delta*8,innerWidth*.39))+'px,'+clip(pitch*8,innerHeight*.19)+'px)';
+    capture.classList.toggle('ready',moving?level:auto&&aligned);
+    let cue='',hint='', state='turn',speed=0;
+    if(moving&&available){
+      try{
+        const pick=sweep.step({video,pose,delta,now,snapshot});
+        if(pick.frame){shoot(pick.frame);return}
+        state=pick.status;speed=pick.speed;
+      }catch{forced=true;changeMode(false);return}
+    }else if(!moving||badFormat)sweep.clear();
     if(badFormat){cue='Handy zurückdrehen';hint='Behalte das Format des ersten Bilds bei.'}
     else if(!auto){
       cue=n?'30° nach rechts drehen':'Erstes Foto aufnehmen';
       hint=n?'Bildrand links abgleichen und auslösen.':'Hochkant halten und auf den weissen Kreis tippen.';
+    }else if(!sensor||Math.abs(pitch)>=(moving?3.4:3)){
+      cue=!sensor?'Handy aufrichten':pitch>0?'Kamera etwas senken':'Kamera etwas anheben';hint='Bring den Punkt in den Kreis.';
+    }else if(Math.abs(roll)>=4){
+      cue='Handy gerade halten';hint='Richte die Linie waagrecht aus.';
+    }else if(!moving){
+      if(Math.abs(delta)>=2.3){cue=Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts →':'links ←');hint='Bis zum Kreis drehen, dann auslösen.'}
+      else{cue=n?'Aufnahme fortsetzen':'Bereit für eine Runde';hint='Einmal tippen, dann langsam nach rechts drehen.'}
+    }else if(state==='reverse'){
+      cue=Math.round(Math.abs(delta))+'° zurück nach links';hint='Die letzte Markierung fehlt noch.';
+    }else if(state==='fast'){
+      cue='Etwas langsamer';hint='Eine Vierteldrehung in etwa 8 Sekunden.';
+    }else if(state==='stale'){
+      cue='Langsam weiterdrehen';hint='Keine Reaktion? Oben auf «Auto» tippen.';
     }else{
-      hint=started?'Halte den Punkt ruhig im Kreis.':'Tippe auf den weissen Auslöser.';
-      if(Math.abs(delta)>=2.3){cue=Math.round(Math.abs(delta))+'° nach '+(delta>0?'rechts →':'links ←');hint='Langsam auf der Stelle drehen.'}
-      else if(Math.abs(pitch)>=3){cue=pitch>0?'Kamera etwas senken':'Kamera etwas anheben';hint='Bring den Punkt in den Kreis.'}
-      else if(Math.abs(roll)>=4){cue='Handy gerade halten';hint='Richte die Linie waagrecht aus.'}
-      else if(!started){cue=n?'Aufnahme fortsetzen':'Erstes Foto aufnehmen'}
-      else{cue='Kurz stillhalten';hint='Die Kamera löst automatisch aus.'}
+      cue='Gleichmässig nach rechts →';
+      hint=speed>7&&speed<16?'Gutes Tempo. Einfach weiterdrehen.':'Etwa 8 Sekunden pro Vierteldrehung.';
     }
+    capture.classList.toggle('slowDown',moving&&(!level||['fast','reverse','stale'].includes(state)));
     say('cue',cue);say('hint',hint);
-    if(!auto||!started||!available||!aligned||now-pose.time>1800){steady=null;return}
-    if(!steady||Math.abs(steady.yaw-pose.yaw)>.8||Math.abs(steady.pitch-pitch)>.9||Math.abs(steady.roll-roll)>1.2){
-      steady={yaw:pose.yaw,pitch,roll,since:now};return;
-    }
-    if(now-steady.since>345)shoot();
   }
-  if(location.hash==='#probe')$('rehearse').click();
+  $('tryNow').onclick=()=>$('rehearse').click();
+  if(/^#(probe|immobilien)(?:[?&]|$)/.test(location.hash))$('rehearse').click();
 })();

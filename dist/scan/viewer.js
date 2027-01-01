@@ -41,9 +41,9 @@
       const dh=H*f/Math.hypot(px,x+stride/2);
       const v=(s.height-dh)/2+offset, sw=(b-a)*f;
       if(u+sw>s.width){
-        const n=(s.width-u)/sw*stride;
-        g.drawImage(s,u,v,s.width-u,dh,i,0,n,H);
-        g.drawImage(s,0,v,sw-s.width+u,dh,i+n,0,stride-n,H);
+        const n=Math.round((s.width-u)/sw*stride);
+        if(n)g.drawImage(s,u,v,s.width-u,dh,i,0,n,H);
+        if(n<stride)g.drawImage(s,0,v,sw-s.width+u,dh,i+n,0,stride-n,H);
       }else g.drawImage(s,u,v,sw,dh,i,0,stride,H);
     }
     return 2*Math.atan(W/(2*px));

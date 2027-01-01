@@ -148,3 +148,70 @@ video{width:100%;height:100%;object-fit:contain}
 #sheet:has(#options:not([hidden])) .tray{margin-block:auto}
 @media(min-width:861px) and (max-width:1070px){h1{font-size:40px}}
 @media(max-height:500px) and (orientation:landscape){#mode{margin-right:78px}#tools{margin-top:22px}}
+@font-face{font-family:Fraunces;src:url(/assets/fraunces-regular-web.woff);font-display:swap}
+#clock{display:block;position:relative;z-index:2;margin:13px auto 0;background:#0a132f96;border:1px solid #ffffff44;backdrop-filter:blur(8px);padding:4px 12px;width:max-content;font-weight:bold;font-variant-numeric:tabular-nums;border-radius:20px}
+#capture.moving #shutter b{border-radius:0;height:26px;width:23px;background:linear-gradient(to right,#fff 33%,transparent 33% 67%,#fff 67%)}
+#capture.slowDown #target{border-color:#ffcd62}
+#capture.slowDown #cue{color:#ffdc91}
+#capture.slowDown #bubble{background:#ffb13c}
+#kicker{display:none}
+#studio.done #kicker{display:block;font:700 12px DM,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5a6780;margin-bottom:12px;overflow-wrap:anywhere}
+#studio.done h1{font:400 clamp(36px,4.2vw,58px)/1.07 Fraunces,Georgia,serif;letter-spacing:-.043em;overflow-wrap:anywhere}
+#studio.done{row-gap:16px}
+#studio.done #subtitle{font-size:16px;margin-top:8px;line-height:1.35}
+#studio.done #stage:not(.big){min-height:0}
+#studio.done #angle{font-size:14px;bottom:15px}
+#studio.done .dial{bottom:42px}
+#studio.done #trust{margin-top:7px}
+#pack .row{margin-bottom:5px}
+#pack .row strong{font-size:18px;letter-spacing:-.04em}
+.inline{font-size:14px;color:var(--blue);padding:0 2px;gap:6px;min-height:38px}
+.inline svg{width:17px}
+#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 18px}
+#picks button{isolation:isolate;position:relative;overflow:hidden;padding:0;border-radius:13px;aspect-ratio:1.38;background:#e6e9ed;display:block}
+#picks canvas{width:100%;height:100%;object-fit:cover;display:block}
+#picks button:after{content:attr(data-index);position:absolute;bottom:5px;left:6px;background:#0a183ebb;color:white;border:1px solid #ffffff66;padding:3px 6px;font-size:12px;border-radius:7px}
+#pack .split button{width:auto;flex:1;min-height:52px;padding:0 9px;font-size:15px;gap:6px}
+#pack #folio{flex:1.32}
+#pack .split svg{width:20px;height:20px}
+#resultActions .under .text{flex:1;padding:0 2px;gap:5px;min-height:37px;font-size:14px}
+#resultActions .under:has(#edit[hidden]):has(#share[hidden]){display:none}
+#resultActions #reset{color:var(--ink);background:#f1f5fb;border-radius:16px;min-height:45px}
+#resultActions #download{min-height:49px;font-size:15px}
+#meta label,#lead,.framer{display:block;font-size:14px;font-weight:700;margin-bottom:18px}
+#meta input{display:block;width:100%;border:1px solid var(--line);font:16px DM,Arial,sans-serif;padding:13px;border-radius:12px;margin-top:6px;color:var(--ink)}
+#meta small{font-weight:400;font-size:13px;color:var(--muted);margin-left:7px}
+#lead,.framer{display:flex;align-items:center;gap:12px}
+#lead input{width:20px;height:20px;accent-color:var(--blue)}
+.framer{justify-content:space-between;margin:9px auto}
+.framer input{accent-color:var(--blue);width:59%;height:34px}
+#crop canvas,#film{display:block;width:100%;aspect-ratio:1.6;border-radius:14px;margin:14px 0}
+#assetHint{font-size:15px}
+#proof{margin:14px auto 0;width:min(100%,36svh);background:#fcfbf7;color:#172f30;padding:0;box-shadow:0 5px 28px #14253419}
+#proof canvas{width:100%;display:block}
+#asset progress{width:100%}
+@media(min-width:861px){#studio.done #stage:not(.big){min-height:min(65svh,720px)}}
+@media(max-width:860px){
+ #studio.done{grid-template-rows:auto minmax(210px,1fr) auto;gap:10px;padding-top:1px}
+ #studio.done #kicker{margin:0 0 5px;font-size:11px}
+ #studio.done #title{font-size:clamp(31px,8.7vw,41px)}
+ #studio.done #subtitle{font-size:14px;margin-top:5px}
+ #studio.done #tag{font-size:12px;min-height:36px}
+ #studio.done .stack{gap:9px}
+ #studio.done #pack .row{margin:0 0 4px}
+ #picks{margin-bottom:12px}
+ #picks button{aspect-ratio:1.6}
+ #studio.done #download,#studio.done #reset{min-height:44px}
+ #studio.done #trust{margin-top:10px;font-size:12px}
+ #note{font-size:13px;margin:0 0 6px}
+ #tryNow,#load{padding:0 8px;font-size:15px}
+}
+@media(max-width:374px){
+ #pack .split button,#tryNow,#load{font-size:14px;gap:5px;padding:0 5px}
+ #pack .row strong{font-size:16px}
+ #pack .inline{font-size:13px}
+}
+#outputBar button{padding:0 6px;min-height:45px}
+#outputBar #package{font-size:15px}
+@media(max-width:390px){#outputBar :is(#package,#download){gap:4px;font-size:14px}}
+#film[hidden],#proof[hidden]{display:none}

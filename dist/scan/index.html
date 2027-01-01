@@ -11,11 +11,16 @@
   <meta name="description" content="Nimm mit deinem Handy ein 360°-Panorama auf. Zwölf Bilder, eine Drehung. Deine Aufnahmen bleiben auf deinem Gerät.">
   <link rel="icon" href="/favicon.ico">
   <link rel="preload" href="/assets/dmsans-bold-web.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="scan.css">
-  <script defer src="heading.js"></script>
-  <script defer src="stitch.js"></script>
-  <script defer src="viewer.js"></script>
-  <script defer src="scan.js"></script>
+  <link rel="stylesheet" href="scan.css?v=2">
+  <script defer src="heading.js?v=2"></script>
+  <script defer src="sweep.js?v=2"></script>
+  <script defer src="stitch.js?v=2"></script>
+  <script defer src="viewer.js?v=2"></script>
+  <script defer src="picks.js?v=2"></script>
+  <script defer src="folio.js?v=2"></script>
+  <script defer src="clip.js?v=2"></script>
+  <script defer src="kit.js?v=2"></script>
+  <script defer src="scan.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -32,6 +37,9 @@
     <symbol id="send" viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
     <symbol id="swipe" viewBox="0 0 24 24"><path d="m6 8-4 4 4 4m12-8 4 4-4 4M2 12h20"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="page" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v5h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/></symbol>
   </defs>
 </svg>
 <header>
@@ -41,8 +49,9 @@
 <noscript>Bitte aktiviere JavaScript in deinem Browser, um die Kamera zu verwenden.</noscript>
 <main id="studio">
   <div id="intro">
+    <div id="kicker">SALISEPP 360°</div>
     <h1 id="title">360°-Scanner</h1>
-    <p id="subtitle">Dreh dich langsam nach rechts. Aus 12 Aufnahmen entsteht dein Panorama.</p>
+    <p id="subtitle">Einmal langsam drehen. Du erhältst einen Rundblick, drei Inseratefotos und ein PDF.</p>
   </div>
   <section id="stage" aria-label="Interaktive Rundumsicht">
     <canvas id="view" tabindex="0" aria-label="Panorama, mit Wischen oder Pfeiltasten drehen"></canvas>
@@ -59,13 +68,27 @@
     <p id="note" role="status" hidden></p>
     <div id="startActions" class="stack">
       <button class="primary" id="start"><svg><use href="#camera"/></svg>Kamera starten</button>
-      <button class="secondary" id="load"><svg><use href="#pic"/></svg>Fotos importieren</button>
+      <div class="split">
+        <button id="tryNow" class="secondary"><svg><use href="#play"/></svg>Probelauf</button>
+        <button class="secondary" id="load"><svg><use href="#pic"/></svg>Importieren</button>
+      </div>
     </div>
     <div id="resultActions" class="stack" hidden>
-      <button class="primary" id="download"><svg><use href="#save"/></svg>Panorama speichern</button>
-      <div class="split">
-        <button class="secondary" id="share" hidden><svg><use href="#send"/></svg>Teilen</button>
-        <button class="secondary" id="edit"><svg><use href="#pic"/></svg>Bilder prüfen</button>
+      <section id="pack" hidden aria-label="Inseratebilder">
+        <div class="row"><strong>Inseratefotos</strong><button class="inline" id="details"><svg><use href="#pen"/></svg>Titel &amp; Kontakt</button></div>
+        <div id="picks"></div>
+        <div class="split">
+          <button class="primary" id="folio"><svg><use href="#page"/></svg>Exposé als PDF</button>
+          <button class="secondary" id="clip" hidden><svg><use href="#play"/></svg>Kurzvideo</button>
+        </div>
+      </section>
+      <div id="outputBar" class="split">
+        <button class="secondary" id="download"><svg><use href="#save"/></svg>Panorama als JPG</button>
+        <button class="secondary" id="package" hidden><svg><use href="#send"/></svg>Fotos &amp; PDF</button>
+      </div>
+      <div class="split under">
+        <button class="text" id="share" hidden><svg><use href="#send"/></svg>Panorama teilen</button>
+        <button class="text" id="edit"><svg><use href="#pic"/></svg>Bilder prüfen</button>
       </div>
       <button id="reset" class="text">Neuer Scan</button>
     </div>
@@ -78,7 +101,7 @@
     <button class="glass round" id="closeCam" aria-label="Kamera schliessen"><svg><use href="#cross"/></svg></button>
     <span id="count">0 / 12</span><button class="glass" id="mode">Auto</button>
   </div>
-  <div id="steps"></div>
+  <div id="steps"></div><span id="clock" hidden></span>
   <div class="axis"><div id="horizon"></div><div id="target"></div><div id="bubble"></div></div>
   <div id="flash"></div>
   <div id="foot">
@@ -120,13 +143,42 @@
 <dialog id="manual">
   <div class="row"><h2>So geht’s</h2><button class="soft round" id="done" aria-label="Schliessen"><svg><use href="#cross"/></svg></button></div>
   <ol>
-    <li><b>Standort wählen</b>Stell dich in die Raummitte. Nimm nur mit Erlaubnis auf und achte auf Personen, Spiegel und private Dinge.</li>
-    <li><b>Kamera ausrichten</b>Halte das Handy hochkant und gerade. Tippe auf den Auslöser. Dreh dich nach rechts und halte die Linse dabei möglichst am selben Ort.</li>
-    <li><b>Bei jeder Markierung anhalten</b>Die Kamera löst aus, wenn der Punkt im Kreis ruht. Ohne Sensor tippst du selbst alle 30° auf den Auslöser. Richte das nächste Bild am eingeblendeten Rand aus.</li>
-    <li><b>Prüfen und speichern</b>Wische durch das Panorama und prüfe die Übergänge. Speichere das JPG vor dem Schliessen. Über «Fotos importieren» kannst du es später wieder als Rundblick öffnen. Es zeigt einen horizontalen Rundumblick ohne den Bereich direkt über und unter dir.</li>
+    <li><b>In der Raummitte starten</b>Mit Erlaubnis aufnehmen. Achte auf gute Beleuchtung, Spiegel und private Dinge. Halte die Linse hochkant auf Brusthöhe möglichst am selben Ort.</li>
+    <li><b>Einmal langsam nach rechts drehen</b>Tippe auf den weissen Kreis. Nimm dir etwa 8 Sekunden pro Vierteldrehung. Halte die Linie gerade. Die Automatik nimmt beim Drehen 12 Bilder auf. Ohne Sensor löst du alle 30° selbst aus.</li>
+    <li><b>Speichern und weitergeben</b>Sobald die Aufnahme fertig ist, kannst du das Handy ablegen. Prüfe die Übergänge und tippe ein Inseratefoto zum Anpassen an. Sichere das Panorama vor dem Schliessen. Über «Importieren» kannst du es wieder öffnen. Die Aufnahme deckt 360° horizontal ab. Direkt über und unter dir bleibt der Blick ausgespart.</li>
   </ol>
   <button id="rehearse" class="secondary">Probelauf mit dem 3D-Raum</button>
   <p class="fine">Beim Probelauf setzt der Scanner 12 Ansichten des SALISEPP-Wohnateliers zusammen. Die Kamera bleibt aus.</p>
+</dialog>
+<dialog id="meta" aria-labelledby="metaTitle">
+  <div class="row"><h2 id="metaTitle">Titel &amp; Kontakt</h2><button class="soft round" data-close aria-label="Schliessen"><svg><use href="#cross"/></svg></button></div>
+  <p>Diese Angaben erscheinen im PDF und im Kurzvideo.</p>
+  <label>Raum oder Objekt<input type="text" maxlength="45" id="labelRoom" placeholder="z. B. Wohnküche in Aadorf"></label>
+  <label>Firma <small>optional</small><input type="text" maxlength="48" id="labelAgency" autocomplete="organization"></label>
+  <label>Telefon oder E-Mail <small>optional</small><input type="text" maxlength="48" id="labelContact" placeholder="Für Besichtigungsanfragen"></label>
+  <button class="primary" id="applyMeta">Übernehmen</button>
+</dialog>
+<dialog id="frameEditor" aria-labelledby="editTitle">
+  <div class="row"><h2 id="editTitle">Ansicht wählen</h2><button class="soft round" data-close aria-label="Schliessen"><svg><use href="#cross"/></svg></button></div>
+  <div id="crop"></div>
+  <label class="framer">Blickrichtung<input id="azimuth" type="range" min="0" max="359" step="1" value="0"></label>
+  <label class="framer">Bildwinkel<input id="field" type="range" min="44" max="92" step="1" value="83"></label>
+  <label id="lead"><input type="checkbox" id="asLead">Als Titelbild verwenden</label>
+  <div class="stack">
+    <button class="primary" id="applyCrop">Übernehmen</button>
+    <button class="secondary" id="saveCrop"><svg><use href="#save"/></svg>Foto als JPG speichern</button>
+  </div>
+</dialog>
+<dialog id="asset" aria-labelledby="assetTitle">
+  <div class="row"><h2 id="assetTitle">Raumexposé</h2><button class="soft round" data-close aria-label="Schliessen"><svg><use href="#cross"/></svg></button></div>
+  <div id="proof"></div>
+  <video id="film" playsinline controls muted loop hidden></video>
+  <progress id="creating" max="1" value="0"></progress>
+  <p id="assetHint" aria-live="polite"></p>
+  <div class="stack">
+    <button class="primary" id="saveAsset">Speichern</button>
+    <button class="secondary" id="shareAsset" hidden>Teilen</button>
+  </div>
 </dialog>
 <dialog id="confirm">
   <h2>Scan verwerfen?</h2><p>Die Aufnahmen werden aus dem Arbeitsspeicher gelöscht. Gespeicherte JPGs bleiben erhalten.</p>
