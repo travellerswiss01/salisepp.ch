@@ -16,13 +16,14 @@ function switchScene(){
 }
 $('prev').onclick = $('nextPhoto').onclick = switchScene;
 const tabs = all('[role="tab"]');
-function showStep(n,go=false){
+function showStep(n,go=false,deepLink=false){
   tabs.forEach((tab,i)=>{
     const chosen = i===n;
     tab.setAttribute('aria-selected',String(chosen));
     tab.tabIndex = chosen ? 0 : -1;
     $('panel'+i).hidden = !chosen;
   });
+  if(deepLink)return;
   tabs[n].focus({preventScroll:true});
   if(go || $('schede').getBoundingClientRect().top < -5 || $('schede').getBoundingClientRect().top > innerHeight*.38) $('schede').scrollIntoView();
 }
@@ -169,3 +170,34 @@ $('lang').onchange=()=>setLanguage($('lang').value);
 all('[data-lang]').forEach(b=>b.onclick=()=>setLanguage(b.dataset.lang));
 const initial=new URLSearchParams(location.search).get('lang');
 setLanguage(['it','de','en'].includes(initial)?initial:'it');
+
+// Entrance close-up and on-demand Google Street View.
+function setZoom(zoom){
+  $('zoomNotice').setAttribute('aria-pressed',String(zoom));
+  $('zoomText').textContent=zoom?say('Foto intera','Full photo','Ganzes Foto'):say('Vedi dettaglio','Zoom in','Detail ansehen');
+}
+$('zoomNotice').onclick=()=>setZoom($('zoomNotice').getAttribute('aria-pressed')!=='true');
+$('detail').onclose=()=>setZoom(false);
+$('street').onclick=()=>{
+  const frame=document.createElement('iframe');
+  frame.title='Google Street View · Viale Francesco Bonaini, Pisa';
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.google.com/maps/embed?pb=!4v1798823321845!6m8!1m7!1sJWViaFEcscUHwcY_XpxhvQ!2m2!1d43.70996874834986!2d10.40155333768024!3f22.727712644365283!4f0.8738575725086406!5f1.6715533031636123';
+  $('facade').showModal();
+  $('streetLoading').hidden=false;
+  frame.addEventListener('load',()=>{$('streetLoading').hidden=true},{once:true});
+  $('streetFrame').replaceChildren(frame);
+};
+$('facade').onclose=()=>$('streetFrame').replaceChildren();
+$('toNotice').onclick=()=>{$('facade').close();$('detail').showModal()};
+function entranceLink(){
+  if(location.hash!=='#ingresso')return;
+  showStep(1,false,true);
+  $('schede').scrollIntoView({block:'start',behavior:'instant'});
+}
+window.addEventListener('hashchange',entranceLink);
+if(location.hash==='#ingresso'){
+  entranceLink();
+  document.fonts.ready.then(entranceLink);
+}

@@ -29,6 +29,8 @@
 <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></symbol>
 <symbol id="train" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="16" rx="4"/><path d="M4 11h16M4 6h16M12 6v5M9 18l-4 4m10-4 4 4M8 14.5h1m6 0h1"/></symbol>
 <symbol id="door" viewBox="0 0 24 24"><path d="M2 22h20M5 22V9a7 7 0 0 1 14 0v13M8 22V9a4 4 0 0 1 8 0v13m-8-12h8m-3 5v1"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="pano" viewBox="0 0 24 24"><path d="M2 17.5V6c5.8 2.4 14.2 2.4 20 0v11.5c-5.8-2.4-14.2-2.4-20 0ZM6 3.2c3.2 1 8.8 1 12 0m-12 17.6c3.2-1 8.8-1 12 0"/></symbol>
 <symbol id="key" viewBox="0 0 24 24"><path d="M13.5 13.5a6 6 0 1 0-3-3L2 19v3h4v-3h3v-2h1Z"/><circle cx="16.5" cy="7.5" r="1.25"/></symbol>
 <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M7.5 2v5m9-5v5M3 10h18m-13 4h1m3 0h1m3 0h.5M8 17.5h1m3 0h1"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
@@ -88,11 +90,24 @@
 <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;origin=Pisa+Centrale%2C+Pisa&amp;destination=Viale+Francesco+Bonaini+58%2C+Pisa&amp;travelmode=walking" target="_blank" rel="noopener noreferrer">Google Maps <svg><use href="#up"/></svg></a></div>
 </div></div>
 <div id="panel1" role="tabpanel" aria-labelledby="tab1" class="panel" hidden>
-<div class="visual sign"><img src="ingresso.webp" alt="Luna di Pisa · 58" loading="lazy"><button id="enlarge" class="photo-view"><svg><use href="#up"/></svg><span data-en="Full photo" data-de="Ganzes Foto">Foto intera</span></button></div>
+<div class="visual sign">
+<button id="enlarge" type="button" aria-haspopup="dialog">
+<span class="snapshot"><img src="avviso.webp" width="1086" height="1448" alt="Luna di Pisa · 58" loading="lazy">
+<svg class="pointer" viewBox="0 0 1086 1448" aria-hidden="true">
+<rect x="52" y="431" width="195" height="99" rx="49.5" fill="#132d3d" stroke="#ffda98" stroke-width="4"/>
+<path d="M123 471c0 16-21 34-21 34s-21-18-21-34a21 21 0 1 1 42 0Z" stroke="#ffda98" stroke-width="5"/><circle cx="102" cy="471" r="7" stroke="#ffda98" stroke-width="5"/>
+<text x="179" y="504" stroke="none" fill="#fffdf6" text-anchor="middle" font-family="DM,Arial,sans-serif" font-weight="700" font-size="66">58</text>
+<path d="M145 546Q185 654 343 549M289 543l56 5-18 54" stroke="#ffda98" stroke-width="12"/>
+</svg>
+</span>
+<span class="photo-view"><svg><use href="#expand"/></svg><span data-en="Enlarge" data-de="Vergrössern">Ingrandisci</span></span>
+</button>
+</div>
 <div class="pane">
-<div class="caps" data-en="Look for the blue sign" data-de="Achte auf das blaue Logo">Cerca il logo blu</div>
-<h3>Viale Francesco Bonaini, 58</h3>
-<p data-en="Look for the picture of the Leaning Tower against a moon on the glass door. The green WhatsApp code is right beside it." data-de="Auf der Glastür siehst du den Schiefen Turm vor einem Mond. Gleich daneben ist der grüne WhatsApp-Code.">Sul vetro del portone vedrai la Torre di Pisa davanti alla luna. Accanto c’è il codice verde di WhatsApp.</p>
+<div class="caps" data-en="On your left from the station" data-de="Vom Bahnhof her links">Dalla stazione, sulla sinistra</div>
+<h3>Viale Bonaini, <em>58</em></h3>
+<p data-en="Look for the grey double door just before the black gate. The glass has a white notice with a blue tower logo and a green QR code." data-de="Suche die graue Doppeltür kurz vor dem schwarzen Tor. Auf der Scheibe hängt ein weisser Aushang mit blauem Turm-Logo und grünem QR-Code.">Cerca il portone grigio a due ante, subito prima del cancello nero. Sul vetro trovi un foglio bianco con il logo blu della Torre e il QR verde.</p>
+<button type="button" id="street" aria-haspopup="dialog"><svg><use href="#pano"/></svg><span data-en="See the door in Street View" data-de="Tür in Street View ansehen">Vedi il portone su Street View</span><svg><use href="#up"/></svg></button>
 <div class="times"><span>Check-in <strong>15:00 – 00:00</strong></span><span>Check-out <strong>05:00 – 10:00</strong></span></div>
 <button class="btn" data-step="2"><span data-en="How to get the keys" data-de="Schlüssel abholen">Ritiro delle chiavi</span><svg><use href="#arrow"/></svg></button>
 </div></div>
@@ -166,11 +181,25 @@
 </div>
 </form>
 </dialog>
-<dialog id="detail" aria-label="Luna di Pisa"><button type="button" class="round close" aria-label="Chiudi"><svg><use href="#close"/></svg></button><img src="ingresso.webp" alt="Luna di Pisa · 58" loading="lazy"></dialog>
+<dialog id="detail" aria-label="Luna di Pisa · 58">
+<button type="button" class="round close" aria-label="Chiudi"><svg><use href="#close"/></svg></button>
+<button type="button" id="zoomNotice" aria-pressed="false">
+<img src="avviso.webp" width="1086" height="1448" alt="Luna di Pisa · 58" loading="lazy">
+<span class="photo-view"><svg><use href="#expand"/></svg><span id="zoomText" data-en="Zoom in" data-de="Detail ansehen">Vedi dettaglio</span></span>
+</button>
+</dialog>
+<dialog id="facade" aria-labelledby="streetHeading">
+<button type="button" class="round close" aria-label="Chiudi"><svg><use href="#close"/></svg></button>
+<div class="street-head"><div class="caps">Luna di Pisa</div><h3 id="streetHeading">Viale Francesco Bonaini, 58</h3>
+<p data-en="The grey door is to the left of the black gate. Google may label the camera position as number 60. You want 58." data-de="Die graue Tür liegt links vom schwarzen Tor. Google zeigt beim Kamerastandort teils Nr. 60 an. Du suchst Nr. 58.">Il portone grigio è a sinistra del cancello nero. Google può indicare il 60 come punto di ripresa. L’ingresso è al 58.</p></div>
+<div id="streetLoading" role="status" hidden data-en="Loading Google Street View…" data-de="Google Street View wird geladen…">Caricamento di Google Street View…</div><div id="streetFrame"></div>
+<div class="street-foot"><button type="button" class="line" id="toNotice"><svg class="back"><use href="#arrow"/></svg><span data-en="Door sign" data-de="Zum Aushang">Avviso sul vetro</span></button>
+<a class="line" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;pano=JWViaFEcscUHwcY_XpxhvQ&amp;viewpoint=43.7099687%2C10.4015533&amp;heading=22.73&amp;pitch=0.87&amp;fov=45" id="openMap" target="_blank" rel="noopener noreferrer">Google Maps <svg><use href="#up"/></svg></a></div>
+</dialog>
 <dialog id="about" aria-labelledby="creditsTitle">
 <button class="round close" aria-label="Chiudi"><svg><use href="#close"/></svg></button>
 <h3 id="creditsTitle" data-en="Photos &amp; sources" data-de="Fotos und Quellen">Foto e fonti</h3>
-<p data-en="City photographs from Wikimedia Commons, CC0. The sign at the entrance was photographed by Sepp Zehnder." data-de="Stadtfotos von Wikimedia Commons, CC0. Foto des Aushangs am Eingang von Sepp Zehnder.">Immagini di Pisa da Wikimedia Commons, CC0. Foto dell’avviso al portone di Sepp Zehnder.</p>
-<ul><li><a href="https://commons.wikimedia.org/wiki/File:Pisa_Cathedral,_Italy.jpg" target="_blank" rel="noopener">Pisa Cathedral, Italy</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Pisa_dal_Ponte_Solferino.jpg" target="_blank" rel="noopener">Ponte Solferino · Hermann Hammer</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Torre_di_Pisa,_Pisa,_Toscana,_Italia.jpg" target="_blank" rel="noopener">Torre di Pisa · w_lemay</a></li><li><a href="https://www.booking.com/hotel/it/luna-di-pisa-pisa.it.html" target="_blank" rel="noopener">Luna di Pisa · Booking.com</a></li><li><a href="OFL.txt" target="_blank" rel="noopener">Instrument Serif · OFL</a></li><li><a href="DM-OFL.txt" target="_blank" rel="noopener">DM Sans · OFL</a></li></ul>
+<p data-en="City photographs from Wikimedia Commons, CC0. Entrance detail by Sepp Zehnder, restored with AI." data-de="Stadtfotos von Wikimedia Commons, CC0. Eingangsfoto von Sepp Zehnder, mit KI restauriert.">Immagini di Pisa da Wikimedia Commons, CC0. Foto del portone di Sepp Zehnder, restaurata con IA.</p>
+<ul><li><a href="https://commons.wikimedia.org/wiki/File:Pisa_Cathedral,_Italy.jpg" target="_blank" rel="noopener">Pisa Cathedral, Italy</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Pisa_dal_Ponte_Solferino.jpg" target="_blank" rel="noopener">Ponte Solferino · Hermann Hammer</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Torre_di_Pisa,_Pisa,_Toscana,_Italia.jpg" target="_blank" rel="noopener">Torre di Pisa · w_lemay</a></li><li><a href="https://www.booking.com/hotel/it/luna-di-pisa-pisa.it.html" target="_blank" rel="noopener">Luna di Pisa · Booking.com</a></li><li><a href="https://www.openstreetmap.org/node/10719516081" target="_blank" rel="noopener">Viale Francesco Bonaini 58 · © OpenStreetMap contributors</a></li><li><a href="OFL.txt" target="_blank" rel="noopener">Instrument Serif · OFL</a></li><li><a href="DM-OFL.txt" target="_blank" rel="noopener">DM Sans · OFL</a></li></ul>
 </dialog>
 </body></html>

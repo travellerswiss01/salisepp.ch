@@ -75,7 +75,7 @@ h1 em{color:#ffebc8}
 .map{background:#f4eddd}
 .map>img{object-fit:contain}
 .map small{position:absolute;right:10px;bottom:6px;opacity:.73;font-size:11px}
-.sign>img{object-position:center 43%}
+
 .photo-view{position:absolute;bottom:12px;right:12px;gap:6px;background:#122737da;color:white;border-radius:30px;padding:12px 16px;font-size:14px;backdrop-filter:blur(10px)}
 .pane{padding:clamp(31px,3.4vw,55px);align-self:center;min-width:0}
 .pane h3{margin:12px 0 18px}
@@ -161,7 +161,7 @@ dialog h3{font-size:41px;margin:0 28px 20px 0}
 .secondary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .secondary:hover{color:white}
 #detail{padding:0;width:fit-content;background:#132d3d}
-#detail img{width:auto;max-height:90svh;object-fit:contain}
+
 #about ul{padding-left:20px}
 #about a{text-decoration:underline;text-underline-offset:4px;display:inline-block;padding-block:6px}
 @media(max-width:1050px){
@@ -305,3 +305,64 @@ h1{font-size:14vw}
 .landscape:after{background:linear-gradient(180deg,#0c283ba3,transparent 23%,rgba(13,28,42,.39) 46%,rgba(9,24,34,.86) 83%,#0a1c29f0),linear-gradient(95deg,#0b2237ac,rgba(9,25,40,.36) 55%,transparent 92%)}
 .hero h1{text-shadow:0 2px 14px #0005}
 }
+
+/* The marker stays on the sign regardless of screen size. */
+.sign{background:#332c25;min-height:0;isolation:isolate}
+#enlarge,.snapshot,.snapshot img,.pointer{display:block;width:100%;position:absolute}
+#enlarge{cursor:zoom-in;inset:0;overflow:hidden;height:100%}
+#enlarge:focus-visible{outline-offset:-5px}
+.snapshot{left:0;top:50%;aspect-ratio:3/4;transform:translateY(-46%)}
+.snapshot img,.pointer{inset:0;height:100%}
+.pointer{filter:drop-shadow(0 3px 4px #0f172cb3)}
+#panel1 h3 em{color:var(--copper)}
+#panel1 .times{margin:19px 0 23px}
+#panel1 .pane{padding-block:30px}
+#street{display:flex;align-items:center;gap:9px;margin-top:12px;min-height:44px;border-bottom:1px solid #d5be9f;color:#844322;font-size:15px;line-height:1.26;font-weight:700;text-align:left}
+#street:hover{border-bottom-color:currentColor;color:#58290d}
+#street svg:first-child{width:24px;height:24px}
+#street svg:last-child{width:15px;height:15px}
+#detail{overflow:hidden;background:#192932}
+#zoomNotice{position:relative;display:block;cursor:zoom-in;overflow:hidden;width:min(93vw,67svh,950px);aspect-ratio:3/4}
+#zoomNotice img{width:100%;height:auto;transform-origin:61% 55%;transition:transform .32s ease}
+#zoomNotice[aria-pressed=true]{cursor:zoom-out}
+#zoomNotice[aria-pressed=true] img{transform:scale(1.82) translate(2%,2%)}
+#zoomNotice:focus-visible{outline-offset:-4px}
+#enlarge:hover .photo-view,#zoomNotice:hover .photo-view{background:#fffaf0;color:var(--ink)}
+#facade{padding:0;width:min(960px,94vw);max-height:94svh}
+.street-head{padding:22px 76px 20px 26px}
+.street-head .caps{margin:0 0 6px}
+.street-head h3{margin:5px 0 7px;font-size:38px}
+.street-head p{font-size:15px;line-height:1.42;color:var(--muted)}
+#streetFrame{background:#fff;height:clamp(240px,59svh,570px)}
+#streetFrame iframe{display:block;border:0;height:100%;width:100%}
+.street-foot{display:flex;justify-content:space-between;align-items:center;padding:8px 26px}
+@media(min-width:791px) and (max-width:945px){
+  .snapshot{width:103%;left:-1.5%}
+  #panel1 .pane{padding:22px}
+}
+@media(max-width:600px){
+  #panel1 .pane{padding:20px 18px 22px}
+  #panel1 .pane p{font-size:14.5px}
+  #panel1 .times{margin:14px 0 18px}
+  #street{font-size:14px;margin-top:8px}
+  .street-head{padding:18px 18px 14px}
+  .street-head h3{font-size:30px;margin:6px 26px 8px 0}
+  .street-head p{font-size:14px}
+  #streetFrame{height:clamp(240px,calc(92svh - 235px),485px)}
+  .street-foot{padding:5px 14px}
+  .street-foot .line{font-size:13px;gap:6px}
+  .photo-view{font-size:13px;min-height:42px}
+}
+@media(max-height:460px){
+ #facade .close{position:sticky;top:8px;float:right;right:9px;margin:0 10px 0 0}
+ .street-head{padding:12px 18px}
+ .street-head .caps{display:none}
+ .street-head h3{font-size:25px}
+ .street-head p{font-size:13px}
+}
+
+#enlarge .photo-view{bottom:auto;top:11px;right:11px;width:42px;height:42px;justify-content:center;padding:0;border:1px solid #fff9}
+#enlarge .photo-view span{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#enlarge .photo-view svg{height:20px;width:20px}
+#streetLoading{padding:9px 18px;font-size:14px;text-align:center;background:#efe8d9;color:#132d3d}
+@media(min-width:1051px){#panel1{min-height:clamp(430px,35.6vw,503px)}}
