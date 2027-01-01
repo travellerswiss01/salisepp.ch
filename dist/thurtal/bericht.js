@@ -16,7 +16,7 @@ one('#topic').onchange=e=>{
 all('[data-path]').forEach((b,i)=>b.onclick=()=>{
  all('[data-path]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  one('#mini').classList.toggle('direct',!!i);
- one('#pixel').textContent=i?'301 px':'1’255 px';
+ one('#pixel').textContent=i?'Danach':'Vorher';
  one('#visible').textContent=i?'Das erste Feld ist ohne Scrollen zu sehen.':'Das erste Feld liegt unterhalb des sichtbaren Bereichs.';
  one('#test-link').textContent=i?'Direktlink ausprobieren':'Heutiges Ziel öffnen';
  one('#test-link').href=base+'formulare-call-to-action/'+(i?'#formular-verkaufen':'');
@@ -44,7 +44,7 @@ let feedbackTimer;
 function notify(msg){clearTimeout(feedbackTimer);one('#feedback').textContent=msg;feedbackTimer=setTimeout(()=>one('#feedback').textContent='',2500)}
 async function copy(txt){
  try{await navigator.clipboard.writeText(txt);notify('In die Zwischenablage kopiert')}
- catch{const box=one('#fallback');const t=one('textarea');t.value=txt;box.showModal();t.select()}
+ catch{const box=one('#fallback');const t=one('#fallback textarea');t.value=txt;box.showModal();t.select()}
 }
 all('[data-copy]').forEach(btn=>btn.onclick=()=>copy(btn.dataset.copy.startsWith('#')?all(btn.dataset.copy).map(x=>x.innerText).join('\n\n'):btn.dataset.copy));
 function localOnly(){one('#storage').textContent='Fortschritt nur bis zum Schliessen der Seite'}

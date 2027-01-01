@@ -57,3 +57,9 @@ dialog{max-width:min(500px,92vw);border:0}dialog::backdrop{background:#122c2980}
 @media(max-width:900px){.main{grid-template-columns:40% 56%}.qrline{display:block}.qrline img{float:left;margin:0 12px 4px 0}.welcome>p:not(.label){font-size:18px}}
 @media(max-width:730px){.main,.bottom{display:block;padding-block:30px 38px}.wrap{width:90%}.head{min-height:66px;gap:8px}.jumper{font-size:13px;gap:4px}.welcome{padding:0 0 23px}.welcome .label{font-size:11px}.welcome>p:not(.label){font-size:16px;max-width:500px}body{font-size:16px}h1{font-size:clamp(43px,11vw,63px);margin:12px 0}h2{font-size:28px}.person{margin-top:15px;gap:10px;font-size:14px}.person img{width:37px;height:37px}.person small{display:inline;margin-left:9px;font-size:13px}.card{padding:22px 18px}.steps,.options{margin:20px 0}.options button{font-size:14px}.bottom section{margin:16px 0 22px}.bottom section+section{padding-top:30px;border-top:1px solid var(--line)}.qrline img{width:94px;height:94px}.controls{clear:both}#start{scroll-margin:10px}footer{font-size:13px}.solid{padding-inline:13px}}
 @media print{body{background:white;color:black;font-size:11pt}.main,.bottom{display:block;padding:0}.welcome,.jumper,.controls,.bottom,footer.wrap,.note,#quiz,#message{display:none!important}.card,.wash{padding:0;background:white;color:black}header .wrap{min-height:45px}.wrap{width:100%}#todos div{font-size:10pt}#result:after{content:'salisepp.ch/kmu-website-check/    ·    Sepp Zehnder    ·    sepp@salisepp.ch';display:block;border-top:1px solid #ccc;padding-top:12px;margin-top:12px;font-size:10pt}}
+
+header{background:#fff}
+.head{gap:8px}
+.signature-logo{display:flex;align-items:center;width:clamp(132px,22vw,203px);height:54px;overflow:hidden;flex-shrink:0}
+.signature-logo img{width:100%;height:auto;display:block}
+@media(max-width:370px){.head{width:94%}.jumper{font-size:12px}.signature-logo{width:124px}}
