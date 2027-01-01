@@ -25,7 +25,7 @@
       a.href='/newindia#menu'; a.target='_blank'; a.rel='noopener noreferrer';
       a.textContent='Apri il menù sul telefono ↗';
       caption.replaceChildren(a);
-    }else caption.textContent='Per chi mi ha accolto al New India · Sepp';
+    }else caption.textContent='Il mio tavolo al New India · Pisa';
   };
   if('IntersectionObserver' in window){
     const fixed=document.querySelector('.sticky');
@@ -40,8 +40,8 @@
     const lang=b.dataset.lang;
     el('dishes').lang=lang;
     copy.forEach(n=>n.textContent=n.dataset[lang]);
-    el('openmenu').href=lang==='it'?'/newindia#menu':'/newindia?lang=en#menu';
-    el('client').textContent=lang==='it'?'Il cliente · italiano':'Il cliente · inglese';
+    el('openmenu').href=lang==='it'?'/newindia#menu':'/newindia?lang='+lang+'#menu';
+    el('client').textContent=({it:'Italiano',en:'Inglese',ne:'Nepalese'})[lang];
   }
   all('[data-lang]').forEach(b=>b.onclick=()=>language(b));
   function draw(){
@@ -89,6 +89,8 @@
   el('reset-menu').onclick=reset;
   reset();
   function calculate(){
+    const fee=Number(el('conto').dataset.cents);
+    if(!Number.isSafeInteger(fee) || fee<=0) return;
     const ticket=el('ticket'), cost=el('cost'),perWeek=Number(el('volume').value);
     const valid=[ticket,cost].every(input=>input.value!=='' && input.validity.valid && Number.isFinite(input.valueAsNumber));
     const margin=Math.round(ticket.valueAsNumber*100)-Math.round(cost.valueAsNumber*100);
@@ -98,9 +100,9 @@
     if(!valid || margin<=0){
       el('quantity').textContent=valid?'Il margine non è positivo.':'Controllate entrambi gli importi.';
       el('weeks').textContent='—';
-      el('explain').textContent=valid?'Con questi costi, gli ordini aggiuntivi non coprono i 490 €.':'Inserite valori da 0 a 10.000 € con al massimo due decimali.';
+      el('explain').textContent=valid?'Con questi costi, gli ordini aggiuntivi non coprono il costo del sito.':'Inserite valori da 0 a 10.000 € con al massimo due decimali.';
     }else{
-      const orders=Math.ceil(49000/margin),weeks=Math.ceil(orders/perWeek);
+      const orders=Math.ceil(fee/margin),weeks=Math.ceil(orders/perWeek);
       el('quantity').textContent=orders===1?'Basta 1 ordine aggiuntivo':'Con '+integer(orders)+' ordini aggiuntivi';
       el('weeks').textContent=integer(weeks)+(weeks===1?' settimana':' settimane');
       el('explain').textContent='Stima per coprire il sito, prima dei costi fissi. Le vendite non sono garantite.';
@@ -108,6 +110,7 @@
   }
   ['ticket','cost','volume'].forEach(id=>el(id).oninput=calculate);
   el('use-total').onclick=()=>{if(sum>0){el('ticket').value=(sum/100).toFixed(2);calculate();}};
+  el('conto').addEventListener('pricechange',calculate);
   calculate();
   const texts={
     momo:['dove mangiare i momo a Pisa','Momo nepalesi a Pisa · New India','Ravioli nepalesi al vapore con ripieno di verdure o pollo. Scopri il menù del New India in via Antonio Ceci 56, Pisa.','Dove posso provare i momo nepalesi a Pisa?','Al New India, in via Antonio Ceci 56, trovi sia i Veg Momo con verdure sia i Chicken Momo con pollo speziato. Puoi controllare i prezzi nel menù prima di andare.','New India · Menù','/newindia#menu'],

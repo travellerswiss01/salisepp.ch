@@ -147,7 +147,7 @@ figcaption{margin-top:13px;text-align:center;font:italic 16px/1.5 var(--serif);c
 .scopegrid{margin-top:37px}
 .points article{display:flex;gap:20px;align-items:flex-start;padding:21px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .points article:last-child{padding-bottom:0}
-.points article span{font:italic 20px/1.35 var(--serif);color:var(--rust)}
+.points article>span{font:italic 20px/1.35 var(--serif);color:var(--rust)}
 .points h3{font-size:24px;margin:0 0 8px;letter-spacing:-.03em}
 .points p,.next p,.endpanel p{color:var(--body);line-height:1.58}
 .next{background:var(--warm);padding:clamp(20px,3vw,40px)}
@@ -260,7 +260,7 @@ body:has(#receipt:not([hidden])) :is(.endpanel,.sticky),body:has(#order[open]) .
   .points article{gap:13px;padding-block:18px}
   .points article:last-child{padding-bottom:0}
   .points h3{font-size:22px}
-  .points article span{font-size:17px}
+  .points article>span{font-size:17px}
   .letter{display:block}
   .letter>img{aspect-ratio:1.9;border-radius:3px;object-position:center 40%;margin-bottom:24px}
   #end{padding-block:38px}
@@ -310,7 +310,7 @@ body:has(#receipt:not([hidden])) :is(.endpanel,.sticky),body:has(#order[open]) .
   .points article{padding:7pt 0;gap:10pt}
   .points h3,.next h3{font-size:13pt;margin-bottom:3pt}
   .points p,.next p{line-height:1.3}
-  .points article span{font-size:12pt}
+  .points article>span{font-size:12pt}
   .next,.endpanel{background:none}
   .next{padding:12pt 0 0}
   .next>p{margin:0}
@@ -319,12 +319,12 @@ body:has(#receipt:not([hidden])) :is(.endpanel,.sticky),body:has(#order[open]) .
   footer.wrap{padding:7pt 0;border:0}
   .receipt{padding:7pt 0!important;margin:0!important}
 }
-.initialcost strong,.total strong,.points article span,#basket b,.estimate>div b{white-space:nowrap;flex-shrink:0}
+.initialcost strong,.total strong,.points article>span,#basket b,.estimate>div b{white-space:nowrap;flex-shrink:0}
 @media print{
   .leadin{padding:10pt 0;min-height:188pt}
   .initialcost{flex-wrap:nowrap}
   .points article{padding:6pt 0}
-  .points article span{min-width:16pt}
+  .points article>span{min-width:16pt}
   #incluso,#end{padding:9pt 0}
   #end .eyebrow{display:none}
   .chapter,.wrap,footer.wrap,#end{margin-top:0;margin-bottom:0}
@@ -333,3 +333,27 @@ body:has(#receipt:not([hidden])) :is(.endpanel,.sticky),body:has(#order[open]) .
   .endpanel #end p:not(.note,.eyebrow,.contact){margin:0}
   footer.wrap{padding:9pt 0 0}
 }
+
+@font-face{font-family:PoppinsNE;src:url(/newindia-media/Poppins_400Regular-dev.woff2) format("woff2");font-display:swap}
+@font-face{font-family:PoppinsNE;src:url(/newindia-media/Poppins_700Bold-dev.woff2) format("woff2");font-weight:700;font-display:swap}
+#dishes:lang(ne) [data-ne],#dishes:lang(ne) select{font-family:PoppinsNE,DM,sans-serif;line-height:1.55;font-size:16px}
+#lingue{border-top:0}
+.letter .eyebrow{font-size:12px;line-height:1.55;margin:0 0 17px}
+.letter h2{max-width:19ch}
+.langlinks{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:20px 0 16px}
+.langlinks a{color:var(--rust);font-weight:700;text-decoration-thickness:1px;font-size:15px}
+.letter .lingue-note{font-size:14px;color:var(--body)}
+#conto{border-top:1px solid var(--line);padding-block:26px}
+.math summary{cursor:pointer;font:400 clamp(23px,2.4vw,32px)/1.25 var(--serif);color:var(--rust);margin-top:7px;letter-spacing:-.03em}
+.math summary::marker{font-size:.64em}
+@media(max-width:390px){.deep .seg button{padding:10px 12px}.toolbar h3{font-size:19px}}
+@media(max-width:340px){.toolbar{flex-wrap:wrap}}
+
+.sticky[data-inactive="true"]{display:none!important}
+.initialcost[hidden]+.links{margin-top:22px}
+.endpanel .links a.primary{color:#fff;text-decoration:none}
+#end p[data-draft]{margin-bottom:20px}
+body:has(.sticky[data-inactive="true"]) footer.wrap{padding-bottom:38px}
+[hidden]{display:none!important}
+@media print{body:has(.sticky[data-inactive="true"]) footer.wrap{padding-bottom:0}#end p[data-draft]{margin:0}}
+.ne-link{color:var(--rust);font-weight:bold;text-decoration-thickness:1px}

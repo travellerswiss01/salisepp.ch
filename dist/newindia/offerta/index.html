@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Per il New India di Pisa · Il preventivo di Sepp</title>
+  <title>Per il New India di Pisa · Un grazie da Sepp</title>
   <meta property="og:title" content="Per il New India di Pisa · La proposta di Sepp">
-  <meta property="og:description" content="Dal tavolo con l’orchidea al vostro menù. Provate a scegliere i piatti, anche in inglese.">
+  <meta property="og:description" content="Le foto del mio pranzo e un menù da provare in italiano, inglese e nepalese.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://www.salisepp.ch/newindia-media/pisa.jpg">
   <meta property="og:image:alt" content="Il tavolo con l’orchidea bianca al New India di Pisa">
@@ -17,9 +17,9 @@
   <link rel="preload" href="/newindia-media/sala.webp" as="image">
   <link rel="preload" href="/assets/fraunces-regular-web.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="preventivo.css">
-  <script defer src="preventivo.js"></script>
-  <link rel="stylesheet" href="storia.css">
-  <script defer src="storia.js"></script>
+  <script defer src="preventivo.js?v=2"></script>
+  <link rel="stylesheet" href="storia.css?v=2">
+  <script defer src="storia.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -29,20 +29,20 @@
 </svg>
 <header class="wrap navtop">
   <strong>SALISEPP</strong>
-  <span>Preventivo <i>/</i> 01.01.2027</span>
+  <span><span id="doctype">Anteprima</span> <i>/</i> 01.01.2027</span>
   <button type="button" class="plain" data-print><svg aria-hidden="true"><use href="#print"/></svg>Salva PDF</button>
 </header>
 <main>
 <section class="wrap leadin duo" aria-labelledby="titre">
   <div class="intro">
     <p class="eyebrow">New India <i>·</i> Pisa</p>
-    <h1 id="titre">Sono venuto a pranzo.<br><em>Sono uscito con un’idea.</em></h1>
-    <p>Ciao a tutti, sono Sepp, il ragazzo svizzero che ha pranzato da voi.</p>
-    <p>Ho aperto l’indirizzo sul vostro biglietto da visita. Mi è apparsa una pagina di Wix. Così, con le foto che ho scattato a tavola, ho preparato quello che avrei voluto trovare da cliente.</p>
-    <div class="initialcost"><strong>490 €</strong><span>Una tantum, senza canone SALISEPP</span></div>
-    <div class="links"><button class="primary" data-jump="prova">Prova un ordine <span aria-hidden="true">↓</span></button><a href="/newindia" target="_blank" rel="noopener noreferrer">Prova il sito ↗</a></div>
-    <div class="anchors"><button data-jump="conto">Fai i conti</button><button data-jump="ricerca">Google e ChatGPT</button><button data-jump="incluso">Cosa include</button></div>
-    <p id="status" role="status">Verifica del preventivo…</p>
+    <h1 id="titre">Grazie di cuore<br><em>per quel pranzo.</em></h1>
+    <p>Sono Sepp, il ragazzo svizzero. Da voi ho mangiato davvero benissimo.</p>
+    <p><span id="memory"></span>Per ringraziarla, ho preparato questa anteprima con le foto che ho scattato a tavola. C’è anche il menù in <a class="ne-link" href="/newindia?lang=ne#menu" target="_blank" rel="noopener noreferrer">nepalese</a>.</p>
+    <div class="initialcost" data-live hidden><strong data-price></strong><span id="price-note"></span></div>
+    <div class="links"><button class="primary" data-jump="prova">Prova il menù <span aria-hidden="true">↓</span></button><a href="/newindia" target="_blank" rel="noopener noreferrer">Apri il sito ↗</a></div>
+    <div class="anchors"><button data-jump="lingue">Il saluto in tharu</button><button data-jump="ricerca">Google e ChatGPT</button><button data-jump="incluso">Cosa include</button></div>
+    <p id="status" role="status"></p>
     <noscript>Attivate JavaScript per provare il menù e confermare l’incarico.</noscript>
   </div>
   <figure class="scene">
@@ -51,7 +51,7 @@
       <div class="mobile">
         <a class="device" href="/newindia" aria-label="Apri la versione completa del sito in una nuova scheda" target="_blank" rel="noopener noreferrer">
           <span class="lens"></span>
-          <span class="mini-top"><span>NEW INDIA</span><span>IT &nbsp; EN</span></span>
+          <span class="mini-top"><span>NEW INDIA</span><span>IT &nbsp; EN &nbsp; NE</span></span>
           <img alt="" width="1154" height="1536" src="/newindia-media/sala.webp" fetchpriority="high">
           <span class="mini-copy"><span>VIA ANTONIO CECI · PISA</span><strong>New India</strong><span>Cucina indiana e nepalese</span></span>
           <span class="mini-button">Scopri il sito <span>↗</span></span>
@@ -68,34 +68,34 @@
       </button>
       <button id="flip-caption" aria-controls="flip" type="button">Gira il biglietto <span aria-hidden="true">↻</span></button>
     </div>
-    <figcaption id="caption">Per chi mi ha accolto al New India · Sepp</figcaption>
+    <figcaption id="caption">Il mio tavolo al New India · Pisa</figcaption>
   </figure>
 </section>
 <section class="receipt wrap" id="receipt" tabindex="-1" hidden>
   <p class="label">New India · Pisa</p>
   <h2>Incarico ricevuto.</h2>
-  <p><strong id="reference"></strong> · <time id="when"></time> · 490 € su fattura</p>
+  <p><strong id="reference"></strong> · <time id="when"></time> · <span id="receipt-price"></span></p>
   <p>L’incarico è stato registrato. Vi contatterò per verificare il menù e concordare la consegna. Nessun pagamento è stato effettuato online.</p>
   <button class="plain" type="button" data-print><svg aria-hidden="true"><use href="#print"/></svg>Salva la conferma in PDF</button>
 </section>
 
 <div class="deep screenpart">
   <section class="wrap chapter" id="prova" tabindex="-1" aria-labelledby="provatitle">
-    <p class="eyebrow">01 &nbsp; / &nbsp; La prova dal telefono</p>
-    <h2 id="provatitle">Loro scelgono. <em>Voi cosa ricevete?</em></h2>
-    <p class="sub">Immaginate due turisti a Pisa. Scelgono in inglese e voi leggete la richiesta in italiano. Provate a cambiare piatti, quantità e orario.</p>
+    <p class="eyebrow">01 &nbsp; / &nbsp; Il menù sul telefono</p>
+    <h2 id="provatitle">Tre lingue, <em>una comanda.</em></h2>
+    <p class="sub">Il cliente può scegliere in italiano, inglese o nepalese. Il riepilogo per il ristorante resta in italiano. Qui si possono cambiare lingua, piatti e orario.</p>
     <div class="duo sample">
       <div>
         <div class="toolbar"><h3 id="client">Il cliente</h3>
-          <div class="seg" role="group" aria-label="Lingua del cliente"><button data-lang="it" aria-pressed="false">IT</button><button data-lang="en" aria-pressed="true">EN</button></div>
+          <div class="seg" role="group" aria-label="Lingua del cliente"><button data-lang="it" title="Italiano" aria-label="Italiano" aria-pressed="false">IT</button><button data-lang="en" title="Inglese" aria-label="Inglese" aria-pressed="true">EN</button><button data-lang="ne" title="Nepalese" aria-label="Nepalese" aria-pressed="false">NE</button></div>
         </div>
         <div id="dishes" lang="en" aria-labelledby="client">
-          <div class="dish" data-amount="500" data-qty="1"><div><b>Veg Momo</b><span data-it="Ravioli di verdure al vapore con salsa piccante">Steamed vegetable dumplings, hot dip</span><small>5,00 €</small></div><div class="count"><button aria-label="Togli una porzione di Veg Momo" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi una porzione di Veg Momo" data-delta="1">+</button></div></div>
-          <div class="dish" data-amount="1000" data-qty="1"><div><b>Chicken Tandoori</b><span data-it="Cosce di pollo allo yogurt cotte nel tandoor">Yoghurt-marinated chicken legs from the clay oven</span><small>10,00 €</small></div><div class="count"><button aria-label="Togli una porzione di Chicken Tandoori" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi una porzione di Chicken Tandoori" data-delta="1">+</button></div></div>
-          <div class="dish" data-amount="300" data-qty="1"><div><b>Mango Lassi</b><span data-it="Bevanda allo yogurt e mango">Yoghurt and mango drink</span><small>3,00 €</small></div><div class="count"><button aria-label="Togli un Mango Lassi" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi un Mango Lassi" data-delta="1">+</button></div></div>
+          <div class="dish" data-amount="500" data-qty="1"><div><b>Veg Momo</b><span data-it="Ravioli di verdure al vapore con salsa piccante" data-ne="तरकारी भरेर बाफमा पकाएको मःम, पिरो अचारसँग">Steamed vegetable dumplings, hot dip</span><small>5,00 €</small></div><div class="count"><button aria-label="Togli una porzione di Veg Momo" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi una porzione di Veg Momo" data-delta="1">+</button></div></div>
+          <div class="dish" data-amount="1000" data-qty="1"><div><b>Chicken Tandoori</b><span data-it="Cosce di pollo allo yogurt cotte nel tandoor" data-ne="दहीमा मोलेर तन्दुरमा पोलेको कुखुराको साँप्रा">Yoghurt-marinated chicken legs from the clay oven</span><small>10,00 €</small></div><div class="count"><button aria-label="Togli una porzione di Chicken Tandoori" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi una porzione di Chicken Tandoori" data-delta="1">+</button></div></div>
+          <div class="dish" data-amount="300" data-qty="1"><div><b>Mango Lassi</b><span data-it="Bevanda allo yogurt e mango" data-ne="आँपको लस्सी">Yoghurt and mango drink</span><small>3,00 €</small></div><div class="count"><button aria-label="Togli un Mango Lassi" data-delta="-1">−</button><output>1</output><button aria-label="Aggiungi un Mango Lassi" data-delta="1">+</button></div></div>
           <div class="choices">
-            <label><span data-it="Servizio">Service</span><select id="where"><option value="pickup" data-it="Da asporto">Takeaway</option><option value="table" data-it="Al tavolo">At the table</option></select></label>
-            <label id="timebox"><span data-it="Ritiro richiesto">Pick-up time</span><select id="pickup"><option>19:00</option><option selected>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option></select></label>
+            <label><span data-it="Servizio" data-ne="सेवा">Service</span><select id="where"><option value="pickup" data-it="Da asporto" data-ne="लैजान">Takeaway</option><option value="table" data-it="Al tavolo" data-ne="टेबलमा">At the table</option></select></label>
+            <label id="timebox"><span data-it="Ritiro richiesto" data-ne="लिन आउने समय">Pick-up time</span><select id="pickup"><option>19:00</option><option selected>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option></select></label>
           </div>
         </div>
       </div>
@@ -118,9 +118,21 @@
     <div class="links"><a id="openmenu" class="light" href="/newindia?lang=en#menu" target="_blank" rel="noopener noreferrer">Sfoglia tutto il menù ↗</a><button class="textlink" id="reset-menu">Ricomincia la prova</button></div>
   </section>
 </div>
-<section class="wrap chapter screenpart" id="conto" tabindex="-1" aria-labelledby="titleconto">
-  <p class="eyebrow">02 &nbsp; / &nbsp; Un esempio con i vostri numeri</p>
-  <h2 id="titleconto">Quanti ordini in più <em>coprono i 490 €?</em></h2>
+<section class="wrap letter screenpart" id="lingue" tabindex="-1" aria-labelledby="letter-head">
+  <img src="/newindia-media/tavolo.webp" alt="L’orchidea bianca sul tavolo per due" loading="lazy" width="1152" height="1536">
+  <div>
+    <p class="eyebrow">02 &nbsp; / &nbsp; Una domanda per lei</p>
+    <h2 id="letter-head">Come si dice <em>«grazie» in tharu?</em></h2>
+    <p><span id="language-memory"></span>Ho provato a scrivere qualche saluto. Mi piacerebbe imparare quello che usa lei a casa.</p>
+    <p>Se le fa piacere, possiamo scegliere insieme le parole per dare il benvenuto ai clienti. Il menù si può già leggere anche in nepalese.</p>
+    <div class="langlinks"><a href="/newindia?lang=varianti" target="_blank" rel="noopener noreferrer">Saluti in tharu · bozze ↗</a><a href="/newindia?lang=ne#menu" target="_blank" rel="noopener noreferrer">Menù in nepalese ↗</a></div>
+    <p class="lingue-note" id="extras">Se desidera aggiungere altre lingue, ne parliamo insieme e concordiamo prima gli eventuali costi.</p>
+    <div class="autograph"><img src="/assets/sepp-current.webp" alt="Sepp Zehnder" width="65" height="65" loading="lazy"><div>Un caro saluto,<em>Sepp</em></div></div>
+  </div>
+</section>
+<section class="wrap chapter screenpart" id="conto" hidden tabindex="-1" aria-labelledby="titleconto">
+  <p class="eyebrow">Il costo del sito</p>
+  <details class="math"><summary id="titleconto">Quanti ordini in più coprirebbero il costo del sito?</summary>
   <p class="sub">Partiamo dai tre prodotti della prova. Cambiate lo scontrino medio, i costi e il numero di ordini in più che immaginate di ricevere.</p>
   <div class="duo calculator">
     <div>
@@ -137,11 +149,12 @@
       <div><span>Margine per ordine</span><b id="margin">7,00 €</b></div>
       <div><span>Margine a settimana</span><b id="perWeekMargin">35,00 €</b></div>
       <div class="rule"></div>
-      <span id="quantity">Con 70 ordini aggiuntivi</span>
-      <strong id="weeks">14 settimane</strong>
+      <span id="quantity">—</span>
+      <strong id="weeks">—</strong>
       <p class="note" id="explain">Stima per coprire il sito, prima dei costi fissi. Le vendite non sono garantite.</p>
     </div>
   </div>
+  </details>
 </section>
 <section class="wrap chapter screenpart" id="ricerca" tabindex="-1" aria-labelledby="search-title">
   <p class="eyebrow">03 &nbsp; / &nbsp; Prima di arrivare in via Antonio Ceci</p>
@@ -194,46 +207,38 @@
   </section>
 </div>
 <section class="wrap chapter" id="incluso" tabindex="-1" aria-labelledby="included">
-  <p class="eyebrow">Preventivo NI-490-1 · New India, Pisa · 01.01.2027</p>
-  <h2 id="included">Cosa preparo per voi <em>con 490 €</em></h2>
+  <p class="eyebrow"><span id="identifier">Proposta</span> · New India, Pisa · 01.01.2027</p>
+  <h2 id="included">Il sito <em>per il New India</em></h2>
   <div class="duo scopegrid">
     <div class="points">
-      <article><span>01</span><div><h3>Il vostro sito in due lingue</h3><p>Foto, menù e prezzi in italiano e inglese. Al tavolo, il cliente vi mostra il riepilogo sul telefono.</p></div></article>
+      <article><span>01</span><div><h3>Le foto e il menù</h3><p><span id="scope-languages">Nell’anteprima il menù è in italiano, inglese e nepalese. Per il saluto in tharu ho preparato qualche idea.</span> Al tavolo, ogni cliente può mostrare la sua scelta sul telefono.</p></div></article>
       <article><span>02</span><div><h3>Prenotazioni e asporto</h3><p>Un link a TheFork per prenotare, una richiesta d’asporto via e-mail da confermare e i vostri recapiti con mappa e orari.</p></div></article>
-      <article><span>03</span><div><h3>Potete tenere i biglietti</h3><p>Collego il sito a <b>ristorantenewindiapisa.com</b> se il dominio è disponibile e avete accesso alla gestione.</p></div></article>
+      <article><span>03</span><div><h3>Lo stesso biglietto da visita</h3><p>Collego il sito a <b>ristorantenewindiapisa.com</b> se il dominio è disponibile e avete accesso alla gestione.</p></div></article>
     </div>
     <div class="next">
       <h3>Come si parte?</h3>
       <p>Concordiamo la data di consegna. Mi confermate foto, piatti, prezzi e orari. Proviamo insieme il sito dal telefono e lo pubblico solo con il vostro via libera.</p>
-      <details><summary>Quando si paga?</summary><p>Il prezzo è di 490 € una tantum, su fattura. Il pulsante di conferma registra l’incarico. Non viene addebitato nulla online.</p></details>
+      <details id="payment" hidden><summary>Quando si paga?</summary><p>Il prezzo è di <span data-price></span> una tantum, su fattura. Il pulsante di conferma registra l’incarico. Non viene addebitato nulla online.</p></details>
       <details><summary>Ci sono spese ricorrenti?</summary><p>Nessun canone SALISEPP. Restano a vostro carico il rinnovo del dominio e gli eventuali servizi di terzi. Non è previsto un abbonamento di manutenzione.</p></details>
       <details><summary>Se non abbiamo accesso al dominio?</summary><p>Lo verifichiamo insieme prima di pubblicare. Se l’indirizzo non è utilizzabile, concordiamo come procedere. Non acquistiamo un altro dominio senza il vostro consenso.</p></details>
     </div>
-  </div>
-</section>
-<section class="wrap letter screenpart" aria-labelledby="letter-head">
-  <img src="/newindia-media/tavolo.webp" alt="L’orchidea bianca sul tavolo per due" loading="lazy" width="1152" height="1536">
-  <div>
-    <h2 id="letter-head">«È qui che voglio <em>portarti.»</em></h2>
-    <p>Mi immagino già la scena. Sono tornato in Svizzera e un amico mi chiede dove ho mangiato a Pisa. Tiro fuori il vostro biglietto, apro il sito e gli mostro il tavolo con l’orchidea bianca.</p>
-    <p>Mi piacerebbe che la prossima volta, invece di raccontargli com’era il pranzo, potessi prenotare per due.</p>
-    <div class="autograph"><img src="/assets/sepp-current.webp" alt="Sepp Zehnder" width="65" height="65" loading="lazy"><div>Grazie per l’accoglienza!<em>Sepp</em></div></div>
   </div>
 </section>
 <div class="endpanel">
   <section class="wrap chapter" id="end">
     <div>
       <p class="eyebrow">Il sito del New India · Pisa</p>
-      <h2>Vi va di <em>partire?</em></h2>
-      <p><b>490 € una tantum</b> su fattura. Nessun canone SALISEPP. Rinnovo del dominio e servizi di terzi esclusi.</p>
-      <p class="note">Il primo pulsante apre il riepilogo. Solo la conferma finale affida l’incarico. Nessun addebito online.</p>
-      <div class="links"><button class="primary" data-start disabled>Affida l’incarico <svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" class="plain" data-print><svg aria-hidden="true"><use href="#print"/></svg>Stampa o salva PDF</button></div>
-      <p class="contact">Una domanda? <a href="mailto:sepp@salisepp.ch">Scrivetemi</a> oppure <a href="tel:+41762552256">chiamatemi</a>.</p>
+      <h2>Le piace <em>l’idea?</em></h2>
+      <p data-draft>Questa anteprima è il mio modo di dirle grazie. Può provarla senza impegno.</p>
+      <p data-live hidden><b id="total-price"></b> Nessun canone SALISEPP. Rinnovo del dominio e servizi di terzi esclusi.</p>
+      <p data-live hidden class="note">Il primo pulsante apre il riepilogo. Solo la conferma finale rende vincolante l’incarico. Nessun addebito online.</p>
+      <div class="links"><a data-draft class="primary" href="/newindia?lang=ne#menu" target="_blank" rel="noopener noreferrer">Menù in nepalese ↗</a><button class="primary" data-live hidden data-start disabled>Affida l’incarico <svg aria-hidden="true"><use href="#arrow"/></svg></button><button type="button" class="plain" data-print><svg aria-hidden="true"><use href="#print"/></svg>Stampa o salva PDF</button></div>
+      <p class="contact">Una domanda? <a href="mailto:sepp@salisepp.ch">Mi scriva</a> oppure <a href="tel:+41762552256">mi chiami</a>.</p>
     </div>
   </section>
 </div>
 </main>
-<aside class="sticky" aria-label="Conferma del preventivo"><div class="wrap"><div><strong>490 €</strong><small>Una tantum · Nessun canone SALISEPP</small></div><button class="primary" data-start disabled>Affida l’incarico <svg aria-hidden="true"><use href="#arrow"/></svg></button></div></aside>
+<aside class="sticky" data-inactive="true" aria-label="Conferma del preventivo"><div class="wrap"><div><strong data-price></strong><small id="mini-price"></small></div><button class="primary" data-start disabled>Affida l’incarico <svg aria-hidden="true"><use href="#arrow"/></svg></button></div></aside>
 <footer class="wrap"><div><b>Josef Ignaz Zehnder · SALISEPP</b><br>Hauptstrasse 90, 8357 Guntershausen, Svizzera</div><div><a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a><br><a href="tel:+41762552256">+41 76 255 22 56</a></div>
   <div><a href="/impressum" target="_blank" rel="noopener">Note legali (DE)</a><br><a href="/datenschutz" target="_blank" rel="noopener">Privacy (DE)</a></div>
 </footer>
@@ -241,18 +246,18 @@
   <form id="commission" method="dialog">
     <div class="topline"><span class="label">New India · Pisa</span><button type="button" class="cancel" aria-label="Chiudi">×</button></div>
     <h2 id="confirm-title">Conferma l’incarico</h2>
-    <div class="summary"><div><strong>Sito web New India</strong><small>Preventivo NI-490-1 · Una tantum</small></div><b>490 €</b></div>
-    <p class="fine">Menù in italiano e inglese, foto, prenotazioni tramite TheFork, asporto via e-mail e collegamento al dominio se disponibile e accessibile.</p>
-    <p class="fine">Pagamento su fattura. Nessun addebito online né canone SALISEPP. Rinnovo del dominio e servizi di terzi esclusi. Consegna da concordare e pubblicazione dopo la vostra approvazione.</p>
+    <div class="summary"><div><strong>Sito web New India</strong><small id="modal-version"></small></div><b data-price></b></div>
+    <p class="fine"><span id="modal-languages"></span> Foto, prezzi, riepilogo al tavolo, prenotazioni tramite TheFork, asporto via e-mail, orari, telefono, mappa e collegamento al dominio se disponibile e accessibile.</p>
+    <p class="fine"><span id="invoice"></span> Nessun addebito online né canone SALISEPP. Rinnovo del dominio e servizi di terzi esclusi. Consegna da concordare e pubblicazione dopo la vostra approvazione.</p>
     <div class="fields">
       <label>Nome e cognome<input name="name" autocomplete="name" required minlength="2" maxlength="100" type="text"></label>
       <label>E-mail di contatto<input name="email" autocomplete="email" required maxlength="180" type="email" inputmode="email" autocapitalize="none"></label>
     </div>
     <label class="defs" aria-hidden="true">Lascia vuoto<input tabindex="-1" name="companyWebsite" autocomplete="off"></label>
-    <label class="accept"><input type="checkbox" name="accepted" required><span>Sono autorizzato a rappresentare New India. Accetto il preventivo NI-490-1 e mi impegno a pagare 490 €.</span></label>
+    <label class="accept"><input type="checkbox" name="accepted" required><span id="consent-text"></span></label>
     <p class="small">Sepp Zehnder usa questi dati per registrare e gestire l’incarico tramite Cloudflare. Per informazioni o rettifiche scrivete a <a href="mailto:sepp@salisepp.ch">sepp@salisepp.ch</a>.</p>
     <p role="alert" id="problem" hidden></p>
-    <button class="primary" id="send" type="submit">Conferma l’ordine con obbligo di pagamento · 490 €</button>
+    <button class="primary" id="send" type="submit" disabled>Conferma l’incarico</button>
     <button class="cancel back" type="button">Torna al preventivo</button>
   </form>
 </dialog>
