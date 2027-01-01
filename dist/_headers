@@ -57,3 +57,14 @@
   Cache-Control: no-cache
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+/newindia
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+
+/newindia-media/*
+  X-Robots-Tag: noindex, noarchive
+  X-Content-Type-Options: nosniff
