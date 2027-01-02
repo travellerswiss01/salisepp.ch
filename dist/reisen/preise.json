@@ -29,11 +29,11 @@
   {
     "id": "wow",
     "discount": 10,
-    "checked": "2027-01-01"
+    "checked": "2027-01-02"
   },
   {
     "id": "zurichcard",
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "places": [
       [
         "Bruno Weber Park – Fantasielandschaft mit Kunst zum Anfassen",
@@ -103,8 +103,22 @@
   },
   {
     "id": "flugtipps",
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "links": [
+      {
+        "url": "https://travelfree.info/non-stop-flights-from-london-to-los-angeles/",
+        "day": "2027-01-02",
+        "cities": [
+          "Zürich"
+        ]
+      },
+      {
+        "url": "https://travelfree.info/etihad-flights-zanzibar/",
+        "day": "2027-01-02",
+        "cities": [
+          "Zürich"
+        ]
+      },
       {
         "url": "https://travelfree.info/cheap-flights-from-european-cities-to-seychelles-mahe/",
         "day": "2026-12-31",
