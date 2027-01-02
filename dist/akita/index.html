@@ -12,8 +12,8 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/akita/"><svg aria-hidden="true" viewBox="0 0 52 52" width="48" height="48"><path d="M7 25h38v3c0 12-9 19-19 19S7 40 7 28z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 30h38M31 4 15 24M40 4 23 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M13 18c-2-2-1-5 1-7m8 6c-2-2-1-5 1-7" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>AKITO <i>RAMEN</i></strong><small>SMART ORDER • PISA</small></span></a>
-  <div class="topactions"><span id="demoBadge" class="demo-badge">● DEMO</span><div class="lang" id="languages" role="group" aria-label="Lingua"></div><a id="kitchen-link" class="toplink" target="_blank" rel="noopener" href="?view=kitchen">Cucina ↗</a></div>
+  <a class="brand" href="/akita/" aria-label="AKITO RAMEN"><img src="assets/akito-original-logo.webp" alt="AKITO RAMEN" width="216" height="70"><span><small>SMART ORDER • PISA</small></span></a>
+  <div class="topactions"><span id="demoBadge" class="demo-badge">● ANTEPRIMA</span><div class="lang" id="languages" role="group" aria-label="Lingua"></div><a id="kitchen-link" class="toplink" target="_blank" rel="noopener" href="?view=kitchen">Cucina ↗</a></div>
 </header>
 <main id="guest">
  <section class="hero">
@@ -31,18 +31,18 @@
    </section>
    <aside id="cartPanel" class="cart" aria-label="Ordine">
      <div class="cart-heading"><span class="overline" id="cartOverline">IL TUO TAVOLO</span><h2 id="cartHeading">Il tuo ordine</h2><p id="cartDesc">Crea la tua selezione.</p></div>
-     <label class="table-label" for="table" id="tableLabel">Tavolo di prova</label><select id="table" aria-label="Tavolo di prova"></select>
+     <label class="table-label" for="table" id="tableLabel">Tavolo</label><select id="table" aria-label="Tavolo"></select>
      <div id="cartRows" class="cart-rows" aria-live="polite"></div>
      <section id="recommend" class="recommend"></section>
      <div class="cart-total"><span id="totalLabel">Totale</span><strong id="total">€ 0,00</strong></div>
-     <button id="reviewBtn" class="checkout" disabled>Rivedi ordine di prova →</button>
-     <p class="tiny" id="checkoutNote">Demo SALISEPP. Nessun ordine reale viene inviato.</p>
+     <button id="reviewBtn" class="checkout" disabled>Rivedi ordine →</button>
+     <p class="tiny" id="checkoutNote">Anteprima SALISEPP · Nessun ordine inviato.</p>
    </aside>
  </div>
  <button id="mobileCart" class="mobile-cart" hidden></button>
 </main>
-<main id="kitchen" class="kitchen" hidden><div class="kitchen-head"><div><p class="overline">AKITO RAMEN • SMART ORDER</p><h1 id="kitchenTitle">Cucina dimostrativa</h1><p id="kitchenInfo"></p></div><a class="outline" href="/akita/" id="backGuest">← Menu</a></div><section id="metrics" class="metrics"></section><div id="orders" class="orders"></div></main>
-<footer><span id="footerText">AKITO RAMEN · Anteprima personalizzata da SALISEPP · Demo non ufficiale</span><a id="presentationLink" href="/akita/presentation">Presentazione per il ristorante ↗</a></footer>
+<main id="kitchen" class="kitchen" hidden><div class="kitchen-head"><div><p class="overline">AKITO RAMEN • SMART ORDER</p><h1 id="kitchenTitle">Gestione ordini · anteprima</h1><p id="kitchenInfo"></p></div><a class="outline" href="/akita/" id="backGuest">← Menu</a></div><section id="metrics" class="metrics"></section><div id="orders" class="orders"></div></main>
+<footer><span id="footerText">AKITO RAMEN · Anteprima personalizzata da SALISEPP · Anteprima non ufficiale</span><a id="presentationLink" href="/akita/presentation">Presentazione per il ristorante ↗</a></footer>
 <dialog id="galleryDialog"><div class="modal-head"><h2 id="galleryTitle">Dentro Akito</h2><button class="close" data-close="galleryDialog" aria-label="Chiudi">×</button></div><div class="gallery-grid"><figure><video src="assets/ramen.mp4" poster="assets/ramen-photo.webp" controls muted playsinline preload="metadata"></video><figcaption id="video1Text">Un ramen al tavolo — video originale.</figcaption></figure><figure><video src="assets/room.mp4" controls muted playsinline preload="metadata"></video><figcaption id="video2Text">Uno sguardo al locale — video originale.</figcaption></figure></div></dialog>
 <dialog id="reviewDialog"><div id="reviewContent"></div></dialog>
 <dialog id="receiptDialog"><div id="receiptContent"></div></dialog>
