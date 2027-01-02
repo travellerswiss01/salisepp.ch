@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#191511">
+<title>AKITO RAMEN • Smart Order</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="menu.js"></script>
+<script defer src="order.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/akita/"><svg aria-hidden="true" viewBox="0 0 52 52" width="48" height="48"><path d="M7 25h38v3c0 12-9 19-19 19S7 40 7 28z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 30h38M31 4 15 24M40 4 23 24" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M13 18c-2-2-1-5 1-7m8 6c-2-2-1-5 1-7" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>AKITO <i>RAMEN</i></strong><small>SMART ORDER • PISA</small></span></a>
+  <div class="topactions"><span id="demoBadge" class="demo-badge">● DEMO</span><div class="lang" id="languages" role="group" aria-label="Lingua"></div><a id="kitchen-link" class="toplink" target="_blank" rel="noopener" href="?view=kitchen">Cucina ↗</a></div>
+</header>
+<main id="guest">
+ <section class="hero">
+   <div class="hero-content"><small>AKITO RAMEN • PISA</small><h1 id="heroTitle">Il tuo viaggio<br>nel gusto.</h1><p id="heroIntro">Componi il tuo momento giapponese. Tocca, scegli e assapora.</p><div class="hero-links"><button class="gold" data-cat="2" id="heroButton">Scopri i ramen →</button><button class="outline" id="galleryButton">Dentro Akito ▶</button></div></div>
+   <div class="hero-caption" id="heroCaption">Filmato originale dal locale</div>
+ </section>
+ <div class="workspace">
+   <section class="menu-panel">
+    <div class="menu-head"><div class="heading"><span class="overline" id="menuOverline">IL MENU • PISA</span><h2 id="menuHeading">Scegli il tuo piatto</h2></div><label class="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="19"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" fill="none" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2"/></svg><input id="search" type="search" placeholder="Cerca nel menu" autocomplete="off"></label></div>
+    <nav id="categories" class="categories" aria-label="Categorie"></nav>
+    <section class="combo" id="comboBox"></section>
+    <div class="results" id="results"></div>
+    <div id="dishes" class="dishes"></div>
+    <section class="notice" id="allergyNotice"></section>
+   </section>
+   <aside id="cartPanel" class="cart" aria-label="Ordine">
+     <div class="cart-heading"><span class="overline" id="cartOverline">IL TUO TAVOLO</span><h2 id="cartHeading">Il tuo ordine</h2><p id="cartDesc">Crea la tua selezione.</p></div>
+     <label class="table-label" for="table" id="tableLabel">Tavolo di prova</label><select id="table" aria-label="Tavolo di prova"></select>
+     <div id="cartRows" class="cart-rows" aria-live="polite"></div>
+     <section id="recommend" class="recommend"></section>
+     <div class="cart-total"><span id="totalLabel">Totale</span><strong id="total">€ 0,00</strong></div>
+     <button id="reviewBtn" class="checkout" disabled>Rivedi ordine di prova →</button>
+     <p class="tiny" id="checkoutNote">Demo SALISEPP. Nessun ordine reale viene inviato.</p>
+   </aside>
+ </div>
+ <button id="mobileCart" class="mobile-cart" hidden></button>
+</main>
+<main id="kitchen" class="kitchen" hidden><div class="kitchen-head"><div><p class="overline">AKITO RAMEN • SMART ORDER</p><h1 id="kitchenTitle">Cucina dimostrativa</h1><p id="kitchenInfo"></p></div><a class="outline" href="/akita/" id="backGuest">← Menu</a></div><section id="metrics" class="metrics"></section><div id="orders" class="orders"></div></main>
+<footer><span id="footerText">AKITO RAMEN · Anteprima personalizzata da SALISEPP · Demo non ufficiale</span><a id="presentationLink" href="/akita/presentation">Presentazione per il ristorante ↗</a></footer>
+<dialog id="galleryDialog"><div class="modal-head"><h2 id="galleryTitle">Dentro Akito</h2><button class="close" data-close="galleryDialog" aria-label="Chiudi">×</button></div><div class="gallery-grid"><figure><video src="assets/ramen.mp4" poster="assets/ramen-photo.webp" controls muted playsinline preload="metadata"></video><figcaption id="video1Text">Un ramen al tavolo — video originale.</figcaption></figure><figure><video src="assets/room.mp4" controls muted playsinline preload="metadata"></video><figcaption id="video2Text">Uno sguardo al locale — video originale.</figcaption></figure></div></dialog>
+<dialog id="reviewDialog"><div id="reviewContent"></div></dialog>
+<dialog id="receiptDialog"><div id="receiptContent"></div></dialog>
+<script>document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const x of document.querySelectorAll('dialog[open]'))x.close();}});</script>
+</body></html>
